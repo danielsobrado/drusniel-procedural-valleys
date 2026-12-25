@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1d1e20">
+    <meta
+      name="description"
+      content="Realtime Three.js laboratory for procedural trees, grass, understory plants and planted valleys."
+    >
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
+    <title>Procedural Valley Lab</title>
+    <style>
+      :root { color-scheme: dark; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: #161718;
+        color: #edeae4;
+        font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+      }
+      #boot-splash {
+        position: fixed;
+        z-index: 9999;
+        inset: 0;
+        display: grid;
+        gap: 14px;
+        place-content: center;
+        justify-items: center;
+        background: #161718;
+        opacity: 1;
+        transition: opacity 260ms ease;
+      }
+      #boot-splash[data-state="done"] { opacity: 0; pointer-events: none; }
+      #boot-splash svg { width: 76px; height: 76px; fill: none; stroke: #a5c96a; stroke-width: 1.1; stroke-linejoin: round; }
+      #boot-splash path { stroke-dasharray: 60; animation: boot-draw 1.6s ease-in-out infinite alternate; }
+      #boot-splash strong { font-size: 17px; font-weight: 620; letter-spacing: -0.01em; }
+      .boot-status { margin-top: -10px; color: #b4b1ab; font-size: 14px; }
+      @keyframes boot-draw { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash { transition: none; }
+        #boot-splash path { animation: none; }
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-DytSJ6H0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BzRoXVLU.css">
+  </head>
+  <body>
+    <div id="boot-splash" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13a5 5 0 1 0-4.5-8A4.5 4.5 0 0 0 6 13zM12 13h6a4.5 4.5 0 0 0 1-9M12 17l3-2.5"/></svg>
+      <strong>Procedural Valley Lab</strong>
+      <span class="boot-status">Growing the first tree</span>
+    </div>
+    <div id="app"></div>
+  </body>
+</html>
