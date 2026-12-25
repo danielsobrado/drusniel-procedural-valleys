@@ -1,0 +1,337 @@
+import { Box3, CapsuleGeometry, Group, Mesh, MeshStandardNodeMaterial, SphereGeometry, Vector3, type Camera, type Material, type Object3D } from 'three/webgpu';
+import { findGrass } from '../blades/grasses';
+import { LAB_CONFIG, type QualityLevel } from '../config/labConfig';
+import type { Stage } from '../engine/Stage';
+import { ValleyScene } from '../library/three/ValleyScene';
+import { BILLBOARD_REACH, type VegetationKit } from '../library/three/VegetationKit';
+import type { LevelLoad } from '../library/three/VegetationLayer';
+import { ViewScope, type DetailSettings } from '../library/three/ViewScope';
+import { VegetationBuilder } from '../library/VegetationBuilder';
+import type { ValleyMeshes } from '../library/buildValley';
+import { findSpecies } from '../trees/species';
+import { ValleyTerrain } from '../valley/ValleyTerrain';
+import type { CameraView, ProjectState } from './ProjectState';
+import { GROVE_SIZE, sceneRecipe } from './sceneRecipes';
+import { createStand, standKey, type Stand } from './stands';
+
+/** Builds what a project describes and keeps it in step, doing only the work a change needs. */
+export class SceneDirector {
+  /** Something is being grown or its shaders are being made. */
+  public onBusy: ((busy: boolean) => void) | null = null;
+  public onError: ((error: unknown) => void) | null = null;
+  /** Signs over the plants on stage have changed. */
+  public onStand: ((stand: Stand | null) => void) | null = null;
+
+  private readonly builder = new VegetationBuilder(new Worker(new URL('../library/worker.ts', import.meta.url), { type: 'module' }));
+  private readonly view = new ViewScope();
+  private land: ValleyScene | null = null;
+  private stand: Stand | null = null;
+  private figure: Mesh | null = null;
+  private landKey = '';
+  private standKey = '';
+  private pictureKey = '';
+  private readonly yard = new Group();
+  private grassKey = '';
+  /** Species whose leaves may wear a palette of the project. */
+  private recoloured: string | null = null;
+  private wanted: ProjectState | null = null;
+  private work: Promise<void> | null = null;
+  private quality: QualityLevel = LAB_CONFIG.quality.high;
+
+  public constructor(
+    private readonly stage: Stage,
+    private readonly kit: VegetationKit
+  ) {
+    stage.onFrame = (camera) => this.frame(camera);
+    stage.scene.add(this.yard);
+    stage.groundAt = (x, z) => this.land?.heightAt(x, z) ?? 0;
+  }
+
+  /** Follow a project. While something is being built only the newest wish is kept. */
+  public show(state: ProjectState): Promise<void> {
+    this.applyLight(state);
+    this.wanted = state;
+    this.work ??= this.run().finally(() => {
+      this.work = null;
+      this.onBusy?.(false);
+    });
+    return this.work;
+  }
+
+  public setQuality(quality: QualityLevel, state: ProjectState): void {
+    this.quality = quality;
+    this.stage.setQuality(quality);
+    this.applyDetail(state);
+    this.grassKey = '';
+    this.applyGrass(state);
+  }
+
+  /** Where the camera should stand for what is on stage. */
+  public framing(state: ProjectState): CameraView {
+    if (this.stand?.view != null) {
+      return this.stand.view;
+    }
+    if (this.stand?.bounds !== undefined) {
+      return this.stage.viewOf(this.stand.bounds, 1, [0, 0.05, 1]);
+    }
+    if (state.mode === 'plant' || state.mode === 'lab') {
+      const box = this.subjectBox();
+      return this.stage.viewOf(box, state.subject.kind === 'grass' ? 0.8 : 1);
+    }
+    if (state.mode === 'grove') {
+      const height = this.specimenHeight(state);
+      // From just outside the stand, or the nearest tree would fill the picture.
+      const far = GROVE_SIZE / 2 + 5 + height * 0.7;
+      return { position: [far * 0.35, 2 + height * 0.45, far], target: [0, height * 0.36, 0] };
+    }
+    const { land } = sceneRecipe(state);
+    const terrain = new ValleyTerrain(land, state.valley.seed);
+    const z = (land.length ?? land.size) / 2 - 24;
+    const x = terrain.centre(z) * 0.9 + 4;
+    return {
+      position: [x, (this.land?.heightAt(x, z) ?? 0) + 12, z],
+      target: [terrain.centre(z - 62), (this.land?.heightAt(terrain.centre(z - 62), z - 62) ?? 0) + 3, z - 62]
+    };
+  }
+
+  /** A place to begin a walk: beside the stream, looking up the valley. */
+  public walkStart(state: ProjectState): { readonly x: number; readonly z: number; readonly yaw: number } {
+    const { land } = sceneRecipe(state);
+    const terrain = new ValleyTerrain(land, state.valley.seed);
+    const z = (land.length ?? land.size) / 2 - 42;
+    const x = terrain.centre(z) + state.land.stream * 0.5 + 5;
+    return { x, z, yaw: Math.atan2(-(terrain.centre(z - 30) + 2 - x), 30) };
+  }
+
+  public get walkGround(): { heightAt(x: number, z: number): number; half: readonly [number, number] } {
+    return { heightAt: (x, z) => Math.max(this.land?.heightAt(x, z) ?? 0, -0.5), half: this.land?.half ?? [20, 20] };
+  }
+
+  /** Plants and triangles drawn at each level now. */
+  public get load(): readonly LevelLoad[] {
+    return [...(this.stand?.layers ?? this.land?.layers ?? [])].flatMap(({ load }) => load);
+  }
+
+  public get billboardBytes(): number {
+    return this.kit.billboardBytes;
+  }
+
+  public get tree(): Stand['tree'] {
+    return this.stand?.tree ?? null;
+  }
+
+  private async run(): Promise<void> {
+    while (this.wanted !== null) {
+      const state = this.wanted;
+      this.wanted = null;
+      try {
+        await this.build(state);
+      } catch (error) {
+        this.onError?.(error);
+      }
+    }
+  }
+
+  private async build(state: ProjectState): Promise<void> {
+    const recipe = sceneRecipe(state);
+    const { views, texels } = state.detail;
+    const pictureKey = `${views}:${texels}`;
+    // Grass changes in place, so its kind is no reason to plant a valley again.
+    const landKey = JSON.stringify([{ ...recipe, grass: '' }, pictureKey]);
+    const wanted = standKey(state);
+    const nextStand = wanted === '' ? '' : `${wanted}${pictureKey}`;
+    if (landKey !== this.landKey || nextStand !== this.standKey) {
+      this.onBusy?.(true);
+      const pictures = `${pictureKey}:${this.quality.billboardTexels}`;
+      if (pictures !== this.pictureKey) {
+        this.kit.useBillboards(this.stage.drawer, { views: Number(views), texels: texels === 'auto' ? this.quality.billboardTexels : Number(texels) });
+        this.pictureKey = pictures;
+      }
+    }
+    const [meshes, stand] = await Promise.all([
+      landKey === this.landKey ? null : this.builder.build('valley', { recipe }),
+      nextStand === this.standKey ? null : createStand(state, this.kit, this.builder)
+    ]);
+    if (meshes !== null) {
+      await this.replaceLand(meshes, state);
+      this.landKey = landKey;
+    }
+    if (nextStand !== this.standKey) {
+      await this.replaceStand(stand);
+      this.standKey = nextStand;
+    }
+    this.applyColours(state);
+    this.applyGrass(state);
+    this.applyView(state);
+    this.applyDetail(state);
+  }
+
+  private async replaceStand(stand: Stand | null): Promise<void> {
+    if (stand !== null) {
+      const group = new Group();
+      stand.layers.forEach(({ object }) => group.add(object));
+      await this.stage.compile(this.withHidden(group)).catch(() => undefined);
+      this.yard.add(...stand.layers.map(({ object }) => object));
+    }
+    this.stand?.layers.forEach((layer) => layer.dispose());
+    this.stand = stand;
+    this.onStand?.(stand);
+  }
+
+  private async replaceLand(meshes: ValleyMeshes, state: ProjectState): Promise<void> {
+    const { grassNear, grassFar } = this.quality;
+    const land = new ValleyScene(this.kit, meshes, { reach: { near: grassNear, far: grassFar }, surroundings: true });
+    land.setDetail(this.detailOf(state));
+    const old = this.land;
+    this.land = land;
+    this.grassKey = '';
+    this.applyGrass(state);
+    land.update(this.stage.camera);
+    await this.stage.compile(this.withHidden(land.object)).catch(() => undefined);
+    this.stage.scene.add(land.object);
+    old?.dispose();
+  }
+
+  /** Layers hide meshes that draw nothing yet; shaders are made for those too. */
+  private withHidden(object: Object3D): Object3D {
+    object.traverse((child) => {
+      if (child.name !== 'blade-tile') {
+        child.visible = true;
+      }
+    });
+    return object;
+  }
+
+  private applyLight(state: ProjectState): void {
+    const { environment } = this.kit;
+    environment.setSeason(state.season.name === 'own' ? this.seasonOf(state) : state.season.name);
+    environment.setWind(state.wind);
+    environment.setLeafLight(state.leaf);
+    this.stage.setLight(state.light);
+  }
+
+  private seasonOf({ season: { autumn, bare, spring, dry, snow } }: ProjectState): Parameters<typeof this.kit.environment.setSeason>[0] {
+    return { autumn, bare, spring, dry, snow };
+  }
+
+  private detailOf({ detail }: ProjectState): DetailSettings {
+    const { reach, billboards, billboardFrom, blend } = detail;
+    return { detail: this.quality.detail * reach, billboards, billboardReach: billboardFrom / BILLBOARD_REACH, blend };
+  }
+
+  private applyDetail(state: ProjectState): void {
+    const settings = this.detailOf(state);
+    this.land?.setDetail(settings);
+    Object.assign(this.view, settings);
+    if (state.mode === 'plant') {
+      // A single plant can afford its closest level at any distance it is looked at from.
+      this.view.detail = 6;
+    }
+    this.kit.environment.levelTint.value = state.detail.tint ? 1 : 0;
+  }
+
+  private applyColours({ subject, leafPalette }: ProjectState): void {
+    if (this.recoloured !== null && this.recoloured !== subject.id) {
+      // Materials are shared by every tree of a species; scenes want its own colours.
+      const { palette } = findSpecies(this.recoloured);
+      this.kit.treeMaterials(findSpecies(this.recoloured)).setPalette(palette.shade, palette.light);
+      this.recoloured = null;
+    }
+    if (subject.kind === 'tree') {
+      const species = findSpecies(subject.id);
+      this.recoloured = species.id;
+      const { shade, light } = leafPalette === 'own' ? species.palette : LAB_CONFIG.leafPalettes[leafPalette];
+      this.kit.treeMaterials(species).setPalette(shade, light);
+    }
+  }
+
+  private applyGrass({ grass }: ProjectState): void {
+    const key = JSON.stringify([grass, this.quality]);
+    if (this.land === null || key === this.grassKey) {
+      return;
+    }
+    this.grassKey = key;
+    const { id, ...settings } = grass;
+    const { palette, shape } = findGrass(id);
+    const { grassNear: near, grassFar: far, grassDensity } = this.quality;
+    this.land.blades.configure({ settings: { ...settings, density: settings.density * grassDensity }, shape, reach: { near, far } });
+    this.land.setGrassPalette(palette);
+  }
+
+  private applyView(state: ProjectState): void {
+    const { view, mode } = state;
+    const [first] = this.stand?.layers ?? [];
+    if (first !== undefined && mode === 'plant') {
+      first.fixedLevel = view.level === 'auto' ? null : Number(view.level);
+    }
+    if (first !== undefined) {
+      const { radius } = first.extent;
+      this.stage.shadowReach = mode === 'plant' ? Math.max(1.2, radius * 1.5) : Math.min(78, Math.max(3, radius * 5.5));
+    } else {
+      this.stage.shadowReach = mode === 'plant' ? 5 : mode === 'grove' ? 40 : mode === 'walk' ? 36 : 78;
+    }
+    this.stage.steady = mode === 'lab';
+    this.stage.turntable = view.turntable && mode !== 'walk';
+    this.stage.scene.traverse((object) => {
+      const { material, name } = object as Mesh;
+      if (material !== undefined && name !== 'sky') {
+        (material as Material & { wireframe?: boolean }).wireframe = view.wireframe;
+      }
+    });
+    this.showFigure(view.figure, state);
+  }
+
+  /** A person of 1.75 metres, to judge sizes by. */
+  private showFigure(shown: boolean, state: ProjectState): void {
+    if (shown && this.figure === null) {
+      const material = new MeshStandardNodeMaterial({ color: '#c96f4a', roughness: 0.8 });
+      this.figure = new Mesh(new CapsuleGeometry(0.2, 1.05, 6, 16), material);
+      const head = new Mesh(new SphereGeometry(0.125, 20, 14), material);
+      head.position.y = 0.86;
+      this.figure.add(head);
+      for (const part of [this.figure, head]) {
+        part.castShadow = true;
+      }
+      this.stage.scene.add(this.figure);
+    }
+    if (this.figure !== null) {
+      this.figure.visible = shown;
+      const x = state.mode === 'plant' ? Math.max(0.6, this.specimenHeight(state) * 0.12 + 0.5) : 2;
+      this.figure.position.set(x, (this.land?.heightAt(x, 1) ?? 0) + 0.725, state.mode === 'plant' ? 0.4 : 1);
+    }
+  }
+
+  private specimenHeight({ subject, shape }: ProjectState): number {
+    return subject.kind === 'tree' ? shape.height * Math.min(1.1, 0.16 + 0.84 * subject.age) : subject.kind === 'grass' ? 1 : (this.stand?.layers[0].extent.radius ?? 0.6) * 1.6;
+  }
+
+  private subjectBox(): Box3 {
+    const [layer] = this.stand?.layers ?? [];
+    if (layer === undefined) {
+      return new Box3(new Vector3(-1.6, 0, -1.6), new Vector3(1.6, 0.9, 1.6));
+    }
+    const { center, radius } = layer.extent;
+    const box = new Box3();
+    layer.levels.forEach(({ parts }) =>
+      parts.forEach(({ geometry }) => {
+        if (geometry.boundingBox !== null) {
+          box.union(geometry.boundingBox);
+        }
+      })
+    );
+    return box.isEmpty() ? new Box3().setFromCenterAndSize(center, new Vector3(radius, radius * 2, radius)) : box;
+  }
+
+  private frame(camera: Camera): void {
+    this.land?.update(camera);
+    if (this.stage.walk.active) {
+      const { x, y, z } = this.stage.walk.feet;
+      this.land?.press([{ x, y, z, radius: 0.55 }]);
+    }
+    if (this.stand !== null) {
+      this.view.read(camera);
+      this.stand.layers.forEach((layer) => layer.update(this.view));
+    }
+  }
+}
+

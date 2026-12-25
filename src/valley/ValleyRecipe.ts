@@ -1,0 +1,82 @@
+import type { TreeShape } from '../trees/TreeShape';
+
+/** Where a plant likes to stand. */
+export type Habitat = 'shade' | 'light' | 'water' | 'edge' | 'any';
+
+/** A share of a mix, e.g. three oaks to one birch. */
+export interface TreeShare {
+  readonly species: string;
+  readonly weight: number;
+  /** Size of a typical tree; single ones differ round it. */
+  readonly scale?: number;
+  readonly habitat?: Habitat;
+  /** Changes to the species' own shape. */
+  readonly shape?: Partial<TreeShape>;
+  readonly age?: number;
+}
+
+export interface PlantShare {
+  readonly id: string;
+  readonly weight: number;
+  readonly habitat?: Habitat;
+  readonly scale?: number;
+}
+
+/** Numbers of the land. Lengths are metres, the rest shares. */
+export interface ValleyLand {
+  /** Width of the ground, across the valley. */
+  readonly size: number;
+  /** Length of the ground along the valley; as long as it is wide by default. Rounded to whole tiles of ground. */
+  readonly length?: number;
+  /** Height of the valley sides. */
+  readonly relief: number;
+  /** Width of the level floor. */
+  readonly floorWidth: number;
+  /** How far the valley winds from side to side. */
+  readonly meander: number;
+  /** Small hills and hollows. */
+  readonly roughness: number;
+  /** Width of the stream, 0 for none. */
+  readonly stream: number;
+  readonly streamDepth: number;
+}
+
+export interface ValleyPlanting {
+  /** Trees on 1000 square metres of the densest wood. */
+  readonly treeDensity: number;
+  /** 0 spreads trees evenly, 1 gathers them in groves with open ground between. */
+  readonly groves: number;
+  /** Open ground kept along the middle of the valley. */
+  readonly clearing: number;
+  /** Young trees and shrubs for each tree. */
+  readonly shrubDensity: number;
+  /** Understory plants on 100 square metres. */
+  readonly understoryDensity: number;
+  readonly grassCover: number;
+  /** Woods on the hills round the valley, against those in it; none by default. */
+  readonly backdrop?: number;
+}
+
+export interface ValleyRecipe {
+  readonly seed: number;
+  readonly land: ValleyLand;
+  readonly planting: ValleyPlanting;
+  readonly trees: readonly TreeShare[];
+  readonly shrubs: readonly TreeShare[];
+  readonly understory: readonly PlantShare[];
+  readonly grass: string;
+  /** Soil in the open and in the shade, and the colour of wet banks. */
+  readonly soil: { readonly open: string; readonly shade: string; readonly bank: string };
+}
+
+/** Numbers per placed plant: x, y, z, turn, size, phase, tint, and lean along x and z. */
+export const PLACEMENT_STRIDE = 9;
+
+/** All plants of one kind and shape. */
+export interface Placements {
+  readonly kind: 'tree' | 'shrub' | 'plant';
+  readonly id: string;
+  /** Which of the kind's shapes, for trees and shrubs. */
+  readonly variant: number;
+  readonly items: Float32Array;
+}

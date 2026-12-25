@@ -1,0 +1,94 @@
+# Procedural Valley Lab
+
+Grass, trees, understory plants and whole planted valleys, grown from a seed. The library makes them; the Lab is a
+realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn by code, so nothing has to be downloaded.
+
+![A summer valley with willows and a stream](docs/images/oak-vale.webp)
+
+## What is in it
+
+- **Trees:** 28 species in five groups, from oak and weeping willow to baobab, palm and dwarf birch. Each has four levels
+  of detail, an age, and about 25 numbers that shape it. Far trees turn into billboards: two triangles that keep the
+  season, snow and light of the tree.
+- **Understory:** ferns, flowers, herbs, shrubs, mushrooms, logs and litter for woods, taiga, tundra, jungle, savanna,
+  desert and fen.
+- **Grass:** ten stands, from grazed turf to a reed bed. They grow in tufts and gaps, bend in the wind and under feet,
+  and thin out with distance without popping.
+- **Valleys:** ten scenes with a stream, banks, groves and clearings. Plants stand where they would grow. Two are long
+  maps, of 1.2 and 1.6 km.
+- **Seasons and weather:** spring, summer, autumn, winter, snow, drought and wind are live settings on shared uniforms,
+  so changing one rebuilds nothing.
+
+## The Lab
+
+```bash
+npm install
+npm run dev
+```
+
+| Mode | Shows |
+|---|---|
+| Plant | One tree, plant or grass, with every slider |
+| Grove | A small stand of it, with undergrowth |
+| Valley | A whole scene |
+| Walk | The scene at eye height |
+| Lab | The levels of one plant side by side, at growing distances against the full mesh, or as a forest of thousands |
+
+The Lab mode counts plants and triangles for each level, can tint each level in its own colour, and has sliders for where
+billboards begin, how sharp they are and how levels fade.
+
+The library on the left has presets, scenes and all species. The panel on the right has Plant, Leaves, Grass, Season,
+Light and Scene. There is undo and redo, compare, randomise with locks, saved views, a link to share, a picture and a GLB
+export. On a phone the panels become sheets, and in Walk the left thumb moves and the right one looks. The Lab lowers
+its detail and resolution by itself when frames get slow.
+
+It runs on WebGPU and falls back to WebGL 2. Add `?webgl` to the address to force the fallback.
+
+## The library
+
+```bash
+npm install github:danielsobrado/drusniel-procedural-valleys three
+```
+
+```ts
+import { buildValley, findValley } from '@drusniel/procedural-valleys';
+import { ValleyScene, VegetationKit } from '@drusniel/procedural-valleys/three';
+
+const kit = new VegetationKit();
+kit.useBillboards(renderer); // far trees as pictures; leave it out for meshes only
+kit.environment.setSeason('autumn');
+
+const valley = new ValleyScene(kit, buildValley(findValley('birch-water').recipe));
+scene.add(valley.object);
+
+// Every frame
+kit.environment.update(deltaSeconds);
+valley.update(camera);
+```
+
+- `@drusniel/procedural-valleys` returns typed arrays and does not import three.js.
+- `@drusniel/procedural-valleys/three` draws them. It needs three.js 0.187 and `WebGPURenderer`.
+- `@drusniel/procedural-valleys/worker` grows them off the main thread.
+
+See [using the library](docs/library.md) and the [example](examples/three-valley/main.ts).
+
+> Status: beta. Recipes and names may still change.
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Starts the Lab |
+| `npm test` | Runs the tests |
+| `npm run verify` | Checks the configuration, tests, and builds the Lab and the library |
+| `npm run pack:check` | Also installs the packed library in a separate project and builds the example with it |
+| `npm run thumbnails` | Renders the library's pictures again; `-- --part 1/3` does a third of them |
+
+The Lab's ranges, presets and texts are in `config/*.yaml`.
+
+## Origin and licence
+
+The grass, trees and understory began in [drusniel-world-builder](https://github.com/danielsobrado/drusniel-world-builder).
+The Lab follows [drusniel-procedural-stones](https://github.com/danielsobrado/drusniel-procedural-stones).
+
+MIT, see [LICENSE](LICENSE). Adapted work is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

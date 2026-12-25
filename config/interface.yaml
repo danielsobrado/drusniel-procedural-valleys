@@ -1,0 +1,148 @@
+# Interface wording, grouping and limits. A control that is not listed here
+# still appears, with a label made from its key.
+
+# Preset a first visit opens with.
+starter: summer-oak
+
+limits:
+  snapshotLongEdge: 2400
+  # Characters of project data a link may hold before messengers cut it off.
+  shareLink: 8000
+  cameraViews: 8
+  # Share of a control's range that Randomise may move a value by.
+  randomSpread: 0.3
+
+tabs:
+  - { id: plant, label: Plant }
+  - { id: leaves, label: Leaves }
+  - { id: grass, label: Grass }
+  - { id: season, label: Season }
+  - { id: light, label: Light }
+  - { id: scene, label: Scene }
+
+labels:
+  subject: { seed: Seed, age: Age (1 = full grown) }
+  shape:
+    height: Height (m)
+    trunkRadius: Trunk radius (m)
+    flare: Root flare
+    stems: Stems from one stool
+    sweep: Trunk curve
+    gnarl: Crooked wood
+    forks: Leaders
+    forkHeight: Trunk divides at
+    crownBase: Bare trunk
+    crownWidth: Crown width
+    lopsided: Heavier side
+    branchAngle: Lowest branches (°)
+    topAngle: Top branches (°)
+    rise: Branches turn up
+    twigs: Twigs per branch
+    twigLength: Twig length
+    weep: Hanging shoots
+    leafDensity: Sprays per metre
+    leafSize: Spray size (m)
+    leafTurn: Sprays turn every way
+    leafDroop: Droop
+  grass:
+    shortHeight: Short patches (m)
+    tallHeight: Tall patches (m)
+    width: Blade width (m)
+    density: Stems per m²
+    patchMeters: Patch size (m)
+    bend: Resting bend
+    splay: Spread of a tuft
+    twist: Blade twist
+    tufts: Gather into tufts
+    lean: Tufts lean together
+    mounds: Mounded tufts
+    gaps: Gaps between tufts
+    seedHeads: Seed heads
+    seedHeight: Seed head height
+    variety: Blade variety
+    rootLight: Light at the root
+    dryPatches: Dry patches
+  grove:
+    treeDensity: Plants per 1000 m²
+    groves: Clumping
+    understoryDensity: Understory per 100 m²
+    shrubDensity: Shrubs per tree
+    relief: Rolling ground (m)
+  valley: { seed: Valley seed }
+  land:
+    length: Length of the valley (m)
+    relief: Height of the sides (m)
+    floorWidth: Valley floor (m)
+    meander: Winding (m)
+    roughness: Rough ground
+    stream: Stream width (m)
+    streamDepth: Stream depth (m)
+  planting:
+    treeDensity: Trees per 1000 m²
+    groves: Clumping
+    clearing: Open middle (m)
+    shrubDensity: Shrubs per tree
+    understoryDensity: Understory per 100 m²
+    backdrop: Woods on the hills
+  detail:
+    reach: Reach of details
+    billboardFrom: Billboards from (tree heights)
+    blend: Fade between levels
+  trial:
+    count: Plants in the forest
+    spacing: Room for each
+  season:
+    autumn: Autumn colour
+    bare: Fallen leaves
+    spring: Spring growth
+    dry: Dry grass
+  wind: { bearing: Blows towards (°) }
+  light:
+    azimuth: Sun bearing (°)
+    elevation: Sun height (°)
+    intensity: Sunlight
+    fill: Sky light
+  leaf:
+    transmission: Sun through leaves
+    wrap: Soft shading
+    occlusion: Shade inside crowns
+
+# Levels of detail, from the closest view.
+levels: [Close, Near, Middle, Far, Billboard]
+seasons: { spring: Spring, summer: Summer, autumn: Autumn, winter: Winter }
+groups: { broadleaf: Broadleaf trees, conifer: Conifers, tropical: Tropical trees, dry: Dryland trees, shrub: Shrubs }
+
+# Shelves of the understory catalogue, by the start of a plant's id.
+understory:
+  - { label: Forest floor, starts: [floor, fern, deciduous] }
+  - { label: Rainforest, starts: [rainforest, temperate_rain, seasonal] }
+  - { label: Meadow and wayside, starts: [grassland, road, farm] }
+  - { label: Water's edge, starts: [wetland, coastal] }
+  - { label: Cold lands, starts: [taiga, tundra, glacier] }
+  - { label: Dry lands, starts: [savanna, desert, steppe, badlands] }
+
+help:
+  - title: Touch
+    rows:
+      - ["Orbit", "Drag"]
+      - ["Zoom and pan", "Two fingers"]
+      - ["Walk", "Left thumb moves, right thumb looks"]
+      - ["Change a value", "Drag its bar sideways"]
+      - ["Type a value", "Tap the number"]
+      - ["Reset a value", "Double-tap its bar"]
+  - title: Editor
+    rows:
+      - ["Undo, redo", "Ctrl Z, Ctrl Shift Z"]
+      - ["Next seed", "R"]
+      - ["Next season", "N"]
+      - ["Frame the plant", "F"]
+      - ["Swap A and B", "X"]
+      - ["Search settings", "/"]
+      - ["Wireframe", "W"]
+      - ["This help", "?"]
+  - title: Walking
+    rows:
+      - ["Walk", "WASD or arrows"]
+      - ["Run", "Shift"]
+      - ["Jump", "Space"]
+      - ["Look", "Drag"]

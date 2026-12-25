@@ -1,0 +1,143 @@
+import { Group, Mesh, type Camera, type MeshStandardNodeMaterial } from 'three/webgpu';
+import { findGrass } from '../../blades/grasses';
+import type { BladePalette, BladeSettings } from '../../blades/BladeSettings';
+import type { BladeReach } from '../../blades/stems';
+import { groundHeight } from '../../valley/GroundMap';
+import type { ValleyMeshes } from '../buildValley';
+import { BladeField, type Press } from './BladeField';
+import { mappedGround, type MappedGround } from './ground';
+import { createGroundMaterial, createWater, type GroundMaterial } from './groundMesh';
+import { GroundTiles } from './GroundTiles';
+import { createSurroundings } from './surroundings';
+import type { VegetationLayer } from './VegetationLayer';
+import { ViewScope, type DetailSettings } from './ViewScope';
+import type { VegetationKit } from './VegetationKit';
+
+export interface ValleySceneOptions {
+  /** Changes to the grass the recipe names. */
+  readonly blades?: Partial<BladeSettings>;
+  readonly palette?: BladePalette;
+  readonly reach?: Partial<BladeReach>;
+  /** How far details reach; 1 suits a desktop, 0.6 a phone. */
+  readonly detail?: number;
+  /** Hills round the valley, up to the horizon. */
+  readonly surroundings?: boolean;
+}
+
+/** Turn and distance the camera may move before plants are sorted again. */
+const RESORT_METERS = 0.6;
+const RESORT_COSINE = Math.cos((3.5 * Math.PI) / 180);
+
+/** A generated valley, ready to add to a scene. */
+export class ValleyScene {
+  public readonly object = new Group();
+  public readonly blades: BladeField;
+
+  public readonly layers: readonly VegetationLayer[];
+  private readonly ground: MappedGround;
+  private readonly soil: GroundMaterial;
+  private readonly land: GroundTiles;
+  private readonly water: Mesh | null = null;
+  private readonly hills: Mesh | null = null;
+  private readonly view = new ViewScope();
+  private readonly sorted = { x: Infinity, y: 0, z: 0, dx: 0, dy: 0, dz: 0, fov: 0 };
+
+  public constructor(
+    private readonly kit: VegetationKit,
+    private readonly meshes: ValleyMeshes,
+    { blades, palette, reach, detail = 1, surroundings = false }: ValleySceneOptions = {}
+  ) {
+    const { valley } = meshes;
+    const { ground, recipe } = valley;
+    const { environment } = kit;
+    const grass = findGrass(recipe.grass);
+    this.object.name = 'valley';
+    this.view.detail = detail;
+    this.ground = mappedGround(ground);
+    this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64);
+    this.land = new GroundTiles(ground, this.soil.material);
+    this.object.add(this.land.object);
+    if (surroundings) {
+      this.hills = createSurroundings(recipe, this.soil.material);
+      this.object.add(this.hills);
+    }
+    if (ground.water !== null) {
+      const { size, meander, stream } = recipe.land;
+      this.water = createWater(environment, this.ground, ground.water, ground.length, Math.min(size, meander * 2 + stream * 3 + 24));
+      this.object.add(this.water);
+    }
+    this.blades = new BladeField(environment, {
+      grass: recipe.grass,
+      ground: this.ground,
+      heights: [ground.lowest, ground.highest],
+      extent: [ground.size / 2, ground.length / 2],
+      ...(blades && { settings: blades }),
+      ...(palette && { palette }),
+      ...(reach && { reach })
+    });
+    this.object.add(this.blades.object);
+    this.layers = meshes.layers.map(({ placements, tree, plant, levels }) =>
+      tree !== undefined
+        ? kit.treeLayer(tree, levels, placements.items)
+        : kit.plantLayer(placements.id, plant ?? [], levels, placements.items)
+    );
+    this.layers.forEach((layer) => this.object.add(layer.object));
+  }
+
+  /** Bring grass and plants in step with the camera. Call it before each frame. */
+  public update(camera: Camera): void {
+    const e = camera.matrixWorld.elements;
+    const s = this.sorted;
+    const lens = camera.projectionMatrix.elements[0];
+    const moved = Math.hypot(e[12] - s.x, e[13] - s.y, e[14] - s.z);
+    const turned = e[8] * s.dx + e[9] * s.dy + e[10] * s.dz;
+    this.blades.update({ x: e[12], z: e[14] });
+    this.kit.refreshBillboards();
+    const shadows = this.kit.environment.shadowArea.value;
+    if (moved < RESORT_METERS && turned > RESORT_COSINE && lens === s.fov && shadows.equals(this.view.shadowArea)) {
+      return;
+    }
+    Object.assign(s, { x: e[12], y: e[13], z: e[14], dx: e[8], dy: e[9], dz: e[10], fov: lens });
+    this.view.shadowArea.copy(shadows);
+    this.view.read(camera);
+    this.land.update(this.view.place, this.view.detail);
+    this.layers.forEach((layer) => layer.update(this.view));
+  }
+
+  /** Metres from the middle to the border of the ground, along x and z. */
+  public get half(): readonly [number, number] {
+    const { size, length } = this.meshes.valley.ground;
+    return [size / 2, length / 2];
+  }
+
+  /** Height of the ground, for a walker or a camera. */
+  public heightAt(x: number, z: number): number {
+    return groundHeight(this.meshes.valley.ground, x, z);
+  }
+
+  public press(presses: readonly Press[]): void {
+    this.blades.setPresses(presses);
+  }
+
+  /** Change how far details reach, and where and how billboards take over. */
+  public setDetail(settings: Partial<DetailSettings>): void {
+    Object.assign(this.view, settings);
+    this.sorted.x = Infinity;
+  }
+
+  public setGrassPalette(palette: BladePalette): void {
+    this.blades.configure({ palette });
+    this.soil.setGrass(palette);
+  }
+
+  public dispose(): void {
+    this.layers.forEach((layer) => layer.dispose());
+    this.blades.dispose();
+    this.land.dispose();
+    [this.water, this.hills].forEach((mesh) => mesh?.geometry.dispose());
+    this.soil.material.dispose();
+    (this.water?.material as MeshStandardNodeMaterial | undefined)?.dispose();
+    this.ground.dispose();
+    this.object.removeFromParent();
+  }
+}

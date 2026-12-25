@@ -1,0 +1,29 @@
+/* Thumb stick that appears where a thumb lands in walking mode. */
+.walk-stick {
+  position: absolute;
+  z-index: 3;
+  top: -58px;
+  left: -58px;
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  border-radius: 50%;
+  background: rgb(24 25 27 / 0.35);
+  pointer-events: none;
+}
+
+.walk-stick[hidden] { display: none; }
+
+.walk-stick span {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.8);
+  transform: translate(var(--dx, 0), var(--dy, 0));
+}
+
+.lab-canvas { touch-action: none; }
+
+.dialog code { font-family: ui-monospace, Consolas, monospace; }

@@ -1,0 +1,46 @@
+{
+  "name": "@drusniel/procedural-valleys",
+  "version": "0.1.0-beta.0",
+  "description": "Deterministic procedural grass blades, trees, understory plants and planted valleys, with a renderer-neutral core and a Three.js WebGPU adapter.",
+  "license": "MIT",
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/danielsobrado/drusniel-procedural-valleys.git" },
+  "sideEffects": ["./package-dist/worker.js"],
+  "main": "./package-dist/index.js",
+  "module": "./package-dist/index.js",
+  "types": "./package-dist/types/library/index.d.ts",
+  "files": ["package-dist", "docs/library.md", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"],
+  "exports": {
+    ".": { "types": "./package-dist/types/library/index.d.ts", "import": "./package-dist/index.js" },
+    "./three": { "types": "./package-dist/types/library/three/index.d.ts", "import": "./package-dist/three.js" },
+    "./worker": "./package-dist/worker.js"
+  },
+  "scripts": {
+    "generate:config": "node scripts/generate-lab-config.mjs",
+    "check:config": "node scripts/generate-lab-config.mjs --check",
+    "dev": "npm run generate:config && vite",
+    "build": "npm run build:app",
+    "build:app": "npm run generate:config && tsc --noEmit && vite build",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/prune-package-declarations.mjs",
+    "prepare": "npm run build:lib",
+    "preview": "vite preview",
+    "test": "npm run generate:config && vitest run",
+    "thumbnails": "node scripts/render-thumbnails.mjs",
+    "verify": "npm run check:config && npm run test && npm run build:app && npm run build:lib",
+    "pack:check": "npm run verify && node scripts/verify-packed-package.mjs",
+    "predeploy": "npm run build:app",
+    "deploy": "gh-pages -d dist -b gh-pages"
+  },
+  "peerDependencies": { "three": ">=0.187.0 <1" },
+  "peerDependenciesMeta": { "three": { "optional": true } },
+  "devDependencies": {
+    "@types/three": "~0.187.0",
+    "gh-pages": "^6.3.0",
+    "playwright": "1.62.0",
+    "three": "0.187.0",
+    "typescript": "7.0.2",
+    "vite": "8.2.1",
+    "vitest": "4.1.11",
+    "yaml": "2.9.0"
+  }
+}

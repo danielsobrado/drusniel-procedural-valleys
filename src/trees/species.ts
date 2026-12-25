@@ -1,0 +1,20 @@
+import { BROADLEAVES } from './species/broadleaves';
+import { CONIFERS } from './species/conifers';
+import { DRYLAND } from './species/dryland';
+import { SHRUBS } from './species/shrubs';
+import { TROPICS } from './species/tropics';
+import type { TreeSpecies } from './TreeShape';
+
+export const TREE_SPECIES: readonly TreeSpecies[] = [...BROADLEAVES, ...CONIFERS, ...TROPICS, ...DRYLAND, ...SHRUBS];
+
+const BY_ID = new Map(TREE_SPECIES.map((species) => [species.id, species]));
+
+export const isTreeId = (id: string): boolean => BY_ID.has(id);
+
+export function findSpecies(id: string): TreeSpecies {
+  const species = BY_ID.get(id);
+  if (species === undefined) {
+    throw new Error(`There is no tree called "${id}".`);
+  }
+  return species;
+}

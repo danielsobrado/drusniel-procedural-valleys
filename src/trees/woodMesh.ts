@@ -1,0 +1,130 @@
+import { add, acrossAxes, along, clamp, cross, dot, lerp, normalize, scale, smoothstep, sub, TAU, type Vec3 } from '../core/math';
+import { MeshWriter, computeNormals, type PlantMesh } from '../core/mesh';
+import { hashUnit } from '../core/random';
+import type { Limb } from './TreeSkeleton';
+import type { TreeShape } from './TreeShape';
+
+export interface WoodDetail {
+  /** Sides of the thickest trunk; thinner wood gets fewer. */
+  readonly sides: number;
+  /** Highest order of limb that is drawn. */
+  readonly orders: number;
+  /** Keep every n-th ring. */
+  readonly skip: number;
+}
+
+/** Metres of bark in one repeat of its picture. */
+const BARK_METRES = 1.1;
+const ROOTS = 5;
+
+function sidesFor(limb: Limb, { sides }: WoodDetail, thickest: number): number {
+  if (limb.order >= 2) {
+    return 3;
+  }
+  const share = Math.sqrt(limb.radii[0] / Math.max(thickest, 1e-4));
+  return Math.max(3, Math.round(sides * clamp(share, 0.2, 1)));
+}
+
+/** Extra rings near the ground, where the roots curve out. */
+function withFoot(limb: Limb, flare: number): Limb {
+  if (limb.order !== 0 || limb.parentRadius > 0 || flare <= 0.05) {
+    return limb;
+  }
+  const [foot, first] = limb.points;
+  const extra = [0, 0.12, 0.28, 0.5].map((t) => along(foot, sub(first, foot), t));
+  const radii = [0, 0.12, 0.28, 0.5].map((t) => lerp(limb.radii[0], limb.radii[1], t));
+  return { ...limb, points: [...extra, ...limb.points.slice(1)], radii: [...radii, ...limb.radii.slice(1)] };
+}
+
+function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: number, skip: number, seed: number): void {
+  const isTrunk = source.order === 0 && source.parentRadius === 0;
+  const limb = withFoot(source, shape.flare);
+  const rows = limb.points.map((_, index) => index).filter((index) => index < 4 || index % skip === 0 || index === limb.points.length - 1);
+  const start = writer.count;
+  const repeats = Math.max(1, Math.round((TAU * limb.radii[0]) / BARK_METRES));
+  let [side] = acrossAxes(normalize(sub(limb.points[1], limb.points[0])));
+  let travelled = 0;
+  let previous = limb.points[0];
+  for (const index of rows) {
+    const place = limb.points[index];
+    const course = normalize(sub(limb.points[Math.min(limb.points.length - 1, index + 1)], limb.points[Math.max(0, index - 1)]));
+    // Rings lie level at the ground, so that wide roots do not tip out of it.
+    const upright = isTrunk ? smoothstep(shape.trunkRadius * 4, shape.trunkRadius, place[1]) : 0;
+    const heading = upright > 0 ? normalize([lerp(course[0], 0, upright), lerp(course[1], 1, upright), lerp(course[2], 0, upright)]) : course;
+    // Carried along the limb, so its sides never twist.
+    side = normalize(sub(side, scale(heading, dot(side, heading))));
+    const up = cross(side, heading);
+    travelled += Math.hypot(...sub(place, previous));
+    previous = place;
+    const t = index / (limb.points.length - 1);
+    // A swelling where a limb leaves its parent.
+    const collar = limb.parentRadius > 0 ? 1 + 0.45 * smoothstep(0.22, 0, t) : 1;
+    const lift = clamp(place[1] / Math.max(0.01, shape.height));
+    for (let corner = 0; corner <= sides; corner += 1) {
+      const angle = ((corner % sides) / sides) * TAU;
+      let radius = limb.radii[index] * collar;
+      if (isTrunk) {
+        const above = Math.max(0, place[1]) / Math.max(shape.trunkRadius * 3.2, 0.01);
+        const root = 0.35 + 0.65 * Math.max(0, Math.cos(angle * ROOTS + seed % 7)) ** 1.6;
+        radius *= 1 + shape.flare * root * Math.exp(-above * 2.6);
+        radius *= 1 + 0.07 * shape.gnarl * Math.sin(angle * 3 + place[1] * 2.1 + seed);
+      }
+      const out: Vec3 = add(scale(side, Math.cos(angle)), scale(up, Math.sin(angle)));
+      writer.positions.push(...along(place, out, radius));
+      writer.normals.push(...out);
+      writer.uvs.push((corner / sides) * repeats, travelled / BARK_METRES);
+      // Light share, a tint of its own per limb, and moss on the shaded foot.
+      const shade = lerp(0.55, 1, smoothstep(0, shape.trunkRadius * 2, place[1])) * (limb.order === 0 ? 1 : lerp(0.62, 0.95, t));
+      writer.colors.push(shade, hashUnit(seed, start, 3), smoothstep(1.4, 0, place[1]) * clamp(0.5 - out[2] * 0.5));
+      writer.motion.push(lift ** 1.8, limb.order === 0 ? 0 : t * (limb.order === 1 ? 0.6 : 1) * lift, limb.phase, 0);
+    }
+  }
+  const ring = sides + 1;
+  for (let row = 0; row + 1 < rows.length; row += 1) {
+    for (let corner = 0; corner < sides; corner += 1) {
+      const a = start + row * ring + corner;
+      writer.indices.push(a, a + ring, a + 1, a + 1, a + ring, a + ring + 1);
+    }
+  }
+}
+
+/** Normals of the real surface, joined again where a tube's seam lists a vertex twice. */
+function surfaceNormals(mesh: PlantMesh): Float32Array {
+  const normals = computeNormals(mesh.positions, mesh.indices);
+  for (let at = 0; at < normals.length; at += 3) {
+    // Tiny twigs can collapse; the outward guess is then better than nothing.
+    if (normals[at] * mesh.normals[at] + normals[at + 1] * mesh.normals[at + 1] + normals[at + 2] * mesh.normals[at + 2] < 0.2) {
+      normals.set(mesh.normals.subarray(at, at + 3), at);
+    }
+  }
+  return normals;
+}
+
+export function buildWoodMesh(limbs: readonly Limb[], shape: TreeShape, detail: WoodDetail, seed: number): PlantMesh {
+  const writer = new MeshWriter();
+  const seams: (readonly [number, number, number])[] = [];
+  for (const limb of limbs) {
+    if (limb.order > detail.orders) {
+      continue;
+    }
+    const sides = sidesFor(limb, detail, shape.trunkRadius);
+    const from = writer.count;
+    writeLimb(writer, limb, shape, sides, detail.skip, seed);
+    seams.push([from, writer.count, sides]);
+  }
+  const mesh = writer.finish();
+  const normals = surfaceNormals(mesh);
+  for (const [from, to, sides] of seams) {
+    for (let first = from; first < to; first += sides + 1) {
+      const last = first + sides;
+      const joined = normalize([
+        normals[first * 3] + normals[last * 3],
+        normals[first * 3 + 1] + normals[last * 3 + 1],
+        normals[first * 3 + 2] + normals[last * 3 + 2]
+      ]);
+      normals.set(joined, first * 3);
+      normals.set(joined, last * 3);
+    }
+  }
+  return { ...mesh, normals };
+}

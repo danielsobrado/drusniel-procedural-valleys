@@ -1,0 +1,197 @@
+import {
+  acrossAxes,
+  add,
+  along,
+  clamp,
+  cross,
+  fract,
+  GOLDEN_ANGLE,
+  length,
+  lerp,
+  normalize,
+  rotateAbout,
+  scale,
+  sub,
+  TAU,
+  type Vec3
+} from '../core/math';
+import { MeshWriter, type PlantMesh } from '../core/mesh';
+import { hashUnit } from '../core/random';
+import { bakeSkyLight } from './skyLight';
+import { limbLength, sampleLimb, type TreeSkeleton } from './TreeSkeleton';
+import type { TreeShape, TreeSpecies } from './TreeShape';
+
+/** One spray of leaves: a small bent sheet. */
+export interface LeafCard {
+  readonly foot: Vec3;
+  readonly axis: Vec3;
+  readonly side: Vec3;
+  readonly size: number;
+  readonly width: number;
+  /** Bend towards the ground from foot to tip. */
+  readonly droop: number;
+  readonly clump: Vec3;
+  readonly phase: number;
+  /** Order of removal, 0..1: a level of detail keeps the lowest. */
+  readonly rank: number;
+  readonly rows: number;
+  /** Depth of the fold along the middle, as a share of the width. */
+  readonly fold: number;
+}
+
+export interface FoliageDetail {
+  /** Share of the sprays kept. Those left grow, so the crown keeps its cover. */
+  readonly keep: number;
+  readonly rows: number;
+}
+
+const MAX_CARDS = 8000;
+/** How much of the area of the dropped sprays the kept ones make up for. */
+const REGROW = 0.46;
+
+const WIDTHS: Readonly<Partial<Record<TreeSpecies['leaf'], number>>> = { willow: 0.6, birch: 0.8, heather: 0.9, palm: 0.42 };
+
+function sprayCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkeleton, seed: number): LeafCard[] {
+  const { leafDensity, leafSize, leafTurn, leafDroop } = shape;
+  if (leafDensity <= 0) {
+    return [];
+  }
+  const lengths = skeleton.bearers.map(({ limb }) => limbLength(limb));
+  const wanted = lengths.reduce((sum, own) => sum + own * leafDensity + 1, 0);
+  const density = leafDensity * Math.min(1, MAX_CARDS / wanted);
+  const cards: LeafCard[] = [];
+  skeleton.bearers.forEach(({ limb, clump }, bearer) => {
+    const draw = (...keys: readonly number[]): number => hashUnit(seed, 900, bearer, ...keys);
+    const count = Math.max(1, Math.round(lengths[bearer] * density));
+    // The thick inner half of a limb is bare; a hanging shoot has leaves all along.
+    const from = limb.order === 1 ? 0.45 : limb.order === 2 ? 0.2 : 0.04;
+    for (let index = 0; index < count; index += 1) {
+      const t = index === count - 1 ? 1 : lerp(from, 1, (index + draw(index, 1) * 0.8) / count);
+      const { place, heading } = sampleLimb(limb, t);
+      const [across, up] = acrossAxes(heading);
+      const flat = 1 - leafTurn;
+      const round = index * GOLDEN_ANGLE + draw(index, 2) * 1.2;
+      const outward = add(scale(across, Math.cos(round)), scale(up, Math.sin(round) * leafTurn + 0.15));
+      const open = t >= 1 ? 0.12 : lerp(0.95, 0.5, t) * (0.7 + 0.6 * draw(index, 3));
+      const axis = normalize(add(add(scale(heading, Math.cos(open)), scale(normalize(outward), Math.sin(open))), [0, -leafDroop * 0.35, 0]));
+      // The sheet faces up, then turns about its own axis by as much as the species likes.
+      const level = normalize(cross(axis, [0.001, 1, 0]));
+      const roll = (draw(index, 4) - 0.5) * lerp(0.5, TAU * 0.55, leafTurn) * (1 - flat * 0.4);
+      const size = leafSize * (0.78 + 0.44 * draw(index, 5));
+      cards.push({
+        foot: along(place, axis, -size * 0.05),
+        axis,
+        side: rotateAbout(level, axis, roll),
+        size,
+        width: size * (WIDTHS[species.leaf] ?? 0.95),
+        droop: leafDroop,
+        clump,
+        phase: fract(limb.phase + draw(index, 6) * 0.35),
+        rank: draw(index, 7),
+        rows: 2,
+        fold: 0.1
+      });
+    }
+  });
+  return cards;
+}
+
+/** Fronds from one bud: old ones hang, young ones stand. */
+function palmCards(shape: TreeShape, skeleton: TreeSkeleton, seed: number): LeafCard[] {
+  const draw = (...keys: readonly number[]): number => hashUnit(seed, 950, ...keys);
+  return skeleton.limbs.flatMap((trunk, stem) => {
+    const top = trunk.points[trunk.points.length - 1];
+    const count = Math.round(shape.branches * clamp(shape.leafDensity, 0, 1));
+    return Array.from({ length: count }, (_, index): LeafCard => {
+      const age = (index + 0.5) / count;
+      const azimuth = index * GOLDEN_ANGLE + draw(stem, index, 1) * 0.4;
+      const angle = (lerp(shape.topAngle, shape.branchAngle * 1.45, age) * Math.PI) / 180;
+      const axis: Vec3 = [Math.cos(azimuth) * Math.sin(angle), Math.cos(angle), Math.sin(azimuth) * Math.sin(angle)];
+      const size = shape.crownWidth * shape.height * (0.85 + 0.3 * draw(stem, index, 2));
+      return {
+        foot: along(top, axis, shape.trunkRadius * 0.4),
+        axis,
+        side: [-Math.sin(azimuth), 0, Math.cos(azimuth)],
+        size,
+        width: size * 0.36,
+        droop: lerp(0.5, 1.15, age) * (0.4 + shape.leafDroop),
+        clump: add(top, [0, -shape.trunkRadius * 2, 0]),
+        phase: draw(stem, index, 3),
+        rank: fract(index * 0.6180339887),
+        rows: 7,
+        fold: 0.42
+      };
+    });
+  });
+}
+
+export function growCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkeleton, seed: number): LeafCard[] {
+  const cards = species.palm === true ? palmCards(shape, skeleton, seed) : sprayCards(species, shape, skeleton, seed);
+  return cards.sort((a, b) => a.rank - b.rank);
+}
+
+/** Sheets for the cards a level of detail keeps, lit by how deep they sit in the crown. */
+export function buildFoliageMesh(cards: readonly LeafCard[], skeleton: TreeSkeleton, shape: TreeShape, { keep, rows: most }: FoliageDetail): PlantMesh {
+  const kept = keep >= 1 ? cards : cards.slice(0, Math.max(Math.min(cards.length, 10), Math.round(cards.length * keep)));
+  const grown = (cards.length / Math.max(1, kept.length)) ** REGROW;
+  // Light is baked for the whole crown, so levels of detail agree on it.
+  const light = bakeSkyLight(cards.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), shape.leafSize);
+  const writer = new MeshWriter();
+  kept.forEach((card, index) => writeCard(writer, card, grown, most, light[index], skeleton, shape));
+  return writer.finish();
+}
+
+function writeCard(writer: MeshWriter, card: LeafCard, grown: number, most: number, light: number, skeleton: TreeSkeleton, shape: TreeShape): void {
+  const { foot, axis, side, width, droop, clump, phase, rank, fold } = card;
+  const isFrond = card.rows > 2;
+  const rows = Math.min(card.rows, isFrond ? most * 3 : most);
+  const size = card.size * (isFrond ? 1 : grown);
+  // Hanging, narrow sprays grow mostly longer, or a curtain would turn into planks.
+  const half = (width * (isFrond ? 1 + (grown - 1) * 0.6 : width < card.size * 0.7 ? grown ** 0.6 : grown)) / 2;
+  const columns = most > 1 ? [-1, 0, 1] : [-1, 1];
+  const start = writer.count;
+  // A spray that stands in for its neighbours grows both ways, or far crowns would bristle.
+  let place = along(foot, axis, isFrond ? 0 : (card.size - size) * 0.62);
+  let heading = axis;
+  const step = size / rows;
+  for (let row = 0; row <= rows; row += 1) {
+    const t = row / rows;
+    if (row > 0) {
+      heading = normalize(add(heading, [0, (-droop * 0.9) / rows, 0]));
+      place = along(place, heading, step);
+    }
+    const face = normalize(cross(side, heading));
+    const facing = face[1] < 0 ? scale(face, -1) : face;
+    for (const column of columns) {
+      const sag = column === 0 ? 0 : -fold * half;
+      const at = along(along(place, side, column * half), facing, sag);
+      // Lit as one body: mostly the crown's own roundness, then its clump's, then the leaf's.
+      const crown = normalize(sub(at, [skeleton.crownCentre[0], skeleton.crownCentre[1] - skeleton.crownRadius * 0.25, skeleton.crownCentre[2]]));
+      const lobe = normalize(add(sub(at, clump), [0, shape.leafSize * 0.35, 0]));
+      const normal = normalize(add(add(scale(crown, 0.5), scale(lobe, 0.42)), scale(add(facing, scale(side, column * 0.5)), isFrond ? 0.75 : 0.3)));
+      writer.positions.push(...at);
+      writer.normals.push(...normal);
+      writer.uvs.push(0.5 + column * 0.5, t);
+      writer.colors.push(light, hashUnit(Math.round(phase * 4096), Math.round(rank * 65536)), rank);
+      const lift = clamp(at[1] / Math.max(0.01, shape.height));
+      writer.motion.push(lift ** 1.8, lift * lerp(0.75, 1.1, t) * (isFrond ? 0.4 + t : 1), phase, t);
+    }
+  }
+  const across = columns.length;
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column + 1 < across; column += 1) {
+      const a = start + row * across + column;
+      writer.indices.push(a, a + 1, a + across, a + 1, a + across + 1, a + across);
+    }
+  }
+}
+
+/** Middle of the leaves and how far they reach, for shadows and culling. */
+export function cardExtent(cards: readonly LeafCard[]): { centre: Vec3; radius: number } {
+  if (cards.length === 0) {
+    return { centre: [0, 0, 0], radius: 0 };
+  }
+  const centre = cards.reduce<Vec3>((sum, { foot }) => add(sum, scale(foot, 1 / cards.length)), [0, 0, 0]);
+  return { centre, radius: Math.max(...cards.map(({ foot, size }) => length(sub(foot, centre)) + size)) };
+}
+

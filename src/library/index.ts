@@ -1,0 +1,55 @@
+export { BLADE_SHAPES, type BladePalette, type BladeSettings, type BladeShape, type GrassDefinition } from '../blades/BladeSettings';
+export { findGrass, GRASSES, isGrassId, MEADOW } from '../blades/grasses';
+export { bladeSilhouette, OUTLINE_CODES, SILHOUETTE, type Outline } from '../blades/silhouette';
+export { standHeight, TUFT_FIELD, tuftOccupancy } from '../blades/stand';
+export {
+  createBladeTemplate,
+  createStems,
+  drawnStems,
+  keptShare,
+  TILE_SIZE,
+  type BladeReach,
+  type BladeTemplate,
+  type StemData
+} from '../blades/stems';
+export { measureMesh, meshBuffers, type MeshMetrics, type PlantMesh } from '../core/mesh';
+export { BARK_PROFILES, createProceduralBarkPixels } from '../surfaces/bark';
+export { createLeafPixels, LEAF_ALPHA_TEST, LEAF_KINDS, type LeafKind } from '../surfaces/leaves';
+export {
+  generateTree,
+  resolveTreeShape,
+  shapeAtAge,
+  TREE_LEVELS,
+  type GeneratedTree,
+  type TreeLevel,
+  type TreeRecipe
+} from '../trees/generateTree';
+export { findSpecies, isTreeId, TREE_SPECIES } from '../trees/species';
+export type { CrownForm, SpeciesGroup, TreePalette, TreeShape, TreeSpecies } from '../trees/TreeShape';
+export {
+  findPlant,
+  generatePlant,
+  isPlantId,
+  PLANT_LEVELS,
+  plantLabel,
+  PLANTS,
+  type PlantDefinition,
+  type PlantKind,
+  type PlantMotion
+} from '../understory/plants';
+export { generateValley, GROUND_RESOLUTION, type GeneratedValley } from '../valley/generateValley';
+export { groundHeight, type GroundMap } from '../valley/GroundMap';
+export {
+  PLACEMENT_STRIDE,
+  type Habitat,
+  type Placements,
+  type PlantShare,
+  type TreeShare,
+  type ValleyLand,
+  type ValleyPlanting,
+  type ValleyRecipe
+} from '../valley/ValleyRecipe';
+export { findValley, VALLEYS, type ValleyDefinition } from '../valley/valleys';
+export { buildValley, type ValleyLayer, type ValleyMeshes } from './buildValley';
+export { VegetationBuilder } from './VegetationBuilder';
+export type { VegetationReply, VegetationRequest, VegetationResults } from './vegetationMessages';

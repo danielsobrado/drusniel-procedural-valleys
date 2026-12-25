@@ -1,0 +1,134 @@
+import { Color, Vector2, Vector4 } from 'three/webgpu';
+import { dot, sin, smoothstep, step, uniform, vec2, type ShaderNode } from './tsl';
+import { noiseNode } from './noise';
+
+export type SeasonName = 'spring' | 'summer' | 'autumn' | 'winter';
+
+export interface SeasonSettings {
+  /** 0 is summer green, 1 full autumn colour. */
+  readonly autumn: number;
+  /** Share of leaves dropped from trees that drop them. */
+  readonly bare: number;
+  /** Fresh yellow-green and flowers in the grass. */
+  readonly spring: number;
+  /** Straw in the grass. */
+  readonly dry: number;
+  /** Snow lying on what faces up. */
+  readonly snow: number;
+}
+
+export const SEASONS: Readonly<Record<SeasonName, SeasonSettings>> = {
+  spring: { autumn: 0, bare: 0.12, spring: 1, dry: 0, snow: 0 },
+  summer: { autumn: 0, bare: 0, spring: 0, dry: 0.12, snow: 0 },
+  autumn: { autumn: 0.85, bare: 0.22, spring: 0, dry: 0.5, snow: 0 },
+  winter: { autumn: 1, bare: 0.94, spring: 0, dry: 0.55, snow: 0.85 }
+};
+
+export interface WindSettings {
+  /** Degrees the wind blows towards, from east round to south. */
+  readonly bearing: number;
+  /** 0 is still, 1 a fresh breeze, 2 a gale. */
+  readonly strength: number;
+  readonly gusts: number;
+  readonly speed: number;
+}
+
+export interface LeafLightSettings {
+  /** Sun that comes through a leaf. */
+  readonly transmission: number;
+  /** How far light wraps round a crown. */
+  readonly wrap: number;
+  /** Depth of the shade baked into crowns. */
+  readonly occlusion: number;
+}
+
+export interface WindNodes {
+  /** Wind here and now: steady push plus the passing gust. */
+  readonly force: ShaderNode;
+  /** Only the gust, 0..1. */
+  readonly gust: ShaderNode;
+}
+
+/**
+ * Season, wind and leaf light shared by every material of a scene, so one call
+ * changes trees, plants and grass together.
+ */
+export class VegetationEnvironment {
+  public readonly time = uniform(0);
+  public readonly windDirection = uniform(new Vector2(1, 0));
+  public readonly windStrength = uniform(0.6);
+  public readonly windGusts = uniform(0.6);
+  public readonly windSpeed = uniform(1);
+  public readonly autumn = uniform(0);
+  public readonly bare = uniform(0);
+  public readonly spring = uniform(0);
+  public readonly dry = uniform(0.12);
+  public readonly snow = uniform(0);
+  public readonly snowColor = uniform(new Color('#e6edf5'));
+  /** Sky mirrored by water; set them to the colours of your own. */
+  public readonly skyHorizon = uniform(new Color('#b9cbd6'));
+  public readonly skyZenith = uniform(new Color('#4f7fb0'));
+  public readonly transmission = uniform(0.75);
+  public readonly wrap = uniform(0.45);
+  public readonly occlusion = uniform(1);
+  /** Colours trees and plants by the level of detail they are drawn at, 0..1. */
+  public readonly levelTint = uniform(0);
+
+  /** Middle of the shadow map in the world, and how far it reaches; 0 when there is none to tell of. */
+  public readonly shadowArea = uniform(new Vector4(0, 0, 0, 0));
+
+  /**
+   * Tell where the sun's shadow map lies. Crowns beyond it then get an estimate
+   * of their own shade, so trees do not brighten where the map ends.
+   */
+  public setShadowArea({ x, y, z }: { readonly x: number; readonly y: number; readonly z: number }, reach: number): void {
+    this.shadowArea.value.set(x, y, z, reach);
+  }
+
+  /** 0 where the shadow map covers a place, 1 beyond it. */
+  public beyondShadows(place: ShaderNode): ShaderNode {
+    const { xyz, w: reach } = this.shadowArea;
+    return smoothstep(reach.mul(0.85), reach.mul(1.05), place.sub(xyz).length()).mul(step(0.001, reach));
+  }
+
+  /** Advance the wind by the seconds since the last frame. */
+  public update(seconds: number): void {
+    this.time.value += seconds;
+  }
+
+  public setSeason(season: SeasonName | Partial<SeasonSettings>): void {
+    const settings = typeof season === 'string' ? SEASONS[season] : season;
+    for (const [key, value] of Object.entries(settings) as [keyof SeasonSettings, number][]) {
+      this[key].value = value;
+    }
+  }
+
+  public setWind({ bearing, strength, gusts, speed }: Partial<WindSettings>): void {
+    if (bearing !== undefined) {
+      const angle = (bearing * Math.PI) / 180;
+      this.windDirection.value.set(Math.cos(angle), Math.sin(angle));
+    }
+    this.windStrength.value = strength ?? this.windStrength.value;
+    this.windGusts.value = gusts ?? this.windGusts.value;
+    this.windSpeed.value = speed ?? this.windSpeed.value;
+  }
+
+  public setLeafLight(settings: Partial<LeafLightSettings>): void {
+    for (const [key, value] of Object.entries(settings) as [keyof LeafLightSettings, number][]) {
+      this[key].value = value;
+    }
+  }
+
+  /** Gust fronts that travel with the wind, uneven across it, at a place in the world. */
+  public windAt(place: ShaderNode): WindNodes {
+    const { windDirection: direction, time, windSpeed: speed } = this;
+    const across = vec2(direction.y.negate(), direction.x);
+    const travelled = time.mul(speed);
+    const downwind = dot(place, direction);
+    const sidewind = dot(place, across);
+    const patch = noiseNode(vec2(downwind.mul(0.045).sub(travelled.mul(0.32)), sidewind.mul(0.075)));
+    const front = sin(downwind.mul(0.33).sub(travelled.mul(1.45)).add(patch.mul(5)));
+    const gust = smoothstep(-0.15, 0.95, front).mul(smoothstep(0.32, 0.68, patch));
+    return { gust, force: this.windStrength.mul(gust.mul(this.windGusts).mul(1.3).add(0.42)) };
+  }
+}

@@ -1,0 +1,449 @@
+import { clamp, fract, GOLDEN_ANGLE, lerp, smoothstep, TAU } from '../core/math';
+import { createRandom, seedFrom } from '../core/random';
+
+/**
+ * Sprays of leaves drawn from their outlines, so the library ships no pictures.
+ *
+ * Red is lightness (0.5 is neutral), green tells leaves of one spray apart,
+ * blue is 1 on wood, and alpha is coverage. Every kind points up the picture
+ * from its twig's foot at the middle of the lower edge.
+ */
+export interface LeafPixels {
+  readonly kind: LeafKind;
+  readonly size: number;
+  /** The full picture, then each half-size step down to one pixel. */
+  readonly levels: readonly Uint8Array[];
+}
+
+export type LeafKind =
+  | 'oak'
+  | 'beech'
+  | 'birch'
+  | 'maple'
+  | 'willow'
+  | 'ash'
+  | 'acacia'
+  | 'tropical'
+  | 'palm'
+  | 'spruce'
+  | 'pine'
+  | 'scale'
+  | 'blossom'
+  | 'heather'
+  | 'feather';
+
+/** Where a renderer should cut the leaves out. */
+export const LEAF_ALPHA_TEST = 0.45;
+
+/** Half width of a leaf at `s` from foot to tip, as a share of its length. */
+type Outline = (s: number) => number;
+
+const ovate = (width: number, belly: number, tip: number): Outline => (s) =>
+  width * Math.max(0, Math.sin(Math.PI * s ** belly)) ** tip;
+
+const OUTLINES = {
+  oak: (s) => ovate(0.31, 1.35, 0.75)(s) * (0.72 + 0.34 * Math.abs(Math.sin(s * Math.PI * 4.2 + 0.5))),
+  beech: (s) => ovate(0.31, 0.92, 0.85)(s) * (0.97 + 0.05 * fract(s * 9)),
+  birch: (s) => ovate(0.36, 0.66, 0.95)(s) * (0.92 + 0.12 * fract(s * 8)),
+  willow: ovate(0.085, 0.8, 0.8),
+  ash: ovate(0.19, 0.85, 0.9),
+  acacia: ovate(0.27, 0.95, 0.6),
+  tropical: ovate(0.23, 0.95, 0.72),
+  petal: (s) => 0.42 * Math.sqrt(Math.max(0, s * (1.55 - s) * 1.8)) * smoothstep(1.02, 0.86, s),
+  needle: (s) => 0.028 * smoothstep(1, 0.7, s),
+  frond: ovate(0.045, 0.6, 0.7)
+} satisfies Record<string, Outline>;
+
+interface LeafStroke {
+  readonly x: number;
+  readonly y: number;
+  /** Radians from straight up, clockwise. */
+  readonly angle: number;
+  readonly length: number;
+  readonly outline: Outline;
+  readonly tone: number;
+  /** Strength of the side veins. */
+  readonly veins?: number;
+}
+
+class LeafCanvas {
+  private readonly data: Float32Array;
+
+  public constructor(private readonly size: number) {
+    this.data = new Float32Array(size * size * 4);
+    for (let at = 0; at < this.data.length; at += 4) {
+      this.data[at] = 0.42;
+      this.data[at + 1] = 0.5;
+    }
+  }
+
+  private cover(x: number, y: number, alpha: number, light: number, tone: number, wood: number): void {
+    const at = (y * this.size + x) * 4;
+    const { data } = this;
+    data[at] = lerp(data[at], light, alpha);
+    data[at + 1] = lerp(data[at + 1], tone, alpha);
+    data[at + 2] = lerp(data[at + 2], wood, alpha);
+    data[at + 3] = Math.max(data[at + 3], alpha);
+  }
+
+  public leaf({ x, y, angle, length, outline, tone, veins = 0.5 }: LeafStroke): void {
+    const { size } = this;
+    const [dx, dy] = [Math.sin(angle), Math.cos(angle)];
+    const reach = length * 0.55;
+    const [mx, my] = [x + dx * length * 0.5, y + dy * length * 0.5];
+    const low = (v: number): number => Math.max(0, Math.floor((v - reach) * size));
+    const high = (v: number): number => Math.min(size - 1, Math.ceil((v + reach) * size));
+    for (let py = low(my); py <= high(my); py += 1) {
+      for (let px = low(mx); px <= high(mx); px += 1) {
+        const ox = (px + 0.5) / size - x;
+        const oy = (py + 0.5) / size - y;
+        const s = (ox * dx + oy * dy) / length;
+        if (s <= 0 || s >= 1) {
+          continue;
+        }
+        const t = (ox * dy - oy * dx) / length;
+        const half = outline(s);
+        const alpha = clamp((half - Math.abs(t)) * length * size + 0.5);
+        if (alpha <= 0) {
+          continue;
+        }
+        const across = Math.abs(t) / Math.max(half, 1e-4);
+        const rib = smoothstep(0.02, 0.006, Math.abs(t)) * (1 - s * 0.6);
+        const side = smoothstep(0.55, 1, Math.abs(Math.sin((s * 7 - Math.abs(t) * 9) * Math.PI)));
+        // One half of a folded leaf catches more light than the other.
+        const fold = t > 0 ? 0.045 : -0.045;
+        const light = 0.5 + fold + (tone - 0.5) * 0.22 + rib * 0.2 - side * 0.07 * veins + across ** 3 * 0.06 - (1 - s) ** 3 * 0.13;
+        this.cover(px, py, alpha, light, tone, 0);
+      }
+    }
+  }
+
+  public twig(points: readonly (readonly [number, number])[], from: number, to: number): void {
+    const { size } = this;
+    for (let index = 1; index < points.length; index += 1) {
+      const [[ax, ay], [bx, by]] = [points[index - 1], points[index]];
+      const steps = Math.ceil(Math.hypot(bx - ax, by - ay) * size * 1.5);
+      for (let step = 0; step <= steps; step += 1) {
+        const share = step / steps;
+        const [x, y] = [lerp(ax, bx, share) * size, lerp(ay, by, share) * size];
+        const radius = lerp(from, to, (index - 1 + share) / (points.length - 1)) * size;
+        for (let py = Math.floor(y - radius - 1); py <= y + radius + 1; py += 1) {
+          for (let px = Math.floor(x - radius - 1); px <= x + radius + 1; px += 1) {
+            if (px < 0 || py < 0 || px >= size || py >= size) {
+              continue;
+            }
+            const alpha = clamp(radius - Math.hypot(px + 0.5 - x, py + 0.5 - y) + 0.5);
+            if (alpha > 0) {
+              this.cover(px, py, alpha, 0.46 + ((px + 0.5 - x) / Math.max(radius, 1)) * 0.12, 0.5, 1);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  public finish(): Uint8Array {
+    return Uint8Array.from(this.data, (value) => Math.round(clamp(value) * 255));
+  }
+}
+
+/** A gently bending twig from the foot of the picture. */
+const bend = (sway: number, top: number) => (t: number): readonly [number, number] =>
+  [0.5 + sway * Math.sin(t * 2.4), 0.01 + t * top];
+
+interface AlternateSpray {
+  readonly outline: Outline;
+  readonly leaves: number;
+  readonly length: number;
+  readonly angle: number;
+  readonly top: number;
+  readonly from?: number;
+  readonly veins?: number;
+}
+
+/** Leaves on alternate sides of a twig and one at its end. */
+function alternate(canvas: LeafCanvas, random: () => number, shape: AlternateSpray): void {
+  const { outline, leaves, length, angle, top, from = 0.14, veins } = shape;
+  const at = bend(0.035, top);
+  canvas.twig([0, 0.25, 0.5, 0.75, 1].map(at), 0.011, 0.005);
+  for (let leaf = 0; leaf < leaves; leaf += 1) {
+    const share = leaf / (leaves - 1);
+    const [x, y] = at(lerp(from, 1, share));
+    const side = leaf % 2 === 0 ? 1 : -1;
+    const open = share > 0.99 ? 0 : lerp(angle, angle * 0.45, share);
+    canvas.leaf({
+      x,
+      y,
+      angle: side * open + (random() - 0.5) * 0.3,
+      length: length * (0.86 + random() * 0.24) * (1 - share * 0.12),
+      outline,
+      tone: random(),
+      veins
+    });
+  }
+}
+
+interface BranchedSpray {
+  readonly outline: Outline;
+  /** Side twigs, and the leaves on each. */
+  readonly twigs: number;
+  readonly leaves: number;
+  readonly length: number;
+  readonly angle: number;
+  readonly veins?: number;
+}
+
+/** A twig with side twigs, so that single leaves stay small on a large spray. */
+function branched(canvas: LeafCanvas, random: () => number, { outline, twigs, leaves, length, angle, veins }: BranchedSpray): void {
+  const main = bend(0.03, 0.8);
+  canvas.twig([0, 0.25, 0.5, 0.75, 1].map(main), 0.0095, 0.004);
+  const shoots: { foot: readonly [number, number]; angle: number; size: number }[] = [];
+  for (let twig = 0; twig < twigs; twig += 1) {
+    const share = twig / (twigs - 1);
+    const side = twig % 2 === 0 ? 1 : -1;
+    shoots.push({ foot: main(lerp(0.16, 0.86, share)), angle: side * lerp(1.12, 0.62, share) + (random() - 0.5) * 0.2, size: lerp(0.42, 0.2, share) * (0.88 + random() * 0.2) });
+  }
+  shoots.push({ foot: main(0.6), angle: 0, size: 0.3 });
+  for (const { foot, angle: heading, size } of shoots) {
+    const at = (t: number): readonly [number, number] => [foot[0] + Math.sin(heading * (1 - t * 0.18)) * size * t, foot[1] + Math.cos(heading * (1 - t * 0.18)) * size * t];
+    canvas.twig([0, 0.5, 1].map(at), 0.005, 0.0025);
+    for (let leaf = 0; leaf < leaves; leaf += 1) {
+      const share = leaf / (leaves - 1);
+      const [x, y] = at(lerp(0.12, 1, share));
+      const open = share > 0.99 ? 0 : lerp(angle, angle * 0.5, share);
+      canvas.leaf({
+        x,
+        y,
+        angle: heading + (leaf % 2 === 0 ? 1 : -1) * open + (random() - 0.5) * 0.45,
+        length: length * (0.82 + random() * 0.32),
+        outline,
+        tone: random(),
+        veins
+      });
+    }
+  }
+}
+
+/** Leaflets in pairs along one stalk, as ash, acacia and palm carry them. */
+function pinnate(canvas: LeafCanvas, random: () => number, x: number, y: number, angle: number, size: number, pairs: number, leaflet: number, outline: Outline, veins = 0.2): void {
+  const at = (t: number): readonly [number, number] => [x + Math.sin(angle) * size * t, y + Math.cos(angle) * size * t];
+  canvas.twig([at(0), at(1)], 0.0055, 0.0025);
+  for (let pair = 0; pair < pairs; pair += 1) {
+    const t = lerp(0.12, 0.98, pair / (pairs - 1));
+    for (const side of [-1, 1]) {
+      const [lx, ly] = at(t);
+      canvas.leaf({
+        x: lx,
+        y: ly,
+        angle: angle + side * lerp(1.25, 0.55, t) + (random() - 0.5) * 0.12,
+        length: leaflet * (0.75 + 0.45 * Math.sin(t * Math.PI)) * (0.9 + random() * 0.2),
+        outline,
+        tone: random(),
+        veins
+      });
+    }
+  }
+}
+
+/** Needles all round a twig, drawn as the fan the eye sees. */
+function needles(canvas: LeafCanvas, random: () => number, points: readonly (readonly [number, number])[], count: number, length: number, spread: number): void {
+  canvas.twig(points, 0.009, 0.004);
+  const [foot, tip] = [points[0], points[points.length - 1]];
+  const angle = Math.atan2(tip[0] - foot[0], tip[1] - foot[1]);
+  for (let needle = 0; needle < count; needle += 1) {
+    const share = needle / count;
+    const step = share * (points.length - 1);
+    const index = Math.min(points.length - 2, Math.floor(step));
+    const side = needle % 2 === 0 ? 1 : -1;
+    canvas.leaf({
+      x: lerp(points[index][0], points[index + 1][0], step - index),
+      y: lerp(points[index][1], points[index + 1][1], step - index),
+      angle: angle + side * spread * (0.35 + 0.65 * random()) * (1 - share * 0.45),
+      length: length * (0.8 + random() * 0.35),
+      outline: OUTLINES.needle,
+      tone: random(),
+      veins: 0
+    });
+  }
+}
+
+const MAPLE_LOBE = ovate(0.3, 1.15, 0.8);
+
+type Drawing = (canvas: LeafCanvas, random: () => number) => void;
+
+const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
+  oak: (canvas, random) => branched(canvas, random, { outline: OUTLINES.oak, twigs: 6, leaves: 6, length: 0.185, angle: 1.2 }),
+  beech: (canvas, random) => branched(canvas, random, { outline: OUTLINES.beech, twigs: 7, leaves: 7, length: 0.15, angle: 1.15 }),
+  birch: (canvas, random) => branched(canvas, random, { outline: OUTLINES.birch, twigs: 7, leaves: 7, length: 0.115, angle: 1.3 }),
+  maple: (canvas, random) => {
+    const at = bend(0.03, 0.76);
+    canvas.twig([0, 0.5, 1].map(at), 0.01, 0.005);
+    for (let leaf = 0; leaf < 13; leaf += 1) {
+      const t = lerp(0.14, 1, leaf / 12);
+      const angle = leaf === 12 ? 0 : (leaf % 2 === 0 ? 1 : -1) * lerp(1.35, 0.6, t) + (random() - 0.5) * 0.3;
+      const stalk = lerp(leaf % 4 < 2 ? 0.27 : 0.12, 0.05, t);
+      const [x, y] = at(t);
+      const [hx, hy] = [x + Math.sin(angle) * stalk, y + Math.cos(angle) * stalk];
+      canvas.twig([[x, y], [hx, hy]], 0.004, 0.0025);
+      const tone = random();
+      const size = 0.85 + random() * 0.3;
+      for (const [turn, length] of [[-1.75, 0.085], [1.75, 0.085], [-0.9, 0.13], [0.9, 0.13], [0, 0.165]]) {
+        canvas.leaf({ x: hx, y: hy, angle: angle + turn, length: length * size, outline: MAPLE_LOBE, tone, veins: 0.7 });
+      }
+    }
+  },
+  willow: (canvas, random) => alternate(canvas, random, { outline: OUTLINES.willow, leaves: 34, length: 0.25, angle: 0.8, top: 0.8, from: 0.04, veins: 0 }),
+  ash: (canvas, random) => {
+    pinnate(canvas, random, 0.5, 0.02, -0.62, 0.62, 5, 0.23, OUTLINES.ash);
+    pinnate(canvas, random, 0.5, 0.02, 0.62, 0.62, 5, 0.23, OUTLINES.ash);
+    pinnate(canvas, random, 0.5, 0.02, 0, 0.8, 6, 0.24, OUTLINES.ash);
+  },
+  acacia: (canvas, random) => {
+    for (const [angle, size] of [[-1.05, 0.5], [1.05, 0.5], [-0.52, 0.68], [0.52, 0.68], [0, 0.82]]) {
+      pinnate(canvas, random, 0.5, 0.04, angle, size, 13, 0.095, OUTLINES.acacia, 0);
+    }
+  },
+  tropical: (canvas, random) => {
+    const at = bend(0.03, 0.62);
+    canvas.twig([0, 0.5, 1].map(at), 0.012, 0.006);
+    for (let leaf = 0; leaf < 15; leaf += 1) {
+      const t = leaf / 14;
+      const [x, y] = at(lerp(0.08, 1, t));
+      const angle = leaf === 14 ? 0 : (leaf % 2 === 0 ? 1 : -1) * lerp(1.45, 0.45, t) + (random() - 0.5) * 0.25;
+      canvas.leaf({ x, y, angle, length: lerp(0.42, 0.35, t) * (0.85 + random() * 0.25), outline: OUTLINES.tropical, tone: random(), veins: 0.8 });
+    }
+  },
+  palm: (canvas, random) => {
+    canvas.twig([[0.5, 0], [0.5, 1]], 0.016, 0.006);
+    for (let leaflet = 0; leaflet < 60; leaflet += 1) {
+      const t = leaflet / 60;
+      canvas.leaf({
+        x: 0.5,
+        y: t * 0.96,
+        angle: (leaflet % 2 === 0 ? 1 : -1) * lerp(1.18, 0.42, t) + (random() - 0.5) * 0.08,
+        length: 0.5 * Math.sin(Math.min(1, t * 1.6 + 0.35) * Math.PI * 0.5) * (1 - t * 0.8),
+        outline: OUTLINES.frond,
+        tone: random(),
+        veins: 0
+      });
+    }
+  },
+  spruce: (canvas, random) => {
+    const at = bend(0.015, 0.8);
+    for (const [t, angle, size] of [[0.12, -0.95, 0.42], [0.2, 0.92, 0.42], [0.38, -0.85, 0.38], [0.46, 0.82, 0.36], [0.62, -0.75, 0.28], [0.7, 0.72, 0.25]]) {
+      const [x, y] = at(t);
+      needles(canvas, random, [[x, y], [x + Math.sin(angle) * size, y + Math.cos(angle) * size]], 74, 0.085, 1.15);
+    }
+    needles(canvas, random, [0, 0.33, 0.66, 1].map(at), 170, 0.095, 1.2);
+  },
+  pine: (canvas, random) => {
+    const at = bend(0.02, 0.5);
+    canvas.twig([0, 0.5, 1].map(at), 0.016, 0.009);
+    for (let needle = 0; needle < 230; needle += 1) {
+      const [x, y] = at(lerp(0.2, 1, (needle % 46) / 46));
+      const side = (fract(needle * 0.618) - 0.5) * 2;
+      canvas.leaf({ x, y, angle: side * 1.35, length: 0.34 + random() * 0.12, outline: OUTLINES.needle, tone: random(), veins: 0 });
+    }
+  },
+  scale: (canvas, random) => {
+    for (let shoot = 0; shoot < 13; shoot += 1) {
+      const angle = lerp(-0.95, 0.95, shoot / 12);
+      const size = 0.9 - Math.abs(angle) * 0.36;
+      const at = (t: number): readonly [number, number] => [0.5 + Math.sin(angle * (0.35 + 0.65 * t)) * size * t, 0.01 + Math.cos(angle * (0.35 + 0.65 * t)) * size * t];
+      for (let scale = 0; scale < 30; scale += 1) {
+        const t = scale / 30;
+        const [x, y] = at(t);
+        canvas.leaf({ x, y, angle: angle + (scale % 2 === 0 ? 0.55 : -0.55), length: 0.095 * (1 - t * 0.3), outline: ovate(0.2, 0.7, 0.7), tone: random(), veins: 0 });
+      }
+    }
+  },
+  blossom: (canvas, random) => {
+    const at = bend(0.03, 0.8);
+    canvas.twig([0, 0.33, 0.66, 1].map(at), 0.012, 0.005);
+    for (let flower = 0; flower < 15; flower += 1) {
+      const [x, y] = at(lerp(0.18, 1, flower / 14));
+      const angle = flower * GOLDEN_ANGLE;
+      const [cx, cy] = [x + Math.sin(angle) * 0.17, y + Math.cos(angle) * 0.1 + 0.02];
+      const turn = random() * TAU;
+      const tone = random();
+      for (let petal = 0; petal < 5; petal += 1) {
+        canvas.leaf({ x: cx, y: cy, angle: turn + (petal / 5) * TAU, length: 0.088, outline: OUTLINES.petal, tone, veins: 0 });
+      }
+    }
+  },
+  feather: (canvas, random) => branched(canvas, random, { outline: ovate(0.1, 0.8, 0.7), twigs: 9, leaves: 15, length: 0.1, angle: 1.05, veins: 0 }),
+  heather: (canvas, random) => {
+    for (let shoot = 0; shoot < 9; shoot += 1) {
+      const angle = lerp(-0.8, 0.8, shoot / 8);
+      needles(canvas, random, [[0.5, 0.01], [0.5 + Math.sin(angle) * 0.72, 0.01 + Math.cos(angle) * 0.9]], 64, 0.06, 0.95);
+    }
+  }
+};
+
+export const LEAF_KINDS = Object.keys(DRAWINGS) as LeafKind[];
+
+/** Share of a picture that survives the alpha test when alpha is scaled. */
+function coverage(data: Uint8Array, scale: number): number {
+  const threshold = LEAF_ALPHA_TEST * 255;
+  let covered = 0;
+  for (let at = 3; at < data.length; at += 4) {
+    covered += data[at] * scale > threshold ? 1 : 0;
+  }
+  return covered / (data.length / 4);
+}
+
+/**
+ * Halves a picture. Averaging alone thins leaves until far crowns go bald, so
+ * each step scales alpha back to the coverage of the full picture.
+ */
+function halve(data: Uint8Array, size: number, wanted: number): Uint8Array {
+  const half = size / 2;
+  const next = new Uint8Array(half * half * 4);
+  for (let y = 0; y < half; y += 1) {
+    for (let x = 0; x < half; x += 1) {
+      const from = [0, 1, size, size + 1].map((step) => (y * 2 * size + x * 2 + step) * 4);
+      const weight = from.reduce((sum, at) => sum + data[at + 3] + 1, 0);
+      const to = (y * half + x) * 4;
+      for (let part = 0; part < 3; part += 1) {
+        next[to + part] = Math.round(from.reduce((sum, at) => sum + data[at + part] * (data[at + 3] + 1), 0) / weight);
+      }
+      next[to + 3] = Math.round(from.reduce((sum, at) => sum + data[at + 3], 0) / 4);
+    }
+  }
+  let [low, high] = [0.25, 6];
+  for (let step = 0; step < 12; step += 1) {
+    const middle = (low + high) / 2;
+    if (coverage(next, middle) < wanted) {
+      low = middle;
+    } else {
+      high = middle;
+    }
+  }
+  for (let at = 3; at < next.length; at += 4) {
+    next[at] = Math.min(255, Math.round(next[at] * high));
+  }
+  return next;
+}
+
+const cache = new Map<string, LeafPixels>();
+
+export function createLeafPixels(kind: LeafKind, size = 256): LeafPixels {
+  if (size < 16 || (size & (size - 1)) !== 0) {
+    throw new Error('A leaf picture needs a power of two of at least 16 pixels a side.');
+  }
+  const key = `${kind}:${size}`;
+  const known = cache.get(key);
+  if (known !== undefined) {
+    return known;
+  }
+  const canvas = new LeafCanvas(size);
+  DRAWINGS[kind](canvas, createRandom(seedFrom(kind)));
+  const levels = [canvas.finish()];
+  const wanted = coverage(levels[0], 1);
+  for (let side = size; side > 1; side /= 2) {
+    levels.push(halve(levels[levels.length - 1], side, wanted));
+  }
+  const pixels: LeafPixels = { kind, size, levels };
+  cache.set(key, pixels);
+  return pixels;
+}
