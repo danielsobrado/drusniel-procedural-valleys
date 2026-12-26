@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { PlantMesh } from '../src/core/mesh';
 import { findSpecies, generateTree, TREE_LEVELS, TREE_SPECIES } from '../src/library';
 import { growClimbers } from '../src/trees/climbers';
+import { growLeafMasses, massCards } from '../src/trees/leafMasses';
 import type { GeneratedTree } from '../src/trees/generateTree';
 import { PLAIN_SHAPE, type TreeShape } from '../src/trees/TreeShape';
 import { growSkeleton } from '../src/trees/TreeSkeleton';
@@ -82,5 +83,42 @@ describe('climbers, vines and storeys', () => {
     const feet = (tiers: number): number[] => growSkeleton(findSpecies('oak'), { ...plain.shape, forks: 1, tiers }, 1).limbs.filter(({ order }) => order === 1).map(({ points }) => points[0][1]).sort((a, b) => a - b);
     const widest = (heights: number[]): number => Math.max(...heights.slice(1).map((height, index) => height - heights[index]));
     expect(widest(feet(3))).toBeGreaterThan(widest(feet(0)) * 1.5);
+  });
+});
+
+describe('cushions of leaves', () => {
+  const grow = (shape: Partial<TreeShape>, species = 'oak'): GeneratedTree => generateTree({ species, seed: 4, shape }, [0]);
+  const skeletonOf = (shape: TreeShape): ReturnType<typeof growSkeleton> => growSkeleton(findSpecies('oak'), shape, 1);
+  const massed = { ...findSpecies('oak').shape, massing: 1 };
+
+  it('are left out of a tree that gathers no leaves', () => {
+    const { shape } = findSpecies('oak');
+    expect(growLeafMasses(skeletonOf(shape), shape, 1)).toEqual([]);
+    expect(grow({ massSize: 0.6, massShade: 1 }).levels[0].foliage.positions).toEqual(grow({}).levels[0].foliage.positions);
+  });
+
+  it('sit on every bough and share out the sprays', () => {
+    const skeleton = skeletonOf(massed);
+    const masses = growLeafMasses(skeleton, massed, 1);
+    expect(masses.length).toBeGreaterThanOrEqual(skeleton.bearers.filter(({ limb }) => limb.order === 1).length);
+    const cards = massCards(masses, massed, 2000, 1, 1);
+    expect(Math.abs(cards.length - 2000)).toBeLessThan(400);
+    expect(massCards(masses, massed, 2000, 1, 1)).toEqual(cards);
+  });
+
+  it('are lit above and dark below', () => {
+    const masses = growLeafMasses(skeletonOf(massed), massed, 1);
+    const cards = massCards(masses, massed, 2000, 1, 1);
+    const mean = (above: boolean): number => {
+      const lit = cards.filter(({ foot, clump }) => foot[1] > clump[1] === above).map((card) => card.lit ?? 1);
+      return lit.reduce((sum, value) => sum + value, 0) / lit.length;
+    };
+    expect(mean(true)).toBeGreaterThan(mean(false) + 0.2);
+  });
+
+  it('hide their twigs, and carry snow on top', () => {
+    expect(grow({ massing: 1 }).metrics[0].wood.triangleCount).toBeLessThan(grow({}).metrics[0].wood.triangleCount);
+    const bare = grow({ massing: 1, snowLoad: 0 }, 'fir').metrics[0].foliage.triangleCount;
+    expect(grow({ massing: 1, snowLoad: 0.9 }, 'fir').metrics[0].foliage.triangleCount).toBeGreaterThan(bare);
   });
 });
