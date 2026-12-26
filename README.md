@@ -5,6 +5,16 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 
 **[Open the Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/)** in your browser.
 
+## V0.2 silver grass and a coastal jungle
+
+- **Silver grass** with feathery plumes that lean and roll in the wind, on a slope before a low sun.
+- **A coastal jungle:** tiered crowns, climbers and hanging vines, elephant ears, blue haze between the trees.
+- **Better everywhere:** the pale patches on tropical crowns are gone, near grass is finer, and the sun stands right in every picture.
+
+![V0.2: silver grass on a slope before a low sun](docs/images/v0-2-silver-grass.jpg)
+
+![V0.2: a coastal jungle with vines, broad leaves and palms in blue haze](docs/images/v0-2-jungle.jpg)
+
 ## V0.1 light through the trees
 
 - **Sun rays** stand between the trees from any side, and streak round a low sun.
@@ -23,14 +33,14 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 
 ## What is in it
 
-- **Trees:** 28 species in five groups, from oak and weeping willow to baobab, palm and dwarf birch. Each has four levels
+- **Trees:** 29 species in five groups, from oak and weeping willow to baobab, palm and dwarf birch. Each has four levels
   of detail, an age, and about 25 numbers that shape it. Far trees turn into billboards: two triangles that keep the
   season, snow and light of the tree.
 - **Understory:** ferns, flowers, herbs, shrubs, mushrooms, logs and litter for woods, taiga, tundra, jungle, savanna,
   desert and fen.
-- **Grass:** ten stands, from grazed turf to a reed bed. They grow in tufts and gaps, bend in the wind and under feet,
+- **Grass:** eleven stands, from grazed turf to plumed silver grass. They grow in tufts and gaps, bend in the wind and under feet,
   and thin out with distance without popping.
-- **Valleys:** ten scenes with a stream, banks, groves and clearings. Plants stand where they would grow. Two are long
+- **Valleys:** eleven scenes, most with a stream, banks, groves and clearings. Plants stand where they would grow. Two are long
   maps, of 1.2 and 1.6 km.
 - **Seasons and weather:** spring, summer, autumn, winter, snow, drought and wind are live settings on shared uniforms,
   so changing one rebuilds nothing.
