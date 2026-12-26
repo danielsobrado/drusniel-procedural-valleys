@@ -54,7 +54,7 @@ const FURROW_SHADE = 0.62;
 function fluted(angle: number, flutes: number, seed: number): number {
   const warped = angle * flutes + 1.1 * Math.sin(angle * 2 + seed) + 0.7 * Math.sin(angle * 3 - seed);
   const size = 0.72 + 0.28 * Math.sin(angle * 2 + seed * 1.7) * Math.cos(angle * 3 + seed);
-  return size * Math.abs(Math.cos(warped / 2)) ** 0.75;
+  return size * Math.abs(Math.cos(warped / 2)) ** 1.35;
 }
 
 function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: number, skip: number, seed: number): void {

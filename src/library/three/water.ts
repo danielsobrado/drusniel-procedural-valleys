@@ -9,6 +9,9 @@ const MURK = vec3(0.86, 0.88, 0.78);
 
 const TONES = { shallow: '#38351f', deep: '#0e1713', peatShallow: '#2b2614', peatDeep: '#0b0c08', weed: '#b4bb6c', weedShade: '#66743c' } as const;
 
+/** Where in the noise the drifts of duckweed begin. */
+const DRIFT_ORIGIN = 97;
+
 /** Metres of water ahead that make it open, so that its far bank stands low. */
 const OPEN_METRES = 7;
 
@@ -89,7 +92,7 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
   const ice = smoothstep(0.55, 0.9, environment.snow).mul(smoothstep(0.3, 0.55, here.mul(0.35).add(oneMinus(smoothstep(0, 0.5, depth)).mul(0.4)).add(0.15)));
   // Duckweed drifts into wide rafts whose rims break up into single plants.
   const speck = noise(place.mul(38)).mul(0.55).add(noise(place.mul(97).add(3.7)).mul(0.45)).toVar();
-  const drawn = place.add(vec2(noise(place.mul(0.21)), noise(place.mul(0.21).add(17))).mul(5)).toVar();
+  const drawn = place.add(DRIFT_ORIGIN).add(vec2(noise(place.mul(0.21)), noise(place.mul(0.21).add(17))).mul(5)).toVar();
   const raft = noise(drawn.mul(vec2(0.085, 0.19))).mul(0.46).add(noise(drawn.mul(vec2(0.36, 0.85)).add(5.3)).mul(0.34)).add(noise(place.mul(vec2(1.5, 2.6))).mul(0.17)).add(noise(place.mul(7.7)).mul(0.13)).add(speck.mul(0.1)).add(oneMinus(smoothstep(0, 0.4, depth)).mul(0.06));
   const cut = mix(float(0.86), float(0.36), water.duckweed);
   const weed = smoothstep(cut, cut.add(0.05), raft).mul(smoothstep(0, 0.02, water.duckweed)).toVar();
