@@ -1,7 +1,8 @@
 import { BILLBOARD_TEXELS, BILLBOARD_VIEWS, grassState, lightState, seasonState, startingPoint, type ProjectState, type TrialLayout } from '../app/ProjectState';
 import { GRASSES } from '../blades/grasses';
 import { INTERFACE_CONFIG, settingLabel, type InspectorTab } from '../config/interfaceConfig';
-import { LAB_CONFIG, rangeOf, type ControlRange, type LeafPaletteId, type LightId, type RangeSection } from '../config/labConfig';
+import { featureDefaults, FEATURE_TEXTS, LAB_CONFIG, rangeOf, type ControlRange, type LeafPaletteId, type LightId, type RangeSection } from '../config/labConfig';
+import { LOOK_FEATURES, SAVING_FEATURES, type FeatureId } from '../library/three/features';
 import type { SeasonName } from '../library/three/environment';
 
 export type ControlValue = number | string | boolean;
@@ -34,6 +35,8 @@ export interface ChoiceControl extends ControlBase<string> {
 
 export interface ToggleControl extends ControlBase<boolean> {
   readonly type: 'toggle';
+  /** Longer explanation, shown on hover. */
+  readonly hint?: string;
 }
 
 export type Control = RangeControl | ChoiceControl | ToggleControl;
@@ -214,7 +217,7 @@ const LEAF_LIGHT: ControlGroup = {
   tab: 'leaves',
   label: 'Light on leaves',
   note: 'Trees, plants and grass share this light.',
-  controls: ranges('leaf', ['transmission', 'wrap', 'occlusion'], true)
+  controls: ranges('leaf', ['transmission', 'wrap', 'occlusion', 'wet'], true)
 };
 
 const COMMON: readonly ControlGroup[] = [
@@ -262,6 +265,55 @@ const DETAIL: ControlGroup = {
   ]
 };
 
+const featureToggle = (id: FeatureId): ToggleControl => ({
+  id: `features.${id}`,
+  type: 'toggle',
+  label: FEATURE_TEXTS[id].label,
+  hint: FEATURE_TEXTS[id].note,
+  fixed: true,
+  read: ({ features }) => features[id],
+  write: (draft, value) => {
+    draft.features[id] = value;
+  }
+});
+
+/** All switches of a group at once. */
+const featureSet = (id: string, ids: readonly FeatureId[]): ChoiceControl => ({
+  id: `features.${id}`,
+  type: 'chips',
+  label: 'All of them',
+  fixed: true,
+  options: [
+    { id: 'configured', label: 'As configured' },
+    { id: 'on', label: 'On' },
+    { id: 'off', label: 'Off' }
+  ],
+  read: ({ features }) => {
+    const start = featureDefaults();
+    return ids.every((one) => features[one] === start[one]) ? 'configured' : ids.every((one) => features[one]) ? 'on' : ids.every((one) => !features[one]) ? 'off' : 'own';
+  },
+  write: (draft, value) => {
+    const start = featureDefaults();
+    ids.forEach((one) => (draft.features[one] = value === 'configured' ? start[one] : value === 'on'));
+  }
+});
+
+const LOOKS: ControlGroup = {
+  id: 'looks',
+  tab: 'light',
+  label: 'Light and crown features',
+  note: 'From the world builder. One that is off is not compiled in, so its cost goes too.',
+  controls: [featureSet('looks', LOOK_FEATURES), ...LOOK_FEATURES.map(featureToggle)]
+};
+
+const SAVINGS: ControlGroup = {
+  id: 'savings',
+  tab: 'scene',
+  label: 'Performance features',
+  note: 'Billboards and the fade between levels are under Detail. The gauge button measures what each switch costs or saves.',
+  controls: [featureSet('savings', SAVING_FEATURES), ...SAVING_FEATURES.map(featureToggle)]
+};
+
 const trialGroup = ({ trial }: ProjectState): ControlGroup => ({
   id: 'trial',
   tab: 'scene',
@@ -287,7 +339,7 @@ export function controlGroups(state: ProjectState): readonly ControlGroup[] {
       ? TREE_GROUPS
       : [plant];
   const shown = isValley(state) && state.subject.kind !== 'tree' ? [plant] : own;
-  return [...shown, LEAF_LIGHT, ...COMMON, ...(isValley(state) ? VALLEY : state.mode === 'grove' ? [GROVE] : state.mode === 'lab' ? [trialGroup(state)] : []), DETAIL, VIEW];
+  return [...shown, LEAF_LIGHT, ...COMMON, LOOKS, ...(isValley(state) ? VALLEY : state.mode === 'grove' ? [GROVE] : state.mode === 'lab' ? [trialGroup(state)] : []), SAVINGS, DETAIL, VIEW];
 }
 
 export const isChanged = (state: ProjectState, control: Control): boolean => control.read(state) !== control.read(startingPoint(state));

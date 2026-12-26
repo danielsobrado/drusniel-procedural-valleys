@@ -3,15 +3,17 @@ import type { TreeSpecies } from '../../trees/TreeShape';
 import { findPlant, generatePlant } from '../../understory/plants';
 import type { PlantMesh } from '../../core/mesh';
 import { PLACEMENT_STRIDE } from '../../valley/ValleyRecipe';
-import { Box3, type BufferGeometry, type WebGPURenderer } from 'three/webgpu';
+import { Box3, type BufferGeometry, type Material, type WebGPURenderer } from 'three/webgpu';
 import { BillboardBaker, type BillboardAtlas, type BillboardOptions, type BillboardSource } from './billboards/BillboardBaker';
 import { billboardGeometry, createBillboardMaterial } from './billboards/billboardMaterial';
 import { VegetationEnvironment } from './environment';
 import type { FoliageMaterial } from './FoliageMaterial';
 import { toGeometry } from './geometry';
+import { crownShadowGeometry, crownShadowMaterial } from './crownShadow';
+import { followCrownNormals } from './looks/crownNormals';
 import { createPlantMaterial, createTreeMaterials, TREE_BEND, type TreeMaterials } from './materials';
 import { SurfaceTextures } from './textures';
-import { VegetationLayer, type LayerLevel } from './VegetationLayer';
+import { VegetationLayer, type LayerLevel, type LayerPart } from './VegetationLayer';
 
 /** One plant at the origin. */
 export const singlePlacement = (size = 1, turn = 0, tint = 0.5): Float32Array => {
@@ -43,6 +45,8 @@ export class VegetationKit {
   public readonly textures: SurfaceTextures;
   private readonly trees = new Map<string, TreeMaterials>();
   private readonly plants = new Map<boolean, FoliageMaterial>();
+  /** Shadow bodies of trees that keep their leaves, and of those that shed them. */
+  private readonly shadows = new Map<boolean, Material>();
   private readonly atlases = new Set<BillboardAtlas>();
   private baker: BillboardBaker | null = null;
 
@@ -95,21 +99,30 @@ export class VegetationKit {
     placements = singlePlacement()
   ): VegetationLayer {
     const { species, shape } = tree;
-    const { wood, foliage } = this.treeMaterials(species);
+    const { wood, foliage, setCrown } = this.treeMaterials(species);
+    let leaves: BufferGeometry | null = null;
     const meshes = tree.levels.map((level, index): LayerLevel => {
       const detail = levels[index];
-      const parts = [{ geometry: toGeometry(level.wood, `${species.id}-wood-${detail}`, shape.height), material: wood, castShadow: true }];
+      const parts: LayerPart[] = [{ geometry: toGeometry(level.wood, `${species.id}-wood-${detail}`, shape.height), material: wood, castShadow: true }];
       if (level.foliage.indices.length > 0) {
-        parts.push({ geometry: toGeometry(level.foliage, `${species.id}-leaves-${detail}`, shape.height), material: foliage, castShadow: true });
+        const geometry = toGeometry(level.foliage, `${species.id}-leaves-${detail}`, shape.height);
+        followCrownNormals(this.environment, geometry, detail);
+        leaves ??= geometry;
+        parts.push({ geometry, material: foliage, castShadow: true, crown: true });
       }
       return { parts, detail, from: index === 0 ? 0 : Math.max(TREE_LEAST[detail], TREE_REACH[detail] * shape.height) };
     });
+    const crown = leaves as BufferGeometry | null;
+    setCrown(crown?.boundingBox?.min.y ?? 0, crown?.boundingBox?.max.y ?? shape.height);
     const picture = this.billboardLevel(tree, meshes);
     const layer = new VegetationLayer({
       name: species.id,
       far: 4000,
       fades: true,
       levels: picture === null ? meshes : [...meshes, picture.level],
+      ...(crown !== null && {
+        crownShadow: { geometry: crownShadowGeometry(crown, species.id), material: this.shadowMaterial(species.palette.autumn !== undefined), castShadow: true }
+      }),
       ...(picture !== null && { onDispose: picture.dispose })
     });
     layer.setPlacements(placements);
@@ -152,6 +165,8 @@ export class VegetationKit {
   public dispose(): void {
     this.trees.forEach((materials) => materials.dispose());
     this.plants.forEach((material) => material.dispose());
+    this.shadows.forEach((material) => material.dispose());
+    this.shadows.clear();
     this.trees.clear();
     this.plants.clear();
     this.baker?.dispose();
@@ -169,13 +184,20 @@ export class VegetationKit {
     const source: BillboardSource = { species, wood, foliage: leaves ?? null, ...boundTree([wood, ...(leaves === undefined ? [] : [leaves])]) };
     const atlas = this.baker.bake(source);
     this.atlases.add(atlas);
+    // Pictures hold the normals of the mesh, so they follow it.
+    let looks = this.environment.features.has('crownNormals');
+    this.environment.features.follow(leaves ?? wood, () => {
+      const now = this.environment.features.has('crownNormals');
+      atlas.bare = now === looks ? atlas.bare : -1;
+      looks = now;
+    });
     const material = createBillboardMaterial(this.environment, this.treeMaterials(species).palette, source, atlas, {
       bend: TREE_BEND[species.group === 'shrub' ? 'shrub' : 'tree'] * shape.height,
       softEdges: this.baker.softEdges
     });
     return {
       level: {
-        parts: [{ geometry: billboardGeometry(source), material, castShadow: true }],
+        parts: [{ geometry: billboardGeometry(source), material, castShadow: true, crown: true }],
         from: Math.max(BILLBOARD_LEAST, BILLBOARD_REACH * shape.height),
         detail: BILLBOARD_DETAIL,
         billboard: true
@@ -186,6 +208,12 @@ export class VegetationKit {
         material.dispose();
       }
     };
+  }
+
+  private shadowMaterial(sheds: boolean): Material {
+    const known = this.shadows.get(sheds) ?? crownShadowMaterial(this.environment, sheds);
+    this.shadows.set(sheds, known);
+    return known;
   }
 
   private plantMaterial(ice: boolean): FoliageMaterial {

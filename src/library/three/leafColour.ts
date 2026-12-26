@@ -1,7 +1,9 @@
 import { Color } from 'three/webgpu';
 import type { TreeSpecies } from '../../trees/TreeShape';
 import type { VegetationEnvironment } from './environment';
-import type { LeafLightNodes } from './FoliageMaterial';
+import type { LeafLightExtras, LeafLightNodes } from './FoliageMaterial';
+import { crownTone, colourPatches, wetLeaf } from './looks/tone';
+import { LOOK_VALUES } from './looks/values';
 import { float, fract, mix, oneMinus, smoothstep, uniform, vec3, type ShaderNode } from './tsl';
 
 /** Colours of a species. Meshes and billboards share them, so both change together. */
@@ -34,6 +36,8 @@ export function leafPalette({ palette: { shade, light, bark, autumn } }: TreeSpe
   return { shade: tint(shade), light: tint(light), bark: tint(bark), autumn: autumn === undefined ? null : [tint(autumn[0]), tint(autumn[1])] };
 }
 
+export const leafKindOf = ({ group }: TreeSpecies): LeafKind => (group === 'conifer' ? 'needle' : 'leaf');
+
 export const glossOf = ({ leaf }: TreeSpecies): number => (leaf === 'tropical' ? 0.5 : 0.16);
 
 /** Leaf colour for the season, before the leaf's own light and dark. */
@@ -64,7 +68,38 @@ export function snowCover(environment: VegetationEnvironment, up: ShaderNode, de
 export const leafSnow = (environment: VegetationEnvironment, up: ShaderNode, leafTone: ShaderNode, skyLight: ShaderNode): ShaderNode =>
   snowCover(environment, up, leafTone, 0.45, 0.72).mul(smoothstep(0.3, 0.8, skyLight.add(leafTone.mul(0.3)))).mul(0.82);
 
+/** Colour that features lay over a leaf; `height` is its share of the crown. */
+export function gradeLeaf(environment: VegetationEnvironment, color: ShaderNode, height: ShaderNode, skyLight: ShaderNode): ShaderNode {
+  const { features } = environment;
+  let graded = color;
+  if (features.has('crownTone')) {
+    graded = crownTone(graded, height, skyLight);
+  }
+  if (features.has('colourPatches')) {
+    graded = colourPatches(graded);
+  }
+  return features.has('leafSheen') ? wetLeaf(environment, graded) : graded;
+}
+
+export type LeafKind = 'leaf' | 'needle' | 'plant';
+
+/** The parts of the leaf light that features switch on. `outer` is 1 at the outside of a crown. */
+export function lightExtras(environment: VegetationEnvironment, kind: LeafKind, outer: ShaderNode, leafy: ShaderNode): LeafLightExtras {
+  const { features } = environment;
+  const { leaf, needle, young, dry, wet, needleShare } = LOOK_VALUES.leafThickness;
+  // Fresh leaves let more light through, dry and wet ones less.
+  const season = mix(float(1), float(young), environment.spring).mul(mix(float(1), float(dry), environment.autumn)).mul(mix(float(1), float(wet), environment.wet));
+  return {
+    ...(features.has('softTurn') && { softTurn: true }),
+    ...(features.has('leafThickness') && { thickness: { depth: kind === 'needle' ? needle : leaf, share: season.mul(kind === 'needle' ? needleShare : 1) } }),
+    ...(features.has('rimGlow') && { rim: outer.mul(leafy).mul(LOOK_VALUES.rimGlow.strength * LOOK_VALUES.rimGlow.gain) }),
+    ...(features.has('skyFill') && { skyFill: { ground: environment.groundTone } }),
+    ...(features.has('leafSheen') && { sheen: environment.wet.mul(LOOK_VALUES.leafSheen.wet).add(kind === 'needle' ? LOOK_VALUES.leafSheen.needle : 0).mul(leafy).mul(4) })
+  };
+}
+
 interface CrownLook {
+  readonly kind: LeafKind;
   readonly skyLight: ShaderNode;
   readonly leafy: ShaderNode;
   readonly gloss: number;
@@ -73,13 +108,14 @@ interface CrownLook {
 }
 
 /** Light in a crown: dim inside, shining through at the rim. */
-export function crownLight(environment: VegetationEnvironment, { skyLight, leafy, gloss, unshaded }: CrownLook): LeafLightNodes {
+export function crownLight(environment: VegetationEnvironment, { kind, skyLight, leafy, gloss, unshaded }: CrownLook): LeafLightNodes {
   const sky = mix(float(1), skyLight, environment.occlusion);
   return {
     wrap: environment.wrap,
     transmission: environment.transmission.mul(leafy).mul(vec3(1.15, 1.1, 0.62)),
     sky,
     sun: mix(float(0.55), float(1), smoothstep(0.1, 0.55, sky)).mul(mix(float(1), smoothstep(0.15, 0.95, skyLight).mul(0.72).add(0.2), unshaded)),
-    gloss: float(gloss)
+    gloss: float(gloss),
+    extra: lightExtras(environment, kind, smoothstep(0.2, 0.8, skyLight), leafy)
   };
 }

@@ -69,7 +69,7 @@ function controlMarkup(control: Control): string {
         </div>`;
     case 'toggle':
       return `
-        <label class="field toggle-field" data-field="${control.id}">
+        <label class="field toggle-field" data-field="${control.id}"${control.hint === undefined ? '' : ` title="${escapeHtml(control.hint)}"`}>
           <span class="field-label">${escapeHtml(control.label)}</span>
           <input class="switch" type="checkbox" role="switch">
         </label>`;

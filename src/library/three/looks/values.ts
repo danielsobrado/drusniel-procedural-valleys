@@ -1,0 +1,29 @@
+/**
+ * Strengths of the world builder's vegetation light (`foliageCalibration`,
+ * `foliageLighting`, `crownLighting`, `vegetationResponse` and `barkGrade` of its
+ * `editor.config.yaml`), fitted where noted to the light of this library, which
+ * has no separate exposure for leaves.
+ */
+export const LOOK_VALUES = {
+  /** Offsets from 1 at the foot and the top of a crown, and the tone of its core. */
+  crownTone: { foot: [-0.14, -0.08, -0.06], top: [0.04, 0.03, -0.04], strength: 2.5, core: [0.84, 0.92, 0.93] },
+  colourPatches: { tree: 0.07, crown: 0.12, spray: 0.1, near: 18, far: 50 },
+  groundTint: { metres: 0.16, share: 0.45 },
+  softTurn: { wrap: 0.54, gain: 1.65 },
+  /** `gain` fits it to the transmission slider, whose 0.75 the world builder does not have. */
+  leafThickness: { leaf: 0.48, needle: 0.76, absorption: 1.65, gain: 2.1, young: 1.08, dry: 0.82, wet: 0.88, needleShare: 0.9 },
+  rimGlow: { strength: 0.28, gain: 2.1 },
+  skyFill: { gradient: 0.44, core: [0.86, 0.96, 1.02], bounce: 0.55 },
+  /** Leaf, cluster and crown share of the normal at each level of detail, and on a billboard. */
+  crownNormals: { rows: [[0.55, 0.35, 0.1], [0.4, 0.38, 0.22], [0.2, 0.42, 0.38], [0.05, 0.35, 0.6]], billboard: 0.6 },
+  leafShadows: { through: 0.15 },
+  /** Share of the sun a crown gap lets through, and where in the noise gaps begin. */
+  sunFlecks: { through: 0.85, metres: 1.5, threshold: 0.56, swayMetres: 0.22, branchHz: 0.23 },
+  /** `share` is of the reach of the shadow map, and limits the metres. */
+  shadowEdge: { metres: 0.3, breakup: 3.4, share: 0.012 },
+  crownEdges: { outer: 0.28, sideways: 0.34, near: 26, far: 62 },
+  airLight: { near: 38, far: 260, strength: 0.26 },
+  leafSheen: { needle: 0.06, wet: 0.55, darken: 0.28 },
+  barkGrade: { contrast: 0.5, pivot: 0.2, saturation: 0.82, strength: 0.8 },
+  barkRelief: { depth: 0.025, near: 4, far: 14 }
+} as const;

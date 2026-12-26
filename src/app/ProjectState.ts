@@ -1,7 +1,8 @@
 import type { BladeSettings } from '../blades/BladeSettings';
 import { findGrass, isGrassId } from '../blades/grasses';
-import { LAB_CONFIG, snapToRange, type LeafPaletteId, type LightId, type QualityId, type RangeSection } from '../config/labConfig';
+import { featureDefaults, LAB_CONFIG, snapToRange, type LeafPaletteId, type LightId, type QualityId, type RangeSection } from '../config/labConfig';
 import { INTERFACE_CONFIG, LAB_PRESETS } from '../config/interfaceConfig';
+import type { FeatureChoice, FeatureId } from '../library/three/features';
 import { SEASONS, type LeafLightSettings, type SeasonName, type SeasonSettings, type WindSettings } from '../library/three/environment';
 import { findSpecies, isTreeId } from '../trees/species';
 import type { TreeShape } from '../trees/TreeShape';
@@ -68,6 +69,7 @@ export interface ProjectState {
   wind: Mutable<WindSettings>;
   light: LightState;
   leaf: Mutable<LeafLightSettings>;
+  features: Mutable<FeatureChoice>;
   view: { level: (typeof VIEW_LEVELS)[number]; turntable: boolean; wireframe: boolean; figure: boolean };
   quality: QualityId | 'auto';
   views: CameraView[];
@@ -126,6 +128,7 @@ function baseProject(): ProjectState {
     wind: defaults('wind') as unknown as ProjectState['wind'],
     light: lightState('morning'),
     leaf: defaults('leaf') as unknown as ProjectState['leaf'],
+    features: { ...featureDefaults() },
     view: { level: 'auto', turntable: false, wireframe: false, figure: false },
     quality: 'auto',
     views: []
@@ -226,6 +229,9 @@ function oneOf<T extends string>(value: unknown, options: readonly T[], fallback
 
 const flag = (value: unknown): boolean => value === true;
 
+const switches = (source: Record<string, unknown>, start: FeatureChoice): Mutable<FeatureChoice> =>
+  Object.fromEntries(Object.entries(start).map(([id, on]) => [id, typeof source[id] === 'boolean' ? source[id] : on])) as Record<FeatureId, boolean>;
+
 /** A complete project from anything a file, link or old autosave holds. */
 export function normalizeProject(raw: unknown): ProjectState {
   const source = isRecord(raw) ? raw : {};
@@ -273,6 +279,7 @@ export function normalizeProject(raw: unknown): ProjectState {
     wind: numbers('wind', source.wind, project.wind),
     light: { ...numbers('light', source.light, project.light), preset: oneOf(part('light').preset, Object.keys(LAB_CONFIG.lights) as LightId[], project.light.preset) },
     leaf: numbers('leaf', source.leaf, project.leaf),
+    features: switches(part('features'), project.features),
     view: {
       level: oneOf(view.level, VIEW_LEVELS, 'auto'),
       turntable: flag(view.turntable),

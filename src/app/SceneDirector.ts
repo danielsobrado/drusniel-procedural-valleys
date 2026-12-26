@@ -133,6 +133,7 @@ export class SceneDirector {
   }
 
   private async build(state: ProjectState): Promise<void> {
+    await this.applyFeatures(state);
     const recipe = sceneRecipe(state);
     const { views, texels } = state.detail;
     const pictureKey = `${views}:${texels}`;
@@ -164,6 +165,13 @@ export class SceneDirector {
     this.applyGrass(state);
     this.applyView(state);
     this.applyDetail(state);
+  }
+
+  private async applyFeatures({ features }: ProjectState): Promise<void> {
+    if (this.kit.environment.setFeatures(features) && this.land !== null) {
+      this.onBusy?.(true);
+      await this.stage.renewShaders();
+    }
   }
 
   private async replaceStand(stand: Stand | null): Promise<void> {
@@ -214,13 +222,24 @@ export class SceneDirector {
     return { autumn, bare, spring, dry, snow };
   }
 
-  private detailOf({ detail }: ProjectState): DetailSettings {
+  private detailOf({ detail, features }: ProjectState): DetailSettings {
     const { reach, billboards, billboardFrom, blend } = detail;
-    return { detail: this.quality.detail * reach, billboards, billboardReach: billboardFrom / BILLBOARD_REACH, blend };
+    return {
+      detail: this.quality.detail * reach,
+      billboards,
+      billboardReach: billboardFrom / BILLBOARD_REACH,
+      blend,
+      viewCulling: features.viewCulling,
+      shadowSkip: features.shadowSkip,
+      crownShadows: features.crownShadows,
+      screenHeight: features.screenDetail ? this.stage.height : 0,
+      hazeReach: features.hazeCulling ? this.stage.sun.hazeReach : 0
+    };
   }
 
   private applyDetail(state: ProjectState): void {
     const settings = this.detailOf(state);
+    this.stage.shadowRest = state.features.shadowRest;
     this.land?.setDetail(settings);
     Object.assign(this.view, settings);
     if (state.mode === 'plant') {

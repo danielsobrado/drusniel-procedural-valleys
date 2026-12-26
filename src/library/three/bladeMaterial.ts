@@ -5,6 +5,8 @@ import { TUFT_FIELD } from '../../blades/stand';
 import { THINNING, type BladeReach } from '../../blades/stems';
 import type { VegetationEnvironment } from './environment';
 import { FoliageMaterial } from './FoliageMaterial';
+import { lightExtras } from './leafColour';
+import { applyShadowLooks } from './looks/shadows';
 import type { GroundNodes } from './ground';
 import { noiseNode } from './noise';
 import {
@@ -268,12 +270,16 @@ export function createBladeMaterial(
   material.colorNode = vec4(mix(color, environment.snowColor, snowy), 1);
   material.normalNode = transformNormalToView(normalOut).normalize();
   const shade = mix(shadeOut.x, float(1), smoothstep(0, 0.7, r));
-  material.leafLight = {
-    wrap: environment.wrap.mul(1.1),
-    transmission: environment.transmission.mul(smoothstep(0.1, 0.9, r)).mul(vec3(1.1, 1.1, 0.6)).mul(0.9),
-    sky: shade,
-    sun: mix(float(0.55), float(1), shade),
-    gloss: float(0.12).mul(detail)
-  };
+  environment.features.shade(material, () => {
+    material.leafLight = {
+      wrap: environment.wrap.mul(1.1),
+      transmission: environment.transmission.mul(smoothstep(0.1, 0.9, r)).mul(vec3(1.1, 1.1, 0.6)).mul(0.9),
+      sky: shade,
+      sun: mix(float(0.55), float(1), shade),
+      gloss: float(0.12).mul(detail),
+      extra: lightExtras(environment, 'plant', smoothstep(0.3, 1, r), float(1))
+    };
+    applyShadowLooks(material, environment, false);
+  });
   return { material, uniforms };
 }

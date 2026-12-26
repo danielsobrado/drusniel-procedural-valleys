@@ -8,7 +8,10 @@ export {
   type WindNodes,
   type WindSettings
 } from './environment';
-export { FoliageMaterial, type LeafLightNodes } from './FoliageMaterial';
+export { FEATURES, FeatureSet, LOOK_FEATURES, PLAIN_FEATURES, SAVING_FEATURES, type FeatureChoice, type FeatureId } from './features';
+export { CROWN_SHADOW_LAYER, crownShadowGeometry, crownShadowMaterial, receiveCrownShadows } from './crownShadow';
+export { LOOK_VALUES } from './looks/values';
+export { FoliageMaterial, type LeafLightExtras, type LeafLightNodes } from './FoliageMaterial';
 export { toGeometry } from './geometry';
 export { flatGround, mappedGround, type GroundNodes, type MappedGround } from './ground';
 export { createGroundMaterial, createWater, type GroundMaterial } from './groundMesh';

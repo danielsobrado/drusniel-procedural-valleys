@@ -106,6 +106,7 @@ labels:
     transmission: Sun through leaves
     wrap: Soft shading
     occlusion: Shade inside crowns
+    wet: Wet leaves and bark
 
 # Levels of detail, from the closest view.
 levels: [Close, Near, Middle, Far, Billboard]

@@ -28,6 +28,13 @@ export interface ValleySceneOptions {
 const RESORT_METERS = 0.6;
 const RESORT_COSINE = Math.cos((3.5 * Math.PI) / 180);
 
+/** Mean colour of the soil. */
+function meanSurface(surface: Float32Array): [number, number, number] {
+  const sum: [number, number, number] = [0, 0, 0];
+  surface.forEach((value, index) => index % 4 < 3 && (sum[index % 4] += value));
+  return sum.map((value) => value / (surface.length / 4)) as [number, number, number];
+}
+
 /** A generated valley, ready to add to a scene. */
 export class ValleyScene {
   public readonly object = new Group();
@@ -55,6 +62,7 @@ export class ValleyScene {
     this.view.detail = detail;
     this.ground = mappedGround(ground);
     this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64);
+    kit.environment.groundTone.value.setRGB(...meanSurface(ground.surface));
     this.land = new GroundTiles(ground, this.soil.material);
     this.object.add(this.land.object);
     if (surroundings) {
@@ -100,7 +108,7 @@ export class ValleyScene {
     Object.assign(s, { x: e[12], y: e[13], z: e[14], dx: e[8], dy: e[9], dz: e[10], fov: lens });
     this.view.shadowArea.copy(shadows);
     this.view.read(camera);
-    this.land.update(this.view.place, this.view.detail);
+    this.land.update(this.view.place, this.view.reach);
     this.layers.forEach((layer) => layer.update(this.view));
   }
 

@@ -1,5 +1,6 @@
-import { Color, Vector2, Vector4 } from 'three/webgpu';
+import { Color, Vector2, Vector3, Vector4 } from 'three/webgpu';
 import { dot, sin, smoothstep, step, uniform, vec2, type ShaderNode } from './tsl';
+import { FeatureSet, type FeatureChoice } from './features';
 import { noiseNode } from './noise';
 
 export type SeasonName = 'spring' | 'summer' | 'autumn' | 'winter';
@@ -40,6 +41,8 @@ export interface LeafLightSettings {
   readonly wrap: number;
   /** Depth of the shade baked into crowns. */
   readonly occlusion: number;
+  /** Rain on leaves and bark; seen while `leafSheen` or `barkGrade` is on. */
+  readonly wet: number;
 }
 
 export interface WindNodes {
@@ -54,6 +57,8 @@ export interface WindNodes {
  * changes trees, plants and grass together.
  */
 export class VegetationEnvironment {
+  /** Switches for parts of the light and for what is drawn. */
+  public readonly features = new FeatureSet();
   public readonly time = uniform(0);
   public readonly windDirection = uniform(new Vector2(1, 0));
   public readonly windStrength = uniform(0.6);
@@ -71,6 +76,11 @@ export class VegetationEnvironment {
   public readonly transmission = uniform(0.75);
   public readonly wrap = uniform(0.45);
   public readonly occlusion = uniform(1);
+  public readonly wet = uniform(0);
+  /** Towards the sun; sun flecks need it. */
+  public readonly sunDirection = uniform(new Vector3(0.4, 0.8, 0.45));
+  /** Mean colour of the ground, for the feet of plants and the light it throws up. */
+  public readonly groundTone = uniform(new Color('#4d4a30'));
   /** Colours trees and plants by the level of detail they are drawn at, 0..1. */
   public readonly levelTint = uniform(0);
 
@@ -89,6 +99,11 @@ export class VegetationEnvironment {
   public beyondShadows(place: ShaderNode): ShaderNode {
     const { xyz, w: reach } = this.shadowArea;
     return smoothstep(reach.mul(0.85), reach.mul(1.05), place.sub(xyz).length()).mul(step(0.001, reach));
+  }
+
+  /** Turn features on or off, all at once. Returns whether shaders have to be made again. */
+  public setFeatures(changes: Partial<FeatureChoice>): boolean {
+    return this.features.set(changes);
   }
 
   /** Advance the wind by the seconds since the last frame. */

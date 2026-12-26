@@ -59,6 +59,10 @@ import {
   modelWorldMatrixInverse as $modelWorldMatrixInverse,
   bool as $bool,
   sign as $sign,
+  dFdx as $dFdx,
+  dFdy as $dFdy,
+  normalWorld as $normalWorld,
+  parallaxDirection as $parallaxDirection,
   frontFacing as $frontFacing
 } from 'three/tsl';
 
@@ -131,4 +135,8 @@ export const normalGeometry: ShaderNode = $normalGeometry;
 export const screenCoordinate: ShaderNode = $screenCoordinate;
 export const modelWorldMatrixInverse: ShaderNode = $modelWorldMatrixInverse;
 export const bool: NodeFunction = $bool;
+export const normalWorld: ShaderNode = $normalWorld;
+export const parallaxDirection: ShaderNode = $parallaxDirection;
+export const dFdx: NodeFunction = $dFdx;
+export const dFdy: NodeFunction = $dFdy;
 export const sign: NodeFunction = $sign;

@@ -1,6 +1,7 @@
 import { Color, DirectionalLight, FogExp2, HemisphereLight, Vector3, type Camera, type Scene } from 'three/webgpu';
 import type { LightState } from '../app/ProjectState';
 import { LAB_CONFIG } from '../config/labConfig';
+import { receiveCrownShadows } from '../library/three/crownShadow';
 import type { VegetationEnvironment } from '../library/three/environment';
 import { SkyDome } from './SkyDome';
 
@@ -24,8 +25,14 @@ export class SunRig {
     this.sun.shadow.normalBias = 0.05;
     this.sun.shadow.radius = 2.2;
     this.sun.shadow.autoUpdate = false;
+    receiveCrownShadows(this.sun);
     scene.fog = this.fog;
     scene.add(this.sky.mesh, this.sun, this.sun.target, this.fill);
+  }
+
+  /** Metres beyond which less than half a percent of anything shows through the haze. */
+  public get hazeReach(): number {
+    return this.fog.density > 0 ? Math.sqrt(-Math.log(0.005)) / this.fog.density : 0;
   }
 
   /** Shadow detail: texels of the map, and how many frames share one. */
@@ -42,6 +49,7 @@ export class SunRig {
     const tone = LAB_CONFIG.lights[preset];
     const [turn, height] = [(azimuth * Math.PI) / 180, (elevation * Math.PI) / 180];
     this.direction.set(Math.cos(height) * Math.sin(turn), Math.sin(height), Math.cos(height) * Math.cos(turn));
+    this.environment.sunDirection.value.copy(this.direction);
     this.sun.color.set(tone.sun);
     this.sun.intensity = tone.sunPower * intensity;
     this.fill.color.set(tone.zenith).lerp(new Color(tone.horizon), 0.55);

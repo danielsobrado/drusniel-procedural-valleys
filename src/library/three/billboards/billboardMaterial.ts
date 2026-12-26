@@ -1,7 +1,9 @@
 import { BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, OneFactor, Sphere, Vector3, ZeroFactor } from 'three/webgpu';
 import type { VegetationEnvironment } from '../environment';
 import { FoliageMaterial } from '../FoliageMaterial';
-import { crownLight, glossOf, leafColour, leafSnow, MOSS, snowCover, type LeafPalette } from '../leafColour';
+import { airLight, barkGrade } from '../looks/tone';
+import { LOOK_VALUES } from '../looks/values';
+import { crownLight, glossOf, gradeLeaf, leafColour, leafKindOf, leafSnow, MOSS, snowCover, type LeafPalette } from '../leafColour';
 import { isDrawn, tintLevel } from '../levels';
 import { instanceSeed, leanOf } from '../plantMotion';
 import {
@@ -118,18 +120,29 @@ export function createBillboardMaterial(environment: VegetationEnvironment, pale
   const seenAxes = frameAxes(normalize(facing));
   const bulge = sqrt(max(oneMinus(dot(flat, flat)), 0.02));
   const inTree = seenAxes.right.mul(flat.x).add(seenAxes.up.mul(flat.y)).add(normalize(facing).mul(bulge));
-  const normal = normalize(turned(inTree, varying(c), varying(s))).toVar();
+  // The crown as one round body, seen from here.
+  const across = positionGeometry.xy;
+  const round = seenAxes.right.mul(across.x).add(seenAxes.up.mul(across.y)).add(normalize(facing).mul(sqrt(max(oneMinus(dot(across, across)), 0.02))));
 
-  const traits = { skyLight, leafTone: tone, age, own: seed.y };
-  const leaf = leafColour(palette, environment, traits);
-  const moss = species.group === 'dry' ? float(0) : smoothstep(0.32, 0.75, tone.mul(0.9).add(0.12)).mul(0.55);
-  const bark = mix(palette.bark, MOSS.mul(0.6), moss).mul(skyLight);
-  const snow = mix(leafSnow(environment, normal.y, tone, skyLight), snowCover(environment, normal.y, float(0.5), 0.2), wood);
-  const surface = mix(mix(leaf, bark, wood).mul(bright.mul(2)), environment.snowColor, snow);
-  material.colorNode = vec4(tintLevel(environment, surface, uniform(BILLBOARD_LEVEL)), 1);
-  material.normalNode = transformNormalToView(normal);
-  // A billboard takes no shadows, not even its own.
-  material.leafLight = crownLight(environment, { skyLight, leafy: oneMinus(wood).mul(oneMinus(snow)), gloss: glossOf(species), unshaded: float(1) });
+  environment.features.shade(material, () => {
+    const { features } = environment;
+    const shape3d = features.has('crownNormals') ? mix(inTree, normalize(round), LOOK_VALUES.crownNormals.billboard) : inTree;
+    const normal = normalize(turned(shape3d, varying(c), varying(s))).toVar();
+
+    const traits = { skyLight, leafTone: tone, age, own: seed.y };
+    const height = varying(lift).sub(0.15).div(0.85).clamp();
+    const leaf = gradeLeaf(environment, leafColour(palette, environment, traits), height, skyLight);
+    const moss = species.group === 'dry' ? float(0) : smoothstep(0.32, 0.75, tone.mul(0.9).add(0.12)).mul(0.55);
+    const plainBark = mix(palette.bark, MOSS.mul(0.6), moss);
+    const bark = (features.has('barkGrade') ? barkGrade(environment, plainBark, float(0.5)) : plainBark).mul(skyLight);
+    const snow = mix(leafSnow(environment, normal.y, tone, skyLight), snowCover(environment, normal.y, float(0.5), 0.2), wood);
+    const surface = mix(mix(leaf, bark, wood).mul(bright.mul(2)), environment.snowColor, snow);
+    material.colorNode = vec4(tintLevel(environment, surface, uniform(BILLBOARD_LEVEL)), 1);
+    material.normalNode = transformNormalToView(normal);
+    // A billboard takes no shadows, not even its own.
+    material.leafLight = crownLight(environment, { kind: leafKindOf(species), skyLight, leafy: oneMinus(wood).mul(oneMinus(snow)), gloss: glossOf(species), unshaded: float(1) });
+    material.emissiveNode = features.has('airLight') ? airLight(environment) : null;
+  });
 
   const solid = isDrawn(seed.z).and(cover.greaterThan(CUT));
   material.maskNode = solid;

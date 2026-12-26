@@ -119,6 +119,64 @@ kit.environment.setLeafLight({ transmission: 0.9 });
 
 Lights, shadows, sky and fog are yours. Leaves add light through the leaf to the sun you give them.
 
+## Features of light, crowns and speed
+
+The light and crown work of drusniel-world-builder, and its ways to save time, each with a switch:
+
+```ts
+import { FEATURES, receiveCrownShadows } from '@drusniel/procedural-valleys/three';
+
+const every = Object.fromEntries(FEATURES.map((id) => [id, true]));
+kit.environment.setFeatures(every);                   // the looks; before the first tree saves a compile
+kit.environment.setFeatures({ sunFlecks: false });    // one of them
+kit.environment.sunDirection.value.copy(towardsSun);  // sun flecks fall along it
+kit.environment.setLeafLight({ wet: 0.8 });           // rain, for `leafSheen` and `barkGrade`
+
+receiveCrownShadows(sun);                             // lets this light draw the simple crown shadows
+valley.setDetail({ crownShadows: true, screenHeight: renderer.domElement.clientHeight, hazeReach: 640 });
+```
+
+Without a call the looks are off. A look is part of the shader: when it is off it is not compiled in, and switching it
+makes the shaders again. Strengths are in `LOOK_VALUES`, from the world builder's own settings.
+
+| Look | Does |
+|---|---|
+| `crownTone` | Crowns are lighter and warmer at the top, darker and cooler at the foot and inside |
+| `colourPatches` | Trees, crowns and near sprays differ a little in warmth and brightness |
+| `groundTint` | Understory plants take some of the soil's colour where they stand in it |
+| `softTurn` | Light fades softly round a crown instead of ending at an edge |
+| `leafThickness` | Sun is absorbed on its way through a leaf; needles, dry and wet leaves pass less |
+| `rimGlow` | The outline of a crown glows when the sun stands behind it |
+| `skyFill` | Leaves facing up get more sky, leaves facing down get light from the ground |
+| `crownNormals` | Single leaves catch the light near by, the crown as one round body from afar |
+| `leafShadows` | Shadows of leaves let 15% of the sun through |
+| `sunFlecks` | Gaps in the crowns throw flecks on grass, plants, trunks and soil, moved by the wind |
+| `shadowEdge` | The edge of a crown's shadow breaks up into leaves |
+| `crownEdges` | Outer leaves thin out and sprays seen from the side fade; far crowns keep their leaves |
+| `airLight` | Far trees take on the light of the air from 38 to 260 m |
+| `leafSheen` | Highlights on needles, and on every leaf with the Wet slider in Leaves |
+| `barkGrade` | Deeper furrows, less colour, and damp streaks when wet |
+| `barkRelief` | Furrows have depth within 14 m |
+
+The savings belong to the view, so they are fields of `setDetail` and `ViewScope` and need no new shader. In the Lab they
+have these names:
+
+| Saving | Field | Does |
+|---|---|---|
+| `crownShadows` | `crownShadows` | A crown throws the shadow of one body of 160 triangles instead of all its leaves |
+| `viewCulling` | `viewCulling` | Cells of plants outside the picture are not drawn |
+| `shadowSkip` | `shadowSkip` | Plants beyond the shadow map are not drawn into it |
+| `shadowRest` | your light's `shadow.autoUpdate` | Frames share a shadow map, as many as the quality says |
+| `screenDetail` | `screenHeight`, 0 for off | Levels follow lens and picture height, not distance alone |
+| `hazeCulling` | `hazeReach`, 0 for off | Trees that haze has hidden completely are not drawn |
+
+Measured in the Lab on an integrated Intel GPU, 3,000 birches at 1280 × 800: all 16 looks together add about 5 ms to a
+frame of 17 ms, most of it colour patches (1.1), sun flecks (0.7) and warm tops (0.7). Skipping plants out of view saves
+about 2 ms and levels by size on screen about 0.7; the other savings were below what this scene can show.
+
+Not taken over, because they need the world builder's canopy map or its other systems: sky light coloured by the canopy,
+wind shelter in woods (both off there too), far cards hidden behind forest, and motion history.
+
 ## Off the main thread
 
 ```ts

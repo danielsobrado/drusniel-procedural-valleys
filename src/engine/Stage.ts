@@ -46,6 +46,9 @@ export class Stage {
   /** Keeps the orbit camera above the ground. */
   public groundAt: ((x: number, z: number) => number) | null = null;
 
+  /** Draw a new shadow map only every few frames, as the quality says. */
+  public shadowRest = true;
+
   private readonly renderer: WebGPURenderer;
   private readonly controls: OrbitControls;
   private readonly governor = new FrameGovernor(LAB_CONFIG.governor);
@@ -53,6 +56,8 @@ export class Stage {
   private insets: ViewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
   private last = 0;
   private running = false;
+  /** Drawing waits while this is above 0. */
+  private held = 0;
   private lastRatio = 0;
   private stats = { at: 0, frames: 0 };
   private shift = false;
@@ -182,13 +187,71 @@ export class Stage {
     this.camera.updateProjectionMatrix();
   }
 
+  /** Height of the picture on the page, for levels chosen by size on screen. */
+  public get height(): number {
+    return this.host.clientHeight;
+  }
+
+  /**
+   * Milliseconds a frame takes when the screen does not hold it back: frames are
+   * drawn one after another, and the time ends when the graphics card is done.
+   */
+  public async measure(frames = 24): Promise<number> {
+    this.running = false;
+    try {
+      await this.finish();
+      const start = performance.now();
+      for (let frame = 0; frame < frames; frame += 1) {
+        this.draw(1 / 60);
+      }
+      await this.finish();
+      return (performance.now() - start) / frames;
+    } finally {
+      this.running = true;
+      this.resume();
+    }
+  }
+
+  /** Make the shaders of everything on stage while the last picture stays, so the page does not hang. */
+  public async renewShaders(): Promise<void> {
+    this.held += 1;
+    try {
+      await this.renderer.compileAsync(this.scene, this.camera);
+    } finally {
+      this.held -= 1;
+      this.resume();
+    }
+  }
+
+  /** Time spent holding the picture is not a slow frame. */
+  private resume(): void {
+    this.last = performance.now();
+    this.stats = { at: this.last, frames: 0 };
+  }
+
+  private async finish(): Promise<void> {
+    const { device, gl } = this.renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<unknown> } }; gl?: WebGL2RenderingContext };
+    gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    await device?.queue.onSubmittedWorkDone();
+  }
+
   private tick(time: number): void {
-    if (!this.running) {
+    if (!this.running || this.held > 0) {
       return;
     }
     const elapsed = time - this.last;
     this.last = time;
-    const seconds = Math.min(0.1, elapsed / 1000);
+    this.draw(Math.min(0.1, elapsed / 1000));
+    if (!this.steady && this.governor.sample(elapsed)) {
+      this.onStrain?.();
+    }
+    if (this.scale !== this.lastRatio) {
+      this.resize();
+    }
+    this.report(time);
+  }
+
+  private draw(seconds: number): void {
     this.environment.update(seconds);
     if (this.walk.active) {
       this.walk.update(seconds, this.shift);
@@ -202,17 +265,11 @@ export class Stage {
     }
     this.camera.updateMatrixWorld();
     const focus = this.walk.active ? this.walk.feet : this.controls.target;
+    this.sun.setQuality(this.quality.shadowTexels, this.shadowRest ? this.quality.shadowEvery : 1);
     this.sun.follow(focus, this.shadowReach, this.camera, seconds);
     this.onFrame?.(this.camera, seconds);
     this.renderer.render(this.scene, this.camera);
     this.onDrawn?.(this.camera);
-    if (!this.steady && this.governor.sample(elapsed)) {
-      this.onStrain?.();
-    }
-    if (this.scale !== this.lastRatio) {
-      this.resize();
-    }
-    this.report(time);
   }
 
   private report(time: number): void {

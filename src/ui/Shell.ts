@@ -20,6 +20,7 @@ export interface ShellElements {
   stick: HTMLElement;
   marks: HTMLElement;
   levels: HTMLElement;
+  costs: HTMLElement;
 }
 
 interface Command {
@@ -41,7 +42,8 @@ const TOOLS: readonly Command[] = [
   { id: 'reroll', label: 'Next seed', icon: 'dice', title: 'Next seed (R)' },
   { id: 'next-season', label: 'Next season', icon: 'season', title: 'Next season (N)' },
   { id: 'camera', label: 'Camera', icon: 'camera', title: 'Views and turntable' },
-  { id: 'compare', label: 'Compare', icon: 'compare', title: 'Compare two versions' }
+  { id: 'compare', label: 'Compare', icon: 'compare', title: 'Compare two versions' },
+  { id: 'measure', label: 'Measure features', icon: 'gauge', title: 'Measure what each feature costs or saves here' }
 ];
 
 const MENU: readonly (readonly Command[])[] = [
@@ -161,6 +163,7 @@ export class Shell {
           <div class="walk-stick" data-role="stick" hidden><span></span></div>
           <div class="stage-marks" data-role="marks" aria-hidden="true"></div>
           <div class="level-table" data-role="levels" hidden></div>
+          <div class="cost-table" data-role="costs" hidden></div>
           <p class="performance-hud" data-role="performance"></p>
         </main>
 
@@ -203,7 +206,8 @@ export class Shell {
       projectInput: this.role('project-input') as HTMLInputElement,
       stick: this.role('stick'),
       marks: this.role('marks'),
-      levels: this.role('levels')
+      levels: this.role('levels'),
+      costs: this.role('costs')
     };
     this.sheet = new Sheet(this.shell, root.querySelectorAll<HTMLElement>('.sheet-handle'), () =>
       this.openPanel(null)

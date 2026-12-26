@@ -7,6 +7,8 @@ import { VegetationKit } from '../library/three/VegetationKit';
 import { findGrass } from '../blades/grasses';
 import { findSpecies } from '../trees/species';
 import { generatePlant, plantLabel } from '../understory/plants';
+import { CostTable } from '../ui/CostTable';
+import { CostTrial } from './CostTrial';
 import { LevelTable } from '../ui/LevelTable';
 import { StageMarks } from '../ui/StageMarks';
 import { Inspector } from '../ui/Inspector';
@@ -40,6 +42,8 @@ export class App {
   private readonly library: LibraryPanel;
   private readonly inspector: Inspector;
   private readonly levels: LevelTable;
+  private readonly costs: CostTable;
+  private readonly trial: CostTrial;
   private readonly preferences = new UiPreferences();
   private other: ProjectSlot | null = null;
   private side: 'a' | 'b' = 'a';
@@ -55,10 +59,12 @@ export class App {
     this.shell = new Shell(root);
     const { viewport, library, inspector, stick } = this.shell.elements;
     this.levels = new LevelTable(this.shell.elements.levels);
+    this.costs = new CostTable(this.shell.elements.costs);
     const kit = new VegetationKit();
     const forceWebGL = new URLSearchParams(window.location.search).has('webgl');
     this.stage = new Stage(viewport, stick, kit.environment, forceWebGL);
     this.director = new SceneDirector(this.stage, kit);
+    this.trial = new CostTrial(this.stage, this.director);
     if (shared !== null) {
       this.state.replaceProject(shared.project);
       this.pendingView = shared.camera ?? null;
@@ -233,6 +239,11 @@ export class App {
           this.shell.toast(error instanceof Error ? error.message : 'That did not work.', 'error');
         });
       });
+    on('measure', () => this.measureFeatures());
+    on('measure-end', () => {
+      this.trial.stop();
+      this.costs.hide();
+    });
     on('undo', () => this.state.undo());
     on('redo', () => this.state.redo());
     on('reroll', () => this.reroll());
@@ -259,6 +270,16 @@ export class App {
     this.shell.onPick('side', (side) => side !== this.side && this.swap());
     this.shell.onPick('bookmark', (value) => this.useBookmark(value));
     this.shell.elements.projectInput.addEventListener('change', () => void this.openFile());
+  }
+
+  /** What each switch costs or saves in the view on stage. */
+  private async measureFeatures(): Promise<void> {
+    if (this.trial.running) {
+      return;
+    }
+    const state = structuredClone(this.state.state);
+    await this.trial.run(state, (progress) => this.costs.show(progress));
+    await this.director.show(this.state.state);
   }
 
   private get fileName(): string {

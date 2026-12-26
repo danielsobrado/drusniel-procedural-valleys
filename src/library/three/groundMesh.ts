@@ -2,6 +2,7 @@ import { Color, Mesh, MeshStandardNodeMaterial, PlaneGeometry } from 'three/webg
 import type { BladePalette } from '../../blades/BladeSettings';
 import type { VegetationEnvironment } from './environment';
 import type { GroundNodes } from './ground';
+import { applyShadowLooks } from './looks/shadows';
 import { noiseNode } from './noise';
 import {
   cameraPosition,
@@ -61,6 +62,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   material.colorNode = vec4(mix(mix(soil, turf, grown), environment.snowColor, white), 1);
   const slope = bumps(place, 0.05).mul(near).mul(oneMinus(white.mul(0.75)));
   material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));
+  environment.features.shade(material, () => applyShadowLooks(material, environment, false));
   return {
     material,
     setGrass(next) {

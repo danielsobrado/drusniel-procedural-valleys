@@ -545,6 +545,128 @@
       "max": 1,
       "step": 0.01,
       "default": 1
+    },
+    "wet": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    }
+  },
+  "features": {
+    "looks": {
+      "crownTone": {
+        "on": true,
+        "label": "Warm tops and cool cores",
+        "note": "Crowns are lighter and warmer at the top, darker and cooler at the foot and inside"
+      },
+      "colourPatches": {
+        "on": true,
+        "label": "Patches of colour",
+        "note": "Trees, crowns and near sprays differ a little in warmth and brightness"
+      },
+      "groundTint": {
+        "on": true,
+        "label": "Ground colour at the foot",
+        "note": "Understory plants take some of the soil's colour where they stand in it"
+      },
+      "softTurn": {
+        "on": true,
+        "label": "Half-Lambert wrap",
+        "note": "Light fades softly round a crown instead of ending at an edge"
+      },
+      "leafThickness": {
+        "on": true,
+        "label": "Light through leaf thickness",
+        "note": "Sun is absorbed on its way through a leaf; needles, dry and wet leaves pass less"
+      },
+      "rimGlow": {
+        "on": true,
+        "label": "Rim glow",
+        "note": "The outline of a crown glows when the sun stands behind it"
+      },
+      "skyFill": {
+        "on": true,
+        "label": "Sky fill and ground bounce",
+        "note": "Leaves facing up get more sky, leaves facing down get light from the ground"
+      },
+      "crownNormals": {
+        "on": true,
+        "label": "Normals by distance",
+        "note": "Single leaves catch the light near by, the crown as one round body from afar"
+      },
+      "leafShadows": {
+        "on": true,
+        "label": "Light in leaf shadows",
+        "note": "Shadows of leaves let 15% of the sun through"
+      },
+      "sunFlecks": {
+        "on": true,
+        "label": "Moving sun flecks",
+        "note": "Gaps in the crowns throw flecks on grass, plants, trunks and soil, moved by the wind"
+      },
+      "shadowEdge": {
+        "on": true,
+        "label": "Leafy shadow edges",
+        "note": "The edge of a crown's shadow breaks up into leaves"
+      },
+      "crownEdges": {
+        "on": true,
+        "label": "Finer crown edges",
+        "note": "Outer leaves thin out and sprays seen from the side fade; far crowns keep their leaves"
+      },
+      "airLight": {
+        "on": true,
+        "label": "Air before far woods",
+        "note": "Far trees take on the light of the air from 38 to 260 m"
+      },
+      "leafSheen": {
+        "on": true,
+        "label": "Wet leaves and needles",
+        "note": "Highlights on needles, and on every leaf with the Wet slider in Leaves"
+      },
+      "barkGrade": {
+        "on": true,
+        "label": "Bark contrast",
+        "note": "Deeper furrows, less colour, and damp streaks when wet"
+      },
+      "barkRelief": {
+        "on": true,
+        "label": "Bark relief",
+        "note": "Furrows have depth within 14 m"
+      }
+    },
+    "savings": {
+      "crownShadows": {
+        "on": true,
+        "label": "Simple crown shadows",
+        "note": "A crown throws the shadow of one body of 160 triangles instead of all its leaves"
+      },
+      "viewCulling": {
+        "on": true,
+        "label": "Skip plants out of view",
+        "note": "Cells of plants outside the picture are not drawn"
+      },
+      "shadowSkip": {
+        "on": true,
+        "label": "Skip far shadows",
+        "note": "Plants beyond the shadow map are not drawn into it"
+      },
+      "shadowRest": {
+        "on": true,
+        "label": "Shadows every other frame",
+        "note": "Frames share a shadow map, as many as the quality says"
+      },
+      "screenDetail": {
+        "on": true,
+        "label": "Levels by size on screen",
+        "note": "Levels follow lens and picture height, not distance alone"
+      },
+      "hazeCulling": {
+        "on": true,
+        "label": "Skip plants lost in haze",
+        "note": "Trees that haze has hidden completely are not drawn"
+      }
     }
   },
   "lights": {
@@ -730,5 +852,9 @@
     "step": 0.84,
     "smallest": 0.5,
     "retryMs": 4000
+  },
+  "costTrial": {
+    "frames": 10,
+    "rounds": 3
   }
 }

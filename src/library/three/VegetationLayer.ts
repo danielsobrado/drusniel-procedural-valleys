@@ -11,6 +11,7 @@ import {
 } from 'three/webgpu';
 import { PLACEMENT_STRIDE } from '../../valley/ValleyRecipe';
 import { BILLBOARD_PLACE } from './billboards/billboardMaterial';
+import { CrownCasters } from './CrownCasters';
 import { sortIntoCells, type SortedPlacements } from './placementCells';
 import { INSTANCE_SEED } from './plantMotion';
 import type { ViewScope } from './ViewScope';
@@ -20,6 +21,8 @@ export interface LayerPart {
   readonly geometry: BufferGeometry;
   readonly material: Material;
   readonly castShadow: boolean;
+  /** Part of a crown, whose shadow `LayerOptions.crownShadow` can throw instead. */
+  readonly crown?: boolean;
 }
 
 export interface LayerLevel {
@@ -39,6 +42,8 @@ export interface LayerOptions {
   readonly far: number;
   /** Fade between levels; the material must follow `isDrawn`. */
   readonly fades?: boolean;
+  /** One simple body that throws the shadow of a whole crown, whatever its level. */
+  readonly crownShadow?: LayerPart;
   /** Called when the layer is disposed, for what only it uses. */
   readonly onDispose?: () => void;
 }
@@ -84,6 +89,7 @@ export class VegetationLayer {
   private readonly sphere = new Sphere();
   private readonly bounds = new Sphere();
   private meshes: LevelMeshes[] = [];
+  private casters: CrownCasters | null = null;
   private placed = EMPTY;
   private matrices = new Float32Array(0);
   private chosen = new Uint8Array(0);
@@ -152,12 +158,14 @@ export class VegetationLayer {
   public update(view: ViewScope): void {
     this.filled = this.meshes.map(() => 0);
     this.shading = this.meshes.map(() => false);
+    const casters = view.crownShadows ? this.casters : null;
+    this.casters?.begin();
     const steps = this.stepsFor(view);
     for (const { start, end, sphere, largest } of this.placed.cells) {
       if (this.fixedLevel === null) {
         const nearest = sphere.center.distanceTo(view.place) - sphere.radius;
         this.sphere.copy(sphere).radius += view.shadowMargin;
-        if (nearest > this.options.far * largest * view.detail || !view.frustum.intersectsSphere(this.sphere)) {
+        if (nearest > this.reachOf(view, largest) || (view.viewCulling && !view.frustum.intersectsSphere(this.sphere))) {
           continue;
         }
       }
@@ -165,12 +173,13 @@ export class VegetationLayer {
         this.place(index, view, steps);
       }
     }
+    this.casters?.end();
     this.meshes.forEach(({ meshes, matrices, seeds, places }, level) => {
       const count = this.filled[level];
       meshes.forEach((mesh, part) => {
         mesh.count = count;
         mesh.visible = count > 0;
-        mesh.castShadow = this.levels[level].parts[part].castShadow && this.shading[level];
+        mesh.castShadow = this.casts(this.levels[level].parts[part], casters !== null) && this.shading[level];
       });
       if (count > 0) {
         for (const attribute of [matrices, seeds, places]) {
@@ -188,8 +197,19 @@ export class VegetationLayer {
   public dispose(): void {
     this.clearMeshes();
     this.levels.forEach(({ parts }) => parts.forEach(({ geometry }) => geometry.dispose()));
+    this.options.crownShadow?.geometry.dispose();
     this.options.onDispose?.();
     this.object.removeFromParent();
+  }
+
+  private casts({ castShadow, crown }: LayerPart, simply: boolean): boolean {
+    return castShadow && !(simply && crown === true);
+  }
+
+  /** Metres within which a plant of a size is drawn at all. */
+  private reachOf({ reach, hazeReach }: ViewScope, size: number): number {
+    const own = this.options.far * size * reach;
+    return hazeReach > 0 ? Math.min(own, hazeReach) : own;
   }
 
   /** Levels in use and where they begin. A billboard that comes early hides the meshes behind it. */
@@ -208,27 +228,35 @@ export class VegetationLayer {
     return steps;
   }
 
-  private place(index: number, { place, frustum, detail, shadowMargin, shadowArea, blend }: ViewScope, steps: readonly Step[]): void {
+  private place(index: number, view: ViewScope, steps: readonly Step[]): void {
+    const { place, frustum, reach, shadowMargin, shadowArea, blend, viewCulling, shadowSkip, crownShadows } = view;
     const { items, order } = this.placed;
     const fixed = typeof this.fixedLevel === 'number' ? this.fixedLevel : this.fixedLevel?.[order[index]] ?? null;
     if (fixed !== null) {
       this.write(index, Math.min(fixed, this.levels.length - 1), 1, 1, true);
+      if (crownShadows) {
+        this.casters?.add(this.matrices, index);
+      }
       return;
     }
     const at = index * PLACEMENT_STRIDE;
     const [x, y, z] = [items[at], items[at + 1], items[at + 2]];
     const size = items[at + 4];
     const { far, fades } = this.options;
-    const distance = Math.hypot(x - place.x, y - place.y, z - place.z) / (size * detail);
+    const metres = Math.hypot(x - place.x, y - place.y, z - place.z);
+    const distance = metres / (size * reach);
     const { center, radius } = this.bounds;
     this.sphere.center.set(x + center.x * size, y + center.y * size, z + center.z * size);
     this.sphere.radius = radius * size * 1.3 + shadowMargin;
-    if (distance > far || !frustum.intersectsSphere(this.sphere)) {
+    if (metres > this.reachOf(view, size) || (viewCulling && !frustum.intersectsSphere(this.sphere))) {
       this.chosen[index] = NONE;
       return;
     }
     // The map is a square across the light, so its corners reach farther than its sides.
-    const shades = shadowArea.w === 0 || Math.hypot(x - shadowArea.x, y - shadowArea.y, z - shadowArea.z) < shadowArea.w * 1.5 + this.sphere.radius;
+    const shades = !shadowSkip || shadowArea.w === 0 || Math.hypot(x - shadowArea.x, y - shadowArea.y, z - shadowArea.z) < shadowArea.w * 1.5 + this.sphere.radius;
+    if (shades && crownShadows) {
+      this.casters?.add(this.matrices, index);
+    }
     const shrink = Math.min(1, (far - distance) / (far * SHRINK));
     if (fades === true) {
       let step = 0;
@@ -278,6 +306,11 @@ export class VegetationLayer {
     if (count === 0) {
       return;
     }
+    const { crownShadow } = this.options;
+    if (crownShadow !== undefined) {
+      this.casters = new CrownCasters(crownShadow, count);
+      this.object.add(this.casters.mesh);
+    }
     this.meshes = this.levels.map(({ parts, billboard }) => {
       const matrices = new InstancedBufferAttribute(new Float32Array(count * 16), 16);
       const seeds = new InstancedBufferAttribute(new Float32Array(count * 4), 4);
@@ -310,5 +343,7 @@ export class VegetationLayer {
       }
     }
     this.meshes = [];
+    this.casters?.dispose();
+    this.casters = null;
   }
 }

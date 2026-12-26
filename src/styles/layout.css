@@ -196,6 +196,30 @@
 .level-table th + th, .level-table td { padding-left: 14px; text-align: right; }
 .level-table i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 2px; }
 
+.cost-table {
+  position: absolute;
+  z-index: 3;
+  top: 56px;
+  right: 62px;
+  width: 290px;
+  max-height: calc(100% - 110px);
+  overflow: auto;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--overlay);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cost-table header { display: flex; align-items: center; justify-content: space-between; }
+.cost-table table { width: 100%; border-spacing: 0; }
+.cost-table th { font-weight: 500; text-align: left; }
+.cost-table td { text-align: right; white-space: nowrap; }
+.cost-table [data-kind="none"] { color: var(--ink-faint); }
+.cost-table [data-kind="costs"] td { color: #f0a88a; }
+.cost-table [data-kind="saves"] td { color: #9fd58a; }
+.cost-table p { color: var(--ink-faint); }
+
 [data-on-stage="walk"] .tool-rail,
 [data-on-stage="walk"] .stage-label { display: none; }
 
@@ -289,6 +313,7 @@
   .stage-label { top: calc(var(--bar) + 10px); }
   .level-table { top: calc(var(--bar) + 56px); bottom: auto; padding: 6px 8px; font-size: 10px; }
   .tool-rail { top: calc(var(--bar) + 10px); right: 8px; }
+  .cost-table { top: calc(var(--bar) + 10px); right: 62px; left: 8px; width: auto; max-height: 52%; }
   .tool-rail .icon-button { width: 46px; height: 46px; }
   .compare-bar { top: calc(var(--bar) + 10px); }
   .viewport:has(.compare-bar:not([hidden])) .stage-label { display: none; }

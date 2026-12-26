@@ -133,7 +133,8 @@
     "leaf": {
       "transmission": "Sun through leaves",
       "wrap": "Soft shading",
-      "occlusion": "Shade inside crowns"
+      "occlusion": "Shade inside crowns",
+      "wet": "Wet leaves and bark"
     }
   },
   "levels": [

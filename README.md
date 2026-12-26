@@ -3,6 +3,8 @@
 Grass, trees, understory plants and whole planted valleys, grown from a seed. The library makes them; the Lab is a
 realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn by code, so nothing has to be downloaded.
 
+**[Open the Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/)** in your browser.
+
 ![A summer valley with willows and a stream](docs/images/oak-vale.webp)
 
 ## What is in it
@@ -18,6 +20,8 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
   maps, of 1.2 and 1.6 km.
 - **Seasons and weather:** spring, summer, autumn, winter, snow, drought and wind are live settings on shared uniforms,
   so changing one rebuilds nothing.
+- **Light and crowns:** 16 features from drusniel-world-builder, such as light through leaf thickness, moving sun flecks
+  and normals that turn from leaf to crown with distance, and 6 that save time. Each has a switch.
 
 ## The Lab
 
@@ -36,6 +40,10 @@ npm run dev
 
 The Lab mode counts plants and triangles for each level, can tint each level in its own colour, and has sliders for where
 billboards begin, how sharp they are and how levels fade.
+
+The features of light and crowns are switches under Light, those that save time under Scene. `features` in
+`config/lab.yaml` says which of them a new project starts with. The gauge button turns each one over in the view on
+stage and lists what it adds to a frame or saves; that takes about a minute.
 
 The library on the left has presets, scenes and all species. The panel on the right has Plant, Leaves, Grass, Season,
 Light and Scene. There is undo and redo, compare, randomise with locks, saved views, a link to share, a picture and a GLB
