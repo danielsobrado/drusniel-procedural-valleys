@@ -54,7 +54,7 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
     const distance = place.sub(uniforms.focus as ShaderNode).length().toVar();
     const kept = min(float(1), pow(uniforms.near.mul(PLUME.nearShare).div(distance.max(0.01)), PLUME.thinning)).toVar();
     const edge = oneMinus(smoothstep(uniforms.far.mul(0.8), uniforms.far, distance));
-    const coverage = smoothstep(rank, rank.add(0.1), kept.mul(1.1)).mul(edge).toVar();
+    const coverage = smoothstep(rank, rank.add(0.1), kept.mul(1.1)).mul(edge).mul(smoothstep(PLUME.clear[0], PLUME.clear[1], distance)).toVar();
     const result = vec3(stem.x, HIDDEN, stem.y).toVar();
     If(coverage.greaterThan(0.01), () => {
       const field = map !== null && environment.features.has('grassField') ? map.at(place) : grassField(place, s.patchMeters);

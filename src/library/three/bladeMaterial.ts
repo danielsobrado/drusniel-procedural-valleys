@@ -239,15 +239,16 @@ export function createBladeMaterial(
         const turn = variation.mul(2).sub(1).mul(s.twist).mul(detail).mul(r.mul(r));
         const turned = normalize(vec2(facing.x.add(facing.y.mul(turn)), facing.y.sub(facing.x.mul(turn)))).toVar();
         const forward = vec2(facing.x.negate(), facing.y);
-        const splayed = mix(forward, tuft.lean, s.lean.add(tuft.shoulder.mul(0.32)).clamp());
+        const { force, gust } = environment.windAt(place);
+        const { windDirection: direction, time } = environment;
+        // Blades that roll over also lie down with the wind.
+        const splayed = mix(mix(forward, tuft.lean, s.lean.add(tuft.shoulder.mul(0.32)).clamp()), direction, s.roll.mul(force.min(1)).mul(0.85));
         const rest = normalize(splayed.add(vec2(1e-4, 0)))
           .mul(s.bend)
           .mul(mix(float(0.55), 1.35, curveSeed))
           .mul(mix(float(1.5), 0.85, tuft.occupancy))
           .mul(tuft.shoulder.mul(s.splay).add(1))
           .mul(isSeed.select(float(0.4), float(1)));
-        const { force, gust } = environment.windAt(place);
-        const { windDirection: direction, time } = environment;
         const phase = variation.mul(2.2).add(place.dot(direction).mul(1.3)).sub(time.mul(2.6));
         const push = force.mul(sin(phase).mul(0.2).add(0.8)).mul(mix(float(0.6), 1, stature)).mul(oneMinus(variation.mul(0.3))).mul(0.62);
         const bend = rest.add(direction.mul(push));

@@ -14,6 +14,8 @@ export const PLUME = {
   turns: [0, 0.42, -0.4],
   /** Half width of a stem in metres. */
   stemWidth: 0.0042,
+  /** Metres from the eye over which plumes appear, so none hangs before the picture. */
+  clear: [0.8, 1.5],
   /** Far plumes stand for those left out: fall of their number, and how much each may grow. */
   thinning: 1.15,
   nearShare: 1.5,
@@ -68,7 +70,7 @@ export interface PlumePixels {
   readonly data: Uint8Array;
 }
 
-const THREADS = 11;
+const THREADS = 12;
 const HAIRS = 95;
 /** Width of a card against its length, where threads end. */
 const ASPECT = 0.85;
@@ -107,21 +109,21 @@ export function createPlumePixels(width = 512, height = 512): PlumePixels {
     const random = createRandom(71 + pattern);
     for (let thread = 0; thread < THREADS; thread += 1) {
       const id = random();
-      const middle = ((thread + 0.5 + (random() - 0.5) * 0.7) / THREADS) * ASPECT;
-      const end = lerp(0.74, 0.97, random());
-      const [sway, phase] = [lerp(0.004, 0.016, random()), random() * 6];
-      const line = (x: number): number => middle + Math.sin(x * 5 + phase) * sway * smoothstep(0, 0.4, x);
+      const middle = ((thread + 0.5 + (random() - 0.5) * 1.2) / THREADS) * ASPECT;
+      const end = lerp(0.66, 0.97, random());
+      const [sway, phase] = [lerp(0.008, 0.034, random()), random() * 6];
+      const line = (x: number): number => middle + Math.sin(x * 4 + phase) * sway * smoothstep(0, 0.4, x);
       const light = lerp(0.5, 0.72, random());
       for (let step = 0; step < HAIRS; step += 1) {
         const x = (step / HAIRS) * end;
         const next = ((step + 1) / HAIRS) * end;
         // Hairs are longest in the middle of a thread and close up at its end; its core lies in their shade.
-        const long = 0.062 * smoothstep(0, 0.3, x) * (1 - smoothstep(0.45, 1, x / end) * 0.8);
+        const long = 0.074 * smoothstep(0, 0.3, x) * (1 - smoothstep(0.45, 1, x / end) * 0.8);
         stroke(pattern, x, line(x), next, line(next), 0.0015 + long * 0.09, light * 0.62, id, 1, 0);
         for (const side of [-1, 1]) {
           const angle = lerp(0.25, 0.62, random());
           const reach = long * lerp(0.6, 1.1, random());
-          stroke(pattern, x, line(x), x + Math.cos(angle) * reach, line(x) + side * Math.sin(angle) * reach, 0.0016, light * lerp(0.4, 1.75, random()), id, 1, 0.55);
+          stroke(pattern, x, line(x), x + Math.cos(angle) * reach, line(x) + side * Math.sin(angle) * reach, 0.0018, light * lerp(0.4, 1.75, random()), id, 1, 0.55);
         }
       }
     }
