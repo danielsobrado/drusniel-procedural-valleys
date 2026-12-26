@@ -147,7 +147,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     material.aoNode = oneMinus(canopy.mul(environment.canopy).mul(LOOK_VALUES.canopyShade.sky));
     // Needles and twigs that fell on the snow, and the shade in the hollow round a foot.
     const { specks, shade: hollow } = LOOK_VALUES.snowFloor;
-    const dropped = smoothstep(...specks.line, noise(place.mul(vec2(...specks.metre))).add(canopy.mul(specks.canopy))).mul(near);
+    const dropped = smoothstep(...specks.line, noise(place.mul(vec2(...specks.metre))).add(canopy.mul(specks.canopy))).mul(smoothstep(0.1, 0.5, canopy)).mul(near);
     const bright = environment.snowColor.mul(feet === undefined ? float(1) : oneMinus(feet.x.mul(hollow)));
     const settled = mix(bright, vec3(...specks.color), dropped.mul(specks.share));
     material.colorNode = vec4(mix(paved, settled, lying), 1);

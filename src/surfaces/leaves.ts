@@ -268,7 +268,7 @@ function featherShoot(canvas: LeafCanvas, random: () => number, x: number, y: nu
         x: from[0] + Math.sin(heading) * length * t,
         y: from[1] + Math.cos(heading) * length * t,
         angle: heading + (needle % 2 === 0 ? 1 : -1) * lerp(0.75, 0.25, t) * (0.6 + 0.7 * random()),
-        length: 0.03 * (0.6 + 0.9 * random()),
+        length: 0.03 * (0.6 + 0.9 * random()) * lerp(1, 0.6, t),
         outline: OUTLINES.fineNeedle,
         tone: random(),
         veins: 0,
@@ -280,7 +280,7 @@ function featherShoot(canvas: LeafCanvas, random: () => number, x: number, y: nu
   for (let index = 0; index < pairs * 2; index += 1) {
     const t = (index + 0.6) / (pairs * 2);
     const heading = angle * (1 - t * 0.22) + (index % 2 === 0 ? 1 : -1) * lerp(0.85, 0.45, t) + (random() - 0.5) * 0.2;
-    furnish(spine(t * 0.92), heading, reach * lerp(0.3, 0.14, t) * (0.6 + 0.7 * random()), light - 0.03);
+    furnish(spine(t * 0.92), heading, reach * lerp(0.34, 0.05, t) * (0.6 + 0.7 * random()), light - 0.03);
   }
   canvas.twig([0, 0.5, 0.8].map(spine), 0.0032, 0.0014);
   for (let piece = 0; piece < 3; piece += 1) {
@@ -348,13 +348,13 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
   },
   spruce: (canvas, random) => {
     const at = bend(0.02, 0.84);
-    const pairs = 10;
+    const pairs = 12;
     // Lower shoots first and darker, so that the spray has a depth of its own.
     for (let shoot = pairs * 2 - 1; shoot >= 0; shoot -= 1) {
       const t = (Math.floor(shoot / 2) + 0.5 * (shoot % 2) + 0.3 * random()) / pairs;
       const side = shoot % 2 === 0 ? 1 : -1;
       const [x, y] = at(lerp(0.03, 0.97, t));
-      const reach = 0.46 * Math.sin(Math.PI * (0.2 + 0.74 * t) ** 0.8) ** 0.8 * (0.62 + 0.5 * random());
+      const reach = 0.46 * Math.sin(Math.PI * (0.2 + 0.74 * t) ** 0.8) ** 0.8 * (0.5 + 0.68 * random());
       featherShoot(canvas, random, x, y, side * lerp(1.05, 0.42, t) + (random() - 0.5) * 0.3, reach, 6, (random() - 0.5) * 0.24);
     }
     featherShoot(canvas, random, ...at(0.55), 0, 0.42, 6, 0.04);

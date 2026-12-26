@@ -113,7 +113,7 @@ export const CONIFERS: readonly TreeSpeciesRow[] = [
     form: 'oval',
     leaf: 'spruce',
     bark: 'ribbed',
-    palette: { shade: '#203a26', light: '#587c46', bark: '#a6a7a4' },
+    palette: { shade: '#28442d', light: '#587c46', bark: '#a6a7a4' },
     shape: {
       height: 21,
       trunkRadius: 0.46,

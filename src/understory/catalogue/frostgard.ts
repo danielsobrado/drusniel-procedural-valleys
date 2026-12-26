@@ -5,9 +5,9 @@ import type { OrganicMeshBuilder } from '../OrganicMeshBuilder';
 import type { PlantDefinition } from './PlantDefinition';
 
 const STEM = [hexColor('#6a5233'), hexColor('#a88a5e')] as const;
-const HEAD = [hexColor('#e9e4dc'), hexColor('#b3a896')] as const;
+const HEAD = [hexColor('#ece3d5'), hexColor('#bba88c')] as const;
 const HEADS = 34;
-const LOBES = 13;
+const LOBES = 18;
 const BLADES = 34;
 
 /** A dense tuft of straw whose heavy heads nod outward all round. */
@@ -20,7 +20,7 @@ function createStrawTussock(b: OrganicMeshBuilder): void {
     });
   }
   for (let head = 0; head < HEADS; head += 1) {
-    if (!b.keeps(head)) {
+    if (head % 2 === 1 && !b.keeps(head)) {
       continue;
     }
     const chance = (key: number): number => hashUnit(head, key, 313);
@@ -29,7 +29,7 @@ function createStrawTussock(b: OrganicMeshBuilder): void {
     const [out, up] = [0.04 + 0.31 * away + 0.05 * chance(2), lerp(0.36, 0.13, away ** 1.8) + 0.06 * chance(3)];
     const [x, z] = [Math.cos(yaw), Math.sin(yaw)];
     b.addTube([[x * 0.06 * away, 0, z * 0.06 * away], [x * out * 0.55, up * 0.78, z * out * 0.55], [x * out, up, z * out]], 0.0047, 3, { colorBase: STEM[0], colorTip: STEM[1], capEnd: false });
-    const size = lerp(0.065, 0.1, chance(4)) * b.grown;
+    const size = lerp(0.075, 0.115, chance(4));
     const shade = lerp(0.82, 1.08, chance(5));
     for (let lobe = 0; lobe < LOBES; lobe += 1) {
       const own = (key: number): number => hashUnit(head, lobe, key, 317);
@@ -38,10 +38,10 @@ function createStrawTussock(b: OrganicMeshBuilder): void {
       b.addSculptedLeaf({
         origin: [x * out, up + 0.012, z * out],
         yaw: turn,
-        pitch: lerp(0.55, -0.95, fall) + (own(2) - 0.5) * 0.3,
+        pitch: lerp(0.4, -1.15, fall) + (own(2) - 0.5) * 0.3,
         roll: (own(3) - 0.5) * 0.6,
         length: size * lerp(0.7, 1.15, fall),
-        width: size * 0.24,
+        width: size * 0.19,
         arch: size * 0.34,
         segments: 2,
         colorBase: HEAD[0].clone().multiplyScalar(shade),

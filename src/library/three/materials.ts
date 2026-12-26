@@ -10,7 +10,7 @@ import { leafEdge } from './looks/edges';
 import { skyBelowCrowns, soiledFoot } from './looks/feet';
 import { reliefPlace } from './looks/relief';
 import { skyMirror } from './looks/mirror';
-import { barkSnow, frost, heaped, leafSnow, onPad, padColour, padHolds, plantSnow, seenUp } from './looks/snow';
+import { barkSnow, besidePads, frost, heaped, leafSnow, onPad, padColour, padHolds, plantSnow, seenUp } from './looks/snow';
 import { applyShadowLooks } from './looks/shadows';
 import { airLight, barkGrade, groundTint } from './looks/tone';
 import { AT_ONCE, isDrawn, tintLevel } from './levels';
@@ -112,7 +112,7 @@ export function createTreeMaterials(
     const { features } = environment;
     const own = gradeLeaf(environment, leaf, height, skyLight);
     const pad = onPad();
-    const needles = laden ? frost(environment, seenUp(), skyLight, leafTone, spray.r).mul(rime) : lying;
+    const needles = laden ? besidePads(environment, frost(environment, seenUp(), skyLight, leafTone, spray.r).mul(rime), lying) : lying;
     const cover = laden ? select(pad, float(1), needles) : lying;
     const snow = laden ? select(pad, padColour(environment, skyLight), environment.snowColor) : environment.snowColor;
     const graded = mix(mossy ? select(isMoss, hanging, own) : own, snow, cover);

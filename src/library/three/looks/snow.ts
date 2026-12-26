@@ -92,6 +92,10 @@ export function padHolds({ noise, snow }: VegetationEnvironment, melts = true): 
 export const padColour = ({ snowColor }: VegetationEnvironment, skyLight: ShaderNode): ShaderNode =>
   snowColor.mul(mix(vec3(...LOOK_VALUES.snowPads.shade), vec3(1), smoothstep(0.25, 0.8, skyLight)));
 
+/** Snow on the needles of a tree with pads: rime beside heaps, and loads with a little less in them. */
+export const besidePads = ({ snowClumps }: VegetationEnvironment, rime: ShaderNode, loads: ShaderNode): ShaderNode =>
+  rime.max(loads.mul(LOOK_VALUES.snowPads.loads).mul(oneMinus(step(0.001, snowClumps))));
+
 /** Rime on needles that lie open to the sky, where pads carry the snow itself. */
 export const frost = ({ snow }: VegetationEnvironment, seen: ShaderNode, skyLight: ShaderNode, tone: ShaderNode, bright: ShaderNode): ShaderNode =>
   smoothstep(0.5, 1.05, seen.mul(0.45).add(skyLight.mul(0.4)).add(tone.mul(0.25)).add(bright.sub(0.5).mul(0.8))).mul(snow).mul(LOOK_VALUES.snowPads.frost);

@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, OneFactor,
 import type { VegetationEnvironment } from '../environment';
 import { FoliageMaterial } from '../FoliageMaterial';
 import { airLight, barkGrade } from '../looks/tone';
-import { frost, leafSnow, padColour, PAD_BRIGHT } from '../looks/snow';
+import { besidePads, frost, leafSnow, padColour, PAD_BRIGHT } from '../looks/snow';
 import { LOOK_VALUES } from '../looks/values';
 import { crownLight, glossOf, gradeLeaf, leafColour, leafKindOf, MOSS, type LeafPalette } from '../leafColour';
 import { isDrawn, tintLevel } from '../levels';
@@ -141,7 +141,8 @@ export function createBillboardMaterial(environment: VegetationEnvironment, pale
     const bark = (features.has('barkGrade') ? barkGrade(environment, plainBark, float(0.5)) : plainBark).mul(skyLight);
     const seenFrom = normal.y.mul(0.6).add(0.18);
     const pads = smoothstep(0.62, PAD_BRIGHT, bright).mul(smoothstep(0, 0.1, environment.snow));
-    const snow = rime !== undefined ? max(pads, frost(environment, seenFrom, skyLight, tone, bright).mul(rime)).mul(oneMinus(wood)) : leafSnow(environment, { up: normal.y, seen: seenFrom, skyLight, tone, wood });
+    const lying = leafSnow(environment, { up: normal.y, seen: seenFrom, skyLight, tone, wood });
+    const snow = rime !== undefined ? max(pads, besidePads(environment, frost(environment, seenFrom, skyLight, tone, bright).mul(rime), lying)).mul(oneMinus(wood)) : lying;
     const white = rime !== undefined ? mix(environment.snowColor, padColour(environment, skyLight), pads) : environment.snowColor;
     const surface = mix(mix(leaf, bark, wood).mul(min(bright, 0.62).mul(2)), white, snow);
     material.colorNode = vec4(tintLevel(environment, surface, uniform(BILLBOARD_LEVEL)), 1);

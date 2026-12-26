@@ -113,8 +113,8 @@ const LANDSCAPES: readonly ValleyDefinition[] = [
     light: ['frost', 112, 17],
     land: { relief: 38, floorWidth: 26, roughness: 0.6, stream: 3.6 },
     planting: { treeDensity: 12, groves: 0.7, clearing: 18, shrubDensity: 2.2, understoryDensity: 14, grassCover: 0.75, stoneDensity: 5 },
-    trees: trees(['spruce', 5], ['pine', 2], ['birch', 2], ['larch', 1]),
-    shrubs: trees(['spruce', 3, undefined, 0.2], ['dwarf_birch', 2, 'light', 1.3]),
+    trees: [{ species: 'spruce', weight: 5, shape: { snowLoad: 0.9 } }, ...trees(['pine', 2], ['birch', 2], ['larch', 1])],
+    shrubs: [{ species: 'spruce', weight: 3, scale: 0.2, shape: { snowLoad: 0.9 } }, ...trees(['dwarf_birch', 2, 'light', 1.3])],
     understory: plants(
       ['tundra_crowberry_cushion', 3, 'light'], ['taiga_labrador_tea_bush', 5, 'edge'], ['tundra_reindeer_lichen_clump', 3, 'light'],
       ['floor_mossy_stump', 0.8, 'shade'], ['floor_fallen_log', 0.8, 'shade']
