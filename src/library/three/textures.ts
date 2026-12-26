@@ -11,7 +11,7 @@ import {
 import { createProceduralBarkPixels } from '../../surfaces/bark';
 import { createGroundPixels } from '../../surfaces/ground';
 import { createLitterPixels } from '../../surfaces/litter';
-import { createLeafPixels, type LeafKind } from '../../surfaces/leaves';
+import { createLeafPixels, FINE_PICTURE, type LeafKind } from '../../surfaces/leaves';
 
 function pixels(data: Uint8Array, size: number, name: string): DataTexture {
   const texture = new DataTexture(data as Uint8Array<ArrayBuffer>, size, size, RGBAFormat, UnsignedByteType);
@@ -32,7 +32,7 @@ export class SurfaceTextures {
 
   public leaves(kind: LeafKind): Texture {
     return this.keep(`leaves-${kind}`, (name) => {
-      const { levels, size } = createLeafPixels(kind, this.size);
+      const { levels, size } = createLeafPixels(kind, this.size * (FINE_PICTURE[kind] ?? 1));
       const texture = pixels(levels[0], size, name);
       texture.mipmaps = levels.map((data, level) => ({
         data: data as Uint8Array<ArrayBuffer>,

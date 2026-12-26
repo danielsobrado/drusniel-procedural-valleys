@@ -52,6 +52,7 @@ const OUTLINES = {
   tropical: ovate(0.22, 0.78, 0.95),
   petal: (s) => 0.42 * Math.sqrt(Math.max(0, s * (1.55 - s) * 1.8)) * smoothstep(1.02, 0.86, s),
   needle: (s) => 0.028 * smoothstep(1, 0.7, s),
+  fineNeedle: (s) => 0.045 * smoothstep(1, 0.55, s),
   frond: ovate(0.044, 0.6, 0.7),
   thread: ovate(0.075, 0.6, 0.8)
 } satisfies Record<string, Outline>;
@@ -66,6 +67,8 @@ interface LeafStroke {
   readonly tone: number;
   /** Strength of the side veins. */
   readonly veins?: number;
+  /** Added to its lightness. */
+  readonly light?: number;
 }
 
 class LeafCanvas {
@@ -88,7 +91,7 @@ class LeafCanvas {
     data[at + 3] = Math.max(data[at + 3], alpha);
   }
 
-  public leaf({ x, y, angle, length, outline, tone, veins = 0.5 }: LeafStroke): void {
+  public leaf({ x, y, angle, length, outline, tone, veins = 0.5, light: own = 0 }: LeafStroke): void {
     const { size } = this;
     const [dx, dy] = [Math.sin(angle), Math.cos(angle)];
     const reach = length * 0.55;
@@ -114,7 +117,7 @@ class LeafCanvas {
         const side = smoothstep(0.55, 1, Math.abs(Math.sin((s * 7 - Math.abs(t) * 9) * Math.PI)));
         // One half of a folded leaf catches more light than the other.
         const fold = t > 0 ? 0.045 : -0.045;
-        const light = 0.5 + fold + (tone - 0.5) * 0.22 + rib * 0.2 - side * 0.07 * veins + across ** 3 * 0.06 - (1 - s) ** 3 * 0.13;
+        const light = 0.5 + own + fold + (tone - 0.5) * 0.22 + rib * 0.2 - side * 0.07 * veins + across ** 3 * 0.06 - (1 - s) ** 3 * 0.13;
         this.cover(px, py, alpha, light, tone, 0);
       }
     }
@@ -254,6 +257,37 @@ function needles(canvas: LeafCanvas, random: () => number, points: readonly (rea
   }
 }
 
+/** A conifer's shoot with shorter ones on both sides, all in fine needles that end unevenly. */
+function featherShoot(canvas: LeafCanvas, random: () => number, x: number, y: number, angle: number, reach: number, pairs: number, light: number): void {
+  const spine = (t: number): readonly [number, number] => [x + Math.sin(angle * (1 - t * 0.22)) * reach * t, y + Math.cos(angle * (1 - t * 0.22)) * reach * t];
+  const furnish = (from: readonly [number, number], heading: number, length: number, shade: number): void => {
+    const count = Math.max(8, Math.round(length * 210));
+    for (let needle = 0; needle < count; needle += 1) {
+      const t = needle / count;
+      canvas.leaf({
+        x: from[0] + Math.sin(heading) * length * t,
+        y: from[1] + Math.cos(heading) * length * t,
+        angle: heading + (needle % 2 === 0 ? 1 : -1) * lerp(0.75, 0.25, t) * (0.6 + 0.7 * random()),
+        length: 0.034 * (0.6 + 0.75 * random()),
+        outline: OUTLINES.fineNeedle,
+        tone: random(),
+        veins: 0,
+        // Needles are dark at the wood and light at the young tips.
+        light: shade + lerp(-0.13, 0.14, t)
+      });
+    }
+  };
+  for (let index = 0; index < pairs * 2; index += 1) {
+    const t = (index + 0.6) / (pairs * 2);
+    const heading = angle * (1 - t * 0.22) + (index % 2 === 0 ? 1 : -1) * lerp(0.85, 0.45, t) + (random() - 0.5) * 0.2;
+    furnish(spine(t * 0.92), heading, reach * lerp(0.42, 0.18, t) * (0.7 + 0.5 * random()), light - 0.03);
+  }
+  canvas.twig([0, 0.5, 0.8].map(spine), 0.0032, 0.0014);
+  for (let piece = 0; piece < 3; piece += 1) {
+    furnish(spine(piece / 3), angle * (1 - (piece / 3) * 0.22), reach / 3, light + piece * 0.03);
+  }
+}
+
 const MAPLE_LOBE = ovate(0.3, 1.15, 0.8);
 
 type Drawing = (canvas: LeafCanvas, random: () => number) => void;
@@ -313,12 +347,18 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
     }
   },
   spruce: (canvas, random) => {
-    const at = bend(0.015, 0.8);
-    for (const [t, angle, size] of [[0.12, -0.95, 0.42], [0.2, 0.92, 0.42], [0.38, -0.85, 0.38], [0.46, 0.82, 0.36], [0.62, -0.75, 0.28], [0.7, 0.72, 0.25]]) {
-      const [x, y] = at(t);
-      needles(canvas, random, [[x, y], [x + Math.sin(angle) * size, y + Math.cos(angle) * size]], 74, 0.085, 1.15);
+    const at = bend(0.02, 0.84);
+    const pairs = 13;
+    // Lower shoots first and darker, so that the spray has a depth of its own.
+    for (let shoot = pairs * 2 - 1; shoot >= 0; shoot -= 1) {
+      const t = (Math.floor(shoot / 2) + 0.5 * (shoot % 2) + 0.3 * random()) / pairs;
+      const side = shoot % 2 === 0 ? 1 : -1;
+      const [x, y] = at(lerp(0.03, 0.97, t));
+      const reach = 0.46 * Math.sin(Math.PI * (0.2 + 0.74 * t) ** 0.8) ** 0.8 * (0.72 + 0.4 * random());
+      featherShoot(canvas, random, x, y, side * lerp(1.15, 0.5, t) + (random() - 0.5) * 0.25, reach, 5, (random() - 0.5) * 0.24);
     }
-    needles(canvas, random, [0, 0.33, 0.66, 1].map(at), 170, 0.095, 1.2);
+    featherShoot(canvas, random, ...at(0.55), 0, 0.42, 6, 0.04);
+    canvas.twig([0, 0.25, 0.5, 0.75].map(at), 0.0065, 0.002);
   },
   pine: (canvas, random) => {
     const at = bend(0.02, 0.5);
@@ -380,6 +420,9 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
     }
   }
 };
+
+/** Kinds whose leaves are too fine for the common size of a picture, and how many times larger theirs is. */
+export const FINE_PICTURE: Readonly<Partial<Record<LeafKind, number>>> = { spruce: 2 };
 
 export const LEAF_KINDS = Object.keys(DRAWINGS) as LeafKind[];
 

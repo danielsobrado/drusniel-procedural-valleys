@@ -115,9 +115,12 @@ export class VegetationKit {
     ground?: (x: number, z: number) => Footing
   ): VegetationLayer {
     const { species, shape } = tree;
-    const { wood, foliage, setCrown, wearMoss } = this.treeMaterials(species);
+    const { wood, foliage, setCrown, wearMoss, wearSnow } = this.treeMaterials(species);
     if (shape.moss > 0) {
       wearMoss();
+    }
+    if (shape.snowLoad > 0) {
+      wearSnow();
     }
     let leaves: BufferGeometry | null = null;
     const meshes = tree.levels.map((level, index): LayerLevel => {
@@ -223,7 +226,8 @@ export class VegetationKit {
     });
     const material = createBillboardMaterial(this.environment, this.treeMaterials(species).palette, source, atlas, {
       bend: TREE_BEND[species.group === 'shrub' ? 'shrub' : 'tree'] * shape.height,
-      softEdges: this.baker.softEdges
+      softEdges: this.baker.softEdges,
+      laden: shape.snowLoad > 0
     });
     return {
       level: {

@@ -10,10 +10,10 @@ import { leafEdge } from './looks/edges';
 import { skyBelowCrowns, soiledFoot } from './looks/feet';
 import { reliefPlace } from './looks/relief';
 import { skyMirror } from './looks/mirror';
-import { barkSnow, heaped, leafSnow, plantSnow, seenUp, snowPad } from './looks/snow';
+import { barkSnow, frost, heaped, leafSnow, onPad, padColour, padHolds, plantSnow, seenUp } from './looks/snow';
 import { applyShadowLooks } from './looks/shadows';
 import { airLight, barkGrade, groundTint } from './looks/tone';
-import { isDrawn, tintLevel } from './levels';
+import { AT_ONCE, isDrawn, tintLevel } from './levels';
 import { instanceSeed, swayingPosition } from './plantMotion';
 import type { SurfaceTextures } from './textures';
 import {
@@ -57,6 +57,8 @@ export interface TreeMaterials {
   setCrown(lowest: number, highest: number): void;
   /** Draw the moss that hangs on a tree; from then on every tree of the species can carry it. */
   wearMoss(): void;
+  /** Draw pads of snow on boughs; from then on snow lies on them and only as frost on the needles of the species. */
+  wearSnow(): void;
   /** Change the leaf colours without building the shaders again. */
   setPalette(shade: string, light: string): void;
   dispose(): void;
@@ -83,12 +85,13 @@ export function createTreeMaterials(
   const leafTone = spray.g;
   const skyLight = baked.x;
   const leaf = mix(leafColour(palette, environment, { skyLight, leafTone, age: baked.y, own: seed.y }).mul(spray.r.mul(2)), palette.bark.mul(TWIG_TONE), spray.b);
-  const isMoss = uv().x.greaterThan(MOSS_PICTURE - 0.5);
+  const isMoss = uv().x.greaterThan(MOSS_PICTURE - 0.5).and(uv().x.lessThan(MOSS_PICTURE + 1.5));
   const threads = texture(textures.leaves('beard'), uv().sub(vec2(MOSS_PICTURE, 0)));
   const hanging = mix(vec3(...HANGING_MOSS[0]), vec3(...HANGING_MOSS[1]), threads.g.mul(0.6).add(baked.y.mul(0.4))).mul(threads.r.mul(2)).mul(mix(float(0.6), float(1), uv().y));
   let mossy = false;
+  let laden = false;
   const height = positionGeometry.y.sub(crown.x).div(crown.y.sub(crown.x).max(0.01)).clamp();
-  const cover = leafSnow(environment, { up: normalWorldGeometry.y, seen: seenUp(), skyLight, tone: leafTone });
+  const lying = leafSnow(environment, { up: normalWorldGeometry.y, seen: seenUp(), skyLight, tone: leafTone });
   // A mask, because shadows are drawn without looking at a material's opacity.
   const holds = palette.autumn === null ? bool(true) : leafHolds(environment, baked.y);
   foliage.normalNode = normalViewGeometry;
@@ -96,13 +99,18 @@ export function createTreeMaterials(
   const paint = (): void => {
     const { features } = environment;
     const own = gradeLeaf(environment, leaf, height, skyLight);
-    const graded = mix(mossy ? select(isMoss, hanging, own) : own, environment.snowColor, cover);
-    const alpha = mossy ? select(isMoss, threads.a, spray.a) : spray.a;
+    const pad = onPad();
+    const needles = laden ? frost(environment, seenUp(), skyLight, leafTone, spray.r) : lying;
+    const cover = laden ? select(pad, float(1), needles) : lying;
+    const snow = laden ? select(pad, padColour(environment, skyLight), environment.snowColor) : environment.snowColor;
+    const graded = mix(mossy ? select(isMoss, hanging, own) : own, snow, cover);
+    const picture = mossy ? select(isMoss, threads.a, spray.a) : spray.a;
+    const alpha = laden ? select(pad, padHolds(environment).select(float(1), float(0)), picture) : picture;
     const stays = mossy ? holds.or(isMoss) : holds;
     foliage.colorNode = vec4(tintLevel(environment, graded, seed.w), 1);
-    const shown = (edge: ShaderNode): ShaderNode => alpha.greaterThan(edge).and(stays).and(isDrawn(seed.z));
+    const shown = (edge: ShaderNode): ShaderNode => alpha.greaterThan(edge).and(stays).and(isDrawn(seed.z, baked.y));
     const whole = alpha.greaterThan(features.has('crownEdges') ? leafEdge(LEAF_ALPHA_TEST, skyLight) : float(LEAF_ALPHA_TEST));
-    foliage.maskNode = whole.or(snowPad(environment, cover)).and(stays).and(isDrawn(seed.z));
+    foliage.maskNode = whole.and(stays).and(isDrawn(seed.z, baked.y));
     // The sun sees whole leaves, whatever the viewer does.
     foliage.maskShadowNode = features.has('crownEdges') ? shown(float(LEAF_ALPHA_TEST)) : null;
     foliage.emissiveNode = features.has('airLight') ? airLight(environment) : null;
@@ -126,6 +134,13 @@ export function createTreeMaterials(
     wearMoss() {
       if (!mossy) {
         mossy = true;
+        paint();
+        foliage.needsUpdate = true;
+      }
+    },
+    wearSnow() {
+      if (!laden) {
+        laden = true;
         paint();
         foliage.needsUpdate = true;
       }
@@ -167,7 +182,7 @@ function paintWood(material: MeshStandardNodeMaterial, species: TreeSpecies, map
   const graded = features.has('barkGrade') ? barkGrade(environment, mossy, surface.a) : mossy;
   const footed = features.has('footSoil') ? soiledFoot(environment, graded) : graded;
   material.colorNode = tintLevel(environment, mix(footed, environment.snowColor, cover).mul(baked.x), seed.w);
-  material.maskNode = isDrawn(seed.z);
+  material.maskNode = isDrawn(seed.z, float(AT_ONCE));
   material.roughnessNode = features.has('barkGrade') ? surface.b.mul(oneMinus(environment.wet.mul(0.55))) : surface.b;
   material.normalNode = normalMap(vec3(surface.xy, 1), float(0.9));
   // What sky and grass throw on a trunk from the sides, which a light from above misses.

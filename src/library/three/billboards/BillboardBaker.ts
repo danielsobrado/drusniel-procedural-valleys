@@ -22,6 +22,7 @@ import { MOSS_PICTURE } from '../../../trees/foliageMesh';
 import type { TreeSpecies } from '../../../trees/TreeShape';
 import type { VegetationEnvironment } from '../environment';
 import { leafHolds, TWIG_TONE } from '../leafColour';
+import { onPad, padHolds, PAD_BRIGHT } from '../looks/snow';
 import type { SurfaceTextures } from '../textures';
 import { attribute, bool, Discard, dot, float, Fn, instanceIndex, max, mix, normalGeometry, normalize, positionGeometry, select, texture, uniform, uv, varying, vec2, vec3, vec4, type ShaderNode } from '../tsl';
 import { frameAxes, frameDirection, FRAME_FILL, frameHeight, type TreeBounds } from './frames';
@@ -183,18 +184,19 @@ export class BillboardBaker {
 
   private createLeaves(leaves: Texture): BillboardBaker['leaves'] {
     const picture = texture(leaves, uv());
-    const isMoss = uv().x.greaterThan(MOSS_PICTURE - 0.5);
+    const isMoss = uv().x.greaterThan(MOSS_PICTURE - 0.5).and(uv().x.lessThan(MOSS_PICTURE + 1.5));
     const threads = texture(this.textures.leaves('beard'), uv().sub(vec2(MOSS_PICTURE, 0)));
     const falls = uniform(1);
     const baked = attribute('color', 'vec3');
-    const kept = select(isMoss, threads.a, picture.a).greaterThan(LEAF_ALPHA_TEST).and(falls.lessThan(0.5).or(isMoss).or(leafHolds(this.environment, baked.y)));
+    const isPad = onPad();
+    const kept = select(isPad, padHolds(this.environment, false), select(isMoss, threads.a, picture.a).greaterThan(LEAF_ALPHA_TEST)).and(falls.lessThan(0.5).or(isMoss).or(isPad).or(leafHolds(this.environment, baked.y)));
     const material = this.createMaterial(kept, {
       skyLight: baked.x,
       age: baked.y,
       tone: select(isMoss, float(0), picture.g),
-      bright: select(isMoss, threads.r.mul(MOSS_BRIGHT), mix(picture.r, float(TWIG_TONE / 2), picture.b)),
+      bright: select(isPad, float(PAD_BRIGHT), select(isMoss, threads.r.mul(MOSS_BRIGHT), mix(picture.r, float(TWIG_TONE / 2), picture.b))),
       // Gray like bark, whose colour it takes from afar.
-      wood: select(isMoss, float(1), picture.b)
+      wood: select(isPad, float(0), select(isMoss, float(1), picture.b))
     });
     return { material, picture, falls };
   }

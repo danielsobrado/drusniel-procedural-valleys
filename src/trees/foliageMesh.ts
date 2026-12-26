@@ -18,6 +18,7 @@ import {
 import { MeshWriter, type PlantMesh } from '../core/mesh';
 import { hashUnit } from '../core/random';
 import { bakeSkyLight } from './skyLight';
+import { padCentre, writeSnowPad, type SnowPad } from './snowPads';
 import { limbLength, sampleLimb, type TreeSkeleton } from './TreeSkeleton';
 import type { TreeShape, TreeSpecies } from './TreeShape';
 
@@ -179,17 +180,18 @@ function rankedEvenly(cards: readonly LeafCard[], shift: number): LeafCard[] {
 }
 
 /** Sheets for the cards a level of detail keeps, lit by how deep they sit in the crown. */
-export function buildFoliageMesh(cards: readonly LeafCard[], skeleton: TreeSkeleton, shape: TreeShape, { keep, rows: most }: FoliageDetail): PlantMesh {
+export function buildFoliageMesh(cards: readonly LeafCard[], skeleton: TreeSkeleton, shape: TreeShape, { keep, rows: most }: FoliageDetail, snow: { readonly pads: readonly SnowPad[]; readonly detail: number } = { pads: [], detail: 0 }): PlantMesh {
   const kept = keep >= 1 || cards.length === 0 ? cards : cards.slice(0, Math.max(Math.min(cards.length, cards[0].rows > 2 ? FEWEST.fronds : FEWEST.sprays), Math.round(cards.length * keep)));
   const grown = (cards.length / Math.max(1, kept.length)) ** REGROW;
   // Light is baked for the whole crown, so levels of detail agree on it.
   const leafy = cards.filter(({ moss }) => moss !== true);
-  const light = bakeSkyLight(leafy.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), shape.leafSize);
+  const light = bakeSkyLight([...leafy.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), ...snow.pads.map(padCentre)], shape.leafSize);
   const writer = new MeshWriter();
   let leaf = 0;
   for (const card of kept) {
     writeCard(writer, card, grown, most, (card.moss === true ? 1 : light[leaf++]) * (card.lit ?? 1), skeleton, shape);
   }
+  snow.pads.forEach((pad, index) => writeSnowPad(writer, pad, snow.detail, light[leafy.length + index], shape));
   return writer.finish();
 }
 

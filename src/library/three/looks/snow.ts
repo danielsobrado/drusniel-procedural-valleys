@@ -1,5 +1,6 @@
 import type { VegetationEnvironment } from '../environment';
-import { cameraPosition, cross, dFdx, dFdy, float, Fn, If, length, mix, normalize, normalWorldGeometry, oneMinus, positionGeometry, positionWorld, sign, smoothstep, step, uv, vec2, type ShaderNode } from '../tsl';
+import { SNOW_PICTURE } from '../../../trees/snowPads';
+import { attribute, cameraPosition, cross, dFdx, dFdy, float, Fn, If, mix, normalize, normalWorldGeometry, oneMinus, positionGeometry, positionWorld, sign, smoothstep, step, uv, vec2, vec3, type ShaderNode } from '../tsl';
 import { LOOK_VALUES } from './values';
 
 /** How far the side of a leaf that is seen faces the sky: below 0 it is seen from underneath, where no snow lies. */
@@ -68,13 +69,32 @@ export const leafSnow = (environment: VegetationEnvironment, { up, seen, skyLigh
     () => leafHeaps(environment, seen, skyLight, tone).mul(oneMinus(wood.mul(0.7)))
   );
 
-/** Where a heap bridges the gaps between the needles of a spray and lies on it as one pad. */
-export function snowPad({ noise, snowClumps }: VegetationEnvironment, cover: ShaderNode): ShaderNode {
-  const spot = uv();
-  const ragged = noise(spot.mul(7).add(positionWorld.xz.mul(1.3))).sub(0.5).mul(1.5);
-  const inside = oneMinus(length(spot.sub(vec2(0.5, 0.5)).mul(vec2(2.5, 2.15)))).add(ragged);
-  return snowClumps.greaterThan(0).and(cover.greaterThan(0.8)).and(seenUp().greaterThan(0.16)).and(inside.greaterThan(0.12));
+/** Brightness by which a billboard's picture knows a pad of snow; no leaf is as bright. */
+export const PAD_BRIGHT = 0.98;
+
+/** Whether a pixel of a crown's mesh belongs to a pad of snow. */
+export const onPad = (): ShaderNode => uv().x.greaterThan(SNOW_PICTURE - 0.5);
+
+/** Where a pad is whole: ragged at its rim, where needles stand through, and gone while there is no snow. Nobody sees one from below. */
+export function padHolds({ noise, snow }: VegetationEnvironment, melts = true): ShaderNode {
+  const { rim, crumbs } = LOOK_VALUES.snowPads;
+  const spot = vec2(uv().x.sub(SNOW_PICTURE), uv().y);
+  const own = attribute('color', 'vec3').y.mul(57);
+  const { x, y, z } = positionGeometry;
+  const place = vec2(x.add(y.mul(0.6)), z.sub(y.mul(0.5))).add(own);
+  const ragged = noise(place.mul(crumbs)).mul(0.55).add(noise(place.mul(crumbs * 3.1)).mul(0.45)).sub(0.5);
+  const inside = oneMinus(spot.x.mul(2).sub(1).abs()).min(oneMinus(spot.y).mul(3.2)).min(spot.y.mul(3)).add(ragged.mul(rim));
+  const line = melts ? mix(float(1.2), float(0.24), snow.clamp()) : float(0.3);
+  return inside.greaterThan(line).and(melts ? seenUp().greaterThan(-0.04) : float(1).greaterThan(0));
 }
+
+/** Snow in the shade of the boughs above is as dim and cool as the air there. */
+export const padColour = ({ snowColor }: VegetationEnvironment, skyLight: ShaderNode): ShaderNode =>
+  snowColor.mul(mix(vec3(...LOOK_VALUES.snowPads.shade), vec3(1), smoothstep(0.25, 0.8, skyLight)));
+
+/** Rime on needles that lie open to the sky, where pads carry the snow itself. */
+export const frost = ({ snow }: VegetationEnvironment, seen: ShaderNode, skyLight: ShaderNode, tone: ShaderNode, bright: ShaderNode): ShaderNode =>
+  smoothstep(0.62, 1.15, seen.mul(0.45).add(skyLight.mul(0.4)).add(tone.mul(0.25)).add(bright.sub(0.5).mul(0.8))).mul(snow).mul(LOOK_VALUES.snowPads.frost);
 
 /** Snow on wood: on what faces up; in heaps it is blown on in streaks to the foot of a trunk too. `height` is that of the bark's ridges. */
 export const barkSnow = (environment: VegetationEnvironment, normal: ShaderNode, height: ShaderNode): ShaderNode =>

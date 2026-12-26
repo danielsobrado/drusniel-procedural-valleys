@@ -44,6 +44,7 @@ shape:
   vineLength: { min: 0.05, max: 0.9, step: 0.01, default: 0.3 }
   moss: { min: 0, max: 1, step: 0.01, default: 0 }
   mossLength: { min: 0.02, max: 0.5, step: 0.01, default: 0.14 }
+  snowLoad: { min: 0, max: 1, step: 0.01, default: 0 }
   flutes: { min: 0, max: 16, step: 1, default: 0 }
   flareHeight: { min: 0.3, max: 3, step: 0.05, default: 1 }
 

@@ -3,6 +3,7 @@ import { measureMesh, MeshWriter, type MeshMetrics, type PlantMesh } from '../co
 import { buildFoliageMesh, growCards, type FoliageDetail } from './foliageMesh';
 import { buildCrystalMesh } from './crystalMesh';
 import { growClimbers } from './climbers';
+import { growSnowPads } from './snowPads';
 import { findSpecies } from './species';
 import { growSkeleton } from './TreeSkeleton';
 import type { TreeShape, TreeSpecies } from './TreeShape';
@@ -100,11 +101,12 @@ export function generateTree(recipe: TreeRecipe, levels: readonly number[] = [0,
   const climbers = growClimbers(species, shape, skeleton, seed);
   const limbs = [...skeleton.limbs, ...climbers.limbs];
   const cards = growCards(species, shape, skeleton, seed, climbers.cards);
+  const pads = growSnowPads(skeleton, shape, seed);
   return finish(levels.map((level): TreeLevel => {
     const detail = TREE_LEVELS[Math.min(TREE_LEVELS.length - 1, Math.max(0, level))];
     return {
       wood: buildWoodMesh(limbs, shape, detail.wood, seed),
-      foliage: buildFoliageMesh(cards, skeleton, shape, detail.foliage)
+      foliage: buildFoliageMesh(cards, skeleton, shape, detail.foliage, { pads, detail: level })
     };
   }));
 }
