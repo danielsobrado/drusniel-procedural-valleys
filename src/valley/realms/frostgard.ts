@@ -37,7 +37,7 @@ export const FROSTGARD: readonly ValleyDefinition[] = [
     understory: [{ id: 'frostgard_bare_twigs', weight: 2 }, { id: 'frostgard_straw_tussock', weight: 1, habitat: 'water' }],
     placed: [
       ...placed('tree', ['fir', -9.5, 41, 0.72, 0.4, 0], ['fir', -12.5, 37, 0.6, 2, 1], ['fir', 13, 34, 0.62, 1.2, 2], ['fir', 16, 30, 0.8, 4, 0], ['fir', -13, 28, 0.66, 5, 2]),
-      ...placed('shrub', ['dwarf_birch', 3.4, 47.6, 1.5, 0.4], ['dwarf_birch', 4.8, 46.4, 1.7, 2.2, 1], ['dwarf_birch', -4.2, 46.2, 1.4, 4], ['dwarf_birch', 6, 43.6, 1.6, 1, 1])
+      ...placed('shrub', ['dwarf_birch', 5.9, 47.4, 1.7, 0.4], ['dwarf_birch', 6.2, 45.9, 1.6, 2.2, 1], ['dwarf_birch', -5.2, 45, 1.5, 4], ['dwarf_birch', -6.2, 46.4, 1.3, 1, 1], ['dwarf_birch', 7.4, 43, 1.6, 1, 1])
     ],
     grass: 'straw_reed',
     soil: ['#4a4a4c', '#33363a', '#2c3136']

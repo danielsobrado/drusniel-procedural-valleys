@@ -5,9 +5,6 @@ import { placed, plants, trees, valley, type ValleyDefinition } from '../sketch'
 const GRAY = { height: 8.5, trunkRadius: 0.66, stems: 8, crownWidth: 0.34, forkHeight: 0.52, lean: 0.14, gnarl: 0.6 } as const;
 const BLACK = { height: 3.4, trunkRadius: 0.3, stems: 5, crownWidth: 0.26, forkHeight: 0.6, sweep: 0.6 } as const;
 
-/** Scrub the wind has bent for years. */
-const SCRUB = { height: 2.9, trunkRadius: 0.07, stems: 4, sweep: 1.2, gnarl: 1.1, lopsided: 1, crownWidth: 0.5, crownBase: 0.35 } as const;
-
 /** Something upright far out at sea, too straight for a rock. */
 const WRONG = { height: 38, trunkRadius: 3.2, stems: 1, crownWidth: 0.1 } as const;
 
@@ -59,17 +56,18 @@ export const WYRMREACH: readonly ValleyDefinition[] = [
   valley('wyrmreach-storm-coast', 'Storm coast', 'Salt grass and leaning scrub on a headland before a storm sea', 'summer', {
     seed: 27,
     light: ['storm', 168, 7],
-    land: { relief: 7, floorWidth: 120, meander: 0, roughness: 0.6, stream: 0, sea: 460, shore: 33, bluff: 3.4 },
+    land: { relief: 7, floorWidth: 110, meander: 5, roughness: 0.6, stream: 0, sea: 460, shore: 33, bluff: 3.4 },
     planting: { treeDensity: 2, groves: 0.5, clearing: 8, shrubDensity: 2, understoryDensity: 3, grassCover: 1, backdrop: 0, stoneDensity: 1.5, swept: 0.75, sweptTo: 15 },
-    trees: [{ species: 'hazel', weight: 3, scale: 0.7, shape: SCRUB }, { species: 'split_crystal', weight: 0, shape: WRONG }],
-    shrubs: [{ species: 'dwarf_birch', weight: 3, scale: 1.1 }, { species: 'heath', weight: 2 }],
+    trees: [{ species: 'salt_thorn', weight: 3, scale: 0.7 }, { species: 'split_crystal', weight: 0, shape: WRONG }],
+    shrubs: [{ species: 'salt_thorn', weight: 3, scale: 0.4 }, { species: 'heath', weight: 2 }],
     understory: plants(['coastal_samphire_tuft', 2], ['coastal_sea_buckthorn', 1]),
     placed: [
-      ...placed('tree', ['hazel', -4.6, 43.4, 1, 0.4, 0], ['hazel', 8.2, 40, 0.8, 2, 1], ['hazel', -10, 38, 0.8, 4, 2], ['split_crystal', -46, -205, 1, 0.5, 0]),
-      ...placed('shrub', ['dwarf_birch', 3.6, 46, 1.2, 2, 1], ['dwarf_birch', -3, 45.8, 1, 1], ['heath', 1.6, 46.6, 1.3, 1], ['heath', -1.4, 45.2, 1.2, 3, 1]),
+      ...placed('tree', ['salt_thorn', -5, 44.4, 1.15, 0.4, 0], ['salt_thorn', -6.6, 42.6, 1.2, 3, 1], ['salt_thorn', -9.4, 39, 1.1, 4, 2], ['salt_thorn', -13, 35, 1, 1, 0], ['salt_thorn', 6.4, 40.6, 0.85, 2, 1], ['salt_thorn', 11, 38.5, 1, 5, 0], ['salt_thorn', 15, 35.5, 0.9, 1.5, 2], ['split_crystal', -46, -205, 1, 0.5, 0]),
+      ...placed('shrub', ['salt_thorn', 4.2, 45.6, 0.42, 2, 1], ['salt_thorn', -3, 45.8, 0.36, 1], ['heath', 2.6, 46.2, 1.2, 1], ['heath', -3.6, 44.6, 1.2, 3, 1]),
       ...placed('plant', ['stone_crag', -9, 25, 1.7, 0.5], ['stone_crag', 12, 20, 2.1, 2.5], ['stone_boulder', 8.5, 24, 1.6, 1], ['stone_slab', -6, 27, 1.8, 3], ['stone_boulder', -13, 21, 1.9, 4])
     ],
+    path: { width: 0.7, color: '#948c79', wear: 0.55 },
     grass: 'salt_grass',
     soil: ['#6d6858', '#4c483c', '#5b594f']
-  }, { realm: 'wyrmreach', style: 'storm', wind: { bearing: 15, strength: 1.9, gusts: 0.9, speed: 1.5 }, water: { swell: 1.2, foam: 1, spray: 0.7, ripples: 1.3 }, leaf: { canopy: 0.4 }, start: { x: 0, z: 49, yaw: 0, pitch: -0.02 } })
+  }, { realm: 'wyrmreach', style: 'storm', wind: { bearing: 15, strength: 2.3, gusts: 0.7, speed: 1.5 }, water: { swell: 1.6, foam: 1, spray: 1, ripples: 1.3 }, leaf: { transmission: 0.25, canopy: 0.4 }, start: { x: 0, z: 49, yaw: 0, pitch: -0.02 } })
 ];

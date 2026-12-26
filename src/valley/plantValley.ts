@@ -2,6 +2,7 @@ import { clamp, fract, smoothstep, TAU } from '../core/math';
 import { gradientNoise } from '../core/noise';
 import { createRandom, seedFrom } from '../core/random';
 import { resolveTreeShape } from '../trees/generateTree';
+import { findSpecies } from '../trees/species';
 import { findPlant } from '../understory/plants';
 import { pathShare } from './path';
 import { plantBackdrop } from './plantBackdrop';
@@ -110,7 +111,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
       }
     }
     const level = (kind === 'plant' ? levelAt(id, x, z) : null) ?? terrain.height(x, z);
-    book.add(kind, id, variant, [x, plantFloats(kind, id) ? level : level - 0.04 * size, z, turn, size, fract(x * 0.37 + z * 0.73), fract(x * 0.61 - z * 0.29), ...(kind === 'plant' ? [0, 0] : [sweptX, sweptZ])]);
+    book.add(kind, id, variant, [x, plantFloats(kind, id) ? level : level - 0.04 * size, z, turn, size, fract(x * 0.37 + z * 0.73), fract(x * 0.61 - z * 0.29), ...(kind === 'plant' || findSpecies(id).group === 'crystal' ? [0, 0] : [sweptX, sweptZ])]);
   }
   const area = land.size * length;
   const trees = (area / 1000) * planting.treeDensity;

@@ -16,7 +16,7 @@ export function northernLights({ aurora, time }: VegetationEnvironment, ray: Sha
       const foot = ray.xz.div(ray.y.max(0.02).add(0.13)).toVar();
       const passed = time.mul(drift).toVar();
       // A sheet is never thinner than the gap between two steps, or its hem would show as stripes.
-      const wide = foot.y.abs().mul((tall / steps) * 0.6).add(width * soften).toVar();
+      const wide = foot.y.abs().mul((tall / steps) * 0.8).add(width * soften).toVar();
       const patch = smoothstep(0.3, 0.62, smoothNoiseNode(vec2(foot.x.mul(0.2).sub(passed), foot.y.mul(0.16).add(11.7)))).mul(0.8).add(0.2).toVar();
       Loop(steps, ({ i }: { i: ShaderNode }) => {
         const height = float(i).add(0.5).div(steps).toVar();

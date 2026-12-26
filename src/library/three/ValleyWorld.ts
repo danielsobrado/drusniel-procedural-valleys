@@ -115,7 +115,7 @@ export class ValleyWorld {
     return this.current?.scene.heightAt(x, z) ?? 0;
   }
 
-  /** A walker's next place: out of trunks and stones, and inside the valley. */
+  /** A walker's next place: out of trunks and stones, inside the valley, and on the ice where there is any. */
   public walk(x: number, z: number, radius = 0.3): { readonly x: number; readonly y: number; readonly z: number } {
     if (this.current === null) {
       return { x, y: 0, z };
@@ -124,7 +124,7 @@ export class ValleyWorld {
     const [halfX, halfZ] = scene.half;
     const free = scene.colliders.clear(x, z, radius);
     const [inX, inZ] = [Math.min(halfX - 2, Math.max(2 - halfX, free.x)), Math.min(halfZ - 2, Math.max(2 - halfZ, free.z))];
-    return { x: inX, y: scene.heightAt(inX, inZ), z: inZ };
+    return { x: inX, y: Math.max(scene.heightAt(inX, inZ), this.kit.environment.iceLevel), z: inZ };
   }
 
   /** Call once a frame before drawing. Shadows gather round `focus`, and `feet` press the grass down. */

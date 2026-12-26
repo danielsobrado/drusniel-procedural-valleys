@@ -35,13 +35,13 @@ export function foamAt({ noise, time, water, windDirection }: VegetationEnvironm
   const blown = vec2(place.dot(windDirection), place.dot(across)).toVar();
   const near = oneMinus(smoothstep(20, 90, distance));
   const lace = noise(place.mul(2.1)).mul(0.5).add(noise(place.mul(6.3)).mul(0.3)).add(noise(place.mul(17)).mul(0.2)).toVar();
-  const holes = mix(float(0.5), lace, near.mul(0.75).add(0.25)).toVar();
+  const holes = mix(float(0.5), lace, near.mul(0.45).add(0.55)).toVar();
   const caps = smoothstep(breaks[0], breaks[1], crest.add(noise(place.mul(vec2(0.11, 0.23))).sub(0.5).mul(0.75)).add(holes.sub(0.5).mul(0.5)));
   const trails = smoothstep(0.6, 0.78, noise(blown.mul(vec2(0.08, 0.75))).mul(0.6).add(holes.mul(0.4))).mul(streaks);
   // Each line of surf runs in, thins out on the sand and leaves lace behind.
-  const run = depth.mul(surf.lines).add(time.mul(surf.pace)).add(noise(place.mul(0.09)).mul(3.4)).toVar();
+  const run = depth.mul(surf.lines).add(time.mul(surf.pace)).add(noise(place.mul(0.07)).mul(1.3)).toVar();
   const roller = pow(cos(run.mul(Math.PI)).abs(), 3).mul(oneMinus(smoothstep(surf.from * 0.55, surf.from, depth)));
-  const wash = oneMinus(smoothstep(0.02, surf.wash, depth)).mul(0.85);
+  const wash = oneMinus(smoothstep(0.02, surf.wash, depth)).mul(smoothstep(0.3, 0.6, noise(place.mul(vec2(0.13, 0.31)))).mul(0.5).add(0.38));
   const shore = smoothstep(0.42, 0.75, roller.mul(0.75).max(wash).add(holes.sub(0.5).mul(0.9)));
   return caps.max(trails).max(shore).mul(water.foam).clamp();
 }

@@ -12,7 +12,7 @@ import { cameraPosition, float, Fn, If, length, max, mix, normalize, oneMinus, p
 /** What silt and leaves take out of a stream's mirror, blue most of all. */
 const MURK = vec3(0.86, 0.88, 0.78);
 
-const TONES = { shallow: '#38351f', deep: '#0e1713', peatShallow: '#2b2614', peatDeep: '#0b0c08', weed: '#b4bb6c', weedShade: '#66743c', seaShallow: '#59665f', seaDeep: '#1b272b', foam: '#c3cbcb' } as const;
+const TONES = { shallow: '#38351f', deep: '#0e1713', peatShallow: '#2b2614', peatDeep: '#0b0c08', weed: '#b4bb6c', weedShade: '#66743c', seaShallow: '#59665f', seaDeep: '#1b272b', foam: '#eef1ee' } as const;
 
 /** Steps through the northern lights that water shows, and how much softer they are there. */
 const AURORA = { steps: 8, soften: 2 } as const;
@@ -172,7 +172,7 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
     });
     return picture;
   })();
-  material.emissiveNode = image.mul(MURK).mul(rim).mul(oneMinus(weed)).mul(oneMinus(snowed)).mul(oneMinus(foam));
+  material.emissiveNode = image.mul(MURK).mul(rim).mul(oneMinus(weed)).mul(oneMinus(snowed)).mul(oneMinus(foam)).add(environment.skyHorizon.mul(foam).mul(0.45));
   // Its bed shows through at the edge, so there is no line where it begins.
   const clear = mix(float(0.3), float(0.97), smoothstep(0.02, mix(float(0.42), float(0.22), water.murk), depth));
   material.opacityNode = smoothstep(0, 0.07, depth).mul(mix(clear.add(rim), float(0.95), max(ice, weed)).max(water.ice).max(foam)).clamp();

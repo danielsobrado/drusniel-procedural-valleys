@@ -173,6 +173,11 @@ export class VegetationEnvironment {
     }
   }
 
+  /** Height of ice that bears a walker; far below everything when there is none. */
+  public get iceLevel(): number {
+    return this.water.ice.value > 0.5 ? this.waterLevel.value : -1e4;
+  }
+
   public setWater(settings: Partial<WaterSettings>): void {
     assign(this.water, settings);
   }
