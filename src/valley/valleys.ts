@@ -134,11 +134,11 @@ export const VALLEYS: readonly ValleyDefinition[] = [
   valley('coastal-jungle', 'Coastal jungle', 'Vines, broad leaves and palms in blue haze', 'summer', {
     seed: 12,
     land: { relief: 7, floorWidth: 90, meander: 0, roughness: 0.3, stream: 0 },
-    planting: { treeDensity: 13, groves: 0.15, clearing: 8, shrubDensity: 0.5, understoryDensity: 120, grassCover: 0.9, backdrop: 0.6 },
+    planting: { treeDensity: 13, groves: 0.15, clearing: 8, shrubDensity: 0.5, understoryDensity: 80, grassCover: 0.9, backdrop: 0.6 },
     trees: trees(['canopy', 6], ['palm', 2]),
     shrubs: [{ species: 'kapok', weight: 3, scale: 0.36, shape: { crownBase: 0.05, forkHeight: 0.12, crownWidth: 0.5, climbers: 0, vines: 0 } }],
     understory: plants(
-      ['rainforest_undergrowth', 16, undefined, 1.35], ['rainforest_elephant_ear', 2.6, undefined, 1.15], ['rainforest_nest_fern', 2.6, undefined, 1.2], ['rainforest_sword_lily', 1], ['fern_lady', 3, 'shade', 1.3]
+      ['rainforest_undergrowth', 16, undefined, 1.35], ['rainforest_elephant_ear', 2.6, undefined, 1.15], ['rainforest_nest_fern', 1.7, undefined, 1.25], ['rainforest_sword_lily', 1], ['fern_lady', 3, 'shade', 1.3]
     ),
     placed: [
       ...placed('tree', ['canopy', -5.3, 40, 1.05, 0.4, 2], ['canopy', 3.9, 41, 0.95, 1.9, 0], ['canopy', 4.2, 35.5, 1.05, 3.4, 1], ['canopy', 10.2, 38.5, 1, 4.4, 2], ['canopy', -9.5, 32, 1, 2.6, 1], ['canopy', 6.2, 25, 0.9, 5, 2],

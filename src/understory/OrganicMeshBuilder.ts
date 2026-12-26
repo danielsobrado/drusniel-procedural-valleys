@@ -376,8 +376,8 @@ export class OrganicMeshBuilder {
    */
   public addVeinedLeaf({ origin, yaw, pitch, bend, roll = 0, length, width, heart = 0, veins: authored, pleat = 0.035, ruffle = 0.05, sag = 0.12, colorBase, colorTip, colorVein }: VeinedLeafOptions): void {
     const veins = this.rounds(Math.round(authored * this.finer), 2);
-    const rows = veins * VEIN_ROWS.length;
-    const halves = this.detail.rings < 0.5 ? 1 : this.detail.portrait ? 4 : this.detail.rings < 1 ? 2 : 3;
+    const [parts, halves] = this.detail.portrait ? [VEIN_ROWS, 4] : this.detail.rings >= 1 ? [VEIN_ROWS, 3] : this.detail.rings >= 0.5 ? [VEIN_ROWS, 1] : [VEIN_ROWS.slice(0, 1), 1];
+    const rows = veins * parts.length;
     const columns = halves * 2 + 1;
     const first = this.vertexCount;
     const [cy, sy, cr, sr] = [Math.cos(yaw), Math.sin(yaw), Math.cos(roll), Math.sin(roll)];
@@ -385,8 +385,8 @@ export class OrganicMeshBuilder {
     const color = new Rgb();
     let [out, up, before] = [0, 0, 0];
     for (let row = 0; row <= rows; row += 1) {
-      const part = row % VEIN_ROWS.length;
-      const t = (Math.floor(row / VEIN_ROWS.length) + VEIN_ROWS[part]) / veins;
+      const part = row % parts.length;
+      const t = (Math.floor(row / parts.length) + parts[part]) / veins;
       const slope = pitch - bend * t ** 1.3;
       out += Math.cos(slope) * length * (t - before);
       up += Math.sin(slope) * length * (t - before);

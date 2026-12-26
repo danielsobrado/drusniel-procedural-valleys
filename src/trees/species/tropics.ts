@@ -135,7 +135,7 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
       crownBase: 0.45,
       crownWidth: 0.37,
       lopsided: 0.45,
-      branches: 18,
+      branches: 16,
       branchAngle: 78,
       topAngle: 58,
       rise: 0.12,
