@@ -27,7 +27,7 @@ const PIECES = [[6, 6], [4, 5], [2, 3], [2, 2]] as const;
 const PAD = { from: [0.04, 0.3], past: 0.04, half: 0.48, thickness: 0.34, hang: 0.3 } as const;
 
 /** The same on a cushion of leaves: how far it reaches along and across, how high it lies, its height, and how far its end sinks. */
-const CAP = { along: [-0.85, 1.05], half: 0.86, seat: 0.74, thickness: 0.42, sink: 0.55 } as const;
+const CAP = { along: [-0.85, 1.05], half: 0.86, seat: 0.74, thickness: 0.85, sink: 0.55 } as const;
 
 /** Loads that lie over cushions of leaves and hang with their outer ends. */
 function capMasses(masses: readonly LeafMass[], { snowLoad, leafDroop }: TreeShape, seed: number): SnowPad[] {

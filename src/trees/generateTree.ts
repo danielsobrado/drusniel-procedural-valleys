@@ -42,8 +42,8 @@ interface TreeDetail {
 /** Every level keeps the first sprays of one order, so none jump between them. */
 export const TREE_LEVELS: readonly TreeDetail[] = [
   { wood: { sides: 18, orders: 3, skip: 1 }, foliage: { keep: 1, rows: 2 } },
-  { wood: { sides: 8, orders: 2, skip: 3 }, foliage: { keep: 0.36, gathered: 0.6, rows: 1 } },
-  { wood: { sides: 5, orders: 1, skip: 3 }, foliage: { keep: 0.1, gathered: 0.18, rows: 1 } },
+  { wood: { sides: 8, orders: 2, skip: 3 }, foliage: { keep: 0.36, gathered: 0.5, rows: 1 } },
+  { wood: { sides: 5, orders: 1, skip: 3 }, foliage: { keep: 0.1, gathered: 0.15, rows: 1 } },
   { wood: { sides: 4, orders: 0, skip: 3 }, foliage: { keep: 0.05, rows: 1 } }
 ];
 

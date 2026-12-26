@@ -231,10 +231,12 @@ interface FineSpray {
   readonly spacing: number;
   /** Half the width of the spray at its broadest. */
   readonly breadth: number;
+  /** Angle of its shoots from the twig, against a common one; below 1 the spray is slender and pointed. */
+  readonly forward?: number;
 }
 
 /** A flat fan of shoots on shoots with many small leaves and gaps between, as shade twigs grow. */
-function fineSpray(canvas: LeafCanvas, random: () => number, { outline, shoots, offshoots, length, spacing, breadth }: FineSpray): void {
+function fineSpray(canvas: LeafCanvas, random: () => number, { outline, shoots, offshoots, length, spacing, breadth, forward = 1 }: FineSpray): void {
   const leafy = (foot: readonly [number, number], heading: number, size: number, thick: number, from: number): ((t: number) => readonly [number, number]) => {
     const sag = (random() - 0.5) * 0.5;
     const at = (t: number): readonly [number, number] => [foot[0] + Math.sin(heading + sag * t) * size * t, foot[1] + Math.cos(heading + sag * t) * size * t];
@@ -250,11 +252,11 @@ function fineSpray(canvas: LeafCanvas, random: () => number, { outline, shoots, 
     }
     return at;
   };
-  const main = leafy([0.5, 0.01], 0, 0.9, 0.007, 0.3);
+  const main = leafy([0.5, 0.01], 0, 0.9 - (1 - forward) * 0.45, 0.007, 0.3);
   for (let shoot = 0; shoot < shoots; shoot += 1) {
     const share = (shoot + 0.3 + random() * 0.4) / shoots;
     const side = shoot % 2 === 0 ? 1 : -1;
-    const heading = side * lerp(1.2, 0.6, share);
+    const heading = side * lerp(1.2, 0.6, share) * forward;
     const size = breadth * Math.sin(Math.PI * lerp(0.3, 0.9, share)) * (0.7 + random() * 0.42);
     const at = leafy(main(lerp(0.12, 0.92, share)), heading, size, 0.0042, 0.12);
     for (let offshoot = 0; offshoot < offshoots; offshoot += 1) {
@@ -467,7 +469,7 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
   lace: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.lace, shoots: 13, offshoots: 5, length: 0.036, spacing: 0.36, breadth: 0.48 }),
   bough: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.small, shoots: 13, offshoots: 5, length: 0.05, spacing: 0.56, breadth: 0.48 }),
   plume: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.lace, shoots: 15, offshoots: 5, length: 0.042, spacing: 0.34, breadth: 0.48 }),
-  brush: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.bristle, shoots: 17, offshoots: 5, length: 0.05, spacing: 0.13, breadth: 0.4 }),
+  brush: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.bristle, shoots: 16, offshoots: 4, length: 0.03, spacing: 0.17, breadth: 0.5, forward: 0.6 }),
   heather: (canvas, random) => {
     for (let shoot = 0; shoot < 9; shoot += 1) {
       const angle = lerp(-0.8, 0.8, shoot / 8);

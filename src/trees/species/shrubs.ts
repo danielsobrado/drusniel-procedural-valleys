@@ -213,7 +213,7 @@ export const SHRUBS: readonly TreeSpeciesRow[] = [
     form: 'dome',
     leaf: 'spray',
     bark: 'snag',
-    palette: { shade: '#26391a', light: '#66803a', autumn: ['#7a4a1e', '#b88434'], bark: '#6b5b48' },
+    palette: { shade: '#222d18', light: '#58653a', autumn: ['#7a4a1e', '#b88434'], bark: '#6b5b48' },
     shape: {
       height: 1.9,
       trunkRadius: 0.03,
