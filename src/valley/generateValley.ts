@@ -28,7 +28,7 @@ export interface GeneratedValley {
 export const GROUND_RESOLUTION = 257;
 
 /** Metres round a trunk where wind heaps up what it carries, the height of a heap against the drifts, and where grass gathers; the same beside a path. */
-const LEE = { drift: 1.5, heap: 1.15, grass: 2.6, verge: 2 } as const;
+const LEE = { drift: 1.5, heap: 0.75, grass: 2.6, verge: 2 } as const;
 
 /** The feet of trees, as discs with room for what gathers round them. */
 function trunkFeet({ trees }: ValleyRecipe, placements: readonly Placements[]): SpacingGrid {

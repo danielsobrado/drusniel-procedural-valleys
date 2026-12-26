@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { projectFrom } from '../src/app/ProjectState';
 import { sceneRecipe } from '../src/app/sceneRecipes';
 import { findValley, generateTree, generateValley, PLACEMENT_STRIDE, PLANT_LEVELS, generatePlant } from '../src/library';
+import { createProceduralBarkPixels } from '../src/surfaces/bark';
 import { SNOW_PICTURE } from '../src/trees/snowPads';
 import { pathShare } from '../src/valley/path';
 import { ValleyTerrain } from '../src/valley/ValleyTerrain';
@@ -23,6 +24,22 @@ describe('pads of snow', () => {
     const counts = fir(0.9).levels.map(({ foliage }) => padVertices(foliage.uvs));
     expect([...counts].sort((a, b) => b - a)).toEqual(counts);
     expect(padVertices(fir(0.2).levels[0].foliage.uvs)).toBeLessThan(counts[0]);
+  });
+});
+
+describe('plated bark', () => {
+  const { albedoHeight, resolution } = createProceduralBarkPixels({ profile: 'ribbed', resolution: 128 });
+  const height = (x: number, y: number): number => albedoHeight[(y * resolution + x) * 4 + 3];
+
+  it('has plates with deep furrows between', () => {
+    const heights = Array.from({ length: resolution }, (_, x) => height(x, 40));
+    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(90);
+  });
+
+  it('repeats without a seam', () => {
+    const step = (from: number, to: number): number => Array.from({ length: resolution }, (_, at) => Math.abs(height(at, from) - height(at, to))).reduce((sum, value) => sum + value, 0);
+    const inside = Math.max(...Array.from({ length: resolution - 1 }, (_, y) => step(y, y + 1)));
+    expect(step(resolution - 1, 0)).toBeLessThanOrEqual(inside * 1.2);
   });
 });
 
@@ -57,6 +74,14 @@ describe('a sunken road through drifts', () => {
   it('reaches the land from the Lab with its depth and drifts', () => {
     const made = sceneRecipe(projectFrom({ kind: 'scene', id: 'frostgard-pine-road' }));
     expect(made).toMatchObject({ path: { depth: recipe.path?.depth }, land: { drifts: recipe.land.drifts }, planting: { gathered: 1 } });
+  });
+
+  it('keeps snow between two ruts', () => {
+    const { path } = generateValley(recipe, 65);
+    const even = generateValley({ ...recipe, path: { ...recipe.path!, ridge: 0 } }, 65).path;
+    const worn = (values: Uint8Array | undefined): number => values?.reduce((sum, value) => sum + value, 0) ?? 0;
+    expect(worn(path?.values)).toBeGreaterThan(0);
+    expect(worn(path?.values)).toBeLessThan(worn(even?.values) * 0.95);
   });
 
   it('has tussocks light enough for a whole verge', () => {

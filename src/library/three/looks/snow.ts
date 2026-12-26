@@ -100,6 +100,10 @@ export const besidePads = ({ snowClumps }: VegetationEnvironment, rime: ShaderNo
 export const frost = ({ snow }: VegetationEnvironment, seen: ShaderNode, skyLight: ShaderNode, tone: ShaderNode, bright: ShaderNode): ShaderNode =>
   smoothstep(0.5, 1.05, seen.mul(0.45).add(skyLight.mul(0.4)).add(tone.mul(0.25)).add(bright.sub(0.5).mul(0.8))).mul(snow).mul(LOOK_VALUES.snowPads.frost);
 
+/** Where a drift lies against the foot of a trunk, with an uneven upper edge. */
+const banked = ({ noise }: VegetationEnvironment): ShaderNode =>
+  smoothstep(LOOK_VALUES.barkSnow.bank, 0, positionGeometry.y.add(noise(positionWorld.xz.mul(3.1)).sub(0.5).mul(LOOK_VALUES.barkSnow.bank * 1.4)));
+
 /** Snow on wood: on what faces up; in heaps it is blown on in streaks to the foot of a trunk too. `height` is that of the bark's ridges. */
 export const barkSnow = (environment: VegetationEnvironment, normal: ShaderNode, height: ShaderNode): ShaderNode =>
   lying(
@@ -117,13 +121,13 @@ export const barkSnow = (environment: VegetationEnvironment, normal: ShaderNode,
       const foot = oneMinus(positionGeometry.y.div(float(blown)).clamp());
       const [bare, ridges, line, edge] = LOOK_VALUES.barkSnow.rows;
       const driven = foot.mul(foot).mul(0.72).add(patches.mul(bare)).add(against.mul(0.3)).add(float(0.6).sub(height).mul(ridges));
-      return settled.max(smoothstep(line, line + edge, driven).mul(snow).mul(1.1).min(1));
+      return settled.max(banked(environment)).max(smoothstep(line, line + edge, driven).mul(snow).mul(1.1).min(1));
     }
   );
 
 /** Snow on bark shows the plates below it. */
-export const crusted = ({ snowColor, snowClumps }: VegetationEnvironment, height: ShaderNode): ShaderNode =>
-  snowColor.mul(mix(float(1), mix(float(LOOK_VALUES.barkSnow.hollow), float(1), smoothstep(0.1, 0.75, height)), step(0.001, snowClumps)));
+export const crusted = (environment: VegetationEnvironment, height: ShaderNode): ShaderNode =>
+  environment.snowColor.mul(mix(float(1), mix(float(LOOK_VALUES.barkSnow.hollow), float(1), smoothstep(0.1, 0.75, height).max(banked(environment))), heaped(environment)));
 
 /** Snow on small plants; `own` is a number of each. */
 export const plantSnow = (environment: VegetationEnvironment, own: ShaderNode): ShaderNode =>

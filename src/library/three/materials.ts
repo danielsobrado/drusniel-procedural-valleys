@@ -202,7 +202,7 @@ function paintWood(material: MeshStandardNodeMaterial, species: TreeSpecies, map
   const seed = instanceSeed();
   const graded = features.has('barkGrade') ? barkGrade(environment, mossy, surface.a) : mossy;
   const footed = features.has('footSoil') ? soiledFoot(environment, graded) : graded;
-  material.colorNode = tintLevel(environment, mix(footed, crusted(environment, surface.a), cover).mul(baked.x), seed.w);
+  material.colorNode = tintLevel(environment, mix(footed, crusted(environment, surface.a), cover).mul(mix(baked.x, 1, cover.mul(heaped(environment)))), seed.w);
   material.maskNode = isDrawn(seed.z, float(AT_ONCE));
   material.roughnessNode = features.has('barkGrade') ? surface.b.mul(oneMinus(environment.wet.mul(0.55))) : surface.b;
   material.normalNode = normalMap(vec3(surface.xy, 1), float(0.9));
