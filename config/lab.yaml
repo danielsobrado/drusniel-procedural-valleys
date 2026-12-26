@@ -156,6 +156,7 @@ light:
   blur: { min: 0, max: 2, step: 0.01, default: 0 }
   clouds: { min: 0, max: 1, step: 0.01, default: 0.45 }
   rays: { min: 0, max: 3, step: 0.05, default: 1 }
+  shafts: { min: 0, max: 1, step: 0.01, default: 0 }
   exposure: { min: 0.4, max: 2, step: 0.01, default: 1 }
 
 # The defaults leave a picture as it is; `styles` below has the numbers of each.

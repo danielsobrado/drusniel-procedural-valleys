@@ -44,11 +44,11 @@ export const LOOK_VALUES = {
   rays: {
     /**
      * Light walked for `reach` metres; `height` is how fast air thins above the ground, `clearAir` its haze on a
-     * clear day, and `even` the share of lit air that looks like plain haze.
+     * clear day, and `even` the share of lit air that looks like plain haze; `narrow` holds both for shafts that stand apart.
      */
-    wood: { strength: 0.008, clearAir: 0.35, steps: 14, reach: 110, height: 26, forward: 5, sideways: 0.06, even: 0.3 },
-    /** Rays round the sun: how far it shines, their fall, and the angles where a high sun ends them. */
-    round: { strength: 0.34, radius: 0.45, decay: 0.8, margin: 0.35, facing: 0.12, lowSun: 35, highSun: 55 }
+    wood: { strength: 0.008, clearAir: 0.35, steps: 14, reach: 110, height: 26, forward: 5, sideways: 0.06, even: 0.3, narrow: { even: 0.72, forward: 13 } },
+    /** Rays round the sun: how far it shines, their fall, and the angles where a high sun ends them. Rays that stand apart fall off within `near`. */
+    round: { strength: 0.34, near: 0.3, radius: 0.45, decay: 0.8, margin: 0.35, facing: 0.12, lowSun: 35, highSun: 55 }
   },
   /** Light of a low sun in the haze before far things, the metres it needs to build up, how narrow it stands round the sun, and what spills over the picture. */
   sunGlow: { haze: 0.75, metres: 20, narrow: 16, spill: 0.04, radius: 0.36 },

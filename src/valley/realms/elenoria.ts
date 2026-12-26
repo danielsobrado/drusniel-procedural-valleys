@@ -3,7 +3,7 @@ import { placed, plants, trees, valley, type ValleyDefinition } from '../sketch'
 export const ELENORIA: readonly ValleyDefinition[] = [
   valley('elenoria-eternal-woods', 'Eternal Woods', 'Ivy-clad giants over leaf litter, with low sun in a gap', 'summer', {
     seed: 43,
-    light: ['ancient', -164, 21, 0.3, 0.8],
+    light: ['ancient', -164, 21, 0.4, 1.3, 1],
     land: { relief: 6, floorWidth: 80, meander: 0, roughness: 0.5, stream: 0 },
     planting: { treeDensity: 6, groves: 0.2, clearing: 26, shrubDensity: 2.2, understoryDensity: 56, grassCover: 0.4, backdrop: 1, stoneDensity: 0 },
     trees: trees(['eternal_oak', 4], ['shade_beech', 2.4]),

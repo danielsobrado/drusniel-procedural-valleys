@@ -242,7 +242,7 @@ const COMMON: readonly ControlGroup[] = [
   { id: 'wind', tab: 'season', label: 'Wind', controls: ranges('wind', ['strength', 'gusts', 'speed', 'bearing']) },
   { id: 'sky', tab: 'light', label: 'Time of day', controls: [LIGHT] },
   { id: 'sun', tab: 'light', label: 'Sun', controls: ranges('light', ['azimuth', 'elevation', 'intensity']) },
-  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'haze', 'glow', 'rays', 'blur', 'exposure']) },
+  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'haze', 'glow', 'rays', 'shafts', 'blur', 'exposure']) },
   { id: 'style', tab: 'light', label: 'Picture style', controls: [STYLE, ...ranges('style', ['saturation', 'contrast', 'tint', 'steps', 'haze'])] }
 ];
 

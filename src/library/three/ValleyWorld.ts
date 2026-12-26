@@ -26,7 +26,7 @@ export interface ValleyWorldOptions {
 }
 
 /** The light of a valley, which may bring the strength of its shafts. */
-export type WorldLight = SunState & Pick<ValleyLight, 'rays'>;
+export type WorldLight = SunState & Pick<ValleyLight, 'rays' | 'shafts'>;
 
 /** What a game needs of the valley it is in. */
 export interface OpenValley {
@@ -139,7 +139,7 @@ export class ValleyWorld {
     const { renderer, scene } = this.options;
     this.picture ??= new ScenePicture(renderer, this.kit.environment, this.sky.sun);
     this.picture.setStyle(this.style);
-    Object.assign(this.picture.shafts, { strength: this.light.rays ?? 1, glow: this.light.glow ?? 0 });
+    Object.assign(this.picture.shafts, { strength: this.light.rays ?? 1, glow: this.light.glow ?? 0, contrast: this.light.shafts ?? 0 });
     this.picture.draw(scene, camera);
   }
 

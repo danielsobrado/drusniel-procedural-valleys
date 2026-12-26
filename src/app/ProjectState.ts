@@ -34,6 +34,8 @@ export interface LightState {
   haze: number;
   clouds: number;
   rays: number;
+  /** 0 lights the whole air of a wood, 1 leaves shafts with shade between. */
+  shafts: number;
   /** Light that spills over what stands before a low sun. */
   glow: number;
   /** Blur of the lens before and behind the middle distance. */

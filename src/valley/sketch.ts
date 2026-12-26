@@ -27,6 +27,8 @@ export interface ValleyLight {
   readonly glow?: number;
   /** Strength of the shafts between the trees; 1 when left out. */
   readonly rays?: number;
+  /** How far the shafts stand apart, with shade between; 0 when left out. */
+  readonly shafts?: number;
 }
 
 export interface ValleyDefinition {
@@ -79,7 +81,7 @@ const STONES = plants(['stone_boulder', 4], ['stone_slab', 2.5], ['stone_crag', 
 
 interface Sketch {
   readonly seed: number;
-  readonly light: readonly [preset: string, azimuth: number, elevation: number, glow?: number, rays?: number];
+  readonly light: readonly [preset: string, azimuth: number, elevation: number, glow?: number, rays?: number, shafts?: number];
   readonly land?: Partial<ValleyLand>;
   readonly planting?: Partial<ValleyPlanting>;
   readonly trees: TreeShare[];
@@ -98,14 +100,14 @@ export const valley = (
   label: string,
   description: string,
   season: ValleyDefinition['season'],
-  { seed, light: [preset, azimuth, elevation, glow, rays], land, planting, soil: [open, shade, bank], ...rest }: Sketch,
+  { seed, light: [preset, azimuth, elevation, glow, rays, shafts], land, planting, soil: [open, shade, bank], ...rest }: Sketch,
   look: Pick<ValleyDefinition, 'realm' | 'style' | 'weather' | 'leaf' | 'water' | 'floor' | 'blades' | 'start'> = {}
 ): ValleyDefinition => ({
   id,
   label,
   description,
   season,
-  light: { preset, azimuth, elevation, ...(glow !== undefined && { glow }), ...(rays !== undefined && { rays }) },
+  light: { preset, azimuth, elevation, ...(glow !== undefined && { glow }), ...(rays !== undefined && { rays }), ...(shafts !== undefined && { shafts }) },
   ...look,
   recipe: { stones: STONES, seed, land: { ...LAND, ...land }, planting: { ...PLANTING, ...planting }, soil: { open, shade, bank }, ...rest }
 });
