@@ -25,6 +25,7 @@ export { SurfaceTextures } from './textures';
 export { ValleyScene, type ValleySceneOptions } from './ValleyScene';
 export { BILLBOARD_REACH, singlePlacement, VegetationKit, type LayerChoice } from './VegetationKit';
 export { VegetationLayer, type LayerLevel, type LayerOptions, type LayerPart, type LevelLoad } from './VegetationLayer';
+export { ShadowTurns, type LeafShadows } from './ShadowTurns';
 export { ViewScope, type DetailSettings } from './ViewScope';
 export { BillboardBaker, type BillboardAtlas, type BillboardOptions, type BillboardSource } from './billboards/BillboardBaker';
 export { billboardGeometry, createBillboardMaterial, type BillboardLook } from './billboards/billboardMaterial';

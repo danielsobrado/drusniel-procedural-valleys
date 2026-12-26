@@ -10,6 +10,7 @@ import { createGroundMaterial, createWater, type GroundMaterial } from './ground
 import { GroundTiles } from './GroundTiles';
 import { createSurroundings } from './surroundings';
 import type { VegetationLayer } from './VegetationLayer';
+import { ShadowTurns } from './ShadowTurns';
 import { ViewScope, type DetailSettings } from './ViewScope';
 import type { VegetationKit } from './VegetationKit';
 
@@ -47,6 +48,7 @@ export class ValleyScene {
   private readonly water: Mesh | null = null;
   private readonly hills: Mesh | null = null;
   private readonly view = new ViewScope();
+  private readonly turns = new ShadowTurns<VegetationLayer>();
   private readonly sorted = { x: Infinity, y: 0, z: 0, dx: 0, dy: 0, dz: 0, fov: 0 };
 
   public constructor(
@@ -60,6 +62,7 @@ export class ValleyScene {
     const grass = findGrass(recipe.grass);
     this.object.name = 'valley';
     this.view.detail = detail;
+    this.view.turns = this.turns;
     this.ground = mappedGround(ground, valley.contacts);
     this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64);
     kit.environment.groundTone.value.setRGB(...meanSurface(ground.surface));
@@ -104,6 +107,7 @@ export class ValleyScene {
     const turned = e[8] * s.dx + e[9] * s.dy + e[10] * s.dz;
     this.blades.update({ x: e[12], z: e[14] });
     this.kit.refreshBillboards();
+    this.turns.next()?.update(this.view);
     const shadows = this.kit.environment.shadowArea.value;
     if (moved < RESORT_METERS && turned > RESORT_COSINE && lens === s.fov && shadows.equals(this.view.shadowArea)) {
       return;
@@ -133,6 +137,7 @@ export class ValleyScene {
   /** Change how far details reach, and where and how billboards take over. */
   public setDetail(settings: Partial<DetailSettings>): void {
     Object.assign(this.view, settings);
+    this.turns.forget();
     // The ground is dear to shade and mostly under grass, so it waits until that is drawn.
     [...this.land.object.children, ...(this.hills === null ? [] : [this.hills])].forEach((mesh) => (mesh.renderOrder = this.view.nearFirst ? 1 : 0));
     this.sorted.x = Infinity;

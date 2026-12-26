@@ -95,11 +95,16 @@ export class VegetationLayer {
    */
   public fixedLevel: number | null | readonly (number | null)[] = null;
 
+  /** Set when the shadow map has drawn the leaves; `ShadowTurns` waits for it. */
+  public leavesDrawn = false;
+
   private readonly options: LayerOptions;
   private readonly sphere = new Sphere();
   private readonly bounds = new Sphere();
   private meshes: LevelMeshes[] = [];
   private casters: CrownCasters | null = null;
+  /** Whether crowns throw simple shadows at the moment. */
+  private simple = false;
   private placed = EMPTY;
   /** Cells in the order they are drawn. */
   private walk: { readonly cell: PlacementCell; distance: number }[] = [];
@@ -177,7 +182,8 @@ export class VegetationLayer {
   public update(view: ViewScope): void {
     this.filled = this.meshes.map(() => 0);
     this.shading = this.meshes.map(() => false);
-    const casters = view.crownShadows ? this.casters : null;
+    const waits = !view.crownShadows && view.turns?.has(this) === false;
+    this.simple = this.casters !== null && (view.crownShadows || waits);
     this.casters?.begin();
     const steps = this.stepsFor(view);
     this.walk.forEach((entry) => (entry.distance = entry.cell.sphere.center.distanceTo(view.place)));
@@ -197,12 +203,15 @@ export class VegetationLayer {
       }
     }
     this.casters?.end();
+    if (waits && this.casters?.mesh.visible === true) {
+      view.turns?.ask(this);
+    }
     this.meshes.forEach(({ meshes, matrices, seeds, places, footings }, level) => {
       const count = this.filled[level];
       meshes.forEach((mesh, part) => {
         mesh.count = count;
         mesh.visible = count > 0;
-        mesh.castShadow = this.casts(this.levels[level].parts[part], casters !== null) && this.shading[level];
+        mesh.castShadow = this.casts(this.levels[level].parts[part], this.simple) && this.shading[level];
       });
       if (count > 0) {
         for (const attribute of [matrices, seeds, places]) {
@@ -257,12 +266,12 @@ export class VegetationLayer {
   }
 
   private place(index: number, view: ViewScope, steps: readonly Step[]): void {
-    const { place, frustum, reach, shadowMargin, shadowArea, blend, viewCulling, shadowSkip, crownShadows } = view;
+    const { place, frustum, reach, shadowMargin, shadowArea, blend, viewCulling, shadowSkip } = view;
     const { items, order } = this.placed;
     const fixed = typeof this.fixedLevel === 'number' ? this.fixedLevel : this.fixedLevel?.[order[index]] ?? null;
     if (fixed !== null) {
       this.write(index, Math.min(fixed, this.levels.length - 1), 1, 1, true);
-      if (crownShadows) {
+      if (this.simple) {
         this.casters?.add(this.matrices, index);
       }
       return;
@@ -282,7 +291,7 @@ export class VegetationLayer {
     }
     // The map is a square across the light, so its corners reach farther than its sides.
     const shades = !shadowSkip || shadowArea.w === 0 || Math.hypot(x - shadowArea.x, y - shadowArea.y, z - shadowArea.z) < shadowArea.w * 1.5 + this.sphere.radius;
-    if (shades && crownShadows) {
+    if (shades && this.simple) {
       this.casters?.add(this.matrices, index);
     }
     const shrink = Math.min(1, (far - distance) / (far * SHRINK));
@@ -345,7 +354,7 @@ export class VegetationLayer {
       const seeds = new InstancedBufferAttribute(new Float32Array(count * 4), 4);
       const places = billboard === true ? new InstancedBufferAttribute(new Float32Array(count * 4), 4) : null;
       const footings = billboard === true ? null : new InstancedInterleavedBuffer(new Float32Array(count * FOOTING_STRIDE), FOOTING_STRIDE);
-      const meshes = parts.map(({ geometry, material, castShadow }) => {
+      const meshes = parts.map(({ geometry, material, castShadow, crown }) => {
         geometry.setAttribute(INSTANCE_SEED, seeds);
         if (places !== null) {
           geometry.setAttribute(BILLBOARD_PLACE, places);
@@ -358,6 +367,11 @@ export class VegetationLayer {
         mesh.instanceMatrix = matrices;
         mesh.name = this.object.name;
         mesh.castShadow = castShadow;
+        if (crown === true) {
+          mesh.onAfterShadow = () => {
+            this.leavesDrawn = true;
+          };
+        }
         // A picture faces the sun in the shadow map and the viewer on screen, so it would shade itself.
         mesh.receiveShadow = billboard !== true;
         mesh.frustumCulled = false;

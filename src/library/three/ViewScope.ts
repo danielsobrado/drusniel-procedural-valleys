@@ -1,3 +1,5 @@
+import type { ShadowTurns } from './ShadowTurns';
+import type { VegetationLayer } from './VegetationLayer';
 import { Frustum, Matrix4, Vector3, Vector4, type Camera } from 'three/webgpu';
 
 /** What a scene spends on distance. */
@@ -50,6 +52,9 @@ export class ViewScope implements DetailSettings {
   public shadowMargin = 6;
   /** Middle and reach of the shadow map, as in `VegetationEnvironment.shadowArea`; reach 0 if not known. */
   public shadowArea = new Vector4(0, 0, 0, 0);
+
+  /** Spreads the switch to shadows of leaves over frames; without it all layers switch at once. */
+  public turns: ShadowTurns<VegetationLayer> | null = null;
 
   private readonly matrix = new Matrix4();
 

@@ -40,7 +40,7 @@ export const TREE_LEVELS: readonly TreeDetail[] = [
   { wood: { sides: 18, orders: 3, skip: 1 }, foliage: { keep: 1, rows: 2 } },
   { wood: { sides: 8, orders: 2, skip: 3 }, foliage: { keep: 0.36, rows: 1 } },
   { wood: { sides: 5, orders: 1, skip: 3 }, foliage: { keep: 0.1, rows: 1 } },
-  { wood: { sides: 4, orders: 0, skip: 3 }, foliage: { keep: 0.026, rows: 1 } }
+  { wood: { sides: 4, orders: 0, skip: 3 }, foliage: { keep: 0.05, rows: 1 } }
 ];
 
 /** A young tree is slender with few limbs; an old one is stout, wide and crooked. */

@@ -127,7 +127,45 @@ function palmCards(shape: TreeShape, skeleton: TreeSkeleton, seed: number): Leaf
 
 export function growCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkeleton, seed: number): LeafCard[] {
   const cards = species.palm === true ? palmCards(shape, skeleton, seed) : sprayCards(species, shape, skeleton, seed);
-  return cards.sort((a, b) => a.rank - b.rank);
+  return (species.palm === true ? cards : rankedEvenly(cards, hashUnit(seed, 901))).sort((a, b) => a.rank - b.rank);
+}
+
+/** Steps of the grid that orders sprays by place. */
+const GRID_BITS = 6;
+
+/** Number of a place on a curve that winds through the crown's box, so that near numbers lie near together. */
+function curvePlace(at: Vec3, low: Vec3, size: number): number {
+  const cells = at.map((value, axis) => Math.min(2 ** GRID_BITS - 1, Math.floor(((value - low[axis]) / size) * 2 ** GRID_BITS)));
+  let place = 0;
+  for (let bit = GRID_BITS - 1; bit >= 0; bit -= 1) {
+    for (const cell of cells) {
+      place = place * 2 + ((cell >> bit) & 1);
+    }
+  }
+  return place;
+}
+
+/** Bits of a whole number mirrored at the point: 1, 2, 3, 4 become 1/2, 1/4, 3/4, 1/8. */
+function mirrored(index: number): number {
+  let share = 0;
+  for (let rest = index, step = 0.5; rest > 0; rest >>= 1, step /= 2) {
+    share += (rest & 1) * step;
+  }
+  return share;
+}
+
+/**
+ * Every share of the sprays, kept from the lowest rank, is spread evenly over the
+ * crown. Left to chance a lone shoot can lose all of its leaves and stand bare.
+ */
+function rankedEvenly(cards: readonly LeafCard[], shift: number): LeafCard[] {
+  if (cards.length === 0) {
+    return [];
+  }
+  const low = [0, 1, 2].map((axis) => cards.reduce((least, { foot }) => Math.min(least, foot[axis]), Infinity)) as unknown as Vec3;
+  const size = Math.max(1e-3, ...cards.map(({ foot }) => Math.max(...sub(foot, low)))) * 1.0001;
+  const ordered = cards.map((card) => ({ card, place: curvePlace(card.foot, low, size) })).sort((a, b) => a.place - b.place || a.card.rank - b.card.rank);
+  return ordered.map(({ card }, index) => ({ ...card, rank: fract(mirrored(index) + shift) }));
 }
 
 /** Sheets for the cards a level of detail keeps, lit by how deep they sit in the crown. */

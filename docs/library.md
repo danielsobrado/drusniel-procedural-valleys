@@ -177,6 +177,10 @@ have these names:
 | `hazeCulling` | `hazeReach`, 0 for off | Trees that haze has hidden completely are not drawn |
 | `drawOrder` | `nearFirst` | Near plants are drawn first, so that what they hide costs less |
 
+When `crownShadows` goes off, `ValleyScene` lets one kind of tree after another change to the shadows of its leaves, as
+their shaders can only be made while they are drawn. With layers of your own, give the `ViewScope` a `ShadowTurns` as
+`turns` and call `turns.next()?.update(view)` each frame; without it all change at once, which can hold the page.
+
 Three more are set with `setFeatures`: `noisePicture` reads noise from a small repeating picture, `grassField` keeps what
 grass needs to know of the ground in a map round the viewer, and `grassCulling` skips patches of grass by their true
 height. The first two are part of the shader, as looks are.
