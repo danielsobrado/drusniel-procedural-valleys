@@ -1,4 +1,4 @@
-import { DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RepeatWrapping, RGBAFormat, UnsignedByteType } from 'three/webgpu';
+import { CustomBlending, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, OneFactor, RepeatWrapping, RGBAFormat, UnsignedByteType, ZeroFactor } from 'three/webgpu';
 import { createPlumePixels, PLUME, PLUME_PATTERNS } from '../../blades/plume';
 import { grassField, standNodes, type BladeUniforms } from './bladeMaterial';
 import type { VegetationEnvironment } from './environment';
@@ -32,6 +32,7 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
   material.name = 'grass-plumes';
   // Edges of the picture dissolve in the samples of a pixel, so nothing has to be sorted.
   material.alphaToCoverage = true;
+  Object.assign(material, { blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor });
   const picture = plumePicture();
   material.addEventListener('dispose', () => picture.dispose());
 
@@ -111,8 +112,8 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
   const spot = vec2(along, across.mul(0.98).add(0.01).add(pattern).div(PLUME_PATTERNS));
   const threads = texture(picture, spot).toVar();
   const silk = mix(uniforms.plume as ShaderNode, uniforms.plumeAged as ShaderNode, toneOut.y);
-  const lightness = threads.x.sub(0.55).mul(1.5).add(1).max(0.2).mul(threads.y.sub(0.5).mul(0.16).add(1));
-  const plume = silk.mul(lightness).mul(mix(float(0.45), float(1.05), smoothstep(0, 0.6, along)));
+  const lightness = threads.x.sub(0.5).mul(2.1).add(1).max(0.15).mul(threads.y.sub(0.5).mul(0.16).add(1));
+  const plume = silk.mul(lightness).mul(mix(float(0.55), float(1.05), smoothstep(0, 0.6, along)));
   const cane = mix((uniforms.base as ShaderNode).mul(1.2), uniforms.stem as ShaderNode, smoothstep(0.05, 0.45, along)).mul(mix(s.rootLight, float(1), toneOut.z));
   const color = isStem.select(cane, plume).mul(toneOut.x);
   const snowy = smoothstep(0.2, 0.9, environment.snow).mul(smoothstep(0.35, 0.8, threads.x)).mul(isStem.select(float(0), float(0.8)));
@@ -122,13 +123,13 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
   const blur = cut.mul(mix(float(0.1), float(0.95), s.plumeSoftness));
   const opacity = smoothstep(cut.sub(blur), cut.add(blur), threads.w);
   material.opacityNode = isStem.select(float(1), opacity);
-  material.alphaTest = 0.06;
+  material.maskNode = isStem.or(opacity.greaterThan(0.04));
   material.normalNode = transformNormalToView(normalOut).normalize();
   environment.features.shade(material, () => {
     const soft = isStem.select(float(0.25), float(1));
     material.leafLight = {
       wrap: environment.wrap.mul(1.3),
-      transmission: environment.transmission.mul(soft).mul(vec3(1.25, 1.15, 0.95)).mul(1.35),
+      transmission: environment.transmission.mul(soft).mul(vec3(1.2, 1.12, 0.95)),
       sky: isStem.select(toneOut.z.mul(0.8).add(0.2), smoothstep(-0.2, 0.7, along).mul(0.45).add(0.6)),
       sun: isStem.select(toneOut.z, max(float(0.6), smoothstep(-0.1, 0.5, along))),
       gloss: isStem.select(float(0.4), float(0.05)),

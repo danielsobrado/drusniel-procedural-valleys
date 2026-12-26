@@ -68,8 +68,8 @@ export interface PlumePixels {
   readonly data: Uint8Array;
 }
 
-const THREADS = 19;
-const HAIRS = 90;
+const THREADS = 12;
+const HAIRS = 64;
 /** Width of a card against its length, where threads end. */
 const ASPECT = 0.85;
 
@@ -94,8 +94,10 @@ export function createPlumePixels(width = 512, height = 512): PlumePixels {
         const away = Math.hypot(x - ax - dx * share, y - ay - dy * share);
         const cover = clamp(radius * width * (1 - share * 0.6) + 0.5 - away) * strength * (1 - fade * share);
         const at = ((pattern * rows + y) * width + x) * 4;
-        if (cover * 255 > data[at + 3]) {
-          data.set([light * 255, id * 255, 0, cover * 255], at);
+        if (cover > 0) {
+          // Each stroke lies over the last and darkens to its edge, so hairs stay apart.
+          const tone = light * (1.15 - 0.6 * clamp(away / (radius * width)));
+          data.set([lerp(data[at], clamp(tone) * 255, cover), id * 255, 0, Math.max(data[at + 3], cover * 255)], at);
         }
       }
     }
@@ -113,13 +115,13 @@ export function createPlumePixels(width = 512, height = 512): PlumePixels {
       for (let step = 0; step < HAIRS; step += 1) {
         const x = (step / HAIRS) * end;
         const next = ((step + 1) / HAIRS) * end;
-        stroke(pattern, x, line(x), next, line(next), 0.0015, light * 0.6, id, 1, 0);
-        // Hairs are longest in the middle of a thread and close up at its end.
-        const long = 0.034 * smoothstep(0, 0.22, x) * (1 - smoothstep(0.55, 1, x / end) * 0.72);
+        // Hairs are longest in the middle of a thread and close up at its end; its core lies in their shade.
+        const long = 0.056 * smoothstep(0, 0.3, x) * (1 - smoothstep(0.45, 1, x / end) * 0.8);
+        stroke(pattern, x, line(x), next, line(next), 0.0015 + long * 0.13, light * 0.62, id, 1, 0);
         for (const side of [-1, 1]) {
-          const angle = lerp(0.42, 0.85, random());
+          const angle = lerp(0.32, 0.62, random());
           const reach = long * lerp(0.6, 1.1, random());
-          stroke(pattern, x, line(x), x + Math.cos(angle) * reach, line(x) + side * Math.sin(angle) * reach, 0.0013, light * lerp(0.6, 1.65, random()), id, 1, 0.7);
+          stroke(pattern, x, line(x), x + Math.cos(angle) * reach, line(x) + side * Math.sin(angle) * reach, 0.0023, light * lerp(0.4, 1.75, random()), id, 1, 0.55);
         }
       }
     }

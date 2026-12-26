@@ -52,9 +52,9 @@ export const GRASSES: readonly GrassDefinition[] = [
   grass('savanna', 'Savanna', 3, 'slender', ['#7a5f36', '#d4b87c', '#9a7f4a'], { shortHeight: 0.3, tallHeight: 1, width: 0.04, density: 120, patchMeters: 8, seedHeads: 0.32, seedHeight: 1.18, tufts: 0.55, gaps: 1, bend: 0.5, dryPatches: 0.5 }),
   grass('steppe', 'Cold steppe', 2, 'slender', ['#66613c', '#b9ae80', '#a08c5a'], { shortHeight: 0.16, tallHeight: 0.46, width: 0.026, density: 120, patchMeters: 9, seedHeads: 0.18, tufts: 0.7, gaps: 1, dryPatches: 0.6 }),
   grass('reedbed', 'Reed bed', 12, 'reed', ['#3b5532', '#8b9a56', '#8e7e48'], { shortHeight: 0.4, tallHeight: 1.15, width: 0.034, density: 110, patchMeters: 5, seedHeads: 0.14, bend: 0.22, splay: 1.1, gaps: 0.6 }),
-  grass('silver_grass', 'Silver grass', 12, 'strap', ['#1f3813', '#577a30', '#7d5a2a'], {
-    shortHeight: 1.1, tallHeight: 1.65, width: 0.066, density: 78, patchMeters: 9, bend: 1.05, splay: 0.35, twist: 0.5, tufts: 0.6, lean: 0.5, mounds: 0.4, gaps: 0,
-    seedHeads: 0, seedHeight: 1, variety: 0.45, rootLight: 0.2, dryPatches: 0.12, joints: 8, roll: 0.8, gloss: 0.9, plumes: 0.045, plumeLength: 0.52, plumeWidth: 0.85
+  grass('silver_grass', 'Silver grass', 12, 'strap', ['#1b3012', '#4a6b2c', '#7d5a2a'], {
+    shortHeight: 1.1, tallHeight: 1.65, width: 0.085, density: 78, patchMeters: 9, bend: 1.2, splay: 0.35, twist: 0.5, tufts: 0.6, lean: 0.5, mounds: 0.4, gaps: 0,
+    seedHeads: 0, seedHeight: 1, variety: 0.45, rootLight: 0.2, dryPatches: 0.12, joints: 8, roll: 0.8, gloss: 1.2, plumes: 0.045, plumeLength: 0.52, plumeWidth: 0.8, plumeTone: 0.05
   })
 ];
 
