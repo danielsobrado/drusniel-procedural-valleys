@@ -354,7 +354,7 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
       const t = (Math.floor(shoot / 2) + 0.5 * (shoot % 2) + 0.3 * random()) / pairs;
       const side = shoot % 2 === 0 ? 1 : -1;
       const [x, y] = at(lerp(0.03, 0.97, t));
-      const reach = 0.46 * Math.sin(Math.PI * (0.2 + 0.74 * t) ** 0.8) ** 0.8 * (0.72 + 0.4 * random());
+      const reach = 0.46 * Math.sin(Math.PI * (0.2 + 0.74 * t) ** 0.8) ** 0.8 * (0.5 + 0.62 * random());
       featherShoot(canvas, random, x, y, side * lerp(1.15, 0.5, t) + (random() - 0.5) * 0.25, reach, 5, (random() - 0.5) * 0.24);
     }
     featherShoot(canvas, random, ...at(0.55), 0, 0.42, 6, 0.04);

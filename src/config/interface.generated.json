@@ -125,7 +125,8 @@
       "meander": "Winding (m)",
       "roughness": "Rough ground",
       "stream": "Stream width (m)",
-      "streamDepth": "Stream depth (m)"
+      "streamDepth": "Stream depth (m)",
+      "drifts": "Drifts and mounds (m)"
     },
     "planting": {
       "treeDensity": "Trees per 1000 m²",
@@ -133,12 +134,14 @@
       "clearing": "Open middle (m)",
       "shrubDensity": "Shrubs per tree",
       "understoryDensity": "Understory per 100 m²",
+      "gathered": "Grass keeps to path and trunks",
       "backdrop": "Woods on the hills",
       "stoneDensity": "Stones per 1000 m²"
     },
     "surface": {
       "pathWidth": "Width of the path (m, 0 = none)",
       "pathWear": "How far it is worn",
+      "pathDepth": "Sunk below its banks (m)",
       "crust": "Cracked crust",
       "crustPlate": "Size of a plate (m)"
     },

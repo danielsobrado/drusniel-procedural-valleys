@@ -106,10 +106,13 @@ export const barkSnow = (environment: VegetationEnvironment, normal: ShaderNode,
       const { blown } = LOOK_VALUES.snow;
       const { x, y, z } = positionWorld;
       const settled = smoothstep(0.3, 0.55, normal.y.add(height.sub(0.5).mul(0.3))).mul(smoothstep(0.1, 0.5, snow));
-      const streaks = noise(vec2(x.add(z).mul(5), y.mul(0.4))).mul(0.4).add(noise(vec2(x.sub(z).mul(17), y.mul(1.1))).mul(0.6)).sub(0.5);
+      // Fine lines along the fibres, broken off unevenly, thickest on the side the wind blows at.
+      const fibre = x.sub(z);
+      const streaks = noise(vec2(fibre.mul(24), y.mul(1.7))).mul(0.5).add(noise(vec2(fibre.mul(9), y.mul(0.8))).mul(0.3)).add(noise(vec2(x.add(z).mul(1.6), y.mul(0.7))).mul(0.2)).sub(0.5);
       const against = normal.xz.dot(windDirection).negate();
-      const driven = oneMinus(smoothstep(0, float(blown), positionGeometry.y)).mul(1.15).add(streaks.mul(2)).add(against.mul(0.28)).add(height.sub(0.5).mul(0.7));
-      return settled.max(smoothstep(0.55, 1.05, driven).mul(snow).mul(0.9));
+      const foot = oneMinus(positionGeometry.y.div(float(blown)).clamp());
+      const driven = foot.mul(foot.mul(0.55).add(0.5)).add(streaks.mul(1.5)).add(against.mul(0.34)).add(height.sub(0.5).mul(0.3));
+      return settled.max(smoothstep(0.42, 1.05, driven).mul(snow).mul(0.92));
     }
   );
 

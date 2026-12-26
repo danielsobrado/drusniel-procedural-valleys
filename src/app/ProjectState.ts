@@ -76,7 +76,7 @@ export interface ProjectState {
   land: Mutable<Required<Omit<ValleyLand, 'size'>>>;
   planting: Mutable<Required<ValleyPlanting>>;
   /** Path and crust of the ground. */
-  surface: { pathWidth: number; pathWear: number; crust: number; crustPlate: number };
+  surface: { pathWidth: number; pathWear: number; pathDepth: number; crust: number; crustPlate: number };
   detail: {
     reach: number;
     billboards: boolean;
@@ -121,12 +121,12 @@ function valleyParts(id: string): Pick<ProjectState, 'valley' | 'land' | 'planti
   const { size, length = size, ...land } = recipe.land;
   const surface = defaults('surface') as unknown as ProjectState['surface'];
   if (recipe.path !== undefined) {
-    Object.assign(surface, { pathWidth: recipe.path.width, pathWear: recipe.path.wear });
+    Object.assign(surface, { pathWidth: recipe.path.width, pathWear: recipe.path.wear, pathDepth: recipe.path.depth ?? 0 });
   }
   if (recipe.crust !== undefined) {
     Object.assign(surface, { crust: recipe.crust.amount, crustPlate: recipe.crust.plate });
   }
-  return { valley: { id, seed: recipe.seed }, land: { ...land, length }, planting: { backdrop: 0, stoneDensity: 0, ...recipe.planting }, surface };
+  return { valley: { id, seed: recipe.seed }, land: { drifts: 0, ...land, length }, planting: { backdrop: 0, stoneDensity: 0, gathered: 0, ...recipe.planting }, surface };
 }
 
 function subjectKind(id: string): ProjectState['subject']['kind'] | null {

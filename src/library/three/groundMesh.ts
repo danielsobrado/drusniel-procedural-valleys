@@ -5,7 +5,7 @@ import type { CrackedCrust } from '../../valley/ValleyRecipe';
 import type { VegetationEnvironment } from './environment';
 import type { GroundNodes } from './ground';
 import { crackedCrust } from './looks/crust';
-import { floorCover, trackColour, trodden } from './looks/floor';
+import { floorCover, slush, trackColour, trodden } from './looks/floor';
 import { meadowPatches } from './looks/meadow';
 import { applyShadowLooks } from './looks/shadows';
 import { LOOK_VALUES } from './looks/values';
@@ -117,7 +117,10 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const feet = environment.features.has('footShade') ? ground.contact?.(place) : undefined;
     const canopy = ground.canopy?.(place).x.toVar() ?? float(0);
     const path = ground.path?.(place).toVar();
-    const walked = path === undefined ? float(0) : trodden(environment, path.w, { place, fine, coarse }).toVar();
+    const snowy = smoothstep(0, 0.2, environment.snow);
+    const churned = path === undefined ? null : slush(environment, path.w, place, coarse);
+    const dug = path === undefined ? null : trodden(environment, path.w, { place, fine, coarse });
+    const walked = churned === null || dug === null ? float(0) : mix(dug, oneMinus(churned.x), snowy).toVar();
     const lying = white.mul(oneMinus(walked)).toVar();
     const bare = dressed(environment, look, { place, soil, fine, coarse, litter: feet === undefined ? float(0) : feet.y.mul(1.5).clamp() });
     const shore = look.water == null ? float(1) : smoothstep(0, environment.water.margin.max(0.01), positionWorld.y.sub(look.water).sub(fine.sub(0.5).mul(0.12)));
@@ -128,14 +131,26 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const land = mix(mix(strewn?.over(bare) ?? bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone)))), rock.color, rock.share);
     const shaded = (feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)))).mul(oneMinus(shade.mul(cover)));
     const broken = plates === null ? shaded : shaded.mul(plates.z);
-    const paved = path === undefined ? broken : mix(broken, trackColour(environment, path.xyz, place, fine), walked);
+    const track = path === undefined ? null : trackColour(environment, path.xyz, place, fine);
+    const mire = track === null || churned === null ? null : mix(track, mix(environment.snowColor.mul(vec3(...LOOK_VALUES.slush.wet)), track.mul(LOOK_VALUES.slush.mud), churned.y), snowy);
+    const paved = mire === null ? broken : mix(broken, mire, walked);
+    // Ruts and prints that light picks out.
+    const sunk = (p: ShaderNode): ShaderNode => (ground.path?.(p).w ?? float(0)).mul(0.55).add(noise(p.mul(vec2(3.1, 5.7))).mul(0.5));
+    const step = LOOK_VALUES.slush.step;
+    const rutted = path === undefined ? vec2(0) : vec2(sunk(place.add(vec2(step, 0))).sub(sunk(place)), sunk(place.add(vec2(0, step))).sub(sunk(place))).mul(LOOK_VALUES.slush.depth / step).mul(walked.mul(0.8).add(0.2).mul(smoothstep(0, 0.1, path.w))).mul(near);
     const level = bumps(environment, place, 0.05).mul(near);
     const uneven = (strewn === null ? level : level.mul(oneMinus(strewn.leaves)).add(strewn.slope.mul(near))).mul(oneMinus(lying.mul(0.75))).add(drifted.mul(lying));
-    const slope = plates === null ? uneven : uneven.add(plates.xy);
+    const cut = path === undefined ? uneven : uneven.add(rutted);
+    const slope = plates === null ? cut : cut.add(plates.xy);
     material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));
     // Crowns hide the sky, not the sun, whose shadows are drawn apart.
     material.aoNode = oneMinus(canopy.mul(environment.canopy).mul(LOOK_VALUES.canopyShade.sky));
-    material.colorNode = vec4(mix(paved, environment.snowColor, lying), 1);
+    // Needles and twigs that fell on the snow, and the shade in the hollow round a foot.
+    const { specks, shade: hollow } = LOOK_VALUES.snowFloor;
+    const dropped = smoothstep(...specks.line, noise(place.mul(vec2(...specks.metre))).add(canopy.mul(specks.canopy))).mul(near);
+    const bright = environment.snowColor.mul(feet === undefined ? float(1) : oneMinus(feet.x.mul(hollow)));
+    const settled = mix(bright, vec3(...specks.color), dropped.mul(specks.share));
+    material.colorNode = vec4(mix(paved, settled, lying), 1);
     applyShadowLooks(material, environment, false);
   });
   return {

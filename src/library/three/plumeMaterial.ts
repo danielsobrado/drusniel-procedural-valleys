@@ -117,7 +117,9 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
   const plume = silk.mul(lightness).mul(mix(float(0.55), float(1.05), smoothstep(0, 0.6, along)));
   const cane = mix((uniforms.base as ShaderNode).mul(1.2), uniforms.stem as ShaderNode, smoothstep(0.05, 0.45, along)).mul(mix(s.rootLight, float(1), toneOut.z));
   const color = isStem.select(cane, plume).mul(toneOut.x);
-  const snowy = smoothstep(0.2, 0.9, environment.snow).mul(smoothstep(0.35, 0.8, threads.x)).mul(isStem.select(float(0), float(0.8)));
+  // Snow caps the shoulder of a nodding head and dusts the threads below.
+  const capped = max(smoothstep(0.35, 0.8, threads.x).mul(0.7), oneMinus(smoothstep(0.3, 0.62, along)).mul(0.92));
+  const snowy = smoothstep(0.2, 0.9, environment.snow).mul(capped).mul(isStem.select(float(0), float(1)));
   material.colorNode = vec4(mix(color, environment.snowColor, snowy), 1);
   // Softer threads count more of their thin hairs, and lose less of them far away.
   const cut = mix(float(0.62), float(0.3), s.plumeSoftness).mul(oneMinus(smoothstep(4, 18, toneOut.w).mul(0.5)));

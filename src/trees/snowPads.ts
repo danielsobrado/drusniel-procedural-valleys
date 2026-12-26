@@ -21,9 +21,9 @@ export interface SnowPad {
 /** Points of a spine before a level of detail thins them. */
 const SPINE = 7;
 /** Rows along and columns across a pad at each level of detail. */
-const PIECES = [[6, 6], [3, 4], [3, 2], [2, 2]] as const;
+const PIECES = [[6, 6], [4, 5], [2, 3], [2, 2]] as const;
 /** Shares of a bough: where its load begins, its half width, and its height against that. */
-const PAD = { from: [0.12, 0.42], past: 0.1, half: 0.3, thickness: 0.3, hang: 0.62 } as const;
+const PAD = { from: [0.12, 0.42], past: 0.1, half: 0.4, thickness: 0.36, hang: 0.3 } as const;
 
 /** Pads for every main bough; `snowLoad` is how much of them lies under snow. */
 export function growSnowPads({ bearers }: TreeSkeleton, shape: TreeShape, seed: number): SnowPad[] {
@@ -76,9 +76,10 @@ export function writeSnowPad(writer: MeshWriter, pad: SnowPad, detail: number, l
     for (let column = 0; column <= columns; column += 1) {
       const s = (column / columns) * 2 - 1;
       const lump = 1 + (hashUnit(Math.round(own * 65536), row, column) - 0.5) * 0.35;
-      const rise = crest * (1 - s * s) * lump - s * s * width * PAD.hang - front;
+      // Flat on top with a round shoulder, not a roof with a ridge.
+      const rise = crest * (1 - s ** 4) * lump - s ** 4 * width * PAD.hang - front;
       const place = add(add(middle, scale(side, s * width * lump)), [0, rise + thickness * 0.35, 0]);
-      const out = normalize(add(add(scale(side, s * 0.9), [0, 1, 0]), scale(up, 0.1)));
+      const out = normalize(add(add(scale(side, s ** 3 * 1.2), [0, 1, 0]), scale(up, 0.1)));
       writer.positions.push(...place);
       writer.normals.push(...out);
       writer.uvs.push(SNOW_PICTURE + s * 0.5 + 0.5, t);

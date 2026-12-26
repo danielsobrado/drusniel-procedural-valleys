@@ -33,8 +33,8 @@ function borderOf(halfX: number, halfZ: number): { x: number; z: number; outX: n
  * Hills that carry the valley on to the horizon. They follow the same terrain
  * and share the ground's material, whose map then repeats its border cells.
  */
-export function createSurroundings({ land, seed }: ValleyRecipe, material: Mesh['material']): Mesh {
-  const terrain = new ValleyTerrain(land, seed);
+export function createSurroundings({ land, path, seed }: ValleyRecipe, material: Mesh['material']): Mesh {
+  const terrain = new ValleyTerrain(land, seed, path);
   const { size, length = size } = land;
   const border = borderOf(size / 2 - TUCK, length / 2 - TUCK);
   const sides = border.length;
