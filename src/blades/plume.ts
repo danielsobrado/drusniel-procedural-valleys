@@ -17,14 +17,14 @@ export const PLUME = {
   /** Far plumes stand for those left out: fall of their number, and how much each may grow. */
   thinning: 1.15,
   nearShare: 1.5,
-  growth: 0.36,
-  largest: 2.1
+  growth: 0.5,
+  largest: 2.4
 } as const;
 
 /** Pieces of a plume by detail: along the stem, along and across a card, and cards. */
 export const PLUME_DETAILS = [
   { from: 0, stem: 5, along: 6, across: 4, cards: 3 },
-  { from: 5, stem: 3, along: 4, across: 2, cards: 3 },
+  { from: 4, stem: 3, along: 4, across: 2, cards: 3 },
   { from: 14, stem: 1, along: 3, across: 1, cards: 2 }
 ] as const;
 export type PlumeDetail = (typeof PLUME_DETAILS)[number];
@@ -69,7 +69,7 @@ export interface PlumePixels {
 }
 
 const THREADS = 15;
-const HAIRS = 105;
+const HAIRS = 90;
 /** Width of a card against its length, where threads end. */
 const ASPECT = 0.85;
 
@@ -83,7 +83,7 @@ export function createPlumePixels(width = 512, height = 512): PlumePixels {
   const across = rows / ASPECT;
 
   /** A stroke that thins towards its end; places are shares of the card's length. */
-  const stroke = (pattern: number, x0: number, y0: number, x1: number, y1: number, radius: number, light: number, id: number, strength: number): void => {
+  const stroke = (pattern: number, x0: number, y0: number, x1: number, y1: number, radius: number, light: number, id: number, strength: number, fade: number): void => {
     const [ax, ay, bx, by] = [x0 * width, y0 * across, x1 * width, y1 * across];
     const reach = radius * width + 1;
     const [dx, dy] = [bx - ax, by - ay];
@@ -92,7 +92,7 @@ export function createPlumePixels(width = 512, height = 512): PlumePixels {
       for (let x = Math.max(0, Math.floor(Math.min(ax, bx) - reach)); x <= Math.min(width - 1, Math.ceil(Math.max(ax, bx) + reach)); x += 1) {
         const share = clamp(((x - ax) * dx + (y - ay) * dy) / square);
         const away = Math.hypot(x - ax - dx * share, y - ay - dy * share);
-        const cover = clamp(radius * width * (1 - share * 0.6) + 0.5 - away) * strength;
+        const cover = clamp(radius * width * (1 - share * 0.6) + 0.5 - away) * strength * (1 - fade * share);
         const at = ((pattern * rows + y) * width + x) * 4;
         if (cover * 255 > data[at + 3]) {
           data.set([light * 255, id * 255, 0, cover * 255], at);
@@ -113,13 +113,13 @@ export function createPlumePixels(width = 512, height = 512): PlumePixels {
       for (let step = 0; step < HAIRS; step += 1) {
         const x = (step / HAIRS) * end;
         const next = ((step + 1) / HAIRS) * end;
-        stroke(pattern, x, line(x), next, line(next), 0.0016, light * 0.85, id, 1);
+        stroke(pattern, x, line(x), next, line(next), 0.0015, light * 0.6, id, 1, 0);
         // Hairs are longest in the middle of a thread and close up at its end.
         const long = 0.036 * smoothstep(0, 0.22, x) * (1 - smoothstep(0.55, 1, x / end) * 0.72);
         for (const side of [-1, 1]) {
           const angle = lerp(0.42, 0.85, random());
           const reach = long * lerp(0.6, 1.1, random());
-          stroke(pattern, x, line(x), x + Math.cos(angle) * reach, line(x) + side * Math.sin(angle) * reach, 0.0014, light + 0.28 * random(), id, 0.95);
+          stroke(pattern, x, line(x), x + Math.cos(angle) * reach, line(x) + side * Math.sin(angle) * reach, 0.0013, light * lerp(0.6, 1.65, random()), id, 1, 0.7);
         }
       }
     }

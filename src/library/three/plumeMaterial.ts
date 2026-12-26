@@ -100,7 +100,7 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
         spotOut.assign(vec4(along, across, part, floor(variation.mul(PLUME_PATTERNS * 0.999))));
         const jitter = fract(rank.mul(418.034).add(own)).sub(0.5).mul(s.variety);
         const deep = isStem.select(along.mul(along), float(1)).toVar();
-        toneOut.assign(vec4(jitter.add(1), jitter.add(s.plumeTone).add(environment.dry.mul(0.1)).clamp(), deep, tuft.occupancy));
+        toneOut.assign(vec4(jitter.add(1), jitter.add(s.plumeTone).add(environment.dry.mul(0.1)).clamp(), deep, distance));
       });
     });
     return result;
@@ -111,15 +111,15 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
   const spot = vec2(along, across.mul(0.98).add(0.01).add(pattern).div(PLUME_PATTERNS));
   const threads = texture(picture, spot).toVar();
   const silk = mix(uniforms.plume as ShaderNode, uniforms.plumeAged as ShaderNode, toneOut.y);
-  const lightness = threads.x.sub(0.55).mul(0.9).add(1).mul(threads.y.sub(0.5).mul(0.16).add(1));
-  const plume = silk.mul(lightness).mul(mix(float(0.62), float(1.05), smoothstep(0, 0.55, along)));
+  const lightness = threads.x.sub(0.55).mul(1.5).add(1).max(0.2).mul(threads.y.sub(0.5).mul(0.16).add(1));
+  const plume = silk.mul(lightness).mul(mix(float(0.45), float(1.05), smoothstep(0, 0.6, along)));
   const cane = mix((uniforms.base as ShaderNode).mul(1.2), uniforms.stem as ShaderNode, smoothstep(0.05, 0.45, along)).mul(mix(s.rootLight, float(1), toneOut.z));
   const color = isStem.select(cane, plume).mul(toneOut.x);
   const snowy = smoothstep(0.2, 0.9, environment.snow).mul(smoothstep(0.35, 0.8, threads.x)).mul(isStem.select(float(0), float(0.8)));
   material.colorNode = vec4(mix(color, environment.snowColor, snowy), 1);
   // Softer threads count more of their thin hairs, and lose less of them far away.
-  const cut = mix(float(0.62), float(0.3), s.plumeSoftness);
-  const blur = mix(float(0.06), float(0.3), s.plumeSoftness);
+  const cut = mix(float(0.62), float(0.3), s.plumeSoftness).mul(oneMinus(smoothstep(4, 18, toneOut.w).mul(0.62)));
+  const blur = cut.mul(mix(float(0.1), float(0.95), s.plumeSoftness));
   const opacity = smoothstep(cut.sub(blur), cut.add(blur), threads.w);
   material.opacityNode = isStem.select(float(1), opacity);
   material.alphaTest = 0.06;

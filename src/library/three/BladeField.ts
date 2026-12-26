@@ -38,11 +38,12 @@ export interface Press {
   readonly radius: number;
 }
 
-/** Where near, middle and far tiles begin, and their share of a blade's joints. */
+/** Where tiles of each detail begin, and their share of a blade's joints. */
 const DETAILS = [
   { from: 0, share: 1 },
-  { from: 7, share: 0.6 },
-  { from: 20, share: 0.4 }
+  { from: 2, share: 0.75 },
+  { from: 7, share: 0.5 },
+  { from: 20, share: 0.3 }
 ] as const;
 
 /** What a tile is grown from; any other setting is only a number of the shaders. */
@@ -179,7 +180,7 @@ export class BladeField {
   private grow(): void {
     const { density, joints, plumes } = this.settings;
     const stems = density * TILE_SIZE * TILE_SIZE;
-    const details = DETAILS.map(({ from, share }) => ({ from, ...createBladeTemplate(Math.max(1, Math.round(joints * share))) }));
+    const details = DETAILS.map(({ from, share }) => ({ from, ...createBladeTemplate(Math.max(2, Math.round(joints * share))) }));
     this.tiles.grow(details, Math.max(1, Math.round(stems)));
     if (plumes > 0) {
       this.plumeMaterial ??= createPlumeMaterial(this.environment, this.ground, this.blades.uniforms, this.map);
