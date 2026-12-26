@@ -70,7 +70,7 @@ export function floorCover({ noise, floor }: VegetationEnvironment, heap: { read
     leaves,
     slope: swell.xy.add(cushions.mul(oneMinus(leaves))).add(form.xy.sub(128 / 255).mul(-2).mul(leaves)),
     over(soil) {
-      const covered = mix(soil, MOSS.mul(tuft.mul(1.9).add(0.42)), moss);
+      const covered = mix(soil, MOSS.mul(tuft.mul(1.7).add(0.72)), moss);
       const shown = mix(leaves, fallen.mul(0.8), smoothstep(...fade, distance));
       const sunk = mix(float(1), smoothstep(0.18, 0.55, swell.z).mul(0.5).add(0.5), floor.relief.min(1));
       return mix(covered, picture.rgb.mul(picture.rgb), shown).mul(mix(float(1), form.z, oneMinus(leaves).mul(near).mul(smoothstep(0, 0.3, fallen)))).mul(sunk);

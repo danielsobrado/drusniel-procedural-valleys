@@ -5,7 +5,7 @@ export const ELENORIA: readonly ValleyDefinition[] = [
     seed: 43,
     light: ['ancient', -164, 21, 0.4, 1.3, 1],
     land: { relief: 6, floorWidth: 80, meander: 0, roughness: 0.5, stream: 0 },
-    planting: { treeDensity: 6, groves: 0.2, clearing: 26, shrubDensity: 2.2, understoryDensity: 56, grassCover: 0.3, backdrop: 1, stoneDensity: 0 },
+    planting: { treeDensity: 6, groves: 0.2, clearing: 26, shrubDensity: 1.8, understoryDensity: 56, grassCover: 0.3, backdrop: 1, stoneDensity: 0 },
     trees: trees(['eternal_oak', 4], ['shade_beech', 2.4]),
     shrubs: [{ species: 'thicket', weight: 5 }, ...trees(['thicket', 3, 'edge', 0.6], ['shade_beech', 1.4, undefined, 0.3])],
     understory: plants(
@@ -23,7 +23,7 @@ export const ELENORIA: readonly ValleyDefinition[] = [
         ['floor_leaf_drift', 0.75, 49.6, 1.2, 0.4], ['floor_leaf_drift', 0.2, 48.6, 1.2, 2.4], ['floor_leaf_drift', 1.4, 48.4, 1.3, 3.9], ['floor_leaf_drift', -0.7, 47.7, 1.2, 5.1], ['floor_leaf_drift', 0.9, 47, 1.3, 1.2], ['floor_leaf_drift', 1.1, 50.1, 1.1, 2],
         ['floor_leaf_drift', -1.6, 46.6, 1.4, 0.8], ['floor_leaf_drift', 2.2, 47, 1.3, 3], ['floor_leaf_drift', 0.1, 45.8, 1.5, 4.6], ['floor_leaf_drift', -2.6, 48, 1.2, 1.7], ['floor_leaf_drift', 1.6, 45.4, 1.5, 5.8], ['floor_leaf_drift', -1, 44.4, 1.6, 2.9], ['floor_leaf_drift', 0.6, 43.4, 1.7, 0.2],
         ['floor_surface_roots', 2.6, 46.6, 1.1, 2.7], ['floor_surface_roots', -1.4, 44.2, 1.2, 0.5], ['floor_surface_roots', 4.6, 42.6, 1.5, 2.9],
-        ['floor_fallen_log', -4.4, 37.2, 1.1, 0.5], ['stone_boulder', 3.7, 41.2, 0.85, 0.7], ['stone_slab', -3.4, 42.4, 0.6, 2.2], ['stone_cobbles', 1.7, 42.5, 0.8, 1], ['stone_cobbles', -1.9, 45.4, 0.6, 4])
+        ['floor_fallen_log', -4.4, 37.2, 1.1, 0.5], ['stone_boulder', 3.7, 41.2, 0.85, 0.7], ['stone_boulder', -3.4, 42.4, 0.5, 2.2], ['stone_cobbles', 1.7, 42.5, 0.8, 1], ['stone_cobbles', -1.9, 45.4, 0.6, 4])
     ],
     grass: 'woodland',
     soil: ['#4d4028', '#3a2d1c', '#3d3324']

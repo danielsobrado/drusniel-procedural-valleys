@@ -431,7 +431,9 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
 /** Pictures of many tiny leaves, which need twice the pixels a side. */
 const FINE_KINDS: ReadonlySet<LeafKind> = new Set(['spray', 'lace', 'beard']);
 
-export const leafPictureSize = (kind: LeafKind, size: number): number => (FINE_KINDS.has(kind) ? size * 2 : size);
+export const isFineLeaf = (kind: LeafKind): boolean => FINE_KINDS.has(kind);
+
+export const leafPictureSize = (kind: LeafKind, size: number): number => (isFineLeaf(kind) ? size * 2 : size);
 
 export const LEAF_KINDS = Object.keys(DRAWINGS) as LeafKind[];
 

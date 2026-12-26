@@ -349,7 +349,7 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
     form: 'dome',
     leaf: 'spray',
     bark: 'karst_gnarl',
-    palette: { shade: '#1e2e14', light: '#5a6e2c', autumn: ['#6b3f1a', '#a8742c'], bark: '#736653' },
+    palette: { shade: '#1e2e14', light: '#5a6e2c', autumn: ['#6b3f1a', '#a8742c'], bark: '#a89a82' },
     shape: {
       height: 21,
       trunkRadius: 1.05,
