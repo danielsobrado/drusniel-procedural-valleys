@@ -4,7 +4,7 @@ import { hashUnit } from '../../core/random';
 import type { OrganicMeshBuilder } from '../OrganicMeshBuilder';
 import type { PlantDefinition } from './PlantDefinition';
 
-const TOP = hexColor('#8f867a');
+const TOP = hexColor('#756d62');
 const EDGE = hexColor('#544f4a');
 const SLABS = 9;
 

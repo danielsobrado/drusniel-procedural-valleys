@@ -101,14 +101,14 @@ export function buildCrystalMesh(shape: TreeShape, seed: number, level: number):
   for (let prong = 0; prong < (prongs > 1 ? prongs : 0); prong += 1) {
     const angle = turn + (prong / prongs) * TAU + draw(2, prong) * 0.7;
     const out: Vec3 = [Math.cos(angle), 0, Math.sin(angle)];
-    const start = reach * forkHeight * 0.72;
+    const start = reach * forkHeight * 0.45;
     const length = (reach - start) * (prong === 0 ? 1 : 0.62 + 0.3 * draw(3, prong));
     write({
-      foot: along(along(foot, main, start), out, trunkRadius * 0.34),
-      heading: normalize(add(main, scale(out, 0.05 + crownWidth * 0.22))),
+      foot: along(along(foot, main, start), out, trunkRadius * 0.22),
+      heading: normalize(add(main, scale(out, 0.03 + crownWidth * 0.2))),
       length,
-      radius: trunkRadius * 0.56,
-      shoulder: 0.34,
+      radius: trunkRadius * 0.6,
+      shoulder: 0.42,
       key: 10 + prong
     });
   }

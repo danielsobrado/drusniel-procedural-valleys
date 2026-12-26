@@ -16,8 +16,8 @@ export const crackedCrust = ({ noise }: VegetationEnvironment, place: ShaderNode
       const drift = smoothstep(sand[0], sand[1], noise(place.mul(0.16).add(7.7)).mul(0.7).add(noise(place.mul(vec2(0.9, 0.5))).mul(0.3))).toVar();
       const seen = oneMinus(smoothstep(reach[0], reach[1], distance)).mul(strength).toVar();
       // Edges that wander, or the plates would look cut with a ruler; their size changes from place to place.
-      const jagged = vec2(noise(place.mul(3.1 / plate)), noise(place.mul(3.1 / plate).add(31.7))).sub(0.5).mul(0.3);
-      const bent = place.div(plate).add(jagged).add(vec2(noise(place.mul(0.5 / plate)), noise(place.mul(0.5 / plate).add(13.1))).mul(0.8)).toVar();
+      const jagged = vec2(noise(place.mul(3.1 / plate)), noise(place.mul(3.1 / plate).add(31.7))).sub(0.5).mul(0.2);
+      const bent = place.div(plate).add(jagged).add(vec2(noise(place.mul(0.5 / plate)), noise(place.mul(0.5 / plate).add(13.1))).mul(0.5)).toVar();
       const cell = floor(bent).toVar();
       const local = fract(bent).toVar();
       const first = vec2(9, 9).toVar();
