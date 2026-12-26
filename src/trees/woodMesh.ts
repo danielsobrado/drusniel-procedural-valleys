@@ -26,7 +26,7 @@ function sidesFor(limb: Limb, { sides }: WoodDetail, thickest: number, flutes: n
     return 3;
   }
   if (flutes > 0 && limb.order === 0 && limb.parentRadius === 0) {
-    return Math.max(sides, Math.round(flutes * (sides >= 18 ? 5 : sides >= 8 ? 3 : 1.6)));
+    return Math.max(sides, Math.round(flutes * (sides >= 18 ? 5 : sides >= 8 ? 4 : 1.6)));
   }
   const share = Math.sqrt(limb.radii[0] / Math.max(thickest, 1e-4));
   return Math.max(3, Math.round(sides * clamp(share, 0.2, 1)));
@@ -46,7 +46,9 @@ function withFoot(limb: Limb, flare: number): Limb {
 /** Repeats of the bark round a fluted trunk, whose skin is longer than its circle. */
 const FLUTED_BARK = 3;
 /** How far the ribs stand out of a fluted trunk, high above its flare. */
-const FLUTE_DEPTH = 0.62;
+const FLUTE_DEPTH = 0.8;
+/** Share of the light that furrows between the ribs lose. */
+const FURROW_SHADE = 0.62;
 
 /** Ribs of uneven size with narrow furrows between, 0..1. */
 function fluted(angle: number, flutes: number, seed: number): number {
@@ -84,12 +86,14 @@ function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: nu
     for (let corner = 0; corner <= sides; corner += 1) {
       const angle = ((corner % sides) / sides) * TAU;
       let radius = limb.radii[index] * collar;
+      let lit = 1;
       if (isTrunk) {
         const above = Math.max(0, place[1]) / Math.max(shape.trunkRadius * FLARE_RADII * shape.flareHeight, 0.01);
         const root = shape.flutes > 0 ? fluted(angle, shape.flutes, seed) : 0.35 + 0.65 * Math.max(0, Math.cos(angle * ROOTS + seed % 7)) ** 1.6;
         radius *= 1 + shape.flare * root * Math.exp(-above * 2.6);
         if (shape.flutes > 0) {
           radius *= 1 + FLUTE_DEPTH * (root - 0.6) * Math.exp(-above * 0.55);
+          lit = 1 - FURROW_SHADE * smoothstep(0.75, 0.1, root) * Math.exp(-above * 0.4);
         }
         radius *= 1 + 0.07 * shape.gnarl * Math.sin(angle * 3 + place[1] * 2.1 + seed);
       }
@@ -98,7 +102,7 @@ function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: nu
       writer.normals.push(...out);
       writer.uvs.push((corner / sides) * repeats, travelled / BARK_METRES);
       // Light share, a tint of its own per limb, and moss on the shaded foot.
-      const shade = lerp(0.55, 1, smoothstep(0, shape.trunkRadius * 2, place[1])) * (limb.order === 0 ? 1 : lerp(0.62, 0.95, t));
+      const shade = lerp(0.55, 1, smoothstep(0, shape.trunkRadius * 2, place[1])) * (limb.order === 0 ? lit : lerp(0.62, 0.95, t));
       writer.colors.push(shade, hashUnit(seed, start, 3), smoothstep(1.4, 0, place[1]) * clamp(0.5 - out[2] * 0.5));
       writer.motion.push(lift ** 1.8, limb.order === 0 ? 0 : t * (limb.order === 1 ? 0.6 : 1) * lift, limb.phase, 0);
     }

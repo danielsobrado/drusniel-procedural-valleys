@@ -95,8 +95,8 @@ export function createLilyPads(b: OrganicMeshBuilder): void {
     const [x, , z] = around(pad * GOLDEN_ANGLE + random(1) * 1.3, 0.74 * ((pad + 0.4) / pads) ** 0.7);
     const radius = lerp(0.045, 0.118, random(2) ** 1.4);
     const [turn, lift] = [random(3) * TAU, random(4) > 0.55 ? 0.03 : 0.008];
-    const tone = mixed([C('#6f9440'), C('#e0e690')], random(5), 0.85 + 0.5 * random(6));
-    const rim = random(7) > 0.82 ? C('#a07a40') : tone.clone().multiplyScalar(1.5);
+    const tone = mixed([C('#6f9440'), C('#e0e690')], random(5), 1.9 + 1.1 * random(6));
+    const rim = random(7) > 0.82 ? C('#a07a40').multiplyScalar(2) : tone.clone().multiplyScalar(1.5);
     b.addSurface({
       rows: 3,
       sides: 14,

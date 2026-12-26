@@ -195,7 +195,7 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
     form: 'oval',
     leaf: 'lace',
     bark: 'ribbed',
-    palette: { shade: '#4a6a2c', light: '#a3bb52', autumn: ['#98541e', '#c07c36'], bark: '#b3ab98' },
+    palette: { shade: '#4a6a2c', light: '#b6ca5e', autumn: ['#98541e', '#c07c36'], bark: '#b3ab98' },
     shape: {
       height: 17,
       trunkRadius: 0.5,
@@ -225,7 +225,7 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
       leafTurn: 0.12,
       leafDroop: 0.18,
       moss: 1,
-      mossLength: 0.3
+      mossLength: 0.34
     }
   }
 ];
