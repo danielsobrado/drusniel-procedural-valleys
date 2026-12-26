@@ -28,7 +28,7 @@ export const LOOK_VALUES = {
   /** `share` is of the reach of the shadow map, and limits the metres. */
   shadowEdge: { metres: 0.3, breakup: 3.4, share: 0.012 },
   /** Metres of a heap and share of its crumbs, the line above which leaves are covered without and in full snow, the softness of its edge, and the metres a trunk is blown white from its foot. */
-  snow: { metres: 1.15, crumbs: 0.3, leaf: [1.1, -0.12], edge: 0.16, blown: 4.2 },
+  snow: { metres: 1.15, crumbs: 0.3, leaf: [1.3, 0.12], edge: 0.16, blown: 6.5 },
   crownEdges: { outer: 0.28, sideways: 0.34, near: 26, far: 62 },
   airLight: { near: 38, far: 260, strength: 0.26 },
   leafSheen: { needle: 0.06, wet: 0.55, darken: 0.28 },

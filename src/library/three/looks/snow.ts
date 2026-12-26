@@ -31,16 +31,16 @@ export const leafSnow = (environment: VegetationEnvironment, up: ShaderNode, sky
     const { snow, snowClumps } = environment;
     const { leaf, edge } = LOOK_VALUES.snow;
     const line = mix(float(leaf[0]), float(leaf[1]), snow);
-    const depth = heaps(environment).mul(snowClumps.mul(3.2)).add(up.sub(0.5)).add(skyLight.sub(0.5).mul(0.7)).add(detail.sub(0.5).mul(0.2));
+    const depth = heaps(environment).mul(snowClumps.mul(4)).add(up.sub(0.5)).add(skyLight.sub(0.5).mul(0.7)).add(detail.sub(0.5).mul(0.2));
     return smoothstep(line, line.add(edge), depth).mul(smoothstep(-0.1, 0.12, up));
   });
 
 /** Where snow bridges the gaps between the needles of a spray and lies on it as one pad. */
 export function snowPad({ noise }: VegetationEnvironment, cover: ShaderNode): ShaderNode {
   const spot = uv();
-  const ragged = noise(spot.mul(5).add(positionWorld.xz.mul(1.3))).sub(0.5).mul(0.9);
+  const ragged = noise(spot.mul(7).add(positionWorld.xz.mul(1.3))).sub(0.5).mul(1.5);
   const inside = oneMinus(length(spot.sub(vec2(0.5, 0.5)).mul(vec2(2.5, 2.15)))).add(ragged);
-  return cover.greaterThan(0.6).and(inside.greaterThan(0.12));
+  return cover.greaterThan(0.7).and(seenUp().greaterThan(0.16)).and(inside.greaterThan(0.12));
 }
 
 /** Snow on wood: on what faces up, and blown on in streaks to the foot of a trunk. `height` is that of the bark's ridges. */
@@ -50,10 +50,10 @@ export const barkSnow = (environment: VegetationEnvironment, normal: ShaderNode,
     const { blown } = LOOK_VALUES.snow;
     const { x, y, z } = positionWorld;
     const lying = smoothstep(0.3, 0.55, normal.y.add(height.sub(0.5).mul(0.3))).mul(smoothstep(0.1, 0.5, snow));
-    const streaks = noise(vec2(x.add(z).mul(3.4), y.mul(0.55).add(x.mul(0.6)))).mul(0.6).add(noise(vec2(x.sub(z).mul(9), y.mul(1.7))).mul(0.4)).sub(0.5);
+    const streaks = noise(vec2(x.add(z).mul(5), y.mul(0.4))).mul(0.4).add(noise(vec2(x.sub(z).mul(17), y.mul(1.1))).mul(0.6)).sub(0.5);
     const against = normal.xz.dot(windDirection).negate();
     const driven = oneMinus(smoothstep(0, float(blown), positionGeometry.y)).mul(1.15).add(streaks.mul(2)).add(against.mul(0.28)).add(height.sub(0.5).mul(0.7));
-    return lying.max(smoothstep(0.72, 0.98, driven).mul(snow).mul(0.9));
+    return lying.max(smoothstep(0.55, 1.05, driven).mul(snow).mul(0.9));
   });
 
 /** Snow on small plants and stones. */

@@ -93,7 +93,7 @@ export function createTreeMaterials(
     foliage.emissiveNode = features.has('airLight') ? airLight(environment) : null;
     foliage.leafLight = crownLight(environment, {
       kind: leafKindOf(species),
-      skyLight,
+      skyLight: mix(skyLight, 1, cover),
       leafy: oneMinus(spray.b).mul(oneMinus(cover)),
       gloss: glossOf(species),
       unshaded: environment.beyondShadows(positionWorld)
