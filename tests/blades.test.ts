@@ -60,7 +60,7 @@ describe('grass', () => {
   });
 
   it('keeps plumes and dark soil to the grasses that ask for them', () => {
-    expect(GRASSES.filter(({ settings }) => settings.plumes > 0).map(({ id }) => id)).toEqual(['silver_grass']);
+    expect(GRASSES.filter(({ settings }) => settings.plumes > 0).map(({ id }) => id)).toEqual(['straw_reed', 'silver_grass']);
     expect(soilShade(findGrass('hay').settings.tallHeight)).toBe(0);
   });
 });

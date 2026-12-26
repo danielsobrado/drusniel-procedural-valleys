@@ -27,6 +27,8 @@ export const LOOK_VALUES = {
   footSoil: { metres: 0.36, uneven: 0.3, share: 0.68, shade: 0.3, shadeMetres: 0.55 },
   /** `share` is of the reach of the shadow map, and limits the metres. */
   shadowEdge: { metres: 0.3, breakup: 3.4, share: 0.012 },
+  /** Metres of a heap and share of its crumbs, the line above which leaves are covered without and in full snow, the softness of its edge, and the metres a trunk is blown white from its foot. */
+  snow: { metres: 1.15, crumbs: 0.3, leaf: [1.25, 0.1], edge: 0.16, blown: 6.5 },
   crownEdges: { outer: 0.28, sideways: 0.34, near: 26, far: 62 },
   airLight: { near: 38, far: 260, strength: 0.26 },
   leafSheen: { needle: 0.06, wet: 0.55, darken: 0.28 },
@@ -44,5 +46,9 @@ export const LOOK_VALUES = {
   sunGlow: { haze: 0.75, metres: 20, narrow: 16, spill: 0.04, radius: 0.36 },
   /** Blur of an open lens: samples, its widest radius against the picture's height, the metres over which it sets in, and its share at the sharpest. */
   lens: { taps: 14, radius: 0.0065, far: [6, 26], near: [0.6, 1.8], least: 0.13 },
+  /** Gap and rounded lip of a plate and its greatest slope, against its size; difference in tone; where in the noise sand drifts begin and close; metres where plates fade. */
+  crust: { gap: 0.045, bevel: 0.1, tilt: 0.5, tone: 0.5, sand: [0.5, 0.62], reach: [45, 110] },
+  /** Share of the sky in a crystal seen from the front, and what a flat angle adds. */
+  mirror: { straight: 0.07, glancing: 0.6 },
   barkRelief: { depth: 0.025, near: 4, far: 14 }
 } as const;

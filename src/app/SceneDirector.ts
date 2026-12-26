@@ -231,11 +231,11 @@ export class SceneDirector {
     environment.setSeason(state.season.name === 'own' ? this.seasonOf(state) : state.season.name);
     environment.setWind(state.wind);
     environment.setLeafLight(state.leaf);
-    this.stage.setLight(state.light);
+    this.stage.setLight(state.light, state.style);
   }
 
-  private seasonOf({ season: { autumn, bare, spring, dry, snow } }: ProjectState): Parameters<typeof this.kit.environment.setSeason>[0] {
-    return { autumn, bare, spring, dry, snow };
+  private seasonOf({ season: { autumn, bare, spring, dry, snow, snowClumps } }: ProjectState): Parameters<typeof this.kit.environment.setSeason>[0] {
+    return { autumn, bare, spring, dry, snow, snowClumps };
   }
 
   private detailOf({ detail, features }: ProjectState): DetailSettings {

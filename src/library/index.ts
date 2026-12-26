@@ -39,15 +39,18 @@ export {
   type PlantMotion
 } from '../understory/plants';
 export { generateValley, GROUND_RESOLUTION, type GeneratedValley } from '../valley/generateValley';
+export type { PathMap } from '../valley/path';
 export type { ContactMap } from '../valley/contactMap';
 export { footingAt, groundHeight, groundRange, type Footing, type GroundMap } from '../valley/GroundMap';
 export {
   PLACEMENT_STRIDE,
+  type CrackedCrust,
   type Habitat,
   type Placements,
   type PlantShare,
   type TreeShare,
   type ValleyLand,
+  type ValleyPath,
   type ValleyPlanting,
   type ValleyRecipe
 } from '../valley/ValleyRecipe';

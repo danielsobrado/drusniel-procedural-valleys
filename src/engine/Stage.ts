@@ -1,6 +1,6 @@
 import { ACESFilmicToneMapping, Box3, MathUtils, Object3D, PCFShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGPURenderer } from 'three/webgpu';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { CameraView, LightState } from '../app/ProjectState';
+import type { CameraView, LightState, StyleState } from '../app/ProjectState';
 import { LAB_CONFIG, type QualityLevel } from '../config/labConfig';
 import type { VegetationEnvironment } from '../library/three/environment';
 import { CameraRig } from './CameraRig';
@@ -110,8 +110,10 @@ export class Stage {
     this.resize();
   }
 
-  public setLight(light: LightState): void {
-    this.sun.configure(light);
+  public setLight(light: LightState, style: StyleState): void {
+    this.sun.configure({ ...light, haze: light.haze * style.haze });
+    const { shadow, light: bright } = LAB_CONFIG.styles[style.id];
+    this.picture.setStyle({ ...style, shadow, light: bright });
     this.picture.shafts.strength = light.rays;
     this.picture.shafts.glow = light.glow;
     this.picture.shafts.blur = light.blur;

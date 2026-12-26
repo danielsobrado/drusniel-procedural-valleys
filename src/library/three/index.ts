@@ -9,6 +9,7 @@ export {
   type WindSettings
 } from './environment';
 export { SunShafts, withShafts, type ShaftSource } from './air/SunShafts';
+export { isPlainStyle, PICTURE_STYLES, StyleGrade, type PictureStyle } from './air/pictureStyle';
 export { AIR_FEATURES, FEATURES, FeatureSet, LOOK_FEATURES, PLAIN_FEATURES, SAVING_FEATURES, type FeatureChoice, type FeatureId } from './features';
 export { CROWN_SHADOW_LAYER, crownShadowGeometry, crownShadowMaterial, receiveCrownShadows } from './crownShadow';
 export { LOOK_VALUES } from './looks/values';

@@ -64,8 +64,8 @@ export class ValleyScene {
     this.object.name = 'valley';
     this.view.detail = detail;
     this.view.turns = this.turns;
-    this.ground = mappedGround(ground, valley.contacts);
-    this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64);
+    this.ground = mappedGround(ground, valley.contacts, valley.path);
+    this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64, recipe.crust);
     kit.environment.groundTone.value.setRGB(...meanSurface(ground.surface));
     this.land = new GroundTiles(ground, this.soil.material);
     this.object.add(this.land.object);

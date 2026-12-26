@@ -61,7 +61,7 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
       const { tuft, grown } = standNodes(s, field);
       // Plumes stand in the heart of a tuft; blades alone fill what lies between.
       const heart = mix(float(1), smoothstep(0.25, 0.75, tuft.occupancy), s.tufts);
-      If(heart.greaterThan(second.mul(0.9)).and(ground.cover(place).greaterThan(variation)), () => {
+      If(heart.greaterThan(second.mul(0.9)).and(ground.cover(place).greaterThan(variation)).and(field.swell.greaterThanEqual(s.islands)), () => {
         const { windDirection: wind, time } = environment;
         const { force, gust } = environment.windAt(place);
         const heading = normalize(mix(tuft.lean, wind, force.mul(1.2).clamp(0.3, 0.9)).add(wind.mul(0.2))).toVar();

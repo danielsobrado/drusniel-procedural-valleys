@@ -102,5 +102,39 @@ export const DRYLAND: readonly TreeSpeciesRow[] = [
       leafTurn: 0.8,
       leafDroop: 0
     }
+  },
+  {
+    id: 'black_snag',
+    label: 'Black snag',
+    description: 'A bare giant with thick, forking arms',
+    group: 'dry',
+    form: 'vase',
+    leaf: 'heather',
+    bark: 'snag',
+    palette: { shade: '#2a2430', light: '#4a3f52', bark: '#4a3c4c' },
+    shape: {
+      height: 15,
+      trunkRadius: 0.75,
+      flare: 1.1,
+      stems: 1,
+      sweep: 0.5,
+      gnarl: 0.8,
+      forks: 4,
+      forkHeight: 0.26,
+      crownBase: 0.34,
+      crownWidth: 0.42,
+      lopsided: 0.4,
+      branches: 20,
+      branchAngle: 48,
+      topAngle: 26,
+      rise: 0.4,
+      twigs: 5,
+      twigLength: 0.46,
+      weep: 0,
+      leafDensity: 0,
+      leafSize: 0.34,
+      leafTurn: 0.8,
+      leafDroop: 0
+    }
   }
 ];

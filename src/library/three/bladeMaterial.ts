@@ -219,7 +219,7 @@ export function createBladeMaterial(
       // Between the tufts of short grass the ground shows through.
       const gap = smoothstep(TUFT_FIELD.gap[0], TUFT_FIELD.gap[1], tuft.occupancy);
       const short = oneMinus(smoothstep(0.3, 0.75, grown));
-      const missing = oneMinus(gap).mul(short).mul(s.gaps).greaterThan(curveSeed).or(variation.greaterThan(cover.mul(1.6)));
+      const missing = oneMinus(gap).mul(short).mul(s.gaps).greaterThan(curveSeed).or(variation.greaterThan(cover.mul(1.6))).or(field.swell.add(curveSeed.sub(0.5).mul(0.2)).lessThan(s.islands).and(s.islands.greaterThan(0)));
 
       If(missing.not(), () => {
         const detail = oneMinus(smoothstep(7, 16, distance)).toVar();
@@ -325,7 +325,10 @@ export function createBladeMaterial(
   color = mix(color, soilOut.xyz, oneMinus(smoothstep(0, 0.2, r)).mul(0.6));
   // The back of a blade shows as the wind lays it over: the shimmer of a gust.
   color = mix(color, color.mul(1.35).add(0.015), shadeOut.y.mul(r.mul(r)).mul(0.45));
-  const snowy = smoothstep(float(1.1).sub(environment.snow), float(1.5).sub(environment.snow), r).mul(smoothstep(0, 0.1, environment.snow));
+  // Stems stand in the snow, and only their tips carry some.
+  const { snow } = environment;
+  const sunk = oneMinus(smoothstep(0, 0.3, r)).mul(smoothstep(0.3, 0.7, snow)).mul(0.8);
+  const snowy = max(sunk, smoothstep(float(1.55).sub(snow), float(2).sub(snow), r)).mul(smoothstep(0, 0.1, snow));
   material.colorNode = vec4(mix(color, environment.snowColor, snowy), 1);
   material.normalNode = transformNormalToView(normalOut).normalize();
   const shade = mix(shadeOut.x, float(1), smoothstep(0, 0.7, r));

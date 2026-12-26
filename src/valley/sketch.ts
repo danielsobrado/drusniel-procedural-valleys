@@ -1,5 +1,5 @@
 import type { BladeSettings } from '../blades/BladeSettings';
-import type { Habitat, PlacedPlant, PlantShare, TreeShare, ValleyLand, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
+import type { CrackedCrust, Habitat, PlacedPlant, PlantShare, TreeShare, ValleyLand, ValleyPath, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
 
 /** Realms of the world of Drusniel, in the order the Lab shows them. */
 export const REALMS = {
@@ -26,6 +26,8 @@ export interface ValleyDefinition {
   readonly realm?: RealmId;
   /** One of the Lab's lights; the season chooses when left out. */
   readonly light?: string;
+  /** One of the picture styles, such as `grim`; the plain picture when left out. */
+  readonly style?: string;
   /** Changes to the light in leaves and below them. */
   readonly leaf?: { readonly transmission?: number; readonly flecks?: number };
   /** Changes to the grass of the recipe. */
@@ -63,6 +65,8 @@ interface Sketch {
   readonly shrubs: TreeShare[];
   readonly understory: PlantShare[];
   readonly placed?: PlacedPlant[];
+  readonly path?: ValleyPath;
+  readonly crust?: CrackedCrust;
   readonly grass: string;
   readonly soil: readonly [string, string, string];
 }
@@ -73,7 +77,7 @@ export const valley = (
   description: string,
   season: ValleyDefinition['season'],
   { seed, land, planting, soil: [open, shade, bank], ...rest }: Sketch,
-  look: Pick<ValleyDefinition, 'realm' | 'light' | 'leaf' | 'blades' | 'start'> = {}
+  look: Pick<ValleyDefinition, 'realm' | 'light' | 'style' | 'leaf' | 'blades' | 'start'> = {}
 ): ValleyDefinition => ({
   id,
   label,
