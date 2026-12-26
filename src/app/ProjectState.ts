@@ -34,6 +34,9 @@ export interface LightState {
   fill: number;
   haze: number;
   clouds: number;
+  /** Northern lights and stars, 0 for none. */
+  aurora: number;
+  stars: number;
   rays: number;
   /** 0 lights the whole air of a wood, 1 leaves shafts with shade between. */
   shafts: number;
@@ -107,8 +110,8 @@ const defaults = (section: RangeSection): Record<string, number> =>
   Object.fromEntries(Object.entries(LAB_CONFIG[section]).map(([key, range]) => [key, range.default]));
 
 export const lightState = (preset: LightId): LightState => {
-  const { azimuth, elevation, haze, clouds } = LAB_CONFIG.lights[preset];
-  return { ...(defaults('light') as unknown as LightState), preset, azimuth, elevation, haze, clouds };
+  const { azimuth, elevation, haze, clouds, aurora = 0, stars = 0 } = LAB_CONFIG.lights[preset];
+  return { ...(defaults('light') as unknown as LightState), preset, azimuth, elevation, haze, clouds, aurora, stars };
 };
 
 export const styleState = (id: StyleId): StyleState => {
@@ -129,7 +132,7 @@ function valleyParts(id: string): Pick<ProjectState, 'valley' | 'land' | 'planti
   if (recipe.crust !== undefined) {
     Object.assign(surface, { crust: recipe.crust.amount, crustPlate: recipe.crust.plate });
   }
-  return { valley: { id, seed: recipe.seed }, land: { drifts: 0, ...land, length }, planting: { backdrop: 0, stoneDensity: 0, gathered: 0, ...recipe.planting }, surface };
+  return { valley: { id, seed: recipe.seed }, land: { drifts: 0, sea: 0, shore: 0, bluff: 0, ...land, length }, planting: { backdrop: 0, stoneDensity: 0, gathered: 0, swept: 0, sweptTo: 0, ...recipe.planting }, surface };
 }
 
 function subjectKind(id: string): ProjectState['subject']['kind'] | null {
@@ -184,12 +187,13 @@ export function projectFrom(origin: ProjectOrigin): ProjectState {
   const state = baseProject();
   state.origin = { ...origin };
   if (origin.kind === 'scene') {
-    const { season, recipe, light: { preset, ...sun }, style, leaf, water, floor, weather, blades } = findValley(origin.id);
+    const { season, recipe, light: { preset, ...sun }, style, leaf, water, floor, weather, wind, blades } = findValley(origin.id);
     Object.assign(state, valleyParts(origin.id), {
       mode: 'valley', season: { ...seasonState(season), ...weather }, light: { ...lightState(preset as LightId), ...sun }, style: styleState((style as StyleId | undefined) ?? 'realistic')
     });
     Object.assign(state.leaf, leaf);
     Object.assign(state.water, water);
+    Object.assign(state.wind, wind);
     Object.assign(state.floor, floor);
     setSubject(state, recipe.trees[0].species);
     state.grass = { ...grassState(recipe.grass), ...blades };

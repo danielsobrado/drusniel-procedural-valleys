@@ -208,5 +208,43 @@
     "elevation": 17,
     "haze": 1.7,
     "clouds": 0.9
+  },
+  "polar": {
+    "label": "Northern lights",
+    "sun": "#7fe6bd",
+    "sunPower": 1.5,
+    "zenith": "#0b1c3a",
+    "horizon": "#1d4a5c",
+    "glow": "#2f8f78",
+    "cloud": "#2a4a5a",
+    "air": "#1b4252",
+    "bounce": "#16263a",
+    "fillPower": 5,
+    "exposure": 1.1,
+    "azimuth": 176,
+    "elevation": 34,
+    "haze": 0.3,
+    "clouds": 0,
+    "disc": 0,
+    "aurora": 1,
+    "stars": 1
+  },
+  "storm": {
+    "label": "Storm at sea",
+    "sun": "#d5dcda",
+    "sunPower": 1.3,
+    "zenith": "#3d474d",
+    "horizon": "#9fa9aa",
+    "glow": "#dfe3d6",
+    "cloud": "#7b8588",
+    "air": "#8f9a9b",
+    "bounce": "#4a4c42",
+    "fillPower": 2.6,
+    "exposure": 1,
+    "azimuth": 172,
+    "elevation": 9,
+    "haze": 0.5,
+    "clouds": 0.86,
+    "disc": 0
   }
 }

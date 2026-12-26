@@ -1,5 +1,6 @@
 import { BackSide, Color, Mesh, MeshBasicNodeMaterial, SphereGeometry, Vector3 } from 'three/webgpu';
 import type { VegetationEnvironment } from '../environment';
+import { northernLights, starlight } from './northernSky';
 import { mix, oneMinus, positionWorldDirection, pow, smoothstep, uniform, vec2, type ShaderNode } from '../tsl';
 
 export interface SkyColors {
@@ -11,7 +12,12 @@ export interface SkyColors {
   /** Colour of the air, and how much of it stands as a bank before the horizon, 0..1. */
   readonly air?: string;
   readonly bank?: number;
+  /** Light of the sun's own disc; 0 where it stands for moonlight or northern lights. */
+  readonly disc?: number;
 }
+
+/** Steps through a curtain of northern light. */
+const AURORA_STEPS = 20;
 
 /** Sky, sun and clouds from a few colours; no picture is loaded. */
 export class SkyDome {
@@ -25,15 +31,17 @@ export class SkyDome {
   private readonly clouds = uniform(0.4);
   private readonly air = uniform(new Color());
   private readonly bank = uniform(0);
+  private readonly disc = uniform(1);
   private readonly drift: ShaderNode = uniform(0);
 
-  public constructor({ features, noise }: VegetationEnvironment) {
+  public constructor(environment: VegetationEnvironment) {
+    const { features, noise } = environment;
     const direction = positionWorldDirection.toVar();
     const up = direction.y;
     const base = mix(this.horizon, this.zenith, pow(up.clamp(), 0.52));
     const towards = direction.dot(this.sun).clamp().toVar();
     const halo = pow(towards, 6).mul(0.28).add(pow(towards, 90).mul(0.55));
-    const disc = smoothstep(0.99955, 0.99975, towards).mul(9);
+    const disc = smoothstep(0.99955, 0.99975, towards).mul(this.disc).mul(9);
     const plane = direction.xz.div(up.max(0.03).add(0.12)).mul(1.15).add(vec2(this.drift, this.drift.mul(0.35))).toVar();
     const heap = (at: ShaderNode): ShaderNode => noise(at).mul(0.52).add(noise(at.mul(2.3).add(5.1)).mul(0.27));
     const large = heap(plane).toVar();
@@ -44,7 +52,8 @@ export class SkyDome {
     const sunward = this.sun.xz.div(this.sun.xz.length().max(0.05)).mul(0.16);
     const lit = smoothstep(-0.09, 0.1, large.sub(heap(plane.add(sunward)))).mul(oneMinus(smoothstep(edge.add(0.08), edge.add(0.3), shape).mul(0.45)));
     const cloud = mix(mix(this.horizon, this.zenith, 0.38).mul(0.78), mix(this.horizon, this.cloud, 0.6).mul(1.12), lit).add(this.glow.mul(pow(towards, 5)).mul(0.5));
-    const clear = base.add(this.glow.mul(halo.add(disc)));
+    const night = northernLights(environment, direction, AURORA_STEPS).add(starlight(environment, direction));
+    const clear = base.add(this.glow.mul(halo.add(disc))).add(night);
     const material = new MeshBasicNodeMaterial({ side: BackSide, depthWrite: false, fog: false });
     // Fog hides the horizon of the sky as it hides the far land, so no line parts them.
     const fogged = oneMinus(smoothstep(-0.02, 0.24, up)).mul(this.bank);
@@ -56,13 +65,14 @@ export class SkyDome {
     this.mesh.frustumCulled = false;
   }
 
-  public configure({ zenith, horizon, glow, cloud = '#ffffff', air = horizon, bank = 0 }: SkyColors, sun: Vector3, clouds: number): void {
+  public configure({ zenith, horizon, glow, cloud = '#ffffff', air = horizon, bank = 0, disc = 1 }: SkyColors, sun: Vector3, clouds: number): void {
     this.zenith.value.set(zenith);
     this.horizon.value.set(horizon);
     this.glow.value.set(glow);
     this.cloud.value.set(cloud);
     this.air.value.set(air);
     this.bank.value = bank;
+    this.disc.value = disc;
     this.sun.value.copy(sun);
     this.clouds.value = clouds;
   }

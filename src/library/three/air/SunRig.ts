@@ -20,6 +20,9 @@ export interface SunState {
   /** Light a low sun leaves in the air before it. */
   readonly glow?: number;
   readonly clouds?: number;
+  /** Northern lights and stars, 0 for none. */
+  readonly aurora?: number;
+  readonly stars?: number;
 }
 
 const DISTANCE = 160;
@@ -67,7 +70,7 @@ export class SunRig {
 
   public configure({ preset, intensity = 1, fill = 1, glow = 0, ...own }: SunState): void {
     const tone = findLight(preset);
-    const { azimuth = tone.azimuth, elevation = tone.elevation, haze = tone.haze, clouds = tone.clouds } = own;
+    const { azimuth = tone.azimuth, elevation = tone.elevation, haze = tone.haze, clouds = tone.clouds, aurora = tone.aurora ?? 0, stars = tone.stars ?? 0 } = own;
     const [turn, height] = [(azimuth * Math.PI) / 180, (elevation * Math.PI) / 180];
     this.direction.set(Math.cos(height) * Math.sin(turn), Math.sin(height), Math.cos(height) * Math.cos(turn));
     this.environment.sunDirection.value.copy(this.direction);
@@ -89,6 +92,8 @@ export class SunRig {
     this.air.density.value = haze * 0.012;
     this.environment.haze.value = haze;
     this.sky.configure({ ...tone, bank: (tone.fog ?? 0) * Math.min(1, haze / THICK_FOG) }, this.direction, clouds);
+    this.environment.aurora.value = aurora;
+    this.environment.stars.value = stars;
     this.environment.skyHorizon.value.set(tone.horizon);
     this.environment.skyZenith.value.set(tone.zenith);
     this.centre.setX(Infinity);

@@ -49,5 +49,17 @@ export const WYRMREACH: readonly ValleyDefinition[] = [
     ],
     grass: 'violet_grass',
     soil: ['#2a1c30', '#1c1424', '#241a2a']
-  }, { realm: 'wyrmreach', style: 'painted', leaf: { canopy: 0.6 }, start: { x: 0, z: 48, yaw: 0, pitch: 0.12 } })
+  }, { realm: 'wyrmreach', style: 'painted', leaf: { canopy: 0.6 }, start: { x: 0, z: 48, yaw: 0, pitch: 0.12 } }),
+  valley('wyrmreach-storm-coast', 'Storm coast', 'Salt grass and leaning scrub on a headland before a storm sea', 'summer', {
+    seed: 27,
+    light: ['storm', 172, 9],
+    land: { relief: 6, floorWidth: 120, meander: 0, roughness: 0.6, stream: 0, sea: 1200, shore: 14, bluff: 3.2 },
+    planting: { treeDensity: 3, groves: 0.5, clearing: 8, shrubDensity: 2, understoryDensity: 8, grassCover: 1, backdrop: 0, stoneDensity: 1.5, swept: 0.45, sweptTo: 20 },
+    trees: [{ species: 'juniper', weight: 3, scale: 0.55, shape: { sweep: 1.1 } }],
+    shrubs: trees(['bush', 3, undefined, 0.8], ['heath', 2]),
+    understory: plants(['coastal_sea_buckthorn', 3], ['coastal_samphire_tuft', 2]),
+    placed: placed('shrub', ['bush', -3.2, 45, 1, 0.4], ['bush', 4.4, 43.5, 1.1, 2, 1]),
+    grass: 'salt_grass',
+    soil: ['#6d6858', '#4c483c', '#5b594f']
+  }, { realm: 'wyrmreach', style: 'grim', wind: { bearing: 20, strength: 1.9, gusts: 0.9, speed: 1.5 }, water: { swell: 1, foam: 1, spray: 0.7, ripples: 1.3 }, leaf: { canopy: 0.4 }, start: { x: 0, z: 49, yaw: 0, pitch: -0.02 } })
 ];

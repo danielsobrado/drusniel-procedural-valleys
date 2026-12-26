@@ -20,6 +20,9 @@ export interface LightTone extends SkyColors {
   readonly elevation: number;
   readonly haze: number;
   readonly clouds: number;
+  /** Northern lights and stars; none when left out. */
+  readonly aurora?: number;
+  readonly stars?: number;
 }
 
 /** The lights scenes name in `ValleyLight.preset`. */

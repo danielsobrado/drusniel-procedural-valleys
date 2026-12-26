@@ -54,6 +54,9 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
     return findPlant(id).floats !== true ? height : terrain.water !== null && height < terrain.water - 0.08 ? terrain.water : null;
   };
 
+  const { swept = 0, sweptTo = 0 } = planting;
+  const [sweptX, sweptZ] = [Math.cos((sweptTo * Math.PI) / 180) * swept, Math.sin((sweptTo * Math.PI) / 180) * swept];
+
   const plantTrees = (kind: 'tree' | 'shrub', mix: readonly TreeShare[], wanted: number, variants: number): void => {
     const random = createRandom(seedFrom(kind, seed));
     if (mix.length === 0) {
@@ -87,7 +90,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
       }
       left -= 1;
       book.add(kind, share.species, Math.floor(random() * variants), [
-        x, terrain.height(x, z) - 0.04 * size, z, random() * TAU, size, random(), random(), (random() - 0.5) * (isTree ? 0.12 : 0.2), (random() - 0.5) * (isTree ? 0.12 : 0.2)
+        x, terrain.height(x, z) - 0.04 * size, z, random() * TAU, size, random(), random(), (random() - 0.5) * (isTree ? 0.12 : 0.2) + sweptX * (isTree ? 0.5 : 1), (random() - 0.5) * (isTree ? 0.12 : 0.2) + sweptZ * (isTree ? 0.5 : 1)
       ]);
     }
   };
@@ -107,7 +110,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
       }
     }
     const level = (kind === 'plant' ? levelAt(id, x, z) : null) ?? terrain.height(x, z);
-    book.add(kind, id, variant, [x, plantFloats(kind, id) ? level : level - 0.04 * size, z, turn, size, fract(x * 0.37 + z * 0.73), fract(x * 0.61 - z * 0.29), 0, 0]);
+    book.add(kind, id, variant, [x, plantFloats(kind, id) ? level : level - 0.04 * size, z, turn, size, fract(x * 0.37 + z * 0.73), fract(x * 0.61 - z * 0.29), ...(kind === 'plant' ? [0, 0] : [sweptX * (kind === 'tree' ? 0.5 : 1), sweptZ * (kind === 'tree' ? 0.5 : 1)])]);
   }
   const area = land.size * length;
   const trees = (area / 1000) * planting.treeDensity;

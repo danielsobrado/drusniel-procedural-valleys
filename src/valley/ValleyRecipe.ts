@@ -41,6 +41,12 @@ export interface ValleyLand {
   readonly streamDepth: number;
   /** Metres that snow or sand is blown up into long mounds, and against trunks; none by default. */
   readonly drifts?: number;
+  /** Width of the sea at the far end of the valley, 0 for none: tens of metres make an inlet, more than the land is wide an open coast. */
+  readonly sea?: number;
+  /** z of its shore. */
+  readonly shore?: number;
+  /** Metres the land climbs behind the shore. */
+  readonly bluff?: number;
 }
 
 export interface ValleyPlanting {
@@ -61,6 +67,10 @@ export interface ValleyPlanting {
   readonly stoneDensity?: number;
   /** 0 lets grass grow anywhere, 1 only beside the path and round trunks. */
   readonly gathered?: number;
+  /** How far shrubs, and trees by half as much, lean the same way: metres sideways for each metre up; none by default. */
+  readonly swept?: number;
+  /** Degrees they lean towards, from east round to south as the wind has it. */
+  readonly sweptTo?: number;
 }
 
 /** A plant set by hand. It takes its place before the others find theirs. */

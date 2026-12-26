@@ -23,5 +23,20 @@ export const FROSTGARD: readonly ValleyDefinition[] = [
     path: { width: 1.4, color: '#7d736b', wear: 0.85, depth: 0.24, ridge: 0.95 },
     grass: 'straw_reed',
     soil: ['#6b5a40', '#4b3d2e', '#5b4434']
-  }, { realm: 'frostgard', weather: { snowClumps: 0.6 }, leaf: { canopy: 0.6 }, blades: { plumes: 0.08, plumeLength: 0.24, plumeWidth: 1.5, plumeDroop: 2.5, bend: 1.4, islands: 0, tufts: 0.6, density: 20, tallHeight: 0.42, width: 0.012, seedHeads: 0.1 }, start: { x: 1.7, z: 52, yaw: -0.03, pitch: 0.16 } })
+  }, { realm: 'frostgard', weather: { snowClumps: 0.6 }, leaf: { canopy: 0.6 }, blades: { plumes: 0.08, plumeLength: 0.24, plumeWidth: 1.5, plumeDroop: 2.5, bend: 1.4, islands: 0, tufts: 0.6, density: 20, tallHeight: 0.42, width: 0.012, seedHeads: 0.1 }, start: { x: 1.7, z: 52, yaw: -0.03, pitch: 0.16 } }),
+  valley('frostgard-fjord', 'Frozen fjord', 'A frozen river runs out to a fjord under northern lights', 'winter', {
+    seed: 11,
+    light: ['polar', 176, 34],
+    land: { relief: 62, floorWidth: 26, meander: 5, roughness: 0.5, stream: 13, streamDepth: 0.6, drifts: 0.35, sea: 84, shore: -4 },
+    planting: { treeDensity: 5, groves: 0.7, clearing: 24, shrubDensity: 1.6, understoryDensity: 22, grassCover: 0, backdrop: 0.35, stoneDensity: 1.2 },
+    trees: [{ species: 'fir', weight: 5, scale: 0.6, shape: FIR }],
+    shrubs: [{ species: 'dwarf_birch', weight: 5, scale: 1.2 }, { species: 'spruce', weight: 1, scale: 0.2, shape: { twigs: 5, branches: 40, leafSize: 0.8, leafDensity: 4, snowLoad: 0.8 } }],
+    understory: [{ id: 'frostgard_bare_twigs', weight: 2 }, { id: 'frostgard_straw_tussock', weight: 1, habitat: 'water' }],
+    placed: [
+      ...placed('tree', ['fir', -9.5, 41, 0.72, 0.4, 0], ['fir', -12.5, 37, 0.6, 2, 1], ['fir', 13, 34, 0.62, 1.2, 2], ['fir', 16, 30, 0.8, 4, 0], ['fir', -13, 28, 0.66, 5, 2]),
+      ...placed('shrub', ['dwarf_birch', 3.4, 47.6, 1.5, 0.4], ['dwarf_birch', 4.8, 46.4, 1.7, 2.2, 1], ['dwarf_birch', -4.2, 46.2, 1.4, 4], ['dwarf_birch', 6, 43.6, 1.6, 1, 1])
+    ],
+    grass: 'straw_reed',
+    soil: ['#4a4a4c', '#33363a', '#2c3136']
+  }, { realm: 'frostgard', weather: { snow: 0.8 }, wind: { strength: 0.15, gusts: 0.2 }, water: { ice: 1, woods: 1, mirror: 1.3 }, leaf: { canopy: 0.4 }, start: { x: 1, z: 52, yaw: 0, pitch: 0.12 } })
 ];

@@ -89,6 +89,9 @@ export class VegetationEnvironment {
   /** Sky mirrored by water; set them to the colours of your own. */
   public readonly skyHorizon = uniform(new Color('#b9cbd6'));
   public readonly skyZenith = uniform(new Color('#4f7fb0'));
+  /** Northern lights and stars, in the sky and in what mirrors it. */
+  public readonly aurora = uniform(0);
+  public readonly stars = uniform(0);
   public readonly transmission = uniform(0.75);
   public readonly wrap = uniform(0.45);
   public readonly occlusion = uniform(1);
@@ -156,6 +159,12 @@ export class VegetationEnvironment {
     this.windStrength.value = strength ?? this.windStrength.value;
     this.windGusts.value = gusts ?? this.windGusts.value;
     this.windSpeed.value = speed ?? this.windSpeed.value;
+  }
+
+  /** The wind as it is set. */
+  public get wind(): WindSettings {
+    const { x, y } = this.windDirection.value as Vector2;
+    return { bearing: (Math.atan2(y, x) * 180) / Math.PI, strength: this.windStrength.value, gusts: this.windGusts.value, speed: this.windSpeed.value };
   }
 
   public setLeafLight(settings: Partial<LeafLightSettings>): void {

@@ -65,6 +65,9 @@ export const GRASSES: readonly GrassDefinition[] = [
   grass('violet_grass', 'Violet grass', 1, 'slender', ['#34186a', '#a850d8', '#e04ab4'], {
     shortHeight: 0.24, tallHeight: 0.7, width: 0.036, density: 95, patchMeters: 9, patchwork: 0, bend: 0.95, splay: 0.6, tufts: 0.5, lean: 0.75, gaps: 0.4, reach: 0.85, seedHeads: 0.03, joints: 5, roll: 0.5, gloss: 0.5, variety: 0.7, rootLight: 0.25, dryPatches: 0.75
   }),
+  grass('salt_grass', 'Salt grass', 0, 'slender', ['#474c38', '#a3a283', '#8b8468'], {
+    shortHeight: 0.16, tallHeight: 0.55, width: 0.026, density: 170, patchMeters: 8, patchwork: 0.35, bend: 1, splay: 0.4, tufts: 0.7, lean: 0.9, gaps: 0.6, seedHeads: 0.08, joints: 5, roll: 0.4, gloss: 0.2, variety: 0.5, dryPatches: 0.6
+  }),
   grass('silver_grass', 'Silver grass', 12, 'strap', ['#14260d', '#3a5722', '#7d5a2a'], {
     shortHeight: 1.25, tallHeight: 1.85, width: 0.11, density: 80, patchMeters: 9, bend: 1.65, splay: 0.35, twist: 0.5, tufts: 0.6, lean: 0.5, mounds: 0.4, gaps: 0,
     seedHeads: 0, seedHeight: 0.9, variety: 0.8, rootLight: 0.12, dryPatches: 0.12, joints: 8, roll: 0.8, gloss: 0.5, plumes: 0.045, plumeLength: 0.52, plumeWidth: 0.64, plumeTone: 0.05

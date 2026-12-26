@@ -12,5 +12,5 @@ export function hillHeight(terrain: ValleyTerrain, x: number, z: number): number
   // Sharp crests one behind the other, so the skyline is more than one round hill.
   const crest = (scale: number, shift: number): number => 1 - Math.abs(gradientNoise(x * scale + shift, z * scale - shift) * 2 - 1) * 1.6;
   const ridges = (crest(0.0062, 13.1) * 0.7 + crest(0.017, 41.7) * 0.3) * smoothstep(35, 230, outside) * (relief * 1.1 + 9);
-  return terrain.height(x, z) + (outside / HILL_REACH) ** 1.5 * relief * 1.6 + ridges;
+  return terrain.height(x, z) + ((outside / HILL_REACH) ** 1.5 * relief * 1.6 + ridges) * (1 - terrain.drowned(x, z));
 }

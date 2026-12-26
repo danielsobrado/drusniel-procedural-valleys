@@ -8,7 +8,7 @@ import { findStyle, type PictureStyle } from './air/pictureStyle';
 import { ScenePicture } from './air/ScenePicture';
 import { SunRig, type SunState } from './air/SunRig';
 import type { Press } from './BladeField';
-import { SEASONS } from './environment';
+import { SEASONS, type WindSettings } from './environment';
 import { FEATURES, type FeatureChoice } from './features';
 import { ValleyScene, type ValleySceneOptions } from './ValleyScene';
 import { VegetationKit } from './VegetationKit';
@@ -48,6 +48,8 @@ export class ValleyWorld {
   private style: PictureStyle = findStyle('realistic');
   private picture: ScenePicture | null = null;
   private asked = 0;
+  /** The wind before a valley brought its own. */
+  private calm: WindSettings | null = null;
 
   public constructor(private readonly options: ValleyWorldOptions) {
     const { renderer, scene, features, shadows } = options;
@@ -82,6 +84,9 @@ export class ValleyWorld {
     environment.setLeafLight({ transmission: 0.75, wrap: 0.45, flecks: 1, canopy: 0, ...definition.leaf });
     environment.setWater({ ...PLAIN_WATER, ...definition.water });
     environment.setFloor({ ...PLAIN_FLOOR, ...definition.floor });
+    this.calm ??= environment.wind;
+    environment.setWind({ ...this.calm, ...definition.wind });
+    this.calm = definition.wind === undefined ? null : this.calm;
     this.style = findStyle(definition.style ?? 'realistic');
     this.setLight({ ...definition.light, ...light });
     const options: ValleySceneOptions = { surroundings: true, detail: this.options.detail ?? 1, ...(definition.blades && { blades: definition.blades }) };
