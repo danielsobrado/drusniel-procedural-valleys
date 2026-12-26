@@ -6,7 +6,7 @@ import { THINNING, type BladeReach } from '../../blades/stems';
 import type { VegetationEnvironment } from './environment';
 import { FoliageMaterial } from './FoliageMaterial';
 import { lightExtras } from './leafColour';
-import { meadowHeight, meadowPatches } from './looks/meadow';
+import { gustWaves, meadowHeight, meadowPatches } from './looks/meadow';
 import { applyShadowLooks } from './looks/shadows';
 import { LOOK_VALUES } from './looks/values';
 import type { GroundNodes } from './ground';
@@ -332,6 +332,7 @@ export function createBladeMaterial(
   color = mix(color, soilOut.xyz, oneMinus(smoothstep(0, 0.2, r)).mul(0.6));
   // The back of a blade shows as the wind lays it over: the shimmer of a gust.
   color = mix(color, color.mul(1.35).add(0.015), shadeOut.y.mul(r.mul(r)).mul(0.45));
+  color = color.mul(gustWaves(shadeOut.y, s.waves).sub(1).mul(r).add(1));
   // Snow lies round the feet, and straw stands out of it.
   const snowy = oneMinus(smoothstep(environment.snow.mul(0.12), environment.snow.mul(0.5).add(0.01), r)).mul(smoothstep(0, 0.1, environment.snow));
   material.colorNode = vec4(mix(color, environment.snowColor, snowy), 1);

@@ -42,11 +42,12 @@ function groveRecipe(state: ProjectState): ValleyRecipe {
 }
 
 function valleyRecipe({ valley, land, planting, surface, grass }: ProjectState): ValleyRecipe {
-  const { path, crust, ...recipe } = findValley(valley.id).recipe;
-  const { pathWidth: width, pathWear: wear, pathDepth: depth, pathRidge: ridge, crust: amount, crustPlate: plate } = surface;
+  const { path, crust, fields: _, ...recipe } = findValley(valley.id).recipe;
+  const { pathWidth: width, pathWear: wear, pathDepth: depth, pathRidge: ridge, crust: amount, crustPlate: plate, fields } = surface;
   return {
     ...recipe,
     ...(width > 0 && { path: { width, wear, depth, ridge, color: path?.color ?? recipe.soil.bank } }),
+    ...(fields > 0 && { fields }),
     ...(amount > 0 && { crust: { amount, plate } }),
     seed: valley.seed, land: { ...land, size: recipe.land.size }, planting: { ...planting }, grass: grass.id
   };

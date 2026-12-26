@@ -6,7 +6,8 @@ import type { VegetationEnvironment } from './environment';
 import type { GroundNodes } from './ground';
 import { crackedCrust } from './looks/crust';
 import { floorCover, slush, trackColour, trodden } from './looks/floor';
-import { meadowPatches } from './looks/meadow';
+import { farFields } from './looks/fields';
+import { gustWaves, meadowPatches } from './looks/meadow';
 import { applyShadowLooks } from './looks/shadows';
 import { LOOK_VALUES } from './looks/values';
 import { cameraPosition, float, max, mix, normalize, normalWorldGeometry, oneMinus, positionWorld, smoothstep, texture, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
@@ -23,7 +24,7 @@ function bumps({ noise }: VegetationEnvironment, place: ShaderNode, strength: nu
 export interface GroundMaterial {
   readonly material: MeshStandardNodeMaterial;
   /** `shade` is the share of light that tall grass keeps from the soil, `patchwork` as in `BladeSettings`. */
-  setGrass(palette: BladePalette, shade?: number, patchwork?: number): void;
+  setGrass(palette: BladePalette, shade?: number, patchwork?: number, waves?: number): void;
 }
 
 export interface GroundLook {
@@ -35,6 +36,8 @@ export interface GroundLook {
   readonly water?: number | null;
   /** Plates the ground is broken into. */
   readonly crust?: CrackedCrust;
+  /** Fields of so many metres beyond the borders of the land. */
+  readonly fields?: { readonly metres: number; readonly half: readonly [number, number] };
 }
 
 const LITTER = [new Color('#33241a'), new Color('#8c6c42')] as const;
@@ -91,6 +94,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   const dry = uniform(new Color(palette.dry));
   const shade = uniform(0);
   const patchwork = uniform(1);
+  const waves = uniform(0);
   const place = positionWorld.xz;
   const distance = place.sub(cameraPosition.xz).length();
   const near = oneMinus(smoothstep(14, 46, distance));
@@ -102,7 +106,9 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   const parched = smoothstep(0.46, 0.7, noise(place.mul(0.045).add(53.7))).mul(0.34).add(environment.dry.mul(0.75)).clamp();
   const green = mix(base, tip, noise(place.mul(1.4)).mul(0.35).add(0.32))
     .mul(mix(vec3(0.88, 0.97, 0.92), vec3(1.08, 1.03, 0.84), smoothstep(0.3, 0.7, patch)));
-  const turf = mix(green, dry.mul(1.05), parched.mul(0.75)).mul(fine.mul(0.3).add(0.8)).mul(mix(vec3(1), meadowPatches(environment, place), patchwork));
+  const grain = mix(green, dry.mul(1.05), parched.mul(0.75)).mul(fine.mul(0.3).add(0.8)).mul(mix(vec3(1), meadowPatches(environment, place), patchwork));
+  const swept = grain.mul(gustWaves(environment.windAt(place).gust.mul(environment.windStrength.min(1)), waves));
+  const turf = look.fields === undefined ? swept : farFields(environment, place, swept, look.fields);
   const thinned = smoothstep(grassReach * 0.12, grassReach * 0.75, distance);
   const grown = cover.mul(mix(float(0.35), float(0.95), thinned));
   const white = smoothstep(oneMinus(environment.snow), oneMinus(environment.snow).add(0.3), normalWorldGeometry.y.mul(0.72).add(coarse.mul(0.4)))
@@ -157,7 +163,8 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   });
   return {
     material,
-    setGrass(next, shaded = 0, patches = 1) {
+    setGrass(next, shaded = 0, patches = 1, combed = 0) {
+      waves.value = combed;
       shade.value = shaded;
       patchwork.value = patches;
       base.value.set(next.base);

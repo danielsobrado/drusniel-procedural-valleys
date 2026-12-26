@@ -23,6 +23,9 @@ export interface SunState {
   /** Northern lights and stars, 0 for none. */
   readonly aurora?: number;
   readonly stars?: number;
+  /** Heaped fair-weather clouds, and the share of the sun that passing clouds take. */
+  readonly cumulus?: number;
+  readonly cloudShade?: number;
 }
 
 const DISTANCE = 160;
@@ -70,7 +73,7 @@ export class SunRig {
 
   public configure({ preset, intensity = 1, fill = 1, glow = 0, ...own }: SunState): void {
     const tone = findLight(preset);
-    const { azimuth = tone.azimuth, elevation = tone.elevation, haze = tone.haze, clouds = tone.clouds, aurora = tone.aurora ?? 0, stars = tone.stars ?? 0 } = own;
+    const { azimuth = tone.azimuth, elevation = tone.elevation, haze = tone.haze, clouds = tone.clouds, aurora = tone.aurora ?? 0, stars = tone.stars ?? 0, cumulus = tone.cumulus ?? 0, cloudShade = tone.cloudShade ?? 0 } = own;
     const [turn, height] = [(azimuth * Math.PI) / 180, (elevation * Math.PI) / 180];
     this.direction.set(Math.cos(height) * Math.sin(turn), Math.sin(height), Math.cos(height) * Math.cos(turn));
     this.environment.sunDirection.value.copy(this.direction);
@@ -91,9 +94,10 @@ export class SunRig {
     this.air.glowColor.value.copy(light);
     this.air.density.value = haze * 0.012;
     this.environment.haze.value = haze;
-    this.sky.configure({ ...tone, bank: (tone.fog ?? 0) * Math.min(1, haze / THICK_FOG) }, this.direction, clouds);
+    this.sky.configure({ ...tone, cumulus, bank: (tone.fog ?? 0) * Math.min(1, haze / THICK_FOG) }, this.direction, clouds);
     this.environment.aurora.value = aurora;
     this.environment.stars.value = stars;
+    this.environment.cloudShade.value = cloudShade;
     this.environment.skyHorizon.value.set(tone.horizon);
     this.environment.skyZenith.value.set(tone.zenith);
     this.centre.setX(Infinity);

@@ -85,6 +85,7 @@ labels:
     joints: Joints of a near blade
     roll: Bent blades turn over
     gloss: Shine
+    waves: Waves in the wind
     plumes: Stems with a plume
     plumeLength: Plume length (m)
     plumeWidth: Fan width
@@ -132,6 +133,7 @@ labels:
     pathRidge: Ridge between its ruts
     crust: Cracked crust
     crustPlate: Size of a plate (m)
+    fields: Fields on the hills (m, 0 = none)
   detail:
     reach: Reach of details
     billboardFrom: Billboards from (tree heights)
@@ -154,6 +156,8 @@ labels:
     glow: Glow of a low sun
     shafts: Shafts stand apart
     aurora: Northern lights
+    cumulus: Heaped clouds
+    cloudShade: Shadows of clouds
     blur: Lens blur
   style:
     tint: Tinted shadows and lights

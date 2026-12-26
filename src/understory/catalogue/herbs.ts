@@ -118,6 +118,18 @@ export function createRoadChicoryStalk(b: OrganicMeshBuilder): void {
   }
 }
 
+export function createFarmCornflowerTuft(b: OrganicMeshBuilder): void {
+  const green: Tones = [C('#5c7460'), C('#9db094')];
+  for (let index = 0; index < 8; index += 1) {
+    const { root, tip, yaw } = stemOf(131, index, 8, 0.2, 0.56);
+    addHerbStem(b, { seed: index, root, tip, radius: 0.0036, tones: green, leaves: 4, leaf: { length: 0.09, width: 0.009, pitch: 0.9 } });
+    const facing = around(yaw, 0.5 * hashUnit(131, index), 1);
+    b.addBlob({ center: [tip[0], tip[1] - 0.008, tip[2]], radiusX: 0.009, radiusY: 0.013, radiusZ: 0.009, rings: 4, sides: 6, ribAmp: 0.1, colorBase: green[0], colorTop: green[1] });
+    addFlower(b, { center: tip, facing, radius: 0.036, petals: 9, width: 0.42, cup: 0.4, petal: [C('#1c36b8'), C('#4a78f0')] });
+    addFlower(b, { center: tip, facing, radius: 0.021, petals: 8, width: 0.4, cup: 1.1, turn: 0.4, petal: [C('#3a2a9c'), C('#6a5ae0')], disc: { radius: 0.006, tones: [C('#2c1c6c'), C('#7858c8')], height: 1.2 } });
+  }
+}
+
 export function createRoadMulleinSpire(b: OrganicMeshBuilder): void {
   const felt: Tones = [C('#667e5a'), C('#bccaa4')];
   addRosette(b, { seed: 107, count: 19, leaf: { length: 0.26, width: 0.095, arch: 0.24 }, pitches: [0.1, 0.95], tones: felt, segments: 6 });

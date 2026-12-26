@@ -394,6 +394,12 @@
       "step": 0.01,
       "default": 0.12
     },
+    "waves": {
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 0
+    },
     "plumes": {
       "min": 0,
       "max": 0.4,
@@ -669,6 +675,12 @@
       "max": 6,
       "step": 0.05,
       "default": 1.4
+    },
+    "fields": {
+      "min": 0,
+      "max": 200,
+      "step": 1,
+      "default": 0
     }
   },
   "detail": {
@@ -827,6 +839,18 @@
     "stars": {
       "min": 0,
       "max": 2,
+      "step": 0.01,
+      "default": 0
+    },
+    "cumulus": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "cloudShade": {
+      "min": 0,
+      "max": 1,
       "step": 0.01,
       "default": 0
     },

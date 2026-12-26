@@ -45,6 +45,8 @@ export interface BladeSettings {
   readonly roll: number;
   /** Waxy highlight of a blade. */
   readonly gloss: number;
+  /** How strongly gusts comb the stand: lit crests and darker troughs that run over it, as far as it is seen. */
+  readonly waves: number;
   /** Share of stems that carry a feathery plume above the blades. */
   readonly plumes: number;
   /** Metres from the foot of a plume to its longest thread's end. */

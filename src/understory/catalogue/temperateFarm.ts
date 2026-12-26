@@ -4,9 +4,10 @@ import type { OrganicMeshBuilder } from '../OrganicMeshBuilder';
 import { createDeciduousBrambleArch, createDeciduousFoxgloveSpire, createDeciduousRhododendronClump } from './woodland';
 import { createGrasslandGorseThicket } from './bushes';
 import { createFarmCloverHayPatch, createRoadPlantainWheel } from './cushions';
-import { createFarmSunflowerTrio, createGrasslandPoppyTuft, createGrasslandThistleRosette, createGrasslandYarrowClump, createRoadChicoryStalk, createRoadMulleinSpire } from './herbs';
+import { createFarmCornflowerTuft, createFarmSunflowerTrio, createGrasslandPoppyTuft, createGrasslandThistleRosette, createGrasslandYarrowClump, createRoadChicoryStalk, createRoadMulleinSpire } from './herbs';
 import { createDeciduousCoppiceStool, createFarmPollardWillowStump, createGrasslandHawthornStump, createRoadMilestoneStump } from './stumps';
 import { createDeciduousWoodAnemonePatch, createFarmCornMaizeSheaf } from './carpets';
+import { createFarmWindmill } from './windmill';
 import type { PlantDefinition } from './PlantDefinition';
 
 // --- Biome 6: Temperate Deciduous Forest ---
@@ -80,5 +81,7 @@ export const TEMPERATE_ROAD_FARM_BIOME_FLORA: readonly PlantDefinition[] = [
   { id: 'farm_sunflower_trio', biome: 14, kind: 'blossom', motionProfile: 'flexible-stem', height: 1.06, weight: 1.2, conform: false, build: createFarmSunflowerTrio },
   { id: 'farm_lavender_mound', biome: 14, kind: 'blossom', motionProfile: 'woody-shrub', height: 0.46, weight: 1.4, conform: true, build: createFarmLavenderMound },
   { id: 'farm_corn_maize_sheaf', biome: 14, kind: 'understory', motionProfile: 'flexible-stem', height: 1.18, weight: 1.2, conform: false, build: createFarmCornMaizeSheaf },
+  { id: 'farm_cornflower_tuft', biome: 14, kind: 'blossom', motionProfile: 'flexible-stem', height: 0.56, weight: 1.3, conform: true, build: createFarmCornflowerTuft },
+  { id: 'farm_windmill', biome: 14, kind: 'floor', motionProfile: 'rigid', height: 13, weight: 0.05, conform: false, build: createFarmWindmill },
   { id: 'farm_clover_hay_patch', biome: 14, kind: 'blossom', motionProfile: 'grass-tuft', height: 0.24, weight: 1.6, conform: true, build: createFarmCloverHayPatch },
 ];

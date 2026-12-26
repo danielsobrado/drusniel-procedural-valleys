@@ -75,7 +75,7 @@ export class ValleyScene {
     this.view.turns = this.turns;
     this.ground = mappedGround(ground, valley.contacts, valley);
     this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64, {
-      picture: kit.textures.ground(), leaves: kit.textures.litter(), water: ground.water, crust: recipe.crust
+      picture: kit.textures.ground(), leaves: kit.textures.litter(), water: ground.water, crust: recipe.crust, ...(recipe.fields !== undefined && { fields: { metres: recipe.fields, half: [ground.size / 2, ground.length / 2] } })
     });
     kit.environment.waterLevel.value = ground.water ?? -1e4;
     kit.environment.groundTone.value.setRGB(...meanSurface(ground.surface));
@@ -127,6 +127,10 @@ export class ValleyScene {
     this.blades.update({ x: e[12], z: e[14] });
     this.kit.refreshBillboards();
     this.spray?.update();
+    if (this.hills !== null) {
+      // Shadows of clouds go on over the hills.
+      this.hills.receiveShadow = this.kit.environment.cloudShade.value > 0;
+    }
     this.turns.next()?.update(this.view);
     const shadows = this.kit.environment.shadowArea.value;
     if (moved < RESORT_METERS && turned > RESORT_COSINE && lens === s.fov && shadows.equals(this.view.shadowArea)) {
@@ -170,7 +174,7 @@ export class ValleyScene {
 
   /** Far ground takes the colours of the grass, and tall grass shades it. */
   private matchSoil(palette: BladePalette): void {
-    this.soil.setGrass(palette, soilShade(this.blades.height), this.blades.patchwork);
+    this.soil.setGrass(palette, soilShade(this.blades.height), this.blades.patchwork, this.blades.waves);
   }
 
   public dispose(): void {

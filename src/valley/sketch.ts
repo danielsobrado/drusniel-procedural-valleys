@@ -102,6 +102,7 @@ interface Sketch {
   readonly placed?: PlacedPlant[];
   readonly path?: ValleyPath;
   readonly crust?: CrackedCrust;
+  readonly fields?: number;
   readonly grass: string;
   readonly soil: readonly [string, string, string];
 }

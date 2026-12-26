@@ -92,6 +92,8 @@ export class VegetationEnvironment {
   /** Northern lights and stars, in the sky and in what mirrors it. */
   public readonly aurora = uniform(0);
   public readonly stars = uniform(0);
+  /** How much of the sun passing clouds take from the land, 0 for none. */
+  public readonly cloudShade = uniform(0);
   public readonly transmission = uniform(0.75);
   public readonly wrap = uniform(0.45);
   public readonly occlusion = uniform(1);

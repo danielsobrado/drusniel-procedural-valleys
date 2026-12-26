@@ -118,6 +118,8 @@ export interface ValleyRecipe {
   readonly placed?: readonly PlacedPlant[];
   readonly path?: ValleyPath;
   readonly crust?: CrackedCrust;
+  /** Metres across the fields that lie on the hills round the valley; plain land when left out. */
+  readonly fields?: number;
   readonly grass: string;
   /** Soil in the open and in the shade, and the colour of wet banks. */
   readonly soil: { readonly open: string; readonly shade: string; readonly bank: string };

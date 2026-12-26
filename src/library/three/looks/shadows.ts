@@ -1,6 +1,6 @@
 import type { MeshStandardNodeMaterial } from 'three/webgpu';
 import type { VegetationEnvironment } from '../environment';
-import { dot, float, mix, normalWorld, positionWorld, select, sin, smoothstep, vec2, vec3, type ShaderNode } from '../tsl';
+import { dot, float, Fn, If, mix, normalWorld, positionWorld, select, sin, smoothstep, vec2, vec3, type ShaderNode } from '../tsl';
 import { LOOK_VALUES } from './values';
 
 /**
@@ -18,6 +18,19 @@ export function sunFlecks(environment: VegetationEnvironment): ShaderNode {
   return smoothstep(threshold, threshold + 0.09, gaps).mul(environment.flecks);
 }
 
+/** Share of the sun that passing clouds leave to a place; they drift with the wind. */
+export const underClouds = ({ cloudShade, noise, time, windDirection }: VegetationEnvironment): ShaderNode =>
+  Fn(() => {
+    const left = float(1).toVar();
+    If(cloudShade.greaterThan(0), () => {
+      const { metres, pace, edge } = LOOK_VALUES.cloudShade;
+      const place = positionWorld.xz.sub(windDirection.mul(time.mul(pace))).div(metres).toVar();
+      const cloud = noise(place).mul(0.72).add(noise(place.mul(3.1).add(4.4)).mul(0.28));
+      left.subAssign(smoothstep(edge[0], edge[1], cloud).mul(cloudShade));
+    });
+    return left;
+  })();
+
 /** What the vegetation's own shadows do to a surface that receives them. */
 export function applyShadowLooks(material: MeshStandardNodeMaterial, environment: VegetationEnvironment, leafy: boolean): void {
   const { features } = environment;
@@ -25,12 +38,10 @@ export function applyShadowLooks(material: MeshStandardNodeMaterial, environment
   // A crown has gaps of its own; flecks are for what stands below it.
   const flecks = features.has('sunFlecks') && !leafy;
   material.receivedShadowNode =
-    through === null && !flecks
-      ? null
-      : ((shadow: ShaderNode): ShaderNode => {
-          const gaps = flecks ? mix(through ?? float(0), float(LOOK_VALUES.sunFlecks.through), sunFlecks(environment)) : through;
-          return mix(shadow, float(1), gaps);
-        }) as never;
+    ((shadow: ShaderNode): ShaderNode => {
+      const gaps = flecks ? mix(through ?? float(0), float(LOOK_VALUES.sunFlecks.through), sunFlecks(environment)) : through;
+      return (gaps === null ? shadow : mix(shadow, float(1), gaps)).mul(underClouds(environment));
+    }) as never;
   material.receivedShadowPositionNode = features.has('shadowEdge') && !leafy ? brokenEdge(environment) : null;
 }
 

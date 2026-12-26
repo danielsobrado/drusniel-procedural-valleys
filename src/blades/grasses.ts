@@ -25,6 +25,7 @@ export const MEADOW: BladeSettings = {
   joints: 5,
   roll: 0,
   gloss: 0.12,
+  waves: 0,
   plumes: 0,
   plumeLength: 0.42,
   plumeWidth: 0.75,
@@ -64,6 +65,10 @@ export const GRASSES: readonly GrassDefinition[] = [
   }),
   grass('violet_grass', 'Violet grass', 1, 'slender', ['#34186a', '#a850d8', '#e04ab4'], {
     shortHeight: 0.24, tallHeight: 0.7, width: 0.036, density: 95, patchMeters: 9, patchwork: 0, bend: 0.95, splay: 0.6, tufts: 0.5, lean: 0.75, gaps: 0.4, reach: 0.85, seedHeads: 0.03, joints: 5, roll: 0.5, gloss: 0.5, variety: 0.7, rootLight: 0.25, dryPatches: 0.75
+  }),
+  grass('wheat', 'Ripe wheat', 14, 'slender', ['#8a6a2a', '#e2b757', '#d9ad58'], {
+    shortHeight: 0.8, tallHeight: 0.95, width: 0.03, density: 190, patchMeters: 14, patchwork: 0, bend: 0.3, splay: 0.35, twist: 0.5, tufts: 0, lean: 0.2, mounds: 0, gaps: 0,
+    seedHeads: 0.62, seedHeight: 1.08, variety: 0.3, rootLight: 0.4, dryPatches: 0.15, joints: 4, gloss: 0.3, waves: 1
   }),
   grass('salt_grass', 'Salt grass', 0, 'slender', ['#5f5a42', '#c2b891', '#a89a74'], {
     shortHeight: 0.18, tallHeight: 0.6, width: 0.034, density: 74, patchMeters: 8, patchwork: 0.35, bend: 1, splay: 0.4, tufts: 0.7, lean: 0.9, gaps: 0.6, seedHeads: 0.08, joints: 6, reach: 0.85, roll: 0.4, gloss: 0.2, variety: 0.5, dryPatches: 0.6

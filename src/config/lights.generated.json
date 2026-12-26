@@ -248,5 +248,23 @@
     "clouds": 0.8,
     "disc": 0,
     "deck": 1
+  },
+  "fair": {
+    "label": "Fair weather",
+    "sun": "#fff0cf",
+    "sunPower": 4.7,
+    "zenith": "#2c74c8",
+    "horizon": "#c9e2f0",
+    "glow": "#fff0cc",
+    "cloud": "#ffffff",
+    "bounce": "#8a7440",
+    "fillPower": 1.7,
+    "exposure": 1,
+    "azimuth": 62,
+    "elevation": 38,
+    "haze": 0.16,
+    "clouds": 0,
+    "cumulus": 0.75,
+    "cloudShade": 0.6
   }
 }

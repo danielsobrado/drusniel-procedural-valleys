@@ -116,6 +116,11 @@ export class BladeField {
     return this.settings.patchwork;
   }
 
+  /** How strongly gusts comb it. */
+  public get waves(): number {
+    return this.settings.waves;
+  }
+
   /** Change the grass while it stands. Only another number or shape of stems costs more than a few numbers. */
   public configure({ settings = {}, palette, shape, reach }: Pick<BladeFieldOptions, 'settings' | 'palette' | 'shape' | 'reach'>): void {
     const { uniforms } = this.blades;
