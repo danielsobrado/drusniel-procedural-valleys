@@ -128,8 +128,8 @@ function hangVines(draw: Draw, shape: TreeShape, boughs: readonly Limb[]): Climb
 }
 
 /** Strips of moss on each metre of bough at full growth, their width in metres, and the light they get. */
-const MOSS_STRIPS = 2.6;
-const MOSS_WIDTH = 0.42;
+const MOSS_STRIPS = 1.7;
+const MOSS_WIDTH = 0.62;
 const MOSS_LIT = 0.8;
 
 /** Curtains of gray moss: uneven strips side by side below the boughs. */

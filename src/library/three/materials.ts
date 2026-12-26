@@ -42,7 +42,7 @@ import {
 export const TREE_BEND = { tree: 0.022, shrub: 0.07 } as const;
 
 /** Gray moss in linear light, from its shaded to its lit threads. */
-const HANGING_MOSS = [[0.085, 0.092, 0.068], [0.3, 0.31, 0.25]] as const;
+const HANGING_MOSS = [[0.13, 0.135, 0.1], [0.42, 0.42, 0.34]] as const;
 
 const mutable = (color: ShaderNode): { value: Color } => color as { value: Color };
 
