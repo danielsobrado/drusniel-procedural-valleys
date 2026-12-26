@@ -8,7 +8,7 @@ import { addFlower, addRosette, around, mixed, type Tones } from '../parts';
 
 /** Creeping stems with pairs of small, round, waxy leaves and a few pale flowers. */
 export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
-  const green: Tones = [C('#2c4a1c'), C('#7f9a45')];
+  const green: Tones = [C('#2c4a1c'), C('#8fa850')];
   const stemTones: Tones = [C('#6a4a34'), C('#7c8a48')];
   const stems = 34;
   for (let stem = 0; stem < stems; stem += 1) {
@@ -21,28 +21,28 @@ export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
     const run = lerp(0.03, 0.12, share) * (0.6 + 0.8 * own(4));
     const at = (t: number): Vec3 => [root[0] + Math.cos(lean) * run * t * t, height * (t - 0.12 * t * t) - 0.01, root[2] + Math.sin(lean) * run * t * t];
     b.addTube([at(0), at(0.5), at(1)], [0.0028, 0.0022, 0.0014], 3, { colorBase: stemTones[0], colorTip: stemTones[1], capEnd: false });
-    const pairs = 4;
+    const pairs = 3;
     for (let pair = 0; pair < pairs; pair += 1) {
       const t = lerp(0.42, 1, pair / (pairs - 1));
       const turn = lean + pair * (Math.PI / 2) + own(5) * 0.5;
       for (const side of [0, 1]) {
         const random = (key: number): number => hashUnit(142, stem, pair * 2 + side, key);
-        const length = lerp(0.066, 0.05, pair / (pairs - 1)) * (0.8 + 0.45 * random(1));
+        const length = lerp(0.074, 0.058, pair / (pairs - 1)) * (0.8 + 0.45 * random(1));
         const light = lerp(0.62, 1.12, t) * (0.85 + 0.3 * random(2));
         // A leaf here and there has begun to turn.
         const aged = random(3) > 0.9 ? C('#a8954a') : green[1];
         b.addSculptedLeaf({
           origin: at(t), yaw: turn + side * Math.PI + (random(4) - 0.5) * 0.5, pitch: lerp(0.05, 0.6, pair / pairs) + (random(5) - 0.5) * 0.7, roll: (random(6) - 0.5) * 0.8,
-          length, width: length * 0.66, arch: length * 0.16, cup: length * 0.09, segments: 5, colorBase: mixed([green[0], aged], 0.25, light), colorTip: mixed([green[0], aged], 0.62 + 0.38 * random(7), light)
+          length, width: length * 0.76, arch: length * 0.16, cup: length * 0.1, segments: 4, colorBase: mixed([green[0], aged], 0.25, light), colorTip: mixed([green[0], aged], 0.62 + 0.38 * random(7), light)
         });
       }
     }
   }
-  for (let flower = 0; flower < 4; flower += 1) {
+  for (let flower = 0; flower < 3; flower += 1) {
     const [x, , z] = around(flower * 1.9 + 0.7, 0.1 + 0.05 * flower);
-    const top = 0.27 + 0.05 * hashUnit(143, flower);
+    const top = 0.23 + 0.04 * hashUnit(143, flower);
     b.addTube([[x * 0.8, 0, z * 0.8], [x * 0.92, top * 0.6, z * 0.92], [x, top, z]], [0.0018, 0.0015, 0.0012], 3, { colorBase: stemTones[0], colorTip: C('#8a6a80'), capEnd: false });
-    addFlower(b, { center: [x, top, z], facing: around(flower * 2.3, 0.8, 0.8), radius: 0.022, petals: 5, width: 0.62, cup: 0.35, petal: [C('#a070b4'), C('#dcc4e6')], disc: { radius: 0.0036, tones: [C('#c8b050'), C('#f0e080')] } });
+    addFlower(b, { center: [x, top, z], facing: around(flower * 2.3, 0.8, 0.8), radius: 0.013, petals: 5, width: 0.66, cup: 0.35, petal: [C('#a070b4'), C('#dcc4e6')], disc: { radius: 0.0036, tones: [C('#c8b050'), C('#f0e080')] } });
   }
 }
 

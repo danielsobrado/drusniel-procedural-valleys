@@ -28,6 +28,8 @@ const TREE_REACH = [0, 2.4, 5.6, 12] as const;
 const PLANT_REACH = [0, 1.6, 9, 22] as const;
 /** Metres a tree's levels never begin before, so shrubs keep their leaves. */
 const TREE_LEAST = [0, 7, 18, 40] as const;
+/** Metres they begin at the latest: from there on even a giant's sprays are small. */
+const TREE_MOST = [0, 21, 60, 140] as const;
 /** Where a billboard replaces the last mesh, in heights of the tree and in metres. */
 export const BILLBOARD_REACH = 15;
 const BILLBOARD_LEAST = 60;
@@ -122,7 +124,7 @@ export class VegetationKit {
         leaves ??= geometry;
         parts.push({ geometry, material: foliage, castShadow: true, crown: true });
       }
-      return { parts, detail, from: index === 0 ? 0 : Math.max(TREE_LEAST[detail], TREE_REACH[detail] * shape.height) };
+      return { parts, detail, from: index === 0 ? 0 : Math.min(TREE_MOST[detail], Math.max(TREE_LEAST[detail], TREE_REACH[detail] * shape.height)) };
     });
     const crown = leaves as BufferGeometry | null;
     setCrown(crown?.boundingBox?.min.y ?? 0, crown?.boundingBox?.max.y ?? shape.height);

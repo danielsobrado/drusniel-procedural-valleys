@@ -28,7 +28,7 @@ export const LOOK_VALUES = {
   /** Share of the sky that dense crowns take from what grows below them, more of it down among the stems, and the metres over which that ends. */
   canopyShade: { sky: 0.5, sunk: 0.35, reach: 0.7 },
   /** Lines on leaves of the understory: half widths against the leaf, how much lighter they are, and the metres where they end; patches of wax on a metre. */
-  veins: { midrib: 0.045, side: 0.05, blade: 0.3, tone: 0.65, near: 3, far: 11, gloss: 0.26, patches: 7 },
+  veins: { midrib: 0.045, side: 0.05, blade: 0.3, tone: 0.65, near: 3, far: 11, gloss: 0.42, patches: 7 },
   /** Fallen leaves: metres to where they are only a tone, and their share in the open against that below crowns. Tufts of moss on a metre. */
   floor: { fade: [18, 40], open: 0.3, tufts: 23 },
   /** Trees and banks in water: steps along the mirrored ray, the first in metres and how they grow, and their tone against the soil's. */

@@ -28,7 +28,7 @@ export interface ValleyDefinition {
   /** One of the Lab's lights; the season chooses when left out. */
   readonly light?: string;
   /** Changes to the light in leaves and below them. */
-  readonly leaf?: { readonly transmission?: number; readonly flecks?: number; readonly canopy?: number };
+  readonly leaf?: { readonly transmission?: number; readonly wrap?: number; readonly flecks?: number; readonly canopy?: number };
   /** Changes to the look of its water, and to what lies on its soil. */
   readonly water?: Partial<WaterSettings>;
   readonly floor?: Partial<FloorSettings>;
