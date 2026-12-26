@@ -155,7 +155,7 @@ function paintWood(material: MeshStandardNodeMaterial, species: TreeSpecies, map
   // The picture is stored as a square root, and holds mid-dark wood; the tint sets the species.
   const bark = albedo.rgb.mul(albedo.rgb).mul(tone).mul(3.1).mul(baked.y.mul(0.24).add(0.88));
   // Moss climbs higher, and round to the light, as more of it grows on the floor.
-  const climb = oneMinus(smoothstep(0, environment.floor.moss.mul(3.4).add(0.05), positionGeometry.y)).mul(environment.floor.moss.mul(0.75));
+  const climb = oneMinus(smoothstep(0, environment.floor.moss.mul(3.4).add(0.05), positionGeometry.y)).mul(environment.floor.moss.mul(1.15));
   const moss = smoothstep(0.32, 0.75, max(baked.z.mul(0.9), climb).add(surface.a.mul(0.25))).mul(environment.floor.moss.mul(0.45).add(0.5));
   const mossy = species.group === 'dry' ? bark : mix(bark, MOSS.mul(surface.a.mul(0.5).add(0.6)), moss);
   const cover = snowCover(environment, normalWorldGeometry.y, surface.a, 0.2);

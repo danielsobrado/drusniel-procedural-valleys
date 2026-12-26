@@ -10,7 +10,7 @@ import { addFlower, addRosette, around, mixed, type Tones } from '../parts';
 export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
   const green: Tones = [C('#2c4a1c'), C('#8fa850')];
   const stemTones: Tones = [C('#6a4a34'), C('#7c8a48')];
-  const stems = 34;
+  const stems = 27;
   for (let stem = 0; stem < stems; stem += 1) {
     const own = (key: number): number => hashUnit(141, stem, key);
     const share = Math.sqrt((stem + 0.4) / stems);
@@ -27,13 +27,13 @@ export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
       const turn = lean + pair * (Math.PI / 2) + own(5) * 0.5;
       for (const side of [0, 1]) {
         const random = (key: number): number => hashUnit(142, stem, pair * 2 + side, key);
-        const length = lerp(0.074, 0.058, pair / (pairs - 1)) * (0.8 + 0.45 * random(1));
+        const length = lerp(0.08, 0.06, pair / (pairs - 1)) * (0.8 + 0.45 * random(1));
         const light = lerp(0.62, 1.12, t) * (0.85 + 0.3 * random(2));
         // A leaf here and there has begun to turn.
         const aged = random(3) > 0.9 ? C('#a8954a') : green[1];
         b.addSculptedLeaf({
           origin: at(t), yaw: turn + side * Math.PI + (random(4) - 0.5) * 0.5, pitch: lerp(0.05, 0.6, pair / pairs) + (random(5) - 0.5) * 0.7, roll: (random(6) - 0.5) * 0.8,
-          length, width: length * 0.76, arch: length * 0.16, cup: length * 0.1, segments: 4, colorBase: mixed([green[0], aged], 0.25, light), colorTip: mixed([green[0], aged], 0.62 + 0.38 * random(7), light)
+          length, width: length * 0.76, arch: length * 0.16, cup: length * 0.1, segments: 6, colorBase: mixed([green[0], aged], 0.25, light), colorTip: mixed([green[0], aged], 0.62 + 0.38 * random(7), light)
         });
       }
     }

@@ -1,13 +1,13 @@
 import { placed, plants, trees, valley, type ValleyDefinition } from '../sketch';
 
-const ANCIENT = { height: 21, trunkRadius: 1.05, flare: 1.9, flareHeight: 1.1, crownBase: 0.26, crownWidth: 0.46, forkHeight: 0.34, climbers: 1, leafDensity: 5.2, leafSize: 0.8 } as const;
+const ANCIENT = { height: 21, trunkRadius: 1.05, flare: 1.9, flareHeight: 1.1, crownBase: 0.26, crownWidth: 0.46, forkHeight: 0.34, climbers: 1, leafDensity: 4.4, leafSize: 0.8 } as const;
 
 export const ELENORIA: readonly ValleyDefinition[] = [
   valley('elenoria-eternal-woods', 'Eternal Woods', 'Ivy-clad giants over leaf litter, with low sun in a gap', 'summer', {
     seed: 43,
     land: { relief: 6, floorWidth: 80, meander: 0, roughness: 0.5, stream: 0 },
     planting: { treeDensity: 8, groves: 0.2, clearing: 26, shrubDensity: 0.7, understoryDensity: 46, grassCover: 0.4, backdrop: 0.7 },
-    trees: [{ species: 'ancient_oak', weight: 4, shape: ANCIENT }, { species: 'beech', weight: 3, scale: 1.15, shape: { leafDensity: 4.2, leafSize: 0.72, climbers: 0.5 } }],
+    trees: [{ species: 'ancient_oak', weight: 4, shape: ANCIENT }, { species: 'beech', weight: 3, scale: 1.15, shape: { leafDensity: 3.6, leafSize: 0.72, climbers: 0.5 } }],
     shrubs: [{ species: 'bush', weight: 4, shape: { leafDensity: 30, leafSize: 0.24, stems: 9, crownBase: 0 } }, ...trees(['beech', 2, undefined, 0.25])],
     understory: plants(
       ['floor_round_leaf_carpet', 5, undefined, 1.25], ['floor_leaf_drift', 9], ['fern_lady', 4, 'shade', 0.95], ['fern_bracken', 2, 'edge'],

@@ -9,6 +9,7 @@ import { LOOK_VALUES } from './looks/values';
 import {
   cameraPosition,
   float,
+  max,
   mix,
   normalize,
   normalWorldGeometry,
@@ -79,21 +80,21 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const leaves = !dressed ? vec4(0) : texture(heap.albedo, spread);
     const lie = !dressed ? vec3(128 / 255, 128 / 255, 1) : texture(heap.form, spread);
     const wet = water === null ? float(0) : oneMinus(smoothstep(0, environment.water.margin.max(0.01), positionWorld.y.sub(water).sub(fine.sub(0.5).mul(0.12))));
-    // Leaves gather below crowns and in drifts; the topmost of the heap are the first to lie there.
-    const fallen = (!dressed ? float(0) : environment.floor.litter).mul(mix(float(open), float(1.15), canopy.x)).mul(coarse.mul(1.1).add(0.45)).mul(oneMinus(wet.mul(0.85))).clamp().toVar();
-    const lies = smoothstep(oneMinus(fallen), oneMinus(fallen).add(0.05), leaves.a.sub(0.02)).mul(smoothstep(0, 0.04, fallen)).toVar();
-    const shown = mix(lies, fallen.mul(0.8), smoothstep(...fade, distance));
     const mossiness = dressed ? environment.floor.moss : float(0);
     const tuft = noise(place.mul(tufts)).mul(0.6).add(noise(place.mul(tufts * 2.7)).mul(0.4)).toVar();
     const mossy = smoothstep(oneMinus(mossiness), oneMinus(mossiness).add(0.22), coarse.mul(0.55).add(noise(place.mul(2.3).add(7.7)).mul(0.45)).add(canopy.x.mul(0.12)).add(tuft.mul(0.16)).sub(0.08))
       .mul(smoothstep(0, 0.05, mossiness)).mul(oneMinus(wet)).toVar();
+    // Leaves gather below crowns and in drifts; the topmost of the heap are the first to lie there.
+    const fallen = (!dressed ? float(0) : environment.floor.litter).mul(mix(float(open), float(1.15), canopy.x)).mul(coarse.mul(1.1).add(0.45)).mul(oneMinus(max(wet.mul(0.85), mossy.mul(0.62)))).clamp().toVar();
+    const lies = smoothstep(oneMinus(fallen), oneMinus(fallen).add(0.05), leaves.a.sub(0.02)).mul(smoothstep(0, 0.04, fallen)).toVar();
+    const shown = mix(lies, fallen.mul(0.8), smoothstep(...fade, distance));
     const slope = bumps(environment, place, 0.05).add(vec2(noise(place.mul(tufts)).sub(0.5), noise(place.mul(tufts).add(31)).sub(0.5)).mul(mossy).mul(1.1)).mul(oneMinus(lies))
       .add(lie.xy.sub(128 / 255).mul(-2).mul(lies)).mul(near).mul(oneMinus(white.mul(0.75)));
     material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));
     const { ground: darker, thinned: gone, litter } = LOOK_VALUES.footShade;
     const feet = environment.features.has('footShade') ? ground.contact?.(place) : undefined;
     const bare = feet === undefined ? soil : mix(soil, soil.mul(vec3(...litter)), feet.y);
-    const covered = mix(bare.mul(mix(vec3(1), vec3(0.46, 0.44, 0.42), wet)), MOSS.mul(tuft.mul(1.5).add(0.35)), mossy);
+    const covered = mix(bare.mul(mix(vec3(1), vec3(0.46, 0.44, 0.42), wet)), MOSS.mul(tuft.mul(2.4).add(0.3)), mossy);
     const strewn = mix(covered, leaves.rgb.mul(leaves.rgb), shown).mul(mix(float(1), lie.z, oneMinus(lies).mul(near).mul(smoothstep(0, 0.3, fallen))));
     const land = mix(strewn, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone))));
     const shaded = feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)));
