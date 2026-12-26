@@ -13,6 +13,8 @@ export interface PathMap {
   readonly color: string;
 }
 
+/** What stays between the ruts of a path that does not say. */
+export const COMMON_RIDGE = 0.3;
 /** Metres between two points, and the most points along the longer side. */
 const STEP = 0.3;
 const MOST = 6144;
@@ -45,7 +47,7 @@ export function mapPath(recipe: PathRecipe, terrain: ValleyTerrain, { size, leng
       const share = pathShare(recipe, terrain, originX + ((column + 0.5) * size) / columns, z, 0.25);
       if (share > 0) {
         // Feet and runners wear two tracks; the ridge between them keeps a little.
-        const ridge = 1 - 0.3 * smoothstep(0.7, 1, share);
+        const ridge = 1 - (path.ridge ?? COMMON_RIDGE) * smoothstep(0.7, 1, share);
         values[row * columns + column] = smoothstep(0, 0.45, share) * ridge * path.wear * 255;
       }
     }

@@ -27,8 +27,8 @@ export interface GeneratedValley {
 /** Points across the ground map. */
 export const GROUND_RESOLUTION = 257;
 
-/** Metres round a trunk where wind heaps up what it carries, and where grass gathers; the same beside a path. */
-const LEE = { drift: 1.1, grass: 2.6, verge: 2 } as const;
+/** Metres round a trunk where wind heaps up what it carries, the height of a heap against the drifts, and where grass gathers; the same beside a path. */
+const LEE = { drift: 1.5, heap: 0.75, grass: 2.6, verge: 2 } as const;
 
 /** The feet of trees, as discs with room for what gathers round them. */
 function trunkFeet({ trees }: ValleyRecipe, placements: readonly Placements[]): SpacingGrid {
@@ -55,11 +55,12 @@ function mapGround(recipe: ValleyRecipe, terrain: ValleyTerrain, crowns: Spacing
   const [open, shaded, bank] = [recipe.soil.open, recipe.soil.shade, recipe.soil.bank].map(hexColor);
   const { water } = terrain;
   const heaped = (x: number, z: number): number =>
-    terrain.height(x, z) + (drifts > 0 ? drifts * 0.8 * feet.closeness(x, z, LEE.drift) ** 2 * (0.5 + gradientNoise(x * 0.8, z * 0.8)) : 0);
+    terrain.height(x, z) + (drifts > 0 ? drifts * LEE.heap * feet.closeness(x, z, LEE.drift) ** 2 * (0.5 + gradientNoise(x * 0.8, z * 0.8)) : 0);
   /** Share of the grass that stands here when it keeps to paths and trunks: tussocks with free ground between. */
   const company = (x: number, z: number): number => {
     const beside = Math.max(pathShare(recipe, terrain, x, z, LEE.verge) ** 0.5, feet.closeness(x, z, LEE.grass) ** 0.6);
-    return smoothstep(0.52, 0.66, gradientNoise(x * 0.55 + 7, z * 0.55) * 0.75 + beside * 0.26) * smoothstep(0.02, 0.3, beside);
+    const free = pathShare(recipe, terrain, x, z, 0.35) > 0 ? 0 : 1;
+    return free * smoothstep(0.52, 0.66, gradientNoise(x * 0.55 + 7, z * 0.55) * 0.75 + beside * 0.26) * smoothstep(0.02, 0.3, beside);
   };
   const heights = new Float32Array(resolution * rows);
   for (let row = 0; row < rows; row += 1) {

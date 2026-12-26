@@ -10,6 +10,7 @@ import { isPlantId } from '../understory/plants';
 import type { FloorSettings, WaterSettings } from '../valley/surfaceSettings';
 import type { ValleyLand, ValleyPlanting } from '../valley/ValleyRecipe';
 import { findValley, VALLEYS } from '../valley/valleys';
+import { COMMON_RIDGE } from '../valley/path';
 
 export const LAB_MODES = ['plant', 'grove', 'valley', 'walk', 'lab'] as const;
 export type LabMode = (typeof LAB_MODES)[number];
@@ -78,7 +79,7 @@ export interface ProjectState {
   land: Mutable<Required<Omit<ValleyLand, 'size'>>>;
   planting: Mutable<Required<ValleyPlanting>>;
   /** Path and crust of the ground. */
-  surface: { pathWidth: number; pathWear: number; pathDepth: number; crust: number; crustPlate: number };
+  surface: { pathWidth: number; pathWear: number; pathDepth: number; pathRidge: number; crust: number; crustPlate: number };
   detail: {
     reach: number;
     billboards: boolean;
@@ -123,7 +124,7 @@ function valleyParts(id: string): Pick<ProjectState, 'valley' | 'land' | 'planti
   const { size, length = size, ...land } = recipe.land;
   const surface = defaults('surface') as unknown as ProjectState['surface'];
   if (recipe.path !== undefined) {
-    Object.assign(surface, { pathWidth: recipe.path.width, pathWear: recipe.path.wear, pathDepth: recipe.path.depth ?? 0 });
+    Object.assign(surface, { pathWidth: recipe.path.width, pathWear: recipe.path.wear, pathDepth: recipe.path.depth ?? 0, pathRidge: recipe.path.ridge ?? COMMON_RIDGE });
   }
   if (recipe.crust !== undefined) {
     Object.assign(surface, { crust: recipe.crust.amount, crustPlate: recipe.crust.plate });

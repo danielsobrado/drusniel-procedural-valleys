@@ -16,18 +16,22 @@ export interface HazeSource {
   readonly most?: number;
   /** 0 is haze as described below, 1 fog that begins at the eye and hides far things altogether. */
   readonly fog?: ShaderNode;
+  /** Metres of a step in which it thickens; 0 lets it thicken evenly. */
+  readonly layers?: ShaderNode;
 }
 
 /**
  * Haze for `scene.fogNode`. It is warm towards the sun and blue away from it,
  * leaves the first metres clear, glows before a low sun, and never hides a ridge altogether.
  */
-export function valleyHaze({ sunDirection, skyHorizon, skyZenith }: VegetationEnvironment, { warm, cool, glow, glowColor, density, most = 0.9, fog: dense = float(0) }: HazeSource): ShaderNode {
+export function valleyHaze({ sunDirection, skyHorizon, skyZenith }: VegetationEnvironment, { warm, cool, glow, glowColor, density, most = 0.9, fog: dense = float(0), layers = float(0) }: HazeSource): ShaderNode {
   const seen = positionWorld.sub(cameraPosition).toVar();
   const metres = seen.length().toVar();
   const facing = seen.div(max(metres, 0.01)).dot(sunDirection).toVar();
   const away = cool ?? mix(skyHorizon, skyZenith, 0.42).mul(0.86);
-  const thick = metres.mul(density);
+  const spans = metres.div(max(layers, 1));
+  const stepped = spans.floor().add(smoothstep(LOOK_VALUES.hazeLayers.rise, 1, spans.fract())).mul(layers);
+  const thick = mix(metres, stepped, layers.greaterThan(0).select(float(LOOK_VALUES.hazeLayers.share), float(0))).mul(density);
   const share = oneMinus(exp(thick.mul(thick).negate())).mul(mix(smoothstep(20, 105, metres), 1, dense)).mul(mix(float(most), 1, dense));
   const air = mix(away, warm, pow(facing.mul(0.5).add(0.5), 4.5));
   if (glow === undefined || glowColor === undefined) {

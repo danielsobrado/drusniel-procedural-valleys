@@ -1,4 +1,5 @@
 import { Color, CustomBlending, DoubleSide, MeshStandardNodeMaterial, OneFactor, Vector2, ZeroFactor } from 'three/webgpu';
+import { BARK_PICTURE } from '../../surfaces/bark';
 import { LEAF_ALPHA_TEST } from '../../surfaces/leaves';
 import { MOSS_PICTURE } from '../../trees/foliageMesh';
 import type { TreeSpecies } from '../../trees/TreeShape';
@@ -10,7 +11,7 @@ import { leafEdge } from './looks/edges';
 import { skyBelowCrowns, soiledFoot } from './looks/feet';
 import { reliefPlace } from './looks/relief';
 import { skyMirror } from './looks/mirror';
-import { barkSnow, besidePads, frost, heaped, leafSnow, onPad, padColour, padHolds, plantSnow, seenUp } from './looks/snow';
+import { barkSnow, besidePads, crusted, frost, heaped, leafSnow, onPad, padColour, padHolds, plantSnow, seenUp } from './looks/snow';
 import { applyShadowLooks } from './looks/shadows';
 import { airLight, barkGrade, groundTint, waterline } from './looks/tone';
 import { AT_ONCE, isDrawn, tintLevel } from './levels';
@@ -184,7 +185,9 @@ function createWoodMaterial(species: TreeSpecies, tone: ShaderNode, textures: Su
 
 function paintWood(material: MeshStandardNodeMaterial, species: TreeSpecies, maps: ReturnType<SurfaceTextures['bark']>, tone: ShaderNode, environment: VegetationEnvironment): void {
   const { features } = environment;
-  const place = features.has('barkRelief') ? reliefPlace(maps.normal) : uv();
+  const { tall = 1 } = BARK_PICTURE[species.bark] ?? {};
+  const skin = tall === 1 ? uv() : uv().div(vec2(1, tall));
+  const place = features.has('barkRelief') ? reliefPlace(maps.normal, skin) : skin;
   const albedo = texture(maps.albedo, place);
   const surface = texture(maps.normal, place);
   const baked = attribute('color', 'vec3');
@@ -200,7 +203,7 @@ function paintWood(material: MeshStandardNodeMaterial, species: TreeSpecies, map
   const wetted = waterline(environment, mossy);
   const graded = features.has('barkGrade') ? barkGrade(environment, wetted, surface.a) : wetted;
   const footed = features.has('footSoil') ? soiledFoot(environment, graded) : graded;
-  material.colorNode = tintLevel(environment, mix(footed, environment.snowColor, cover).mul(baked.x), seed.w);
+  material.colorNode = tintLevel(environment, mix(footed, crusted(environment, surface.a), cover).mul(mix(baked.x, 1, cover.mul(heaped(environment)))), seed.w);
   material.maskNode = isDrawn(seed.z, float(AT_ONCE));
   material.roughnessNode = features.has('barkGrade') ? surface.b.mul(oneMinus(environment.wet.mul(0.55))) : surface.b;
   material.normalNode = normalMap(vec3(surface.xy, 1), float(0.9));

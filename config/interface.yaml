@@ -120,6 +120,7 @@ labels:
     pathWidth: Width of the path (m, 0 = none)
     pathWear: How far it is worn
     pathDepth: Sunk below its banks (m)
+    pathRidge: Ridge between its ruts
     crust: Cracked crust
     crustPlate: Size of a plate (m)
   detail:

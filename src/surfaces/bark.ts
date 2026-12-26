@@ -15,7 +15,26 @@ export interface BarkProfile {
   readonly roughness: number;
   readonly roughnessVariation: number;
   readonly normalStrength: number;
+  /** Long plates side by side instead of cells. */
+  readonly strips?: BarkStrips;
 }
+
+/** Plates that run up the trunk, parted by furrows and broken across. */
+export interface BarkStrips {
+  /** Plates round the trunk and breaks up each, per repeat. */
+  readonly count: number;
+  readonly breaks: number;
+  /** How far furrows wander, and their width, against a plate's width. */
+  readonly wander: number;
+  readonly furrow: number;
+  /** Difference in height from plate to plate. */
+  readonly uneven: number;
+  /** Strength of the fibres on a plate. */
+  readonly fibres: number;
+}
+
+/** Detail of a bark's picture and how often its height goes into its width, against a common bark. */
+export const BARK_PICTURE: Readonly<Record<string, { readonly fine: number; readonly tall: number }>> = { ribbed: { fine: 2, tall: 2 } };
 
 export interface BarkPixels {
   readonly profile: string;
@@ -131,22 +150,23 @@ const BASE_BARK_PROFILES = {
     roughnessVariation: 0.06,
     normalStrength: 2.2,
   },
-  // Long pale ribs that run up the trunk side by side.
+  // Long pale plates that run up the trunk side by side.
   ribbed: {
-    plates: [30, 2],
-    warp: 0.7,
+    plates: [15, 5],
+    warp: 0.5,
     fissureWidth: 0.34,
     fissureDepth: 1,
     plateRoundness: 0.35,
-    micro: 0.55,
-    verticalCracks: 0.5,
+    micro: 0.2,
+    verticalCracks: 0,
     lenticels: 0,
-    deep: [0.12, 0.104, 0.091],
-    high: [0.3, 0.272, 0.24],
-    mottle: 0.35,
+    deep: [0.04, 0.031, 0.026],
+    high: [0.37, 0.335, 0.305],
+    mottle: 0.3,
     roughness: 0.93,
     roughnessVariation: 0.05,
-    normalStrength: 3.2,
+    normalStrength: 4.2,
+    strips: { count: 17, breaks: 5, wander: 0.4, furrow: 0.22, uneven: 0.42, fibres: 0.3 },
   },
   // Dark glass with growth lines along it.
   crystal: {
@@ -226,8 +246,9 @@ function wrap(value: number, period: number): number {
   return m < 0 ? m + period : m;
 }
 
-function periodicValueNoise2(x: number, y: number, period: number, seed: number): number {
+function periodicValueNoise2(x: number, y: number, period: number, seed: number, periodY = period): number {
   const safePeriod = period > 1 ? Math.round(period) : 1;
+  const safePeriodY = periodY > 1 ? Math.round(periodY) : 1;
   const integerX = Math.floor(x);
   const integerY = Math.floor(y);
   const fractionX = x - integerX;
@@ -236,8 +257,8 @@ function periodicValueNoise2(x: number, y: number, period: number, seed: number)
   const blendY = fractionY * fractionY * (3 - 2 * fractionY);
   const x0 = wrap(integerX, safePeriod);
   const x1 = x0 + 1 === safePeriod ? 0 : x0 + 1;
-  const y0 = wrap(integerY, safePeriod);
-  const y1 = y0 + 1 === safePeriod ? 0 : y0 + 1;
+  const y0 = wrap(integerY, safePeriodY);
+  const y1 = y0 + 1 === safePeriodY ? 0 : y0 + 1;
   const h00 = hash2(x0, y0, seed);
   const h10 = hash2(x1, y0, seed);
   const h01 = hash2(x0, y1, seed);
@@ -316,7 +337,49 @@ function samplePeriodicCol(heightGrid: Float32Array, resolution: number, x: numb
   return h0 + (h1 - h0) * fy;
 }
 
+function smooth(edge: number, value: number): number {
+  const t = clamp01(value / edge);
+  return t * t * (3 - 2 * t);
+}
+
+/** Height of long plates: furrows that open and close between them, ragged breaks across, fibres along. */
+function stripHeight({ count, breaks, wander, furrow, uneven, fibres }: BarkStrips, u: number, v: number, seed: number): number {
+  const drift = (periodicValueNoise2(u * 3, v * 3, 3, seed + 11) - 0.5) * 2 * wander;
+  const place = u * count + drift;
+  // Furrow `line` lies left of plate `line`, and strays on its own.
+  const furrowAt = (line: number): number =>
+    line + (periodicValueNoise2(wrap(line, count) * 3.7, v * 9, 4096, seed + 23, 9) - 0.5) * wander * 1.3
+      + (periodicValueNoise2(wrap(line, count) * 5.3, v * 38, 4096, seed + 29, 38) - 0.5) * 0.22;
+  let plate = Math.floor(place);
+  if (place < furrowAt(plate)) plate -= 1;
+  else if (place >= furrowAt(plate + 1)) plate += 1;
+  const [left, right] = [furrowAt(plate), furrowAt(plate + 1)];
+  const own = wrap(plate, count);
+  const width = (line: number): number => furrow * (0.25 + 1.5 * periodicValueNoise2(wrap(line, count) * 7.1, v * 7, 4096, seed + 37, 7));
+  const groove = Math.min(smooth(width(plate), place - left), smooth(width(plate + 1), right - place));
+
+  // Breaks across a plate lie at heights of its own and run askew.
+  const across = (place - left) / Math.max(right - left, 0.05);
+  const jag = (periodicValueNoise2(u * count * 5, v * 6, count * 5, seed + 43, 6) - 0.5) * 0.34 + (across - 0.5) * (hash2(own, 3, seed) - 0.5) * 0.5;
+  const climb = v * breaks + hash2(own, 1, seed) + jag;
+  const breakAt = (index: number): number => index + (hash2(own, wrap(index, breaks), seed + 53) - 0.5) * 0.7;
+  let piece = Math.floor(climb);
+  if (climb < breakAt(piece)) piece -= 1;
+  else if (climb >= breakAt(piece + 1)) piece += 1;
+  const [foot, top] = [climb - breakAt(piece), breakAt(piece + 1) - climb];
+  const chip = Math.min(smooth(0.05, foot), smooth(0.16, top) * 0.5 + 0.5);
+
+  const level = 1 - uneven * hash2(own * 17 + 5, wrap(piece, breaks), seed + 61);
+  // The lower end of a plate stands off the trunk.
+  const lift = 0.86 + 0.14 * smooth(0.6, top);
+  const grain = periodicValueNoise2(u * count * 9, v * 14, count * 9, seed + 71, 14) * 0.6 + periodicValueNoise2(u * count * 17, v * 40, count * 17, seed + 73, 40) * 0.4 - 0.5;
+  return groove * chip * level * lift + grain * fibres * (0.35 + 0.65 * groove);
+}
+
 function barkHeight(profile: BarkProfile, u: number, v: number, seed: number): number {
+  if (profile.strips !== undefined) {
+    return stripHeight(profile.strips, u, v, seed);
+  }
   const warpX = (periodicFbm(u * 6, v * 6, 2, 6, seed + 31) - 0.5)
     * profile.warp * 0.12;
   const warpY = (periodicFbm(u * 6, v * 6, 2, 6, seed + 67) - 0.5)

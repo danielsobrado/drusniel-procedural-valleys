@@ -122,6 +122,7 @@ surface:
   pathWidth: { min: 0, max: 8, step: 0.1, default: 0 }
   pathWear: { min: 0, max: 1, step: 0.01, default: 0.9 }
   pathDepth: { min: 0, max: 0.8, step: 0.01, default: 0 }
+  pathRidge: { min: 0, max: 1, step: 0.01, default: 0.3 }
   crust: { min: 0, max: 1, step: 0.01, default: 0 }
   crustPlate: { min: 0.3, max: 6, step: 0.05, default: 1.4 }
 

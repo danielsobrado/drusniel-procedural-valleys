@@ -7,20 +7,21 @@ export const FROSTGARD: readonly ValleyDefinition[] = [
   valley('frostgard-pine-road', 'Pine road', 'Tall wind-worn pines along a sled road in the snow', 'winter', {
     seed: 4,
     light: ['snowfall', -60, 48],
-    land: { relief: 17, floorWidth: 24, meander: 3, roughness: 0.5, stream: 0, drifts: 0.42 },
-    planting: { treeDensity: 17, groves: 0.3, clearing: 9, shrubDensity: 0.35, understoryDensity: 60, grassCover: 1, backdrop: 0.6, stoneDensity: 0, gathered: 1 },
+    land: { relief: 17, floorWidth: 15, meander: 3, roughness: 0.5, stream: 0, drifts: 0.5 },
+    planting: { treeDensity: 17, groves: 0.3, clearing: 9, shrubDensity: 0.35, understoryDensity: 72, grassCover: 1, backdrop: 0.6, stoneDensity: 0, gathered: 1 },
     trees: [
-      { species: 'wind_pine', weight: 2.4, shape: { snowLoad: 0.45 } },
+      { species: 'wind_pine', weight: 2.4, shape: { snowLoad: 0.95 } },
       { species: 'fir', weight: 5, scale: 0.62, shape: FIR }
     ],
     shrubs: [{ species: 'spruce', weight: 3, scale: 0.24, shape: { twigs: 5, branches: 40, leafSize: 0.8, leafDensity: 4, snowLoad: 0.8 } }],
-    understory: [{ id: 'frostgard_straw_tussock', weight: 1, habitat: 'verge', scale: 1.15 }],
-    placed: [...placed('plant', ['frostgard_straw_tussock', -1.2, 47.9, 1, 0.3], ['frostgard_straw_tussock', -1.7, 47.3, 0.95, 2], ['frostgard_straw_tussock', -2.4, 47.9, 1.05, 4], ['frostgard_straw_tussock', -3, 47.2, 1, 1.2], ['frostgard_straw_tussock', -2.1, 46.5, 0.95, 5.2], ['frostgard_straw_tussock', -3.7, 47.7, 1.1, 3.1],
-      ['frostgard_straw_tussock', 4, 47.9, 1, 0.8], ['frostgard_straw_tussock', 4.6, 47.8, 1.1, 2.9], ['frostgard_straw_tussock', 5.4, 47.9, 1.05, 4.4], ['frostgard_straw_tussock', 6.2, 47.6, 1.1, 1.7], ['frostgard_straw_tussock', 5, 46.8, 1, 5.9]),
+    understory: [{ id: 'frostgard_straw_tussock', weight: 5, habitat: 'verge' }, { id: 'frostgard_leaning_straw', weight: 3, habitat: 'verge' }, { id: 'frostgard_fallen_straw', weight: 2, habitat: 'verge' }, { id: 'frostgard_bare_twigs', weight: 0.7, habitat: 'verge' }],
+    placed: [...placed('plant', ['frostgard_straw_tussock', -1.4, 48.3, 1.1, 0.3], ['frostgard_straw_tussock', -1.85, 48, 0.85, 2], ['frostgard_leaning_straw', -0.8, 48.5, 1.1, 4], ['frostgard_straw_tussock', -2.6, 47.6, 1.2, 1.2], ['frostgard_leaning_straw', -2.2, 47.1, 0.9, 5.2], ['frostgard_fallen_straw', -0.9, 46.6, 1.2, 3.1], ['frostgard_fallen_straw', -3.4, 46, 1.4, 0.7], ['frostgard_straw_tussock', -0.5, 47.8, 0.95, 3.3], ['frostgard_leaning_straw', -1.3, 47.2, 1.15, 1.9], ['frostgard_straw_tussock', -3.3, 47.2, 1, 5], ['frostgard_straw_tussock', -1.1, 47.5, 1.15, 0.9], ['frostgard_straw_tussock', -2.2, 48.2, 1, 2.6], ['frostgard_straw_tussock', -0.3, 48.6, 0.8, 5.5], ['frostgard_leaning_straw', -2.9, 46.6, 1.2, 0.2],
+      ['frostgard_bare_twigs', -3.6, 44.9, 1, 1], ['frostgard_bare_twigs', 5.2, 43.4, 1.1, 2],
+      ['frostgard_leaning_straw', 4.4, 48.1, 1, 0.8], ['frostgard_straw_tussock', 5, 47.7, 1.15, 2.9], ['frostgard_straw_tussock', 5.5, 47.9, 0.8, 4.4], ['frostgard_straw_tussock', 4.7, 48.4, 0.9, 1.3], ['frostgard_leaning_straw', 5.9, 47.2, 1.2, 3.6], ['frostgard_fallen_straw', 4.1, 46.6, 1.3, 1.7], ['frostgard_leaning_straw', 6.4, 46.8, 1.1, 5.9]),
       ...placed('tree', ['wind_pine', -4.6, 43.5, 1, 0.4, 0], ['wind_pine', -1.9, 40.5, 0.95, 2.4, 1], ['wind_pine', -0.2, 34, 0.9, 4, 2], ['wind_pine', 6, 41.5, 0.95, 1.3, 1], ['wind_pine', 9.4, 40.5, 1.05, 5.1, 0],
       ['fir', -2.6, 36, 0.5, 1, 1], ['fir', -6.8, 31, 0.66, 3, 0], ['fir', 8.6, 33, 0.6, 2, 0], ['fir', 10.5, 37, 0.62, 4, 1], ['fir', 5.6, 29, 0.55, 5, 2])],
-    path: { width: 1.9, color: '#7d736b', wear: 0.85, depth: 0.3 },
+    path: { width: 1.4, color: '#7d736b', wear: 0.85, depth: 0.24, ridge: 0.95 },
     grass: 'straw_reed',
     soil: ['#6b5a40', '#4b3d2e', '#5b4434']
-  }, { realm: 'frostgard', weather: { snowClumps: 0.6 }, leaf: { canopy: 0.6 }, blades: { plumes: 0, islands: 0, tufts: 0.6, density: 24, tallHeight: 0.26, width: 0.014, seedHeads: 0.12 }, start: { x: 1.7, z: 52, yaw: -0.03, pitch: 0.16 } })
+  }, { realm: 'frostgard', weather: { snowClumps: 0.6 }, leaf: { canopy: 0.6 }, blades: { plumes: 0.08, plumeLength: 0.24, plumeWidth: 1.5, plumeDroop: 2.5, bend: 1.4, islands: 0, tufts: 0.6, density: 20, tallHeight: 0.42, width: 0.012, seedHeads: 0.1 }, start: { x: 1.7, z: 52, yaw: -0.03, pitch: 0.16 } })
 ];

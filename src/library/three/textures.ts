@@ -8,7 +8,7 @@ import {
   UnsignedByteType,
   type Texture
 } from 'three/webgpu';
-import { createProceduralBarkPixels } from '../../surfaces/bark';
+import { BARK_PICTURE, createProceduralBarkPixels } from '../../surfaces/bark';
 import { createGroundPixels } from '../../surfaces/ground';
 import { createLitterPixels } from '../../surfaces/litter';
 import { createLeafPixels, leafPictureSize, type LeafKind } from '../../surfaces/leaves';
@@ -46,7 +46,7 @@ export class SurfaceTextures {
 
   public bark(profile: string): { readonly albedo: Texture; readonly normal: Texture } {
     const make = (part: 'albedoHeight' | 'normalRoughness') => (name: string): Texture => {
-      const bark = createProceduralBarkPixels({ profile, resolution: Math.min(256, this.size) });
+      const bark = createProceduralBarkPixels({ profile, resolution: Math.min(256, this.size) * (BARK_PICTURE[profile]?.fine ?? 1) });
       const texture = pixels(bark[part], bark.resolution, name);
       texture.wrapS = RepeatWrapping;
       texture.wrapT = RepeatWrapping;
