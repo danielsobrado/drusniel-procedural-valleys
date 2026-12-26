@@ -35,6 +35,8 @@ export interface BladeSettings {
   readonly dryPatches: number;
   /** Pieces a blade is bent from close to the viewer; far blades take fewer. */
   readonly joints: number;
+  /** 0 lets blades face any way; at 1 a bent blade turns broadside and rolls over. */
+  readonly roll: number;
   /** Waxy highlight of a blade. */
   readonly gloss: number;
   /** Share of stems that carry a feathery plume above the blades. */

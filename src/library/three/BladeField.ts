@@ -100,6 +100,11 @@ export class BladeField {
     return this.tiles.drawn + (this.plumes?.drawn ?? 0);
   }
 
+  /** Metres its tall patches reach. */
+  public get height(): number {
+    return this.settings.tallHeight;
+  }
+
   /** Change the grass while it stands. Only another number or shape of stems costs more than a few numbers. */
   public configure({ settings = {}, palette, shape, reach }: Pick<BladeFieldOptions, 'settings' | 'palette' | 'shape' | 'reach'>): void {
     const { uniforms } = this.blades;

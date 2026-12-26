@@ -30,6 +30,9 @@ export function tuftOccupancy(x: number, z: number): number {
   return smoothstep(occupancy[0], occupancy[1], lerp(wide, near, coreWeight));
 }
 
+/** Share of the light that a stand of this height keeps from the soil; low grass lets it through. */
+export const soilShade = (height: number): number => smoothstep(1.2, 1.6, height) * 0.7;
+
 /** Height of the grass at a place, before single blades differ. */
 export function standHeight({ shortHeight, tallHeight, patchMeters, tufts, mounds }: BladeSettings, x: number, z: number): number {
   const { tall, tallRelief, crown } = TUFT_FIELD;

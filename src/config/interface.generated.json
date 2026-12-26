@@ -79,6 +79,7 @@
       "rootLight": "Light at the root",
       "dryPatches": "Dry patches",
       "joints": "Joints of a near blade",
+      "roll": "Bent blades turn over",
       "gloss": "Shine",
       "plumes": "Stems with a plume",
       "plumeLength": "Plume length (m)",

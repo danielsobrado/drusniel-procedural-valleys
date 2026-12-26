@@ -298,11 +298,11 @@
         "plot": {
           "relief": 4,
           "floorWidth": 4,
-          "roughness": 0.5
+          "roughness": 0.8
         },
         "wind": {
-          "strength": 1.1,
-          "bearing": 315
+          "strength": 1.6,
+          "bearing": 318
         },
         "light": {
           "azimuth": -131,

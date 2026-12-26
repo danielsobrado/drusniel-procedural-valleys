@@ -14,6 +14,7 @@ import { noiseNode } from './noise';
 import {
   attribute,
   cos,
+  cross,
   exp,
   float,
   Fn,
@@ -268,14 +269,21 @@ export function createBladeMaterial(
         }
 
         const slope = ground.normal(place).toVar();
+        const lying = normalize(bend.add(vec2(1e-4, 0)));
+        turned.assign(normalize(mix(turned, vec2(lying.x, lying.y.negate()), s.roll)));
         // A rounded ribbon, tilted by the bend of the blade it lies on.
-        const widthAxis = vec3(turned.y, 0, turned.x);
+        const rolled = s.roll.mul(smoothstep(0.1, 0.7, r)).toVar();
+        const widthAxis = normalize(vec3(turned.y, curveSeed.mul(1.7).sub(0.5).mul(rolled), turned.x)).toVar();
         const forwardAxis = vec3(turned.x.negate(), 0, turned.y);
         const tipward = smoothstep(0.15, 1, r);
         const ribbon = normalize(vec3(0, 1, 0).add(widthAxis.mul(side).mul(mix(float(0.6), 0.25, tipward))).add(forwardAxis.mul(tipward).mul(0.45)));
         const lean = local.xz.div(local.y.max(height.mul(0.12)).max(1e-3));
         const bounded = lean.mul(float(1.2).div(lean.length().max(1.2))).mul(smoothstep(0.02, 0.35, r)).mul(0.75);
-        normalOut.assign(normalize(mix(slope, ribbon, smoothstep(0, 0.28, r)).sub(vec3(bounded.x, 0, bounded.y))));
+        const upright = normalize(mix(slope, ribbon, smoothstep(0, 0.28, r)).sub(vec3(bounded.x, 0, bounded.y)));
+        // The true face of a blade that lies over, a little rounded across.
+        const face = cross(widthAxis, local.add(vec3(lying.x, 0, lying.y).mul(height).mul(r).mul(0.25)).add(vec3(0, 1e-3, 0))).toVar();
+        const facedUp = normalize(face.mul(face.y.greaterThanEqual(0).select(float(1), float(-1))).add(vec3(0, 1e-4, 0)));
+        normalOut.assign(normalize(mix(upright, facedUp.add(widthAxis.mul(side).mul(0.4)), rolled)));
 
         // Pigment belongs to the stem: worked out here, not again for every pixel.
         const warmth = mix(vec3(0.88, 0.97, 0.92), vec3(1.08, 1.03, 0.84), smoothstep(0.3, 0.7, patch));

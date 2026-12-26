@@ -4,7 +4,7 @@ import { LAB_CONFIG } from '../config/labConfig';
 import { receiveCrownShadows } from '../library/three/crownShadow';
 import type { VegetationEnvironment } from '../library/three/environment';
 import { LOOK_VALUES } from '../library/three/looks/values';
-import { cameraPosition, densityFogFactor, fog, positionWorld, pow, uniform } from '../library/three/tsl';
+import { cameraPosition, densityFogFactor, exp, fog, mix, oneMinus, positionWorld, pow, uniform } from '../library/three/tsl';
 import { SkyDome } from './SkyDome';
 
 const DISTANCE = 160;
@@ -32,9 +32,15 @@ export class SunRig {
     this.sun.shadow.radius = 2.2;
     this.sun.shadow.autoUpdate = false;
     receiveCrownShadows(this.sun);
-    const towards = positionWorld.sub(cameraPosition).normalize().dot(environment.sunDirection).clamp();
-    const light = this.sunlight.mul(pow(towards, LOOK_VALUES.sunGlow.narrow)).mul(this.glow.mul(LOOK_VALUES.sunGlow.haze));
-    scene.fogNode = fog(this.air.add(light), densityFogFactor(this.density));
+    const { haze, narrow, metres } = LOOK_VALUES.sunGlow;
+    const ray = positionWorld.sub(cameraPosition).toVar();
+    const distance = ray.length();
+    const towards = ray.div(distance).dot(environment.sunDirection).clamp();
+    const lit = pow(towards, narrow).mul(oneMinus(exp(distance.div(-metres)))).mul(this.glow.mul(haze)).clamp().toVar();
+    const thick = densityFogFactor(this.density).toVar();
+    // Air between the eye and a low sun is bright itself; both layers become one.
+    const both = lit.add(thick.mul(oneMinus(lit))).toVar();
+    scene.fogNode = fog(mix(this.air, this.sunlight, lit.div(both.max(1e-4))), both);
     scene.add(this.sky.mesh, this.sun, this.sun.target, this.fill);
   }
 

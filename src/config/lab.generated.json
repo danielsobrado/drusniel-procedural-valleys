@@ -262,6 +262,12 @@
       "step": 1,
       "default": 5
     },
+    "roll": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
     "gloss": {
       "min": 0,
       "max": 5,
@@ -848,7 +854,7 @@
       "sunPower": 4,
       "zenith": "#7fa6d2",
       "horizon": "#dde4ea",
-      "glow": "#ffd592",
+      "glow": "#ffb65c",
       "bounce": "#6d6440",
       "fillPower": 1.5,
       "exposure": 0.95,

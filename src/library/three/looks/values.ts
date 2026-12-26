@@ -40,7 +40,7 @@ export const LOOK_VALUES = {
     /** Rays round the sun: how far it shines, their fall, and the angles where a high sun ends them. */
     round: { strength: 0.34, radius: 0.45, decay: 0.8, margin: 0.35, facing: 0.12, lowSun: 35, highSun: 55 }
   },
-  /** Light of a low sun in the haze before far things, how narrow it stands round the sun, and what spills over the picture. */
-  sunGlow: { haze: 0.75, narrow: 7, spill: 0.075, radius: 0.42 },
+  /** Light of a low sun in the haze before far things, the metres it needs to build up, how narrow it stands round the sun, and what spills over the picture. */
+  sunGlow: { haze: 0.7, metres: 22, narrow: 14, spill: 0.055, radius: 0.36 },
   barkRelief: { depth: 0.025, near: 4, far: 14 }
 } as const;

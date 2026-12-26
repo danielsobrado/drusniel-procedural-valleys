@@ -23,7 +23,7 @@ export const PLUME = {
 
 /** Pieces of a plume by detail: along the stem, along and across a card, and cards. */
 export const PLUME_DETAILS = [
-  { from: 0, stem: 5, along: 6, across: 4, cards: 3 },
+  { from: 0, stem: 5, along: 6, across: 3, cards: 3 },
   { from: 4, stem: 3, along: 4, across: 2, cards: 3 },
   { from: 14, stem: 1, along: 3, across: 1, cards: 2 }
 ] as const;
@@ -68,7 +68,7 @@ export interface PlumePixels {
   readonly data: Uint8Array;
 }
 
-const THREADS = 15;
+const THREADS = 19;
 const HAIRS = 90;
 /** Width of a card against its length, where threads end. */
 const ASPECT = 0.85;
@@ -115,7 +115,7 @@ export function createPlumePixels(width = 512, height = 512): PlumePixels {
         const next = ((step + 1) / HAIRS) * end;
         stroke(pattern, x, line(x), next, line(next), 0.0015, light * 0.6, id, 1, 0);
         // Hairs are longest in the middle of a thread and close up at its end.
-        const long = 0.036 * smoothstep(0, 0.22, x) * (1 - smoothstep(0.55, 1, x / end) * 0.72);
+        const long = 0.034 * smoothstep(0, 0.22, x) * (1 - smoothstep(0.55, 1, x / end) * 0.72);
         for (const side of [-1, 1]) {
           const angle = lerp(0.42, 0.85, random());
           const reach = long * lerp(0.6, 1.1, random());

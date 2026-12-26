@@ -65,7 +65,7 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
         const { force, gust } = environment.windAt(place);
         const heading = normalize(mix(tuft.lean, wind, force.mul(1.2).clamp(0.3, 0.9)).add(wind.mul(0.2))).toVar();
         const size = min(float(PLUME.largest), pow(kept, -PLUME.growth)).mul(coverage).toVar();
-        const height = s.tallHeight.mul(s.seedHeight).mul(mix(float(0.7), 1, grown)).mul(mix(0.82, 1.12, variation)).toVar();
+        const height = s.tallHeight.mul(s.seedHeight).mul(mix(float(0.7), 1, grown)).mul(mix(0.74, 1.14, variation)).toVar();
         const sway = sin(time.mul(1.9).add(variation.mul(6.28)).sub(place.dot(wind).mul(0.9))).mul(0.06).mul(force.min(1.5));
         const bow = s.bend.mul(0.35).add(force.mul(0.42)).add(gust.mul(0.1)).mul(mix(0.7, 1.25, second)).add(sway).min(1.5).toVar();
         const isStem = part.lessThan(0.5);
@@ -118,7 +118,7 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
   const snowy = smoothstep(0.2, 0.9, environment.snow).mul(smoothstep(0.35, 0.8, threads.x)).mul(isStem.select(float(0), float(0.8)));
   material.colorNode = vec4(mix(color, environment.snowColor, snowy), 1);
   // Softer threads count more of their thin hairs, and lose less of them far away.
-  const cut = mix(float(0.62), float(0.3), s.plumeSoftness).mul(oneMinus(smoothstep(4, 18, toneOut.w).mul(0.62)));
+  const cut = mix(float(0.62), float(0.3), s.plumeSoftness).mul(oneMinus(smoothstep(4, 18, toneOut.w).mul(0.5)));
   const blur = cut.mul(mix(float(0.1), float(0.95), s.plumeSoftness));
   const opacity = smoothstep(cut.sub(blur), cut.add(blur), threads.w);
   material.opacityNode = isStem.select(float(1), opacity);
