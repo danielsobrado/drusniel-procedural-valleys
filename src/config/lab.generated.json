@@ -1065,9 +1065,9 @@
       "exposure": 1,
       "azimuth": -164,
       "elevation": 21,
-      "haze": 0.45,
+      "haze": 0.34,
       "clouds": 0.3,
-      "sunGlow": 0.7,
+      "sunGlow": 0.55,
       "rays": 0.8
     },
     "murk": {
