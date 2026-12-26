@@ -229,7 +229,7 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
       leafTurn: 0.35,
       leafDroop: 0.18,
       moss: 1,
-      mossLength: 0.4
+      mossLength: 0.46
     }
   }
 ];

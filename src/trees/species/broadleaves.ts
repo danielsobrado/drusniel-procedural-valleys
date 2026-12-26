@@ -349,7 +349,7 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
     form: 'dome',
     leaf: 'bough',
     bark: 'karst_gnarl',
-    palette: { shade: '#1e2e14', light: '#5a6e2c', autumn: ['#6b3f1a', '#a8742c'], bark: '#a89a82' },
+    palette: { shade: '#2e411d', light: '#6d8234', autumn: ['#6b3f1a', '#a8742c'], bark: '#a89a82' },
     shape: {
       height: 21,
       trunkRadius: 1.05,
@@ -377,7 +377,7 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
       massing: 0.9,
       massSize: 0.18,
       massHeight: 0.45,
-      massShade: 0.8,
+      massShade: 0.7,
       leafSize: 1.2,
       leafTurn: 0.85,
       leafDroop: 0.2,

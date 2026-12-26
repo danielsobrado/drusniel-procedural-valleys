@@ -82,8 +82,11 @@ export function padHolds({ noise, snow }: VegetationEnvironment, melts = true): 
   const own = attribute('color', 'vec3').y.mul(57);
   const { x, y, z } = positionGeometry;
   const place = vec2(x.add(y.mul(0.6)), z.sub(y.mul(0.5))).add(own);
-  const ragged = noise(place.mul(crumbs)).mul(0.55).add(noise(place.mul(crumbs * 3.1)).mul(0.45)).sub(0.5).add(noise(spot.mul(crumbs * 11).add(own)).sub(0.5).mul(fray));
-  const inside = oneMinus(spot.x.mul(2).sub(1).abs()).min(oneMinus(spot.y).mul(3.2)).min(spot.y.mul(3)).add(ragged.mul(rim));
+  const ragged = noise(place.mul(crumbs)).mul(0.55).add(noise(place.mul(crumbs * 3.1)).mul(0.45)).sub(0.5);
+  const reach = oneMinus(spot.x.mul(2).sub(1).abs()).min(oneMinus(spot.y).mul(3.2)).min(spot.y.mul(3)).toVar();
+  // Needles stand through near the rim only.
+  const needles = noise(spot.mul(crumbs * 11).add(own)).sub(0.5).mul(fray).mul(oneMinus(smoothstep(0.25, 0.7, reach)));
+  const inside = reach.add(ragged.mul(rim)).add(needles);
   const line = melts ? mix(float(1.2), float(0.24), snow.clamp()) : float(0.62);
   return inside.greaterThan(line).and(melts ? seenUp().greaterThan(-0.04) : float(1).greaterThan(0));
 }

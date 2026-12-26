@@ -510,7 +510,7 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
     for (let skein = 0; skein < skeins; skein += 1) {
       const root = lerp(0.07, 0.93, (skein + 0.2 + random() * 0.6) / skeins);
       const reach = [0.95, 0.4, 0.66, 0.28, 0.84, 0.52, 0.74, 0.35, 0.9, 0.46, 0.6, 0.3][skein] * (0.85 + random() * 0.18);
-      const [width, sway, phase, start] = [lerp(0.03, 0.055, random()), 0.012 + random() * 0.02, random() * TAU, random() * 0.06];
+      const [width, sway, phase, start] = [lerp(0.022, 0.05, random()), 0.018 + random() * 0.03, random() * TAU, random() * 0.06];
       for (let thread = 0; thread < 34; thread += 1) {
         const across = random() + random() - 1;
         const [own, fray, tone] = [reach * lerp(1, 0.55, Math.abs(across)) * (0.45 + random() * 0.6), (random() - 0.5) * 0.07, random()];

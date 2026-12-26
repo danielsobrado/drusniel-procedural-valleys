@@ -130,7 +130,7 @@ function hangVines(draw: Draw, shape: TreeShape, boughs: readonly Limb[]): Climb
 }
 
 /** Strips of moss on each metre of bough at full growth, their width in metres, and the light they get. */
-const MOSS_STRIPS = 5;
+const MOSS_STRIPS = 4;
 const MOSS_WIDTH = 0.85;
 const MOSS_LIT = 1;
 
@@ -143,7 +143,7 @@ function hangMoss(draw: Draw, shape: TreeShape, boughs: readonly Limb[]): LeafCa
     return Array.from({ length: count }, (_, strip): LeafCard => {
       const { place, heading } = sampleLimb(bough, lerp(0.06, 1, (strip + draw(index, strip, 2)) / count));
       const wave = 0.5 + 0.5 * Math.sin(strip * 0.9 + draw(index, 3) * TAU);
-      const wanted = shape.mossLength * shape.height * lerp(0.14, 1, wave * 0.35 + draw(index, strip, 4) ** 2 * 0.65) * lerp(0.55, 1, laden);
+      const wanted = shape.mossLength * shape.height * lerp(0.1, 1, wave ** 2 * 0.55 + draw(index, strip, 4) ** 3 * 0.45) * lerp(0.55, 1, laden);
       const size = Math.min(wanted, Math.max(0.2, place[1] - VINE_CLEAR));
       const turn = (draw(index, strip, 5) - 0.5) * 1.5;
       const flat = normalize([heading[0] * Math.cos(turn) - heading[2] * Math.sin(turn), 0, heading[0] * Math.sin(turn) + heading[2] * Math.cos(turn) + 1e-3]);
