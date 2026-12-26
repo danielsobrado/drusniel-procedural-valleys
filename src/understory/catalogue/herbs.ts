@@ -427,7 +427,7 @@ export function createRainforestSwordLily(b: OrganicMeshBuilder): void {
     const random = (key: number): number => hashUnit(118, index, key);
     const inner = index / 16;
     const yaw = index * GOLDEN_ANGLE;
-    b.addSculptedLeaf({ origin: around(yaw, 0.05 * (1 - inner), -0.02), yaw, pitch: lerp(0.75, 1.5, inner) + (random(1) - 0.5) * 0.2, roll: random(2) - 0.5, length: lerp(0.8, 1.2, random(3)), width: 0.075, arch: lerp(0.22, 0.03, inner), cup: 0.02, segments: 6, colorBase: C('#24481f'), colorTip: C('#a3ae5c') });
+    b.addSculptedLeaf({ origin: around(yaw, 0.05 * (1 - inner), -0.02), yaw, pitch: lerp(0.75, 1.5, inner) + (random(1) - 0.5) * 0.2, roll: random(2) - 0.5, length: lerp(0.8, 1.2, random(3)), width: 0.075, arch: lerp(0.22, 0.03, inner), cup: 0.02, segments: 6, colorBase: C('#24481f'), colorTip: C('#8ba554') });
   }
 }
 

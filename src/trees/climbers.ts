@@ -15,10 +15,12 @@ const STRAND_RINGS = 12;
 const STRAND_RADIUS = 0.022;
 /** Sprays on each metre of a climbing stem and of a hanging one. */
 const CLIMBING_SPRAYS = 5.5;
-const HANGING_SPRAYS = 1.9;
+const HANGING_SPRAYS = 3;
 /** Their size against the sprays of the crown. */
 const CLIMBING_SIZE = 0.62;
-const HANGING_SIZE = 0.34;
+const HANGING_SIZE = 0.27;
+/** Light that reaches sprays below the crown, which hang close to bark or in its shade. */
+const LIT = 0.75;
 const VINE_RADIUS = 0.012;
 const VINE_RINGS = 7;
 /** Metres a vine stays above the ground. */
@@ -47,7 +49,8 @@ const hangingSpray = ({ foot, out, side, size, clump, phase }: Hold, drop: numbe
   phase,
   rank: phase,
   rows: 2,
-  fold: 0.1
+  fold: 0.1,
+  lit: LIT
 });
 
 /** Stems that wind round the trunk, thick with leaves. */

@@ -404,7 +404,7 @@
     },
     "understoryDensity": {
       "min": 0,
-      "max": 50,
+      "max": 160,
       "step": 0.5,
       "default": 16
     },
@@ -852,18 +852,18 @@
     "canopy": {
       "label": "Under the canopy",
       "sun": "#ffe6b4",
-      "sunPower": 2.7,
-      "zenith": "#356cb4",
-      "horizon": "#c6d3da",
+      "sunPower": 3.2,
+      "zenith": "#1c66b0",
+      "horizon": "#c4dce6",
       "glow": "#ffeccb",
       "air": "#4f7f9c",
       "bounce": "#34412c",
-      "fillPower": 0.78,
+      "fillPower": 0.84,
       "exposure": 1,
       "azimuth": -140,
       "elevation": 47,
       "haze": 1,
-      "clouds": 0.42
+      "clouds": 0.56
     }
   },
   "leafPalettes": {

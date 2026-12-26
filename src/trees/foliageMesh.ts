@@ -37,6 +37,8 @@ export interface LeafCard {
   readonly rows: number;
   /** Depth of the fold along the middle, as a share of the width. */
   readonly fold: number;
+  /** Share it gets of the light at its place, for sprays that something else shades; all when left out. */
+  readonly lit?: number;
 }
 
 export interface FoliageDetail {
@@ -178,7 +180,7 @@ export function buildFoliageMesh(cards: readonly LeafCard[], skeleton: TreeSkele
   // Light is baked for the whole crown, so levels of detail agree on it.
   const light = bakeSkyLight(cards.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), shape.leafSize);
   const writer = new MeshWriter();
-  kept.forEach((card, index) => writeCard(writer, card, grown, most, light[index], skeleton, shape));
+  kept.forEach((card, index) => writeCard(writer, card, grown, most, light[index] * (card.lit ?? 1), skeleton, shape));
   return writer.finish();
 }
 

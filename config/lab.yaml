@@ -85,7 +85,7 @@ planting:
   groves: { min: 0, max: 1, step: 0.01, default: 0.75 }
   clearing: { min: 0, max: 80, step: 1, default: 26 }
   shrubDensity: { min: 0, max: 3, step: 0.05, default: 0.8 }
-  understoryDensity: { min: 0, max: 50, step: 0.5, default: 16 }
+  understoryDensity: { min: 0, max: 160, step: 0.5, default: 16 }
   grassCover: { min: 0, max: 1, step: 0.01, default: 1 }
   backdrop: { min: 0, max: 1, step: 0.05, default: 0.8 }
 
@@ -177,7 +177,7 @@ lights:
   overcast: { label: Overcast, sun: '#e9eef2', sunPower: 1.1, zenith: '#94a2ad', horizon: '#c8d0d3', glow: '#dfe5e8', bounce: '#666a55', fillPower: 3.46, exposure: 1.0, azimuth: 30, elevation: 52, haze: 0.7, clouds: 0.95 }
   frost: { label: Winter sun, sun: '#ffe9d2', sunPower: 2.8, zenith: '#6f97c0', horizon: '#dbe3ea', glow: '#ffe4c4', bounce: '#a9b6c4', fillPower: 2.05, exposure: 1, azimuth: 62, elevation: 20, haze: 0.35, clouds: 0.3 }
   dusk: { label: Dusk, sun: '#ff8b5c', sunPower: 1.8, zenith: '#38486e', horizon: '#c08d86', glow: '#ff7a4c', bounce: '#5a4a4c', fillPower: 1.6, exposure: 1.12, azimuth: 128, elevation: 6, haze: 0.8, clouds: 0.6 }
-  canopy: { label: Under the canopy, sun: '#ffe6b4', sunPower: 2.7, zenith: '#356cb4', horizon: '#c6d3da', glow: '#ffeccb', air: '#4f7f9c', bounce: '#34412c', fillPower: 0.78, exposure: 1.0, azimuth: -140, elevation: 47, haze: 1, clouds: 0.42 }
+  canopy: { label: Under the canopy, sun: '#ffe6b4', sunPower: 3.2, zenith: '#1c66b0', horizon: '#c4dce6', glow: '#ffeccb', air: '#4f7f9c', bounce: '#34412c', fillPower: 0.84, exposure: 1.0, azimuth: -140, elevation: 47, haze: 1, clouds: 0.56 }
 
 leafPalettes:
   fresh: { label: Fresh, shade: '#3f7a2c', light: '#a5c94f' }

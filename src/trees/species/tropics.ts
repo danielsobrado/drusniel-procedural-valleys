@@ -10,7 +10,7 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
     leaf: 'palm',
     bark: 'palm',
     palm: true,
-    palette: { shade: '#2f5c26', light: '#86a046', bark: '#b0a48e' },
+    palette: { shade: '#2f5c26', light: '#6d9242', bark: '#b0a48e' },
     shape: {
       height: 9,
       trunkRadius: 0.17,
@@ -122,7 +122,7 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
     form: 'umbrella',
     leaf: 'tropical',
     bark: 'karst_gnarl',
-    palette: { shade: '#1a3f28', light: '#527f3c', bark: '#b4b3a6' },
+    palette: { shade: '#1a3f28', light: '#527f3c', bark: '#bcc6c4' },
     shape: {
       height: 14,
       trunkRadius: 0.27,

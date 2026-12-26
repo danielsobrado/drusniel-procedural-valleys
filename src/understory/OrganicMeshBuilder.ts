@@ -391,7 +391,7 @@ export class OrganicMeshBuilder {
       out += Math.cos(slope) * length * (t - before);
       up += Math.sin(slope) * length * (t - before);
       before = t;
-      const lance = Math.sin(Math.PI * Math.min(1, t * 0.94 + 0.03)) ** 0.8;
+      const lance = Math.sin(Math.PI * Math.min(1, t * 0.965 + 0.03)) ** 0.8;
       const heartShape = Math.sqrt(Math.max(0, 1 - t ** 1.7)) * (0.82 + 0.18 * Math.sin(Math.PI * Math.min(1, t * 1.8)));
       const half = Math.max(0.004, (lance + (heartShape - lance) * heart) * width * 0.5);
       const onVein = part === 0;
