@@ -152,6 +152,9 @@ export function growCards(species: TreeSpecies, shape: TreeShape, skeleton: Tree
   return (species.palm === true ? cards : rankedEvenly(cards, hashUnit(seed, 901))).sort((a, b) => a.rank - b.rank);
 }
 
+/** Moss goes later than leaves: its thin strips cannot grow to stand in for those that went. */
+const MOSS_RANK = 0.6;
+
 /** Steps of the grid that orders sprays by place. */
 const GRID_BITS = 6;
 
@@ -187,7 +190,7 @@ function rankedEvenly(cards: readonly LeafCard[], shift: number): LeafCard[] {
   const low = [0, 1, 2].map((axis) => cards.reduce((least, { foot }) => Math.min(least, foot[axis]), Infinity)) as unknown as Vec3;
   const size = Math.max(1e-3, ...cards.map(({ foot }) => Math.max(...sub(foot, low)))) * 1.0001;
   const ordered = cards.map((card) => ({ card, place: curvePlace(card.foot, low, size) })).sort((a, b) => a.place - b.place || a.card.rank - b.card.rank);
-  return ordered.map(({ card }, index) => ({ ...card, rank: fract(mirrored(index) + shift) }));
+  return ordered.map(({ card }, index) => ({ ...card, rank: fract(mirrored(index) + shift) * (card.moss === true ? MOSS_RANK : 1) }));
 }
 
 /** Sheets for the cards a level of detail keeps, lit by how deep they sit in the crown. */
