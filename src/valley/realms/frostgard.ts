@@ -41,5 +41,5 @@ export const FROSTGARD: readonly ValleyDefinition[] = [
     ],
     grass: 'straw_reed',
     soil: ['#4a4a4c', '#33363a', '#2c3136']
-  }, { realm: 'frostgard', weather: { snow: 0.8 }, wind: { strength: 0.15, gusts: 0.2 }, water: { ice: 1, woods: 1, mirror: 1.3 }, leaf: { canopy: 0.4 }, start: { x: 1, z: 52, yaw: 0, pitch: 0.12 } })
+  }, { realm: 'frostgard', weather: { snow: 0.8 }, wind: { strength: 0.15, gusts: 0.2 }, water: { ice: 1, woods: 0.45, mirror: 1.3 }, leaf: { canopy: 0.4 }, start: { x: 1, z: 52, yaw: 0, pitch: 0.12 } })
 ];

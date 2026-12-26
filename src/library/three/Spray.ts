@@ -38,9 +38,9 @@ function drops({ time, windDirection, windStrength, skyHorizon, water }: Vegetat
   const side = normalize(cross(course, middle));
   const place = cameraPosition.add(middle).add(normalize(course).mul(positionGeometry.x.mul(streak[0]))).add(side.mul(positionGeometry.y.mul(length(middle).mul(0.12).add(0.6)).mul(streak[1])));
   const far = length(middle);
-  const shown = varying(smoothstep(1.2, 3, far).mul(oneMinus(smoothstep(box[0] * 0.3, box[0] * 0.5, far))));
-  const ends = smoothstep(0, 0.5, oneMinus(positionGeometry.x.abs().mul(2)));
-  return new Mesh(squares(Float32Array.from({ length: count * 4 }, random)), material('sea-drops', place, skyHorizon.mul(1.15), varying(ends).mul(shown).mul(water.spray).mul(0.5)));
+  const shown = varying(smoothstep(2, 5, far).mul(oneMinus(smoothstep(box[0] * 0.3, box[0] * 0.5, far))));
+  const ends = smoothstep(0, 0.5, oneMinus(varying(positionGeometry.x).abs().mul(2)));
+  return new Mesh(squares(Float32Array.from({ length: count * 4 }, random)), material('sea-drops', place, skyHorizon.mul(1.9), ends.mul(shown).mul(water.spray).mul(0.38)));
 }
 
 /** Clouds of spray that rise where the swell meets the shore and drift off on the wind. */
@@ -69,7 +69,7 @@ function clouds(environment: VegetationEnvironment, terrain: ValleyTerrain, seed
   const torn = noise(spot.mul(vec2(4.5, 2.4)).add(form)).mul(0.65).add(noise(spot.mul(vec2(13, 7)).add(form)).mul(0.35));
   const round = smoothstep(0, 0.75, oneMinus(length(spot.mul(2))));
   const shown = varying(sin(age.mul(Math.PI))).mul(varying(smoothstep(5, 16, length(middle.sub(cameraPosition)))));
-  return new Mesh(squares(Float32Array.from(seats)), material('sea-spray', place, skyHorizon.mul(1.2), smoothstep(0.32, 0.72, torn.mul(round.mul(0.55).add(0.45))).mul(round).mul(shown).mul(water.spray).mul(0.5)));
+  return new Mesh(squares(Float32Array.from(seats)), material('sea-spray', place, skyHorizon.mul(2), smoothstep(0.32, 0.72, torn.mul(round.mul(0.55).add(0.45))).mul(round).mul(shown).mul(water.spray).mul(0.6)));
 }
 
 /** Spray and rain on the shore of a sea. Nothing of it is drawn while `water.spray` is 0. */

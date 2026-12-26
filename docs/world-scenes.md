@@ -9,10 +9,10 @@ It must name its `light`, so that a game that opens it gets the picture describe
 |---|---|---|---|---|
 | Elenoria | `elenoria-eternal-woods` | Ancient broadleaf wood, root mounds, clear streams, hidden paths | Realistic, low gold light in deep shade | Built |
 | Frostgard | `frostgard-pine-road` | Foothills under snow, tall wind-worn pines, dry reeds, a sled road | Crisp and cold, snow on upper sides only | Built |
-| Frostgard | `frostgard-fjord` | Frozen river to a sheltered fjord, dwarf birch, northern lights | Night, green light on blue snow | Planned |
+| Frostgard | `frostgard-fjord` | Frozen river to a sheltered fjord, dwarf birch, northern lights | Night, green light on blue snow | Built |
 | Wyrmreach | `wyrmreach-gray-crust` | Bone-gray broken plain inland, dead trees, tall dark crystals, a wrong horizon | Grim: little colour, hard contrast, dust | Built |
 | Wyrmreach | `wyrmreach-black-garden` | Rows of black crystal in violet, wind-bent grass | Painted, violet and ember against dark teal | Built |
-| Wyrmreach | `wyrmreach-storm-coast` | Salt grass and leaning scrub before a storm sea | Steel gray, driven spray | Planned |
+| Wyrmreach | `wyrmreach-storm-coast` | Salt grass and leaning scrub before a storm sea | Steel gray, driven spray | Built |
 | Grukmar | `grukmar-bog-marches` | Fluted swamp trees, hanging moss, duckweed, reeds, fog | Murky, green-brown, lantern-warm gaps | Built |
 | Grukmar | `grukmar-dry-ridge` | Upland grass and pine above the bog | Dusty orange evening | Planned |
 | Lumeshire | `lumeshire-grain-march` | Wheat, poplar rows and hedges beside a road | Bright and clean, storybook | Planned |

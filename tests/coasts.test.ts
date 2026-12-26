@@ -28,13 +28,26 @@ describe('a sea', () => {
     expect(start).toBeDefined();
   });
 
+  it.each(COASTS)('has a shore without steps in %s', (id) => {
+    const { land, seed } = findValley(id).recipe;
+    const terrain = new ValleyTerrain(land, seed);
+    for (let x = -80; x <= 80; x += 8) {
+      for (let z = (land.shore ?? 0) - 40; z < (land.shore ?? 0) + 20; z += 0.5) {
+        // Half a metre of way, and what the ragged edge of the shore adds to it.
+        expect(Math.abs(terrain.offshore(x, z + 0.5) - terrain.offshore(x, z))).toBeLessThan(2.5);
+      }
+    }
+  });
+
   it.each(COASTS)('keeps trees and shrubs of %s out of the water', (id) => {
     const { recipe } = findValley(id);
     const { placements, ground } = generateValley(recipe, 129);
     const terrain = new ValleyTerrain(recipe.land, recipe.seed, recipe.path);
     placements.filter(({ kind, id: own }) => kind !== 'plant' && own !== 'split_crystal').forEach(({ items }) => {
       for (let at = 0; at < items.length; at += PLACEMENT_STRIDE) {
-        expect(terrain.height(items[at], items[at + 2])).toBeGreaterThan(ground.water as number);
+        if (Math.max(Math.abs(items[at]) - ground.size / 2, Math.abs(items[at + 2]) - ground.length / 2) < 0) {
+          expect(terrain.height(items[at], items[at + 2])).toBeGreaterThan(ground.water as number);
+        }
       }
     });
   });

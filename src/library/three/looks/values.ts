@@ -82,7 +82,7 @@ export const LOOK_VALUES = {
   /** Where crests break, the share of streaks between them, and surf: lines for each metre of depth, their pace, and the depths where they rise and where the last of them washes the sand. */
   foam: { breaks: [0.5, 0.66], streaks: 0.3, surf: { lines: 1.5, pace: 0.22, from: 2.3, wash: 0.35 } },
   /** Drops the wind drives past the eye: how many, the metres they fill, their length and width and pace; clouds of spray over the surf: how many, their metres across and how long one lasts. */
-  spray: { drops: 700, box: [22, 9, 22], streak: [0.6, 0.012], pace: 7, clouds: 60, cloud: [9, 21], seconds: 6 },
+  spray: { drops: 2200, box: [24, 10, 24], streak: [0.34, 0.006], pace: 7, clouds: 60, cloud: [9, 21], seconds: 6 },
   /** Share of the sky in a crystal seen from the front, and what a flat angle adds. */
   facets: { straight: 0.07, glancing: 0.6 },
   barkRelief: { depth: 0.025, near: 4, far: 14 }

@@ -167,7 +167,7 @@ kit.environment.setSeason('winter');
 kit.environment.setSeason({ autumn: 0.4, bare: 0.1 });
 kit.environment.setWind({ bearing: 60, strength: 0.8, gusts: 0.5 });
 kit.environment.setLeafLight({ transmission: 0.9 });
-kit.environment.setWater({ murk: 0.9, duckweed: 0.5 }); // also margin, ripples, mirror, woods
+kit.environment.setWater({ murk: 0.9, duckweed: 0.5 }); // also margin, ripples, mirror, woods, ice; swell, foam and spray where the land has a `sea`
 kit.environment.setFloor({ litter: 0.8, moss: 0.5, relief: 0.4 });
 ```
 

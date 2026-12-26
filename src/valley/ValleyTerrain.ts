@@ -60,7 +60,10 @@ export class ValleyTerrain {
     }
     const [u, v] = [x + this.offset, z - this.offset];
     const out = shore - z;
-    const wide = (sea / 2) * Math.sqrt(clamp(out / SEA.opens)) - Math.abs(x - this.centre(z));
+    // It opens in a curve; metres count square to its bank.
+    const left = 1 - clamp(out / SEA.opens);
+    const flare = (sea * left) / SEA.opens;
+    const wide = ((sea / 2) * (1 - left * left) - Math.abs(x - this.centre(z))) / Math.sqrt(1 + flare * flare);
     return Math.min(out, wide) + (gradientNoise(u * 0.045, v * 0.045) - 0.5) * 14 + (gradientNoise(u * 0.19, v * 0.19) - 0.5) * 5;
   }
 
