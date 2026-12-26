@@ -184,7 +184,7 @@
     "air": "#3c4a3c",
     "fog": 1,
     "bounce": "#34381f",
-    "fillPower": 0.75,
+    "fillPower": 1.1,
     "exposure": 1,
     "azimuth": -164,
     "elevation": 21,

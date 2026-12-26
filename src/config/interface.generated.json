@@ -167,6 +167,7 @@
       "intensity": "Sunlight",
       "fill": "Sky light",
       "glow": "Glow of a low sun",
+      "shafts": "Shafts stand apart",
       "blur": "Lens blur"
     },
     "style": {

@@ -48,9 +48,9 @@ export function floorCover({ noise, floor }: VegetationEnvironment, heap: { read
   const grown = Fn(() => {
     const found = vec4(0).toVar();
     If(max(floor.litter, floor.moss).greaterThan(0), () => {
-      const tuft = noise(place.mul(tufts)).mul(0.6).add(noise(place.mul(tufts * 2.7)).mul(0.4)).toVar();
+      const tuft = noise(place.mul(tufts)).mul(0.45).add(noise(place.mul(tufts * 2.7)).mul(0.3)).add(noise(place.mul(tufts * 7.3)).mul(0.25)).toVar();
       const line = oneMinus(floor.moss);
-      const moss = smoothstep(line, line.add(0.22), coarse.mul(0.55).add(noise(place.mul(2.3).add(7.7)).mul(0.45)).add(canopy.mul(0.12)).add(tuft.mul(0.16)).sub(0.08))
+      const moss = smoothstep(line, line.add(0.22), coarse.mul(0.55).add(noise(place.mul(2.3).add(7.7)).mul(0.45)).add(canopy.mul(0.12)).add(tuft.mul(0.1)).sub(0.05))
         .mul(smoothstep(0, 0.05, floor.moss)).mul(bare).toVar();
       // Leaves gather below crowns and in drifts; the topmost of the heap are the first to lie there.
       const fallen = floor.litter.mul(mix(float(open), float(1.15), canopy)).mul(coarse.mul(1.1).add(0.45)).add(oneMinus(swell.z.mul(2)).mul(floor.relief).mul(0.5)).mul(oneMinus(moss.mul(0.86))).mul(bare).clamp().toVar();
@@ -62,7 +62,7 @@ export function floorCover({ noise, floor }: VegetationEnvironment, heap: { read
   const cushions = Fn(() => {
     const slope = vec2(0).toVar();
     If(moss.greaterThan(0), () => {
-      slope.assign(vec2(tuft.sub(0.5), noise(place.mul(tufts).add(31)).sub(0.5)).mul(moss).mul(0.7));
+      slope.assign(vec2(tuft.sub(0.5), noise(place.mul(tufts).add(31)).sub(0.5)).mul(moss).mul(0.32));
     });
     return slope;
   })();
@@ -70,7 +70,7 @@ export function floorCover({ noise, floor }: VegetationEnvironment, heap: { read
     leaves,
     slope: swell.xy.add(cushions.mul(oneMinus(leaves))).add(form.xy.sub(128 / 255).mul(-2).mul(leaves)),
     over(soil) {
-      const covered = mix(soil, MOSS.mul(tuft.mul(1.5).add(0.62)), moss);
+      const covered = mix(soil, MOSS.mul(tuft.mul(1.9).add(0.42)), moss);
       const shown = mix(leaves, fallen.mul(0.8), smoothstep(...fade, distance));
       const sunk = mix(float(1), smoothstep(0.18, 0.55, swell.z).mul(0.5).add(0.5), floor.relief.min(1));
       return mix(covered, picture.rgb.mul(picture.rgb), shown).mul(mix(float(1), form.z, oneMinus(leaves).mul(near).mul(smoothstep(0, 0.3, fallen)))).mul(sunk);

@@ -1089,9 +1089,9 @@
       "label": "Deep shade",
       "shadow": "#587078",
       "light": "#8f8260",
-      "saturation": 1.12,
-      "contrast": 1.22,
-      "tint": 0.3,
+      "saturation": 1.08,
+      "contrast": 1.15,
+      "tint": 0.34,
       "steps": 0,
       "haze": 1
     },
