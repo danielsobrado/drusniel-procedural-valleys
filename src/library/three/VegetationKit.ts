@@ -120,7 +120,7 @@ export class VegetationKit {
       wearMoss();
     }
     if (shape.snowLoad > 0) {
-      wearSnow();
+      wearSnow(shape.snowLoad);
     }
     let leaves: BufferGeometry | null = null;
     const meshes = tree.levels.map((level, index): LayerLevel => {
@@ -227,7 +227,7 @@ export class VegetationKit {
     const material = createBillboardMaterial(this.environment, this.treeMaterials(species).palette, source, atlas, {
       bend: TREE_BEND[species.group === 'shrub' ? 'shrub' : 'tree'] * shape.height,
       softEdges: this.baker.softEdges,
-      laden: shape.snowLoad > 0
+      ...(shape.snowLoad > 0 && { rime: this.treeMaterials(species).rime })
     });
     return {
       level: {

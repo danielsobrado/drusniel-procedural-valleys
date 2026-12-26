@@ -54,14 +54,16 @@ const mutable = (color: ShaderNode): { value: Color } => color as { value: Color
 export interface TreeMaterials {
   /** Colours shared by every material of the species. */
   readonly palette: LeafPalette;
+  /** Share of rime on needles; see `wearSnow`. */
+  readonly rime: ShaderNode;
   readonly wood: MeshStandardNodeMaterial;
   readonly foliage: FoliageMaterial;
   /** Lowest and highest leaves in the mesh, for looks that go by height. */
   setCrown(lowest: number, highest: number): void;
   /** Draw the moss that hangs on a tree; from then on every tree of the species can carry it. */
   wearMoss(): void;
-  /** Draw pads of snow on boughs; from then on snow lies on them and only as frost on the needles of the species. */
-  wearSnow(): void;
+  /** Draw pads of snow on boughs; from then on snow lies on them and only as rime on the needles of the species, more of it with the load. */
+  wearSnow(load: number): void;
   /** Change the leaf colours without building the shaders again. */
   setPalette(shade: string, light: string): void;
   dispose(): void;
@@ -99,6 +101,7 @@ export function createTreeMaterials(
   const hanging = mix(vec3(...HANGING_MOSS[0]), vec3(...HANGING_MOSS[1]), threads.g.mul(0.6).add(baked.y.mul(0.4))).mul(threads.r.mul(2)).mul(mix(float(0.6), float(1), uv().y));
   let mossy = false;
   let laden = false;
+  const rime = uniform(0);
   const height = positionGeometry.y.sub(crown.x).div(crown.y.sub(crown.x).max(0.01)).clamp();
   const lying = leafSnow(environment, { up: normalWorldGeometry.y, seen: seenUp(), skyLight, tone: leafTone });
   // A mask, because shadows are drawn without looking at a material's opacity.
@@ -109,7 +112,7 @@ export function createTreeMaterials(
     const { features } = environment;
     const own = gradeLeaf(environment, leaf, height, skyLight);
     const pad = onPad();
-    const needles = laden ? frost(environment, seenUp(), skyLight, leafTone, spray.r) : lying;
+    const needles = laden ? frost(environment, seenUp(), skyLight, leafTone, spray.r).mul(rime) : lying;
     const cover = laden ? select(pad, float(1), needles) : lying;
     const snow = laden ? select(pad, padColour(environment, skyLight), environment.snowColor) : environment.snowColor;
     const graded = mix(mossy ? select(isMoss, hanging, own) : own, snow, cover);
@@ -119,9 +122,9 @@ export function createTreeMaterials(
     foliage.colorNode = vec4(tintLevel(environment, graded, seed.w), 1);
     const shown = (edge: ShaderNode): ShaderNode => alpha.greaterThan(edge).and(stays).and(isDrawn(seed.z, baked.y));
     const edge = features.has('crownEdges') ? leafEdge(LEAF_ALPHA_TEST, skyLight) : float(LEAF_ALPHA_TEST);
-    const whole = isNeedle ? alpha.greaterThan(edge.mul(0.5)) : alpha.greaterThan(edge);
+    const whole = isNeedle ? alpha.greaterThan(edge.mul(0.72)) : alpha.greaterThan(edge);
     if (isNeedle) {
-      foliage.opacityNode = smoothstep(edge.mul(0.5), edge.mul(1.5).min(0.98), alpha);
+      foliage.opacityNode = smoothstep(edge.mul(0.72), edge.mul(1.24).min(0.98), alpha);
     }
     foliage.maskNode = whole.and(stays).and(isDrawn(seed.z, baked.y));
     // The sun sees whole leaves, whatever the viewer does.
@@ -139,6 +142,7 @@ export function createTreeMaterials(
   environment.features.shade(foliage, paint);
   return {
     palette,
+    rime,
     wood,
     foliage,
     setCrown(lowest, highest) {
@@ -151,7 +155,8 @@ export function createTreeMaterials(
         foliage.needsUpdate = true;
       }
     },
-    wearSnow() {
+    wearSnow(load) {
+      rime.value = load;
       if (!laden) {
         laden = true;
         paint();

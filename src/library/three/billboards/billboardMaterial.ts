@@ -63,15 +63,15 @@ export interface BillboardLook {
   readonly bend: number;
   /** Smooth edges with multisampling; needs a renderer whose canvas is opaque (`alpha: false`). */
   readonly softEdges: boolean;
-  /** Pads of snow lie on its boughs. */
-  readonly laden?: boolean;
+  /** Rime on the needles of a tree whose boughs carry pads of snow; other trees have none to tell of. */
+  readonly rime?: ShaderNode;
 }
 
 /**
  * A tree as one upright picture that turns to the viewer. It blends the three
  * views nearest to where it is seen from, and is lit and coloured like the mesh.
  */
-export function createBillboardMaterial(environment: VegetationEnvironment, palette: LeafPalette, source: BillboardSource, atlas: BillboardAtlas, { bend, softEdges, laden = false }: BillboardLook): FoliageMaterial {
+export function createBillboardMaterial(environment: VegetationEnvironment, palette: LeafPalette, source: BillboardSource, atlas: BillboardAtlas, { bend, softEdges, rime }: BillboardLook): FoliageMaterial {
   const { species } = source;
   const material = new FoliageMaterial({ side: DoubleSide, roughness: 0.85 });
   material.name = `${species.id}-billboard`;
@@ -141,8 +141,8 @@ export function createBillboardMaterial(environment: VegetationEnvironment, pale
     const bark = (features.has('barkGrade') ? barkGrade(environment, plainBark, float(0.5)) : plainBark).mul(skyLight);
     const seenFrom = normal.y.mul(0.6).add(0.18);
     const pads = smoothstep(0.62, PAD_BRIGHT, bright).mul(smoothstep(0, 0.1, environment.snow));
-    const snow = laden ? max(pads, frost(environment, seenFrom, skyLight, tone, bright)).mul(oneMinus(wood)) : leafSnow(environment, { up: normal.y, seen: seenFrom, skyLight, tone, wood });
-    const white = laden ? mix(environment.snowColor, padColour(environment, skyLight), pads) : environment.snowColor;
+    const snow = rime !== undefined ? max(pads, frost(environment, seenFrom, skyLight, tone, bright).mul(rime)).mul(oneMinus(wood)) : leafSnow(environment, { up: normal.y, seen: seenFrom, skyLight, tone, wood });
+    const white = rime !== undefined ? mix(environment.snowColor, padColour(environment, skyLight), pads) : environment.snowColor;
     const surface = mix(mix(leaf, bark, wood).mul(min(bright, 0.62).mul(2)), white, snow);
     material.colorNode = vec4(tintLevel(environment, surface, uniform(BILLBOARD_LEVEL)), 1);
     material.normalNode = transformNormalToView(normal);

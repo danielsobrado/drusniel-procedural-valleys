@@ -111,7 +111,7 @@ export const barkSnow = (environment: VegetationEnvironment, normal: ShaderNode,
       const streaks = noise(vec2(fibre.mul(24), y.mul(1.7))).mul(0.5).add(noise(vec2(fibre.mul(9), y.mul(0.8))).mul(0.3)).add(noise(vec2(x.add(z).mul(1.6), y.mul(0.7))).mul(0.2)).sub(0.5);
       const against = normal.xz.dot(windDirection).negate();
       const foot = oneMinus(positionGeometry.y.div(float(blown)).clamp());
-      const driven = foot.mul(foot.mul(0.55).add(0.5)).add(streaks.mul(1.5)).add(against.mul(0.34)).add(height.sub(0.5).mul(0.3));
+      const driven = foot.mul(foot.mul(0.5).add(0.66)).add(streaks.mul(1.5)).add(against.mul(0.34)).add(height.sub(0.5).mul(0.3));
       return settled.max(smoothstep(0.42, 1.05, driven).mul(snow).mul(0.92));
     }
   );

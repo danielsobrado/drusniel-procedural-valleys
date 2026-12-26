@@ -5,18 +5,18 @@ import type { OrganicMeshBuilder } from '../OrganicMeshBuilder';
 import type { PlantDefinition } from './PlantDefinition';
 
 const STEM = [hexColor('#5e4626'), hexColor('#a5865a')] as const;
-const HEAD = [hexColor('#efe8dc'), hexColor('#bfae93')] as const;
+const HEAD = [hexColor('#e9e4dc'), hexColor('#b3a896')] as const;
 const HEADS = 26;
 const LOBES = 13;
-const BLADES = 26;
+const BLADES = 34;
 
 /** A dense tuft of straw whose heavy heads nod outward all round. */
 function createStrawTussock(b: OrganicMeshBuilder): void {
-  for (let blade = 0; blade < BLADES; blade += 1) {
+  for (let blade = 0; blade < BLADES && b.keepsSmall; blade += 1) {
     const chance = (key: number): number => hashUnit(blade, key, 311);
     const yaw = chance(1) * TAU;
     b.addSculptedLeaf({
-      origin: [Math.cos(yaw) * 0.1 * chance(2), 0, Math.sin(yaw) * 0.1 * chance(3)], yaw, pitch: lerp(0.7, 1.4, chance(4)), length: lerp(0.18, 0.34, chance(5)), width: 0.012, arch: 0.05, segments: 2, colorBase: STEM[0], colorTip: STEM[1]
+      origin: [Math.cos(yaw) * 0.1 * chance(2), 0, Math.sin(yaw) * 0.1 * chance(3)], yaw, pitch: lerp(0.7, 1.4, chance(4)), length: lerp(0.18, 0.34, chance(5)), width: 0.007, arch: 0.05, segments: 2, colorBase: STEM[0], colorTip: STEM[1]
     });
   }
   for (let head = 0; head < HEADS; head += 1) {
@@ -28,7 +28,7 @@ function createStrawTussock(b: OrganicMeshBuilder): void {
     const away = Math.sqrt((head + 0.5) / HEADS);
     const [out, up] = [0.05 + 0.27 * away + 0.05 * chance(2), lerp(0.44, 0.24, away ** 1.6) + 0.07 * chance(3)];
     const [x, z] = [Math.cos(yaw), Math.sin(yaw)];
-    b.addTube([[x * 0.06 * away, 0, z * 0.06 * away], [x * out * 0.55, up * 0.78, z * out * 0.55], [x * out, up, z * out]], 0.0046, 3, { colorBase: STEM[0], colorTip: STEM[1], capEnd: false });
+    b.addTube([[x * 0.06 * away, 0, z * 0.06 * away], [x * out * 0.55, up * 0.78, z * out * 0.55], [x * out, up, z * out]], 0.0036, 3, { colorBase: STEM[0], colorTip: STEM[1], capEnd: false });
     const size = lerp(0.07, 0.105, chance(4)) * b.grown;
     const shade = lerp(0.82, 1.08, chance(5));
     for (let lobe = 0; lobe < LOBES; lobe += 1) {

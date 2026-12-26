@@ -8,9 +8,9 @@ export const FROSTGARD: readonly ValleyDefinition[] = [
     seed: 4,
     light: ['snowfall', -60, 48],
     land: { relief: 17, floorWidth: 24, meander: 3, roughness: 0.5, stream: 0, drifts: 0.42 },
-    planting: { treeDensity: 10, groves: 0.35, clearing: 8, shrubDensity: 0.35, understoryDensity: 34, grassCover: 1, backdrop: 0.6, stoneDensity: 0, gathered: 1 },
+    planting: { treeDensity: 17, groves: 0.3, clearing: 9, shrubDensity: 0.35, understoryDensity: 34, grassCover: 1, backdrop: 0.6, stoneDensity: 0, gathered: 1 },
     trees: [
-      { species: 'wind_pine', weight: 2.4, shape: { snowLoad: 0.6 } },
+      { species: 'wind_pine', weight: 2.4, shape: { snowLoad: 0.45 } },
       { species: 'fir', weight: 5, scale: 0.62, shape: FIR }
     ],
     shrubs: [{ species: 'spruce', weight: 3, scale: 0.24, shape: { twigs: 5, branches: 40, leafSize: 0.8, leafDensity: 4, snowLoad: 0.8 } }],
