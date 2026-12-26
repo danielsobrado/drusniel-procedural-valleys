@@ -55,7 +55,6 @@ const OUTLINES = {
   petal: (s) => 0.42 * Math.sqrt(Math.max(0, s * (1.55 - s) * 1.8)) * smoothstep(1.02, 0.86, s),
   needle: (s) => 0.028 * smoothstep(1, 0.7, s),
   frond: ovate(0.044, 0.6, 0.7),
-  thread: ovate(0.075, 0.6, 0.8),
   small: ovate(0.235, 0.85, 0.9),
   lace: ovate(0.13, 0.8, 0.6)
 } satisfies Record<string, Outline>;
@@ -124,7 +123,7 @@ class LeafCanvas {
     }
   }
 
-  public twig(points: readonly (readonly [number, number])[], from: number, to: number): void {
+  public twig(points: readonly (readonly [number, number])[], from: number, to: number, thread?: { readonly tone: number; readonly light: number }): void {
     const { size } = this;
     for (let index = 1; index < points.length; index += 1) {
       const [[ax, ay], [bx, by]] = [points[index - 1], points[index]];
@@ -140,7 +139,7 @@ class LeafCanvas {
             }
             const alpha = clamp(radius - Math.hypot(px + 0.5 - x, py + 0.5 - y) + 0.5);
             if (alpha > 0) {
-              this.cover(px, py, alpha, 0.46 + ((px + 0.5 - x) / Math.max(radius, 1)) * 0.12, 0.5, 1);
+              this.cover(px, py, alpha, (thread?.light ?? 0.46) + ((px + 0.5 - x) / Math.max(radius, 1)) * 0.12, thread?.tone ?? 0.5, thread === undefined ? 1 : 0);
             }
           }
         }
@@ -403,20 +402,19 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
     }
   },
   feather: (canvas, random) => branched(canvas, random, { outline: ovate(0.1, 0.8, 0.7), twigs: 11, leaves: 17, length: 0.085, angle: 1.05, veins: 0 }),
-  // Threads of hanging moss, foot down like every picture: dense above, torn into uneven tails below.
+  // Skeins of hanging moss, foot down like every picture: a few tapering tails of uneven length, frayed at their edges.
   beard: (canvas, random) => {
-    for (let thread = 0; thread < 74; thread += 1) {
-      const x = lerp(0.1, 0.9, (thread + random()) / 74);
-      const middle = 1 - Math.abs(x - 0.5) * 1.5;
-      const reach = lerp(0.18, 0.98, random() ** 1.25) * lerp(0.6, 1, middle);
-      const [sway, phase, tone] = [0.012 + random() * 0.022, random() * TAU, random()];
-      const at = (t: number): readonly [number, number] => [0.5 + (x - 0.5) * lerp(0.35, 1, Math.min(1, t * 5) ** 0.6) * lerp(1, 0.72, t) + sway * Math.sin(t * 7 + phase), t * reach];
-      const pieces = Math.ceil(reach * 26);
-      for (let piece = 0; piece < pieces; piece += 1) {
-        const [px, py] = at(piece / pieces);
-        for (const side of [-1, 1]) {
-          canvas.leaf({ x: px, y: py, angle: side * (0.25 + random() * 0.55), length: 0.075 * (1 - (piece / pieces) * 0.4), outline: OUTLINES.thread, tone, veins: 0 });
-        }
+    const skeins = 7;
+    for (let skein = 0; skein < skeins; skein += 1) {
+      const root = lerp(0.1, 0.9, (skein + 0.2 + random() * 0.6) / skeins);
+      const reach = [0.96, 0.42, 0.7, 0.3, 0.84, 0.5, 0.6][skein] * (0.85 + random() * 0.18);
+      const [width, sway, phase, start] = [lerp(0.045, 0.085, random()) * (0.6 + reach * 0.5), 0.012 + random() * 0.025, random() * TAU, random() * 0.09];
+      for (let thread = 0; thread < 46; thread += 1) {
+        const across = (random() + random() - 1) * 1.25;
+        const [own, fray, tone] = [reach * lerp(1, 0.35, Math.abs(across) ** 0.8) * (0.7 + random() * 0.32), (random() - 0.5) * 0.03, random()];
+        const at = (t: number): readonly [number, number] =>
+          [root + sway * Math.sin(t * own * 8 + phase) + across * width * (1 - 0.75 * t) * Math.min(1, 0.35 + t * 5) + fray * t * t, start * Math.abs(across) + t * own];
+        canvas.twig(Array.from({ length: 9 }, (_, step) => at(step / 8)), 0.0034, 0.0012, { tone, light: 0.32 + 0.3 * tone });
       }
     }
   },
@@ -431,7 +429,7 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
 };
 
 /** Pictures of many tiny leaves, which need twice the pixels a side. */
-const FINE_KINDS: ReadonlySet<LeafKind> = new Set(['spray', 'lace']);
+const FINE_KINDS: ReadonlySet<LeafKind> = new Set(['spray', 'lace', 'beard']);
 
 export const leafPictureSize = (kind: LeafKind, size: number): number => (FINE_KINDS.has(kind) ? size * 2 : size);
 

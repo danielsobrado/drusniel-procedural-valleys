@@ -89,23 +89,23 @@ export function createSurfaceRoots(b: OrganicMeshBuilder): void {
 
 /** Round pads with a notch, flat on the water, some with a rim that lifts, and one white flower. */
 export function createLilyPads(b: OrganicMeshBuilder): void {
-  const pads = 11;
+  const pads = 19;
   for (let pad = 0; pad < pads; pad += 1) {
     const random = (key: number): number => hashUnit(145, pad, key);
-    const [x, , z] = around(pad * GOLDEN_ANGLE + random(1) * 0.7, 0.72 * Math.sqrt((pad + 0.2) / pads));
-    const radius = lerp(0.075, 0.17, random(2));
-    const [turn, lift] = [random(3) * TAU, random(4) > 0.72 ? 0.035 : 0.004];
-    const tone = mixed([C('#7c9444'), C('#d8dc84')], random(5), 0.8 + 0.4 * random(6));
-    const rim = random(7) > 0.75 ? C('#8a6434') : tone.clone().multiplyScalar(1.2);
+    const [x, , z] = around(pad * GOLDEN_ANGLE + random(1) * 1.3, 0.74 * ((pad + 0.4) / pads) ** 0.7);
+    const radius = lerp(0.045, 0.118, random(2) ** 1.4);
+    const [turn, lift] = [random(3) * TAU, random(4) > 0.55 ? 0.03 : 0.008];
+    const tone = mixed([C('#6f9440'), C('#e0e690')], random(5), 0.85 + 0.5 * random(6));
+    const rim = random(7) > 0.82 ? C('#a07a40') : tone.clone().multiplyScalar(1.5);
     b.addSurface({
       rows: 3,
-      sides: 20,
+      sides: 14,
       at: (round, v) => {
         // The first and the last side meet in the notch.
-        const open = Math.min(round, 1 - round) * 20;
+        const open = Math.min(round, 1 - round) * 14;
         const reach = radius * v * (open < 0.5 ? 0.12 : 1) * (1 + 0.04 * Math.sin(round * 40 + pad));
         const angle = turn - round * TAU;
-        return { place: [x + Math.cos(angle) * reach, 0.014 + lift * v ** 4 * (0.5 + 0.5 * Math.sin(angle * 2)), z + Math.sin(angle) * reach], color: tone.clone().lerp(rim, v ** 5 * 0.7) };
+        return { place: [x + Math.cos(angle) * reach, 0.014 + lift * v ** 4 * (0.5 + 0.5 * Math.sin(angle * 2)), z + Math.sin(angle) * reach], color: tone.clone().multiplyScalar(0.8).lerp(rim, v ** 4 * 0.85) };
       }
     });
   }

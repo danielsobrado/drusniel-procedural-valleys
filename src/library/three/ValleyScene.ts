@@ -74,6 +74,7 @@ export class ValleyScene {
     this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64, {
       picture: kit.textures.ground(), leaves: kit.textures.litter(), water: ground.water, crust: recipe.crust
     });
+    kit.environment.waterLevel.value = ground.water ?? -1e4;
     kit.environment.groundTone.value.setRGB(...meanSurface(ground.surface));
     this.land = new GroundTiles(ground, this.soil.material);
     this.object.add(this.land.object);

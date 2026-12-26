@@ -99,6 +99,8 @@ export class VegetationEnvironment {
   public readonly floor = uniformsOf(PLAIN_FLOOR);
   /** Towards the sun; sun flecks need it. */
   public readonly sunDirection = uniform(new Vector3(0.4, 0.8, 0.45));
+  /** Height of still water in the scene; far below everything when there is none. */
+  public readonly waterLevel = uniform(-1e4);
   /** Mean colour of the ground, for the feet of plants and the light it throws up. */
   public readonly groundTone = uniform(new Color('#4d4a30'));
   /** Haze in the air, 0 on a clear day; sun rays show more of themselves in it. */

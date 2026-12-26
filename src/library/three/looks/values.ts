@@ -21,6 +21,8 @@ export const LOOK_VALUES = {
   sunFlecks: { through: 0.85, metres: 1.5, threshold: 0.56, swayMetres: 0.22, branchHz: 0.23 },
   /** Metres a foot moves at most to follow the slope, and that it goes deeper. */
   footSlope: { most: 1.6, bury: 0.05 },
+  /** Metres wood is wet above water, how unevenly, and what is left of its colour. */
+  waterline: { metres: 0.42, uneven: 0.3, dark: [0.3, 0.29, 0.26] },
   /** How much darker the ground is at a foot, how much of the grass goes. */
   footShade: { ground: 0.5, blades: 0.4, thinned: 0.8 },
   /** Soil on the foot of a trunk: metres it climbs, how unevenly, its share, and the shade above it. */
