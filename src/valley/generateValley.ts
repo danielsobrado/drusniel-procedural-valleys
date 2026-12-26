@@ -59,7 +59,8 @@ function mapGround(recipe: ValleyRecipe, terrain: ValleyTerrain, crowns: Spacing
   /** Share of the grass that stands here when it keeps to paths and trunks: tussocks with free ground between. */
   const company = (x: number, z: number): number => {
     const beside = Math.max(pathShare(recipe, terrain, x, z, LEE.verge) ** 0.5, feet.closeness(x, z, LEE.grass) ** 0.6);
-    return smoothstep(0.52, 0.66, gradientNoise(x * 0.55 + 7, z * 0.55) * 0.75 + beside * 0.26) * smoothstep(0.02, 0.3, beside);
+    const free = pathShare(recipe, terrain, x, z, 0.35) > 0 ? 0 : 1;
+    return free * smoothstep(0.52, 0.66, gradientNoise(x * 0.55 + 7, z * 0.55) * 0.75 + beside * 0.26) * smoothstep(0.02, 0.3, beside);
   };
   const heights = new Float32Array(resolution * rows);
   for (let row = 0; row < rows; row += 1) {

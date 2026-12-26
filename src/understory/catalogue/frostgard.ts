@@ -26,7 +26,7 @@ interface Straw {
 }
 
 /** Hairs in one head. */
-const HAIRS = 13;
+const HAIRS = 26;
 
 const createStraw = ({ key, stems, blades, foot, reach, lean, bend, swept, headed, head }: Straw) => (b: OrganicMeshBuilder): void => {
   const heading = hashUnit(key, 1) * TAU;
@@ -71,12 +71,12 @@ const createStraw = ({ key, stems, blades, foot, reach, lean, bend, swept, heade
       const back = (1 - t) * size * 0.9;
       b.addSculptedLeaf({
         origin: [place[0] - Math.sin(angle) * cos * back, place[1] - Math.cos(angle) * back, place[2] - Math.sin(angle) * sin * back],
-        yaw: yaw + (own(1) - 0.5) * lerp(3.4, 1.4, t),
-        pitch: Math.PI / 2 - angle - lerp(0.1, 1, own(2)),
+        yaw: yaw + (own(1) - 0.5) * lerp(5.6, 3.2, t),
+        pitch: Math.PI / 2 - angle - lerp(0.2, 1.7, own(2)),
         roll: (own(3) - 0.5) * 2,
-        length: size * lerp(0.4, 0.75, own(4)),
-        width: size * 0.15,
-        arch: size * 0.12,
+        length: size * lerp(0.45, 0.85, own(4)),
+        width: size * 0.105,
+        arch: size * 0.22,
         segments: 2,
         colorBase: HEAD[1].clone().multiplyScalar(tone * 0.9),
         colorTip: HEAD[0].clone().multiplyScalar(tone)
@@ -115,8 +115,8 @@ function createBareTwigs(b: OrganicMeshBuilder): void {
 }
 
 export const FROSTGARD_FLORA: readonly PlantDefinition[] = [
-  { id: 'frostgard_straw_tussock', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.55, weight: 1, conform: false, build: createStraw({ key: 1, stems: 26, blades: 26, foot: 0.15, reach: [0.26, 0.6], lean: [0.02, 0.5], bend: 0.7, swept: 0.15, headed: 0.7, head: 0.1 }) },
-  { id: 'frostgard_leaning_straw', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.4, weight: 1, conform: false, build: createStraw({ key: 2, stems: 15, blades: 14, foot: 0.12, reach: [0.2, 0.55], lean: [0.25, 0.95], bend: 0.9, swept: 0.6, headed: 0.45, head: 0.085 }) },
+  { id: 'frostgard_straw_tussock', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.55, weight: 1, conform: false, build: createStraw({ key: 1, stems: 34, blades: 34, foot: 0.2, reach: [0.24, 0.62], lean: [0.02, 0.42], bend: 1.2, swept: 0.3, headed: 0.85, head: 0.11 }) },
+  { id: 'frostgard_leaning_straw', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.4, weight: 1, conform: false, build: createStraw({ key: 2, stems: 18, blades: 18, foot: 0.16, reach: [0.2, 0.55], lean: [0.2, 0.8], bend: 1.1, swept: 0.6, headed: 0.7, head: 0.095 }) },
   { id: 'frostgard_fallen_straw', biome: 9, kind: 'smallPlant', motionProfile: 'grass-tuft', height: 0.16, weight: 1, conform: true, build: createStraw({ key: 3, stems: 12, blades: 20, foot: 0.18, reach: [0.2, 0.5], lean: [0.9, 1.45], bend: 0.35, swept: 0.75, headed: 0.12, head: 0.06 }) },
   { id: 'frostgard_bare_twigs', biome: 9, kind: 'smallPlant', motionProfile: 'rigid', height: 0.34, weight: 1, conform: true, build: createBareTwigs }
 ];
