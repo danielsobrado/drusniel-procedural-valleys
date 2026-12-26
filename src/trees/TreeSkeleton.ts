@@ -75,10 +75,15 @@ interface Growth {
   /** Turn towards the sky (or the ground, below 0) over the whole length. */
   readonly rise: number;
   readonly wander: number;
+  readonly crook?: number;
   readonly keys: readonly number[];
 }
 
-function growLimb(draw: Draw, { start, direction, length: reach, radius, tip, segments, order, parentRadius, rise, wander, keys }: Growth): Limb {
+/** Turn of a full bend in one segment, and how far the next segment is along it, in radians. */
+const CROOK = 0.42;
+const CROOK_STEP = 1.45;
+
+function growLimb(draw: Draw, { start, direction, length: reach, radius, tip, segments, order, parentRadius, rise, wander, crook = 0, keys }: Growth): Limb {
   const points: Vec3[] = [start];
   const radii = [radius];
   let heading = normalize(direction);
@@ -86,9 +91,10 @@ function growLimb(draw: Draw, { start, direction, length: reach, radius, tip, se
   for (let segment = 1; segment <= segments; segment += 1) {
     const [side, up] = acrossAxes(heading);
     const turn = wander / Math.sqrt(segments);
+    const bend = crook === 0 ? 0 : crook * CROOK * Math.sin(segment * CROOK_STEP + draw(...keys, 8) * TAU);
     heading = normalize(
       add(
-        add(heading, scale(side, (draw(...keys, segment, 1) - 0.5) * turn * 2)),
+        add(heading, scale(side, (draw(...keys, segment, 1) - 0.5) * turn * 2 + bend)),
         add(scale(up, (draw(...keys, segment, 2) - 0.5) * turn * 2), [0, rise / segments, 0])
       )
     );
@@ -165,6 +171,7 @@ function growLeaders(draw: Draw, shape: TreeShape, trunk: Limb): Limb[] {
       parentRadius: radius * 0.8,
       rise: 0.55,
       wander: 0.12 + gnarl * 0.32,
+      crook: shape.crook * 0.6,
       keys: [24, index]
     });
   });
@@ -234,6 +241,7 @@ function growCrown(draw: Draw, species: TreeSpecies, shape: TreeShape, axes: rea
         parentRadius: radius,
         rise: shape.rise * 1.7,
         wander: 0.1 + shape.gnarl * 0.5,
+        crook: shape.crook,
         keys: [...keys, 5]
       });
       limbs.push(limb);
@@ -311,11 +319,12 @@ function growTwigs(
       length: Math.max(shape.leafSize * 0.5, reach * shape.twigLength * lerp(1.1, 0.5, t) * (0.75 + 0.5 * draw(...own, 4))),
       radius: radius * 0.55,
       tip: radius * 0.16,
-      segments: 3,
+      segments: shape.crook > 0 ? 4 : 3,
       order: 2,
       parentRadius: radius,
       rise: shape.rise * 0.9,
       wander: 0.12 + shape.gnarl * 0.35,
+      crook: shape.crook * 0.7,
       keys: [...own, 5]
     });
     limbs.push(twig);

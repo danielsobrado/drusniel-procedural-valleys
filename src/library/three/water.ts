@@ -7,7 +7,10 @@ import { cameraPosition, float, Fn, If, length, max, mix, normalize, oneMinus, p
 /** What silt and leaves take out of a stream's mirror, blue most of all. */
 const MURK = vec3(0.86, 0.88, 0.78);
 
-const TONES = { shallow: '#38351f', deep: '#0e1713', peatShallow: '#2b2614', peatDeep: '#0b0c08', weed: '#a3a94c', weedShade: '#5f6a30' } as const;
+const TONES = { shallow: '#38351f', deep: '#0e1713', peatShallow: '#2b2614', peatDeep: '#0b0c08', weed: '#b4bb6c', weedShade: '#66743c' } as const;
+
+/** Where in the noise the drifts of duckweed begin. */
+const DRIFT_ORIGIN = 97;
 
 /** Metres of water ahead that make it open, so that its far bank stands low. */
 const OPEN_METRES = 7;
@@ -88,11 +91,12 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
   const body = mix(shallow, deep, smoothstep(0.02, 0.34, depth));
   const ice = smoothstep(0.55, 0.9, environment.snow).mul(smoothstep(0.3, 0.55, here.mul(0.35).add(oneMinus(smoothstep(0, 0.5, depth)).mul(0.4)).add(0.15)));
   // Duckweed drifts into wide rafts whose rims break up into single plants.
-  const speck = noise(place.mul(38)).toVar();
-  const raft = noise(place.mul(0.16)).mul(0.5).add(noise(place.mul(vec2(0.55, 0.9)).add(5.3)).mul(0.3)).add(noise(place.mul(3.1)).mul(0.12)).add(speck.mul(0.2)).add(oneMinus(smoothstep(0, 0.4, depth)).mul(0.06));
+  const speck = noise(place.mul(38)).mul(0.55).add(noise(place.mul(97).add(3.7)).mul(0.45)).toVar();
+  const drawn = place.add(DRIFT_ORIGIN).add(vec2(noise(place.mul(0.21)), noise(place.mul(0.21).add(17))).mul(5)).toVar();
+  const raft = noise(drawn.mul(vec2(0.085, 0.19))).mul(0.46).add(noise(drawn.mul(vec2(0.36, 0.85)).add(5.3)).mul(0.34)).add(noise(place.mul(vec2(1.5, 2.6))).mul(0.17)).add(noise(place.mul(7.7)).mul(0.13)).add(speck.mul(0.1)).add(oneMinus(smoothstep(0, 0.4, depth)).mul(0.06));
   const cut = mix(float(0.86), float(0.36), water.duckweed);
-  const weed = smoothstep(cut, cut.add(0.035), raft).mul(smoothstep(0, 0.02, water.duckweed)).toVar();
-  const weedTone = mix(tone(TONES.weedShade), tone(TONES.weed), speck.mul(0.9).add(noise(place.mul(1.3)).mul(0.5)).sub(0.15).clamp());
+  const weed = smoothstep(cut, cut.add(0.05), raft).mul(smoothstep(0, 0.02, water.duckweed)).toVar();
+  const weedTone = mix(tone(TONES.weedShade), tone(TONES.weed), mix(float(0.5), speck, near).mul(0.7).add(noise(place.mul(1.3)).mul(0.6)).sub(0.12).clamp());
   material.colorNode = mix(mix(body, vec3(0.42, 0.52, 0.6).mul(here.mul(0.3).add(0.7)), ice.mul(0.85)), weedTone, weed);
   const normal = normalize(vec3(slope.x, 1, slope.y)).toVar();
   const towards = positionWorld.sub(cameraPosition).normalize().toVar();
@@ -114,6 +118,8 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
   material.opacityNode = smoothstep(0, 0.07, depth).mul(mix(clear.add(rim), float(0.95), max(ice, weed))).clamp();
   material.roughnessNode = mix(mix(float(0.15), float(0.4), ice), float(0.95), weed);
   material.normalNode = transformNormalToView(normalize(normal.add(vec3(speck.sub(0.5), 0, noise(place.mul(38).add(9)).sub(0.5)).mul(weed).mul(0.4))));
+  // Light scatters in murky water, and shadows on it are soft.
+  material.receivedShadowNode = ((shadow: ShaderNode): ShaderNode => mix(shadow, float(1), water.murk.mul(0.65))) as never;
   environment.features.shade(material, () => undefined);
   const mesh = new Mesh(new PlaneGeometry(width, reach).rotateX(-Math.PI / 2), material);
   mesh.name = 'valley-water';

@@ -117,6 +117,7 @@ export class Stage {
     const { shadow, light: bright } = LAB_CONFIG.styles[style.id];
     this.picture.setStyle({ ...style, shadow, light: bright });
     this.picture.shafts.strength = light.rays;
+    this.picture.shafts.contrast = light.shafts;
     this.picture.shafts.glow = light.glow;
     this.picture.shafts.blur = light.blur;
     this.renderer.toneMappingExposure = LIGHTS[light.preset].exposure * light.exposure;

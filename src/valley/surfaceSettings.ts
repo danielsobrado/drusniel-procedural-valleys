@@ -19,7 +19,9 @@ export interface FloorSettings {
   readonly litter: number;
   /** Moss on soil, roots and the feet of trunks. */
   readonly moss: number;
+  /** Hollows and swells a step wide, where leaves gather and light rakes over the rims. */
+  readonly relief: number;
 }
 
 export const PLAIN_WATER: WaterSettings = { margin: 0.22, ripples: 1, mirror: 1, woods: 0, murk: 0, duckweed: 0 };
-export const PLAIN_FLOOR: FloorSettings = { litter: 0, moss: 0 };
+export const PLAIN_FLOOR: FloorSettings = { litter: 0, moss: 0, relief: 0 };

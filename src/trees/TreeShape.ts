@@ -18,6 +18,8 @@ export interface TreeShape {
   readonly sweep: number;
   /** Knees and kinks in the wood. */
   readonly gnarl: number;
+  /** Bends of leaders and boughs, first one way and then back; 0 leaves them to `gnarl`. */
+  readonly crook: number;
   /** Share of the height where the trunk divides, and into how many. 1 keeps one leader. */
   readonly forks: number;
   readonly forkHeight: number;
@@ -67,7 +69,7 @@ export interface TreeShape {
 }
 
 /** Parts most trees do without. A species names only those it has. */
-export const PLAIN_SHAPE = { lean: 0, deadwood: 0, tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3, moss: 0, mossLength: 0.14, snowLoad: 0, flutes: 0, flareHeight: 1 } as const satisfies Partial<TreeShape>;
+export const PLAIN_SHAPE = { lean: 0, crook: 0, deadwood: 0, tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3, moss: 0, mossLength: 0.14, snowLoad: 0, flutes: 0, flareHeight: 1 } as const satisfies Partial<TreeShape>;
 
 export type NumericShapeKey = keyof TreeShape;
 

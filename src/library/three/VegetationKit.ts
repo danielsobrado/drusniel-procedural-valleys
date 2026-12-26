@@ -11,6 +11,7 @@ import { VegetationEnvironment } from './environment';
 import { toGeometry } from './geometry';
 import { crownShadowGeometry, crownShadowMaterial } from './crownShadow';
 import { silhouetteGeometry } from './silhouette';
+import { isFineLeaf } from '../../surfaces/leaves';
 import { followCrownNormals } from './looks/crownNormals';
 import { createPlantMaterial, createTreeMaterials, TREE_BEND, type TreeMaterials } from './materials';
 import { createStoneMaterial } from './stoneMaterial';
@@ -36,6 +37,8 @@ const TREE_MOST = [0, 21, 60, 140] as const;
 /** Where a billboard replaces the last mesh, in heights of the tree and in metres. */
 export const BILLBOARD_REACH = 15;
 const BILLBOARD_LEAST = 60;
+/** The same for shrubs of fine leaves, whose gaps a small picture would fill. */
+const FINE_SHRUB_LEAST = 82;
 export const BILLBOARD_DETAIL = 4;
 
 type PlantSkin = 'plant' | 'ice' | 'stone';
@@ -232,7 +235,7 @@ export class VegetationKit {
     return {
       level: {
         parts: [{ geometry: billboardGeometry(source), material, castShadow: true, outlined: true }],
-        from: Math.max(BILLBOARD_LEAST, BILLBOARD_REACH * shape.height),
+        from: Math.max(species.group === 'shrub' && isFineLeaf(species.leaf) ? FINE_SHRUB_LEAST : BILLBOARD_LEAST, BILLBOARD_REACH * shape.height),
         detail: BILLBOARD_DETAIL,
         billboard: true
       },

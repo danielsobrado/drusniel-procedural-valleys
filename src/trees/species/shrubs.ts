@@ -170,5 +170,41 @@ export const SHRUBS: readonly TreeSpeciesRow[] = [
       leafTurn: 0.95,
       leafDroop: 0.1
     }
+  },
+  {
+    id: 'thicket',
+    label: 'Shade thicket',
+    description: 'Many crooked stems, small leaves down to the soil',
+    group: 'shrub',
+    form: 'dome',
+    leaf: 'spray',
+    bark: 'snag',
+    palette: { shade: '#26391a', light: '#66803a', autumn: ['#7a4a1e', '#b88434'], bark: '#6b5b48' },
+    shape: {
+      height: 1.9,
+      trunkRadius: 0.03,
+      flare: 0.2,
+      stems: 9,
+      sweep: 0.8,
+      gnarl: 0.8,
+      crook: 0.6,
+      forks: 1,
+      forkHeight: 0.5,
+      crownBase: 0,
+      crownWidth: 0.72,
+      lopsided: 0.7,
+      branches: 72,
+      branchAngle: 74,
+      topAngle: 34,
+      rise: 0.1,
+      twigs: 2,
+      twigLength: 0.5,
+      weep: 0,
+      plates: 0.4,
+      leafDensity: 5,
+      leafSize: 0.48,
+      leafTurn: 0.6,
+      leafDroop: 0.2
+    }
   }
 ];

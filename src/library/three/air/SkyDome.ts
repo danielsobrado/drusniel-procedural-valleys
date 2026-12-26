@@ -8,6 +8,9 @@ export interface SkyColors {
   readonly glow: string;
   /** What clouds are lit by; white when left out. */
   readonly cloud?: string;
+  /** Colour of the air, and how much of it stands as a bank before the horizon, 0..1. */
+  readonly air?: string;
+  readonly bank?: number;
 }
 
 /** Sky, sun and clouds from a few colours; no picture is loaded. */
@@ -20,6 +23,8 @@ export class SkyDome {
   private readonly cloud = uniform(new Color('#ffffff'));
   private readonly sun = uniform(new Vector3(0, 1, 0));
   private readonly clouds = uniform(0.4);
+  private readonly air = uniform(new Color());
+  private readonly bank = uniform(0);
   private readonly drift: ShaderNode = uniform(0);
 
   public constructor({ features, noise }: VegetationEnvironment) {
@@ -41,7 +46,9 @@ export class SkyDome {
     const cloud = mix(mix(this.horizon, this.zenith, 0.38).mul(0.78), mix(this.horizon, this.cloud, 0.6).mul(1.12), lit).add(this.glow.mul(pow(towards, 5)).mul(0.5));
     const clear = base.add(this.glow.mul(halo.add(disc)));
     const material = new MeshBasicNodeMaterial({ side: BackSide, depthWrite: false, fog: false });
-    material.colorNode = mix(clear, cloud, cover.mul(0.94));
+    // Fog hides the horizon of the sky as it hides the far land, so no line parts them.
+    const fogged = oneMinus(smoothstep(-0.02, 0.24, up)).mul(this.bank);
+    material.colorNode = mix(mix(clear, cloud, cover.mul(0.94)), this.air, fogged);
     features.shade(material, () => undefined);
     this.mesh = new Mesh(new SphereGeometry(900, 48, 24), material);
     this.mesh.name = 'sky';
@@ -49,11 +56,13 @@ export class SkyDome {
     this.mesh.frustumCulled = false;
   }
 
-  public configure({ zenith, horizon, glow, cloud = '#ffffff' }: SkyColors, sun: Vector3, clouds: number): void {
+  public configure({ zenith, horizon, glow, cloud = '#ffffff', air = horizon, bank = 0 }: SkyColors, sun: Vector3, clouds: number): void {
     this.zenith.value.set(zenith);
     this.horizon.value.set(horizon);
     this.glow.value.set(glow);
     this.cloud.value.set(cloud);
+    this.air.value.set(air);
+    this.bank.value = bank;
     this.sun.value.copy(sun);
     this.clouds.value = clouds;
   }

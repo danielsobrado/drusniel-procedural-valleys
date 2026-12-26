@@ -12,7 +12,7 @@ import { reliefPlace } from './looks/relief';
 import { skyMirror } from './looks/mirror';
 import { barkSnow, besidePads, frost, heaped, leafSnow, onPad, padColour, padHolds, plantSnow, seenUp } from './looks/snow';
 import { applyShadowLooks } from './looks/shadows';
-import { airLight, barkGrade, groundTint } from './looks/tone';
+import { airLight, barkGrade, groundTint, waterline } from './looks/tone';
 import { AT_ONCE, isDrawn, tintLevel } from './levels';
 import { instanceSeed, swayingPosition } from './plantMotion';
 import type { SurfaceTextures } from './textures';
@@ -47,7 +47,7 @@ export const TREE_BEND = { tree: 0.022, shrub: 0.07 } as const;
 const NEEDLE_BIAS = -0.4;
 
 /** Gray moss in linear light, from its shaded to its lit threads. */
-const HANGING_MOSS = [[0.2, 0.2, 0.155], [0.6, 0.59, 0.49]] as const;
+const HANGING_MOSS = [[0.34, 0.375, 0.3], [0.8, 0.85, 0.7]] as const;
 
 const mutable = (color: ShaderNode): { value: Color } => color as { value: Color };
 
@@ -197,7 +197,8 @@ function paintWood(material: MeshStandardNodeMaterial, species: TreeSpecies, map
   const mossy = species.group === 'dry' || species.group === 'crystal' ? bark : mix(bark, MOSS.mul(surface.a.mul(0.5).add(0.6)), moss);
   const cover = barkSnow(environment, normalWorldGeometry, surface.a);
   const seed = instanceSeed();
-  const graded = features.has('barkGrade') ? barkGrade(environment, mossy, surface.a) : mossy;
+  const wetted = waterline(environment, mossy);
+  const graded = features.has('barkGrade') ? barkGrade(environment, wetted, surface.a) : wetted;
   const footed = features.has('footSoil') ? soiledFoot(environment, graded) : graded;
   material.colorNode = tintLevel(environment, mix(footed, environment.snowColor, cover).mul(baked.x), seed.w);
   material.maskNode = isDrawn(seed.z, float(AT_ONCE));

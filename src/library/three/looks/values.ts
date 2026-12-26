@@ -21,16 +21,18 @@ export const LOOK_VALUES = {
   sunFlecks: { through: 0.85, metres: 1.5, threshold: 0.56, swayMetres: 0.22, branchHz: 0.23 },
   /** Metres a foot moves at most to follow the slope, and that it goes deeper. */
   footSlope: { most: 1.6, bury: 0.05 },
+  /** Metres wood is wet above water, how unevenly, and what is left of its colour. */
+  waterline: { metres: 0.42, uneven: 0.3, dark: [0.3, 0.29, 0.26] },
   /** How much darker the ground is at a foot, how much of the grass goes. */
   footShade: { ground: 0.5, blades: 0.4, thinned: 0.8 },
   /** Soil on the foot of a trunk: metres it climbs, how unevenly, its share, and the shade above it. */
   footSoil: { metres: 0.36, uneven: 0.3, share: 0.68, shade: 0.3, shadeMetres: 0.55 },
-  /** Share of the sky that dense crowns take from what grows below them, more of it down among the stems, and the metres over which that ends. */
-  canopyShade: { sky: 0.5, sunk: 0.35, reach: 0.7 },
+  /** Share of the sky that dense crowns take from what grows below them, more of it down among the stems, the metres over which that ends, and the share of the sun they take beyond the shadow map. */
+  canopyShade: { sky: 0.5, sunk: 0.35, reach: 0.7, far: 0.85 },
   /** Lines on leaves of the understory: half widths against the leaf, how much lighter they are, and the metres where they end; patches of wax on a metre. */
   veins: { midrib: 0.045, side: 0.05, blade: 0.3, tone: 0.65, near: 3, far: 11, gloss: 0.42, patches: 7 },
-  /** Fallen leaves: metres to where they are only a tone, and their share in the open against that below crowns. Tufts of moss on a metre. */
-  floor: { fade: [18, 40], open: 0.3, tufts: 23 },
+  /** Fallen leaves: metres to where they are only a tone, and their share in the open against that below crowns. Tufts of moss on a metre, how far the picture of the leaves is pushed about, and hollows: how many on a metre, the step that measures their slope, and their depth in metres. */
+  floor: { fade: [18, 40], open: 0.72, tufts: 23, stray: { rate: 0.13, share: 0.55 }, hollow: { rate: 0.85, step: 0.12, depth: 0.55 } },
   /** Trees and banks in water: steps along the mirrored ray, the first in metres and how they grow; the share of a tree's height where crowns begin, trunks round the horizon, metres of haze, and their tone. */
   mirror: { steps: 8, first: 2.5, growth: 1.7, crownFrom: 0.36, trunks: 26, haze: 34, tone: [0.2, 0.26, 0.17] },
   /** `share` is of the reach of the shadow map, and limits the metres. */
@@ -50,11 +52,11 @@ export const LOOK_VALUES = {
   rays: {
     /**
      * Light walked for `reach` metres; `height` is how fast air thins above the ground, `clearAir` its haze on a
-     * clear day, and `even` the share of lit air that looks like plain haze.
+     * clear day, and `even` the share of lit air that looks like plain haze; `narrow` holds both for shafts that stand apart.
      */
-    wood: { strength: 0.008, clearAir: 0.35, steps: 14, reach: 110, height: 26, forward: 5, sideways: 0.06, even: 0.3 },
-    /** Rays round the sun: how far it shines, their fall, and the angles where a high sun ends them. */
-    round: { strength: 0.34, radius: 0.45, decay: 0.8, margin: 0.35, facing: 0.12, lowSun: 35, highSun: 55 }
+    wood: { strength: 0.008, clearAir: 0.35, steps: 14, reach: 110, height: 26, forward: 5, sideways: 0.06, even: 0.3, narrow: { even: 0.72, forward: 13 } },
+    /** Rays round the sun: how far it shines, their fall, and the angles where a high sun ends them. Rays that stand apart fall off within `near`. */
+    round: { strength: 0.34, near: 0.3, radius: 0.45, decay: 0.8, margin: 0.35, facing: 0.12, lowSun: 35, highSun: 55 }
   },
   /** Light of a low sun in the haze before far things, the metres it needs to build up, how narrow it stands round the sun, and what spills over the picture. */
   sunGlow: { haze: 0.75, metres: 20, narrow: 16, spill: 0.04, radius: 0.36 },

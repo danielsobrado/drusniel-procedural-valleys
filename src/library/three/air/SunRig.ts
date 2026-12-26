@@ -23,6 +23,8 @@ export interface SunState {
 }
 
 const DISTANCE = 160;
+/** Haze that hides the foot of the sky altogether. */
+const THICK_FOG = 1.6;
 
 /** Sun, sky light, haze and the shadows that follow what is looked at. */
 export class SunRig {
@@ -85,7 +87,7 @@ export class SunRig {
     this.air.glowColor.value.copy(light);
     this.air.density.value = haze * 0.012;
     this.environment.haze.value = haze;
-    this.sky.configure(tone, this.direction, clouds);
+    this.sky.configure({ ...tone, bank: (tone.fog ?? 0) * Math.min(1, haze / THICK_FOG) }, this.direction, clouds);
     this.environment.skyHorizon.value.set(tone.horizon);
     this.environment.skyZenith.value.set(tone.zenith);
     this.centre.setX(Infinity);

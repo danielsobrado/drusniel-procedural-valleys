@@ -1,6 +1,6 @@
 import { INSTANCE_SEED } from '../plantMotion';
 import type { VegetationEnvironment } from '../environment';
-import { attribute, cameraPosition, dot, max, mix, oneMinus, positionWorld, smoothstep, vec3, type ShaderNode } from '../tsl';
+import { attribute, cameraPosition, dot, max, mix, oneMinus, positionWorld, smoothstep, vec2, vec3, type ShaderNode } from '../tsl';
 import { soilOf } from './feet';
 import { LOOK_VALUES } from './values';
 
@@ -45,6 +45,13 @@ export function barkGrade(environment: VegetationEnvironment, color: ShaderNode,
   // Rain runs down the furrows first.
   const damp = environment.wet.mul(oneMinus(height).mul(0.45).add(0.2));
   return mix(color, graded, strength).mul(oneMinus(damp));
+}
+
+/** Dark wet wood just above still water, with an edge that has soaked up unevenly. */
+export function waterline({ noise, waterLevel }: VegetationEnvironment, color: ShaderNode): ShaderNode {
+  const { metres, uneven, dark } = LOOK_VALUES.waterline;
+  const above = positionWorld.y.sub(waterLevel).add(noise(vec2(positionWorld.x.add(positionWorld.z).mul(4.3), 0.5)).sub(0.5).mul(uneven));
+  return color.mul(mix(vec3(...dark), vec3(1), smoothstep(metres * 0.45, metres, above)));
 }
 
 /** How wet leaves darken. */

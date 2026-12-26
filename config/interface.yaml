@@ -30,6 +30,7 @@ labels:
     lean: Leaning trunk
     sweep: Trunk curve
     gnarl: Crooked wood
+    crook: Bends of boughs
     forks: Leaders
     forkHeight: Trunk divides at
     crownBase: Bare trunk
@@ -141,6 +142,7 @@ labels:
     intensity: Sunlight
     fill: Sky light
     glow: Glow of a low sun
+    shafts: Shafts stand apart
     blur: Lens blur
   style:
     tint: Tinted shadows and lights
@@ -162,6 +164,7 @@ labels:
     duckweed: Duckweed
   floor:
     litter: Fallen leaves
+    relief: Hollows and swells
     moss: Moss on soil and roots
 
 # Levels of detail, from the closest view.

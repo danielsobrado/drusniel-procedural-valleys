@@ -46,6 +46,8 @@ export class SunShafts {
   public strength = 1;
   /** Light of the sun that spills over what stands round it, whether or not something covers it. */
   public glow = 0;
+  /** 0 lights the whole air of a wood, 1 leaves narrow shafts near the sun with shade between. */
+  public contrast = 0;
   /** Blur of the lens before and behind the middle distance. */
   public blur = 0;
 
@@ -60,6 +62,7 @@ export class SunShafts {
   /** Of the rays through the wood and of those round the sun. */
   private readonly power = uniform(new Vector2());
   private readonly spill = uniform(0);
+  private readonly parted = uniform(0);
   private readonly lens = uniform(0);
   private readonly tint = uniform(new Vector3(1, 1, 1));
   private readonly texel = uniform(new Vector2(1, 1));
@@ -97,7 +100,8 @@ export class SunShafts {
           rays.x.assign(select(gap.lessThan(best.mul(0.6)), other.x, rays.x));
           best.assign(select(gap.lessThan(best.mul(0.6)), gap, best));
         }
-        sum.assign(this.tint.mul(rays.x.add(rays.y.mul(this.power.y))));
+        const round = screenUV.sub(this.sunUv).mul(vec2(this.aspect, 1)).length().div(LOOK_VALUES.rays.round.near);
+        sum.assign(this.tint.mul(rays.x.add(rays.y.mul(this.power.y).mul(mix(float(1), exp(round.mul(round).negate()), this.parted)))));
       });
       If(this.spill.greaterThan(0), () => {
         const off = screenUV.sub(this.sunUv).mul(vec2(this.aspect, 1)).length().div(LOOK_VALUES.sunGlow.radius);
@@ -128,6 +132,7 @@ export class SunShafts {
     const roundPower = features.has('sunRays') ? this.strength * round.strength * raysOf(view, sunDirection.value.y) : 0;
     this.power.value.set(woodPower, roundPower);
     this.lens.value = this.blur;
+    this.parted.value = this.contrast;
     this.fromClip.value.copy(camera.projectionMatrixInverse);
     this.spill.value = this.glow * LOOK_VALUES.sunGlow.spill * raysOf(view, sunDirection.value.y);
     this.sunUv.value.set(view.u, view.v);
@@ -186,12 +191,13 @@ export class SunShafts {
   /** x: light on the way through the wood; y: sky that shines round the sun; z: metres to what is seen. */
   private marchNode(map: ShaderNode): ShaderNode {
     const { sunDirection, shadowArea } = this.environment;
-    const { steps, height, forward, sideways, reach: far, even } = LOOK_VALUES.rays.wood;
+    const { steps, height, forward, sideways, reach: far, even: plain, narrow } = LOOK_VALUES.rays.wood;
     const { radius } = LOOK_VALUES.rays.round;
     return Fn(() => {
       const seen = this.toWorld.mul(vec4(this.viewAt(screenUV), 1)).xyz.sub(this.eye).toVar();
       const distance = seen.length().min(4000).toVar();
       const along = seen.normalize().toVar();
+      const even = mix(float(plain), float(narrow.even), this.parted).toVar();
       const wood = float(0).toVar();
       If(this.power.x.greaterThan(0), () => {
         // Only the part of the way that the shadow map knows is walked.
@@ -211,16 +217,16 @@ export class SunShafts {
             const edge = oneMinus(smoothstep(shadowArea.w.mul(0.7), shadowArea.w.mul(1.1), place.sub(shadowArea.xyz).length()));
             const thin = exp(max(place.y.sub(shadowArea.y), 0).div(-height));
             // Evenly lit air is haze, which the picture has; what stands out from it is a shaft or the shade between two.
-            const lit = mix(float(even), map.sample(at.xy).compare(at.z).r, inside.mul(edge));
+            const lit = mix(even, map.sample(at.xy).compare(at.z).r, inside.mul(edge));
             wood.addAssign(lit.sub(even).mul(thin).mul(stride));
             air.addAssign(thin.mul(stride));
             way.addAssign(stride);
           });
           const towards = dot(along, sunDirection).toVar();
           // Air throws most light onward: rays are bright against the sun and faint beside it.
-          const phase = pow(towards.mul(0.5).add(0.5), forward).add(sideways);
+          const phase = pow(towards.mul(0.5).add(0.5), mix(float(forward), float(narrow.forward), this.parted)).add(sideways);
           // A way that is lit all along is plain haze; shafts need shade beside them.
-          const open = wood.div(air.mul(1 - even).max(1e-4)).clamp(0, 1);
+          const open = wood.div(air.mul(oneMinus(even)).max(1e-4)).clamp(0, 1);
           const gain = wood.mul(this.power.x).mul(oneMinus(smoothstep(0.35, 0.95, open).mul(0.88)));
           // The sky has its own haze already.
           wood.assign(gain.div(gain.abs().add(1)).mul(phase).mul(mix(float(1), float(0.3), step(3900, distance))));

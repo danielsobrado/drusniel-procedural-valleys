@@ -62,25 +62,50 @@ export function createLeafDrift(b: OrganicMeshBuilder): void {
   }
 }
 
+/** Roots of a large tree that break the surface, wander, fork and go under again. */
+export function createSurfaceRoots(b: OrganicMeshBuilder): void {
+  const bark: Tones = [C('#3a2e22'), C('#7a6a52')];
+  const roots = 5;
+  for (let root = 0; root < roots; root += 1) {
+    const own = (...keys: readonly number[]): number => hashUnit(148, root, ...keys);
+    const wander = (from: Vec3, start: number, reach: number, radius: number, key: number): readonly Vec3[] => {
+      const joints = 8;
+      const points: Vec3[] = [from];
+      let yaw = start;
+      for (let joint = 1; joint <= joints; joint += 1) {
+        const [x, , z] = points[joint - 1];
+        yaw += (own(key, joint) - 0.5) * 1.1;
+        const rise = joint === joints ? -radius * 1.6 : radius * lerp(0.35, -0.5, joint / joints) + (own(key, joint, 2) - 0.5) * radius * 0.9;
+        points.push([x + (Math.cos(yaw) * reach) / joints, rise, z + (Math.sin(yaw) * reach) / joints]);
+      }
+      b.addTube(points, points.map((_, joint) => radius * lerp(1, 0.28, joint / joints)), 7, { colorBase: bark[0].clone().lerp(bark[1], own(key, 3)), colorTip: bark[1], fluteCount: 3, fluteDepth: 0.16 });
+      return points;
+    };
+    const yaw = (root / roots) * 1.9 - 0.95 + (own(1) - 0.5) * 0.4;
+    const along = wander([-0.7, 0.02, (root - 2) * 0.16], yaw, lerp(1.2, 2.2, own(2)), lerp(0.045, 0.085, own(3)), 10);
+    wander(along[3], yaw + (own(4) > 0.5 ? 0.9 : -0.9), 0.8, 0.034, 20);
+  }
+}
+
 /** Round pads with a notch, flat on the water, some with a rim that lifts, and one white flower. */
 export function createLilyPads(b: OrganicMeshBuilder): void {
-  const pads = 11;
+  const pads = 19;
   for (let pad = 0; pad < pads; pad += 1) {
     const random = (key: number): number => hashUnit(145, pad, key);
-    const [x, , z] = around(pad * GOLDEN_ANGLE + random(1) * 0.7, 0.72 * Math.sqrt((pad + 0.2) / pads));
-    const radius = lerp(0.075, 0.17, random(2));
-    const [turn, lift] = [random(3) * TAU, random(4) > 0.72 ? 0.035 : 0.004];
-    const tone = mixed([C('#7c9444'), C('#d8dc84')], random(5), 0.8 + 0.4 * random(6));
-    const rim = random(7) > 0.75 ? C('#8a6434') : tone.clone().multiplyScalar(1.2);
+    const [x, , z] = around(pad * GOLDEN_ANGLE + random(1) * 1.3, 0.74 * ((pad + 0.4) / pads) ** 0.7);
+    const radius = lerp(0.045, 0.118, random(2) ** 1.4);
+    const [turn, lift] = [random(3) * TAU, random(4) > 0.55 ? 0.03 : 0.008];
+    const tone = mixed([C('#6f9440'), C('#e0e690')], random(5), 1.9 + 1.1 * random(6));
+    const rim = random(7) > 0.82 ? C('#a07a40').multiplyScalar(2) : tone.clone().multiplyScalar(1.5);
     b.addSurface({
       rows: 3,
-      sides: 20,
+      sides: 14,
       at: (round, v) => {
         // The first and the last side meet in the notch.
-        const open = Math.min(round, 1 - round) * 20;
+        const open = Math.min(round, 1 - round) * 14;
         const reach = radius * v * (open < 0.5 ? 0.12 : 1) * (1 + 0.04 * Math.sin(round * 40 + pad));
         const angle = turn - round * TAU;
-        return { place: [x + Math.cos(angle) * reach, 0.014 + lift * v ** 4 * (0.5 + 0.5 * Math.sin(angle * 2)), z + Math.sin(angle) * reach], color: tone.clone().lerp(rim, v ** 5 * 0.7) };
+        return { place: [x + Math.cos(angle) * reach, 0.014 + lift * v ** 4 * (0.5 + 0.5 * Math.sin(angle * 2)), z + Math.sin(angle) * reach], color: tone.clone().multiplyScalar(0.8).lerp(rim, v ** 4 * 0.85) };
       }
     });
   }

@@ -130,6 +130,8 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const rock = outcrop(environment, { place, fine, coarse });
     const land = mix(mix(strewn?.over(bare) ?? bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone)))), rock.color, rock.share);
     const shaded = (feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)))).mul(oneMinus(shade.mul(cover)));
+    // Where no shadow map reaches, crowns still keep the sun from what lies below them.
+    const dim = oneMinus(canopy.mul(environment.canopy).mul(environment.beyondShadows(positionWorld)).mul(LOOK_VALUES.canopyShade.far));
     const broken = plates === null ? shaded : shaded.mul(plates.z);
     const track = path === undefined ? null : trackColour(environment, path.xyz, place, fine);
     const mire = track === null || churned === null ? null : mix(track, mix(environment.snowColor.mul(vec3(...LOOK_VALUES.slush.wet)), track.mul(noise(place.mul(vec2(41, 53))).mul(1.1).add(0.45)).mul(LOOK_VALUES.slush.mud), churned.y), snowy);
@@ -150,7 +152,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const dropped = smoothstep(...specks.line, noise(place.mul(vec2(...specks.metre))).add(canopy.mul(specks.canopy))).mul(smoothstep(0.1, 0.5, canopy)).mul(near);
     const bright = environment.snowColor.mul(feet === undefined ? float(1) : oneMinus(feet.x.mul(hollow)));
     const settled = mix(bright, vec3(...specks.color), dropped.mul(specks.share));
-    material.colorNode = vec4(mix(paved, settled, lying), 1);
+    material.colorNode = vec4(mix(paved, settled, lying).mul(dim), 1);
     applyShadowLooks(material, environment, false);
   });
   return {

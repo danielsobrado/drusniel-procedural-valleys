@@ -45,6 +45,7 @@
       "lean": "Leaning trunk",
       "sweep": "Trunk curve",
       "gnarl": "Crooked wood",
+      "crook": "Bends of boughs",
       "forks": "Leaders",
       "forkHeight": "Trunk divides at",
       "crownBase": "Bare trunk",
@@ -170,6 +171,7 @@
       "intensity": "Sunlight",
       "fill": "Sky light",
       "glow": "Glow of a low sun",
+      "shafts": "Shafts stand apart",
       "blur": "Lens blur"
     },
     "style": {
@@ -195,6 +197,7 @@
     },
     "floor": {
       "litter": "Fallen leaves",
+      "relief": "Hollows and swells",
       "moss": "Moss on soil and roots"
     }
   },

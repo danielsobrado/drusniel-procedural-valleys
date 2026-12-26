@@ -34,7 +34,7 @@
     },
     "flare": {
       "min": 0,
-      "max": 3,
+      "max": 5,
       "step": 0.01,
       "default": 0.8
     },
@@ -61,6 +61,12 @@
       "max": 1.5,
       "step": 0.01,
       "default": 0.3
+    },
+    "crook": {
+      "min": 0,
+      "max": 1.5,
+      "step": 0.01,
+      "default": 0
     },
     "forks": {
       "min": 1,
@@ -758,6 +764,12 @@
       "step": 0.05,
       "default": 1
     },
+    "shafts": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
     "exposure": {
       "min": 0.4,
       "max": 2,
@@ -883,6 +895,12 @@
     "moss": {
       "min": 0,
       "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "relief": {
+      "min": 0,
+      "max": 1.5,
       "step": 0.01,
       "default": 0
     }
@@ -1090,6 +1108,16 @@
       "tint": 0.35,
       "steps": 5,
       "haze": 0.8
+    },
+    "deep_shade": {
+      "label": "Deep shade",
+      "shadow": "#587078",
+      "light": "#8f8260",
+      "saturation": 1.08,
+      "contrast": 1.15,
+      "tint": 0.34,
+      "steps": 0,
+      "haze": 1
     },
     "grim": {
       "label": "Grim",

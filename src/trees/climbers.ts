@@ -130,8 +130,8 @@ function hangVines(draw: Draw, shape: TreeShape, boughs: readonly Limb[]): Climb
 }
 
 /** Strips of moss on each metre of bough at full growth, their width in metres, and the light they get. */
-const MOSS_STRIPS = 2.6;
-const MOSS_WIDTH = 0.72;
+const MOSS_STRIPS = 5;
+const MOSS_WIDTH = 0.85;
 const MOSS_LIT = 0.8;
 
 /** Curtains of gray moss: uneven strips side by side below the boughs. */
@@ -139,17 +139,17 @@ function hangMoss(draw: Draw, shape: TreeShape, boughs: readonly Limb[]): LeafCa
   return boughs.flatMap((bough, index) => {
     // Some boughs are laden, others nearly free.
     const laden = draw(index, 1) ** 0.7;
-    const count = Math.round(limbLength(bough) * MOSS_STRIPS * shape.moss * laden * (bough.order === 1 ? 1 : 0.6));
+    const count = Math.round(limbLength(bough) * MOSS_STRIPS * shape.moss * laden);
     return Array.from({ length: count }, (_, strip): LeafCard => {
-      const { place, heading } = sampleLimb(bough, lerp(0.12, 1, (strip + draw(index, strip, 2)) / count));
+      const { place, heading } = sampleLimb(bough, lerp(0.06, 1, (strip + draw(index, strip, 2)) / count));
       const wave = 0.5 + 0.5 * Math.sin(strip * 0.9 + draw(index, 3) * TAU);
-      const wanted = shape.mossLength * shape.height * lerp(0.2, 1, wave * 0.5 + draw(index, strip, 4) ** 2 * 0.5) * lerp(0.55, 1, laden);
+      const wanted = shape.mossLength * shape.height * lerp(0.14, 1, wave * 0.35 + draw(index, strip, 4) ** 2 * 0.65) * lerp(0.55, 1, laden);
       const size = Math.min(wanted, Math.max(0.2, place[1] - VINE_CLEAR));
       const turn = (draw(index, strip, 5) - 0.5) * 1.5;
       const flat = normalize([heading[0] * Math.cos(turn) - heading[2] * Math.sin(turn), 0, heading[0] * Math.sin(turn) + heading[2] * Math.cos(turn) + 1e-3]);
       const lean = (draw(index, strip, 6) - 0.5) * 0.12;
       return {
-        foot: along(place, [0, 1, 0], 0.03),
+        foot: along(place, [0, 1, 0], bough.radii[0] * 0.4),
         axis: normalize([flat[0] * lean, -1, flat[2] * lean]),
         side: flat,
         size,
@@ -173,7 +173,7 @@ export function growClimbers({ palm }: TreeSpecies, shape: TreeShape, { limbs }:
   const boughs = palm === true ? [] : limbs.filter(({ order, points }) => order === 1 && points[0][1] > shape.height * 0.25);
   const onTrunk = climbTrunk((...keys) => hashUnit(seed, 970, ...keys), { ...shape, climbers: clamp(shape.climbers) }, trunk);
   const hanging = hangVines((...keys) => hashUnit(seed, 980, ...keys), shape, boughs);
-  const laden = palm === true || shape.moss <= 0 ? [] : limbs.filter(({ order, points }) => (order === 1 || order === 2) && points[0][1] > shape.height * 0.15);
+  const laden = palm === true || shape.moss <= 0 ? [] : limbs.filter(({ order, points }) => order === 1 && points[0][1] > shape.height * 0.15);
   const moss = hangMoss((...keys) => hashUnit(seed, 990, ...keys), shape, laden);
   return { limbs: [...onTrunk.limbs, ...hanging.limbs], cards: [...onTrunk.cards, ...hanging.cards, ...moss] };
 }
