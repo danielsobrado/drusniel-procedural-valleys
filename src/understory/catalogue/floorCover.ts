@@ -10,7 +10,7 @@ import { addFlower, addRosette, around, mixed, type Tones } from '../parts';
 export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
   const green: Tones = [C('#2c4a1c'), C('#8fa850')];
   const stemTones: Tones = [C('#6a4a34'), C('#7c8a48')];
-  const stems = 27;
+  const stems = 23;
   for (let stem = 0; stem < stems; stem += 1) {
     const own = (key: number): number => hashUnit(141, stem, key);
     const share = Math.sqrt((stem + 0.4) / stems);

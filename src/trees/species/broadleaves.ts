@@ -340,5 +340,41 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
       leafTurn: 0.8,
       leafDroop: 0.2
     }
+  },
+  {
+    id: 'eternal_oak',
+    label: 'Eternal oak',
+    description: 'Dark giant of an old wood, wrapped in ivy',
+    group: 'broadleaf',
+    form: 'dome',
+    leaf: 'beech',
+    bark: 'karst_gnarl',
+    palette: { shade: '#1e2e14', light: '#5a6e2c', autumn: ['#6b3f1a', '#a8742c'], bark: '#7d6f5c' },
+    shape: {
+      height: 21,
+      trunkRadius: 1.05,
+      flare: 1.9,
+      flareHeight: 1.1,
+      stems: 1,
+      sweep: 0.35,
+      gnarl: 1,
+      forks: 4,
+      forkHeight: 0.34,
+      crownBase: 0.26,
+      crownWidth: 0.46,
+      lopsided: 0.4,
+      branches: 28,
+      branchAngle: 78,
+      topAngle: 34,
+      rise: 0.22,
+      twigs: 8,
+      twigLength: 0.4,
+      weep: 0,
+      leafDensity: 3.5,
+      leafSize: 0.88,
+      leafTurn: 0.8,
+      leafDroop: 0.2,
+      climbers: 1
+    }
   }
 ];
