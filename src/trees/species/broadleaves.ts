@@ -378,8 +378,8 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
       massSize: 0.2,
       massHeight: 0.45,
       massShade: 0.8,
-      leafSize: 1.12,
-      leafTurn: 0.35,
+      leafSize: 1.2,
+      leafTurn: 0.85,
       leafDroop: 0.2,
       climbers: 1
     }
@@ -419,8 +419,8 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
       massSize: 0.2,
       massHeight: 0.4,
       massShade: 0.75,
-      leafSize: 0.9,
-      leafTurn: 0.25,
+      leafSize: 0.95,
+      leafTurn: 0.8,
       leafDroop: 0.15
     }
   }
