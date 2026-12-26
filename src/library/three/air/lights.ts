@@ -11,6 +11,8 @@ export interface LightTone extends SkyColors {
   readonly air?: string;
   /** 0 leaves the first metres clear and far ridges standing in the haze; 1 is fog of one colour from the eye on. */
   readonly fog?: number;
+  /** Metres of a step in which haze thickens; even without. */
+  readonly layers?: number;
   readonly fillPower: number;
   readonly exposure: number;
   /** Degrees round from +z, and above the horizon. */

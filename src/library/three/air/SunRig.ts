@@ -29,7 +29,7 @@ export class SunRig {
   public readonly sky: SkyDome;
   public readonly sun = new DirectionalLight();
   private readonly fill = new HemisphereLight();
-  private readonly air = { density: uniform(0.004), warm: uniform(new Color()), cool: uniform(new Color()), glow: uniform(0), glowColor: uniform(new Color()), fog: uniform(0) };
+  private readonly air = { density: uniform(0.004), warm: uniform(new Color()), cool: uniform(new Color()), glow: uniform(0), glowColor: uniform(new Color()), fog: uniform(0), layers: uniform(0) };
   private readonly direction = new Vector3(0, 1, 0);
   private readonly centre = new Vector3(Infinity, 0, 0);
   private reach = 0;
@@ -81,6 +81,7 @@ export class SunRig {
     // Fog has one colour all round.
     this.air.warm.value.lerp(this.air.cool.value, tone.fog ?? 0);
     this.air.fog.value = tone.fog ?? 0;
+    this.air.layers.value = tone.layers ?? 0;
     this.air.glow.value = glow;
     this.air.glowColor.value.copy(light);
     this.air.density.value = haze * 0.012;

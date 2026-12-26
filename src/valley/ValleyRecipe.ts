@@ -84,6 +84,8 @@ export interface ValleyPath {
   readonly wear: number;
   /** Metres it lies below its banks; level with them when left out. */
   readonly depth?: number;
+  /** How much of its middle stays unworn between two ruts, 0..1. */
+  readonly ridge?: number;
 }
 
 /** Ground broken into plates. */

@@ -160,13 +160,13 @@ const BASE_BARK_PROFILES = {
     micro: 0.2,
     verticalCracks: 0,
     lenticels: 0,
-    deep: [0.032, 0.024, 0.019],
-    high: [0.31, 0.268, 0.232],
+    deep: [0.04, 0.031, 0.026],
+    high: [0.37, 0.335, 0.305],
     mottle: 0.3,
     roughness: 0.93,
     roughnessVariation: 0.05,
     normalStrength: 4.2,
-    strips: { count: 15, breaks: 5, wander: 0.5, furrow: 0.24, uneven: 0.42, fibres: 0.3 },
+    strips: { count: 17, breaks: 5, wander: 0.4, furrow: 0.22, uneven: 0.42, fibres: 0.3 },
   },
   // Dark glass with growth lines along it.
   crystal: {

@@ -1,56 +1,122 @@
 import { hexColor } from '../../core/color';
-import { lerp, TAU } from '../../core/math';
+import { lerp, TAU, type Point } from '../../core/math';
 import { hashUnit } from '../../core/random';
 import type { OrganicMeshBuilder } from '../OrganicMeshBuilder';
 import type { PlantDefinition } from './PlantDefinition';
 
 const STEM = [hexColor('#6a5233'), hexColor('#a88a5e')] as const;
 const HEAD = [hexColor('#f1e4de'), hexColor('#c9b1a4')] as const;
-const HEADS = 34;
-const LOBES = 18;
-const BLADES = 34;
 
-/** A dense tuft of straw whose heavy heads nod outward all round. */
-function createStrawTussock(b: OrganicMeshBuilder): void {
-  for (let blade = 0; blade < BLADES; blade += 1) {
-    const chance = (key: number): number => hashUnit(blade, key, 311);
+/** One way a tuft of straw has weathered the winter. */
+interface Straw {
+  readonly key: number;
+  readonly stems: number;
+  readonly blades: number;
+  /** Metres of its foot, and of its shortest and longest stems. */
+  readonly foot: number;
+  readonly reach: readonly [number, number];
+  /** Angle from upright of its middle and outer stems, and the bend over a stem. */
+  readonly lean: readonly [number, number];
+  readonly bend: number;
+  /** How far all stems follow one direction. */
+  readonly swept: number;
+  /** Share of the stems that still carry a head, and the length of one. */
+  readonly headed: number;
+  readonly head: number;
+}
+
+/** Hairs in one head. */
+const HAIRS = 13;
+
+const createStraw = ({ key, stems, blades, foot, reach, lean, bend, swept, headed, head }: Straw) => (b: OrganicMeshBuilder): void => {
+  const heading = hashUnit(key, 1) * TAU;
+  const turned = (yaw: number): number => heading + (((yaw - heading + Math.PI * 5) % TAU) - Math.PI) * (1 - swept);
+  for (let blade = 0; blade < blades; blade += 1) {
+    const chance = (salt: number): number => hashUnit(key, blade, salt, 311);
     const yaw = chance(1) * TAU;
+    const out = foot * Math.sqrt(chance(2));
     b.addSculptedLeaf({
-      origin: [Math.cos(yaw) * 0.1 * chance(2), 0, Math.sin(yaw) * 0.1 * chance(3)], yaw, pitch: lerp(0.7, 1.4, chance(4)), length: lerp(0.14, 0.28, chance(5)), width: 0.007, arch: 0.05, segments: 2, colorBase: STEM[0], colorTip: STEM[1]
+      origin: [Math.cos(yaw) * out, 0, Math.sin(yaw) * out], yaw: turned(yaw + chance(3) - 0.5), pitch: Math.PI / 2 - lerp(lean[0], lean[1] * 1.25, chance(4)), length: lerp(0.35, 0.8, chance(5)) * reach[1], width: 0.0065, arch: 0.008, segments: 2,
+      colorBase: STEM[0], colorTip: STEM[1].clone().multiplyScalar(lerp(0.75, 1.1, chance(6)))
     });
   }
-  for (let head = 0; head < HEADS; head += 1) {
-    if (head % 2 === 1 && !b.keeps(head)) {
+  for (let stem = 0; stem < stems; stem += 1) {
+    if (!b.keepsSmall && stem % 3 > 0) {
       continue;
     }
-    const chance = (key: number): number => hashUnit(head, key, 313);
-    const yaw = head * 2.399963 + chance(1) * 0.5;
-    const away = Math.sqrt((head + 0.5) / HEADS);
-    const [out, up] = [0.04 + 0.31 * away + 0.05 * chance(2), lerp(0.36, 0.13, away ** 1.8) + 0.06 * chance(3)];
-    const [x, z] = [Math.cos(yaw), Math.sin(yaw)];
-    b.addTube([[x * 0.06 * away, 0, z * 0.06 * away], [x * out * 0.55, up * 0.78, z * out * 0.55], [x * out, up, z * out]], 0.0047, 3, { colorBase: STEM[0], colorTip: STEM[1], capEnd: false });
-    const size = lerp(0.075, 0.115, chance(4));
-    const shade = lerp(0.82, 1.08, chance(5));
-    for (let lobe = 0; lobe < LOBES; lobe += 1) {
-      const own = (key: number): number => hashUnit(head, lobe, key, 317);
-      const turn = lobe * 2.399963 + own(1) * 0.6;
-      const fall = lobe / (LOBES - 1);
+    const chance = (salt: number): number => hashUnit(key, stem, salt, 313);
+    const away = Math.sqrt((stem + 0.5) / stems);
+    const round = stem * 2.399963 + chance(1) * 1.2;
+    const yaw = turned(round);
+    const long = lerp(reach[0], reach[1], chance(2)) * lerp(1, 0.8, away);
+    const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+    let place: Point = [Math.cos(round) * foot * away, 0, Math.sin(round) * foot * away];
+    let angle = lerp(lean[0], lean[1], away * 0.6 + chance(3) * 0.4);
+    const points = [place];
+    for (let piece = 0; piece < 3; piece += 1) {
+      place = [place[0] + (Math.sin(angle) * cos * long) / 3, place[1] + (Math.cos(angle) * long) / 3, place[2] + (Math.sin(angle) * sin * long) / 3];
+      angle += (bend / 3) * lerp(0.5, 1.5, chance(4));
+      points.push(place);
+    }
+    const tone = lerp(0.78, 1.1, chance(5));
+    b.addTube(points, b.keepsSmall ? lerp(0.0022, 0.0034, chance(6)) : 0.0046, 3, { colorBase: STEM[0], colorTip: STEM[1].clone().multiplyScalar(tone), capEnd: false });
+    if (chance(7) > headed) {
+      continue;
+    }
+    // Hairs leave the last stretch of the stem close together, the lowest standing out furthest.
+    const size = head * lerp(0.7, 1.2, chance(8));
+    for (let hair = 0; hair < HAIRS; hair += 1) {
+      const own = (salt: number): number => hashUnit(key * 64 + stem, hair, salt, 317);
+      const t = hair / (HAIRS - 1);
+      const back = (1 - t) * size * 0.9;
       b.addSculptedLeaf({
-        origin: [x * out, up + 0.012, z * out],
-        yaw: turn,
-        pitch: lerp(0.4, -1.15, fall) + (own(2) - 0.5) * 0.3,
-        roll: (own(3) - 0.5) * 0.6,
-        length: size * lerp(0.7, 1.15, fall),
-        width: size * 0.19,
-        arch: size * 0.34,
+        origin: [place[0] - Math.sin(angle) * cos * back, place[1] - Math.cos(angle) * back, place[2] - Math.sin(angle) * sin * back],
+        yaw: yaw + (own(1) - 0.5) * lerp(3.4, 1.4, t),
+        pitch: Math.PI / 2 - angle - lerp(0.1, 1, own(2)),
+        roll: (own(3) - 0.5) * 2,
+        length: size * lerp(0.4, 0.75, own(4)),
+        width: size * 0.15,
+        arch: size * 0.12,
         segments: 2,
-        colorBase: HEAD[0].clone().multiplyScalar(shade),
-        colorTip: HEAD[1].clone().lerp(HEAD[0], 0.35 * own(4)).multiplyScalar(shade)
+        colorBase: HEAD[1].clone().multiplyScalar(tone * 0.9),
+        colorTip: HEAD[0].clone().multiplyScalar(tone)
       });
+    }
+  }
+};
+
+const BARK = [hexColor('#2e241f'), hexColor('#5d4a40')] as const;
+const TWIGS = 9;
+
+/** Bare twigs, some that stand through the snow and some that fell on it, with cones between. */
+function createBareTwigs(b: OrganicMeshBuilder): void {
+  for (let twig = 0; twig < TWIGS; twig += 1) {
+    const chance = (salt: number): number => hashUnit(twig, salt, 331);
+    const fallen = twig % 3 === 0;
+    const yaw = chance(1) * TAU;
+    const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+    const long = lerp(0.18, 0.46, chance(2));
+    const [x, z] = [(chance(3) - 0.5) * 0.9, (chance(4) - 0.5) * 0.9];
+    const rise = fallen ? 0.04 : long * lerp(0.6, 0.95, chance(5));
+    const out = fallen ? long : long * 0.45;
+    const at = (t: number): Point => [x + cos * out * t, 0.012 + rise * t ** 0.8, z + sin * out * t + Math.sin(t * 5 + twig) * 0.02];
+    b.addTube([at(0), at(0.5), at(1)], [0.0075, 0.0055, 0.0035], 3, { colorBase: BARK[0], colorTip: BARK[1], capEnd: false });
+    for (let side = 0; side < 4; side += 1) {
+      const t = lerp(0.3, 0.9, (side + chance(6 + side)) / 4);
+      const [px, py, pz] = at(t);
+      const turn = yaw + (side % 2 === 0 ? 0.8 : -0.8);
+      const reach = long * 0.42 * (1.1 - t * 0.5);
+      b.addSpike([px, py, pz], [px + Math.cos(turn) * reach * 0.7, py + (fallen ? 0.02 : reach * 0.75), pz + Math.sin(turn) * reach * 0.7], 0.0032, BARK[0], BARK[1]);
+    }
+    if (fallen) {
+      b.addBlob({ center: [x - cos * 0.12, 0.02, z + sin * 0.15], radiusX: 0.034, radiusY: 0.02, radiusZ: 0.021, rings: 3, sides: 6, colorBase: BARK[0], colorTop: BARK[1] });
     }
   }
 }
 
 export const FROSTGARD_FLORA: readonly PlantDefinition[] = [
-  { id: 'frostgard_straw_tussock', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.44, weight: 1, conform: false, build: createStrawTussock }
+  { id: 'frostgard_straw_tussock', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.55, weight: 1, conform: false, build: createStraw({ key: 1, stems: 26, blades: 26, foot: 0.15, reach: [0.26, 0.6], lean: [0.02, 0.5], bend: 0.7, swept: 0.15, headed: 0.7, head: 0.1 }) },
+  { id: 'frostgard_leaning_straw', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.4, weight: 1, conform: false, build: createStraw({ key: 2, stems: 15, blades: 14, foot: 0.12, reach: [0.2, 0.55], lean: [0.25, 0.95], bend: 0.9, swept: 0.6, headed: 0.45, head: 0.085 }) },
+  { id: 'frostgard_fallen_straw', biome: 9, kind: 'smallPlant', motionProfile: 'grass-tuft', height: 0.16, weight: 1, conform: true, build: createStraw({ key: 3, stems: 12, blades: 20, foot: 0.18, reach: [0.2, 0.5], lean: [0.9, 1.45], bend: 0.35, swept: 0.75, headed: 0.12, head: 0.06 }) },
+  { id: 'frostgard_bare_twigs', biome: 9, kind: 'smallPlant', motionProfile: 'rigid', height: 0.34, weight: 1, conform: true, build: createBareTwigs }
 ];

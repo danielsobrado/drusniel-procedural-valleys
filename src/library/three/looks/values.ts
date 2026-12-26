@@ -38,7 +38,7 @@ export const LOOK_VALUES = {
   /** Metres of a heap and share of its crumbs, the line above which leaves are covered without and in full snow, the softness of its edge, and the metres a trunk is blown white from its foot. */
   snow: { metres: 1.15, crumbs: 0.3, leaf: [1.25, 0.1], edge: 0.16, blown: 6.5 },
   /** Snow blown on bark: how patchy it lies, how much sooner it fills furrows than ridges, the line above which it holds, the softness of its edge, and its tone in a furrow. */
-  barkSnow: { rows: [1.7, 0.7, 0.42, 0.2], hollow: 0.74 },
+  barkSnow: { rows: [1.9, 0.75, 0.33, 0.26], hollow: 0.74 },
   /** Pads of snow on boughs: how ragged their rim is and its crumbs on a metre, their colour in deep shade, the rime on needles beside them, and the share of loose loads that stays there. */
   snowPads: { rim: 1.5, crumbs: 2.6, shade: [0.4, 0.41, 0.44], frost: 0.95, loads: 0.8 },
   /** Trodden snow: its colour against clean snow, that of mud against the path's own, and the depth of ruts with the metres they are measured over. */
@@ -58,6 +58,8 @@ export const LOOK_VALUES = {
     /** Rays round the sun: how far it shines, their fall, and the angles where a high sun ends them. */
     round: { strength: 0.34, radius: 0.45, decay: 0.8, margin: 0.35, facing: 0.12, lowSun: 35, highSun: 55 }
   },
+  /** Haze in steps: where in a step it begins to thicken, and the share of it that goes by steps. */
+  hazeLayers: { rise: 0.45, share: 0.85 },
   /** Light of a low sun in the haze before far things, the metres it needs to build up, how narrow it stands round the sun, and what spills over the picture. */
   sunGlow: { haze: 0.75, metres: 20, narrow: 16, spill: 0.04, radius: 0.36 },
   /** Blur of an open lens: samples, its widest radius against the picture's height, the metres over which it sets in, and its share at the sharpest. */
