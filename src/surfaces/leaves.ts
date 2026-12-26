@@ -465,9 +465,9 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
   },
   spray: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.small, shoots: 13, offshoots: 4, length: 0.039, spacing: 0.6, breadth: 0.47 }),
   lace: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.lace, shoots: 13, offshoots: 5, length: 0.036, spacing: 0.36, breadth: 0.48 }),
-  bough: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.small, shoots: 15, offshoots: 6, length: 0.055, spacing: 0.5, breadth: 0.46 }),
+  bough: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.small, shoots: 13, offshoots: 5, length: 0.05, spacing: 0.56, breadth: 0.48 }),
   plume: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.lace, shoots: 15, offshoots: 5, length: 0.042, spacing: 0.34, breadth: 0.48 }),
-  brush: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.bristle, shoots: 19, offshoots: 7, length: 0.055, spacing: 0.11, breadth: 0.42 }),
+  brush: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.bristle, shoots: 17, offshoots: 5, length: 0.05, spacing: 0.13, breadth: 0.4 }),
   heather: (canvas, random) => {
     for (let shoot = 0; shoot < 9; shoot += 1) {
       const angle = lerp(-0.8, 0.8, shoot / 8);

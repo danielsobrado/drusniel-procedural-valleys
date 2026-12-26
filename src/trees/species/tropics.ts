@@ -195,7 +195,7 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
     form: 'oval',
     leaf: 'plume',
     bark: 'ribbed',
-    palette: { shade: '#7d8f3c', light: '#d6dc74', autumn: ['#98541e', '#c07c36'], bark: '#b3ab98' },
+    palette: { shade: '#8fa046', light: '#dce07e', autumn: ['#98541e', '#c07c36'], bark: '#b3ab98' },
     shape: {
       height: 17,
       trunkRadius: 0.5,
