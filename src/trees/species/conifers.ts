@@ -117,7 +117,7 @@ export const CONIFERS: readonly TreeSpeciesRow[] = [
     shape: {
       height: 21,
       trunkRadius: 0.46,
-      flare: 2.1,
+      flare: 2.5,
       stems: 1,
       lean: 0.07,
       sweep: 0.3,

@@ -26,7 +26,9 @@ interface Straw {
 }
 
 /** Hairs in one head. */
-const HAIRS = 36;
+const HAIRS = 38;
+/** Makes up for the shade hairs bake on each other. */
+const HEAD_LIGHT = 1.9;
 
 const createStraw = ({ key, stems, blades, foot, reach, lean, bend, swept, headed, head }: Straw) => (b: OrganicMeshBuilder): void => {
   const heading = hashUnit(key, 1) * TAU;
@@ -73,11 +75,11 @@ const createStraw = ({ key, stems, blades, foot, reach, lean, bend, swept, heade
       const out = Math.sqrt((hair + own(1)) / HAIRS);
       const turn = hair * 2.399963 + own(2);
       const [dx, dz] = [Math.cos(turn) * out, Math.sin(turn) * out];
-      const from: Point = [place[0] + cos * size * 0.25 + dx * size * 0.3, place[1] + size * (0.2 - 0.24 * out * out), place[2] + sin * size * 0.25 + dz * size * 0.3];
-      const long = size * lerp(0.3, 0.6, own(3));
-      const fall = lerp(0.35, -1.1, out ** 1.5) + (own(4) - 0.5) * 0.5;
-      const shade = tone * lerp(0.8, 1.12, own(5));
-      b.addSpike(from, [from[0] + (dx * 0.8 + cos * 0.35) * long, from[1] + fall * long, from[2] + (dz * 0.8 + sin * 0.35) * long], size * 0.032 * b.grown, HEAD[0].clone().multiplyScalar(shade), HEAD[1].clone().multiplyScalar(shade));
+      const from: Point = [place[0] + cos * size * 0.25 + dx * size * 0.36, place[1] + size * (0.2 - 0.24 * out * out), place[2] + sin * size * 0.25 + dz * size * 0.36];
+      const long = size * lerp(0.26, 0.48, own(3));
+      const fall = lerp(0.5, -1.2, out ** 1.5) + (own(4) - 0.5) * 0.5;
+      const shade = HEAD_LIGHT * tone * lerp(0.8, 1.12, own(5));
+      b.addSpike(from, [from[0] + (dx * 0.8 + cos * 0.35) * long, from[1] + fall * long, from[2] + (dz * 0.8 + sin * 0.35) * long], size * 0.025 * b.grown, HEAD[0].clone().multiplyScalar(shade), HEAD[1].clone().multiplyScalar(shade));
     }
   }
 };
@@ -112,8 +114,8 @@ function createBareTwigs(b: OrganicMeshBuilder): void {
 }
 
 export const FROSTGARD_FLORA: readonly PlantDefinition[] = [
-  { id: 'frostgard_straw_tussock', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.55, weight: 1, conform: false, build: createStraw({ key: 1, stems: 28, blades: 30, foot: 0.2, reach: [0.24, 0.62], lean: [0.02, 0.42], bend: 1.2, swept: 0.3, headed: 0.8, head: 0.12 }) },
-  { id: 'frostgard_leaning_straw', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.4, weight: 1, conform: false, build: createStraw({ key: 2, stems: 18, blades: 18, foot: 0.16, reach: [0.2, 0.55], lean: [0.2, 0.8], bend: 1.1, swept: 0.6, headed: 0.65, head: 0.1 }) },
+  { id: 'frostgard_straw_tussock', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.55, weight: 1, conform: false, build: createStraw({ key: 1, stems: 28, blades: 30, foot: 0.2, reach: [0.24, 0.62], lean: [0.02, 0.42], bend: 1.2, swept: 0.3, headed: 0.95, head: 0.135 }) },
+  { id: 'frostgard_leaning_straw', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.4, weight: 1, conform: false, build: createStraw({ key: 2, stems: 18, blades: 18, foot: 0.16, reach: [0.2, 0.55], lean: [0.2, 0.8], bend: 1.1, swept: 0.6, headed: 0.8, head: 0.115 }) },
   { id: 'frostgard_fallen_straw', biome: 9, kind: 'smallPlant', motionProfile: 'grass-tuft', height: 0.16, weight: 1, conform: true, build: createStraw({ key: 3, stems: 12, blades: 20, foot: 0.18, reach: [0.2, 0.5], lean: [0.9, 1.45], bend: 0.35, swept: 0.75, headed: 0.12, head: 0.06 }) },
   { id: 'frostgard_bare_twigs', biome: 9, kind: 'smallPlant', motionProfile: 'rigid', height: 0.34, weight: 1, conform: true, build: createBareTwigs }
 ];
