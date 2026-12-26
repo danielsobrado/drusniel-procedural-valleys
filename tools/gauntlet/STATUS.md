@@ -7,8 +7,8 @@ Scores are ours vs reference, out of 10. A piece is won with 2 of 3 blind critic
 | silver-grass | `preset silver-grass` | tsushima-pampas-field | baseline 3.5-9, 3-9, 3.5-9; round 1 5.5-8, 5.5-8, 5.5-8 | Behind, 0 of 3 |
 | jungle | `scene coastal-jungle` | windrose-jungle (left part) | baseline 4-8.5, 3.5-8.5, 4-8.5; round 1 5-7.5, 5-7.5, 5-8 | Behind, 0 of 3 |
 | Frostgard | `scene frostgard-pine-road` | tsushima-snow | round 1 4.5-7.5, 4-8.5, 5-8 | Behind, 0 of 3 |
-| Elenoria | `scene elenoria-eternal-woods` | enshrouded-forest (right part) | round 1 5-8, 5.5-8, 5.5-8.5 | Behind, 0 of 3 |
-| Grukmar | `scene grukmar-bog-marches` | photo-cypress, a photograph | round 1 5.5-9, 6-9, 6-9 | Behind, 0 of 3 |
+| Elenoria | `scene elenoria-eternal-woods` | enshrouded-forest (right part) | round 1 5-8, 5.5-8, 5.5-8.5; round 2 6-8, 6-8.5, 6-8.5 | Behind, 0 of 3 |
+| Grukmar | `scene grukmar-bog-marches` | photo-cypress, a photograph | round 1 5.5-9, 6-9, 6-9; round 2 5.5-9, 6-9, 5.5-9 | Behind, 0 of 3 |
 | Wyrmreach | `wyrmreach-gray-crust`, `wyrmreach-black-garden` | none | | Not judged |
 | green-hills | `scene oak-vale` | zelda-faron (left part) | baseline 6-3.5, 5.5-3.5, 6-3.5 | Not counted: that crop was hazy and without a subject. Next time against zelda-hills |
 | autumn-grove | `scene birch-water` | witness-autumn (right part) | baseline 5.5-8, 5.5-8.5, 5-7.5 | Behind, 0 of 3 |
@@ -71,21 +71,21 @@ Praised: framing with a bright opening, plant variety, bark and ivy on the right
 5. Snow is one flat sheet that trunks cut through: slopes, drifts against flared roots, wind-packed snow on one side of flaky bark.
 Praised: leaning trunks that frame a winding road, bark colour, cold mood.
 
-**Elenoria eternal woods, after round 1** (5-8, 5.5-8, 5.5-8.5).
-1. Shrubs in the middle, centre to right, are spiky pom-poms on bare stumps, like potted palms: irregular many-stemmed bushes with small leaves down to the ground, merging into a dark understorey.
-2. Tree leaves are oversized flat cut-outs in separate clumps: much smaller, denser, layered sprays with fine twigs and sun sparkling through.
-3. The ground is a flat plane with a repeated leaf speckle: curled litter with thickness and shadow near the eye, moss, stones, roots, dips, long raking shadows.
-4. A yellow-brown veil flattens everything: glow only near the sun, a deep cool shadow mass opposite, distinct shafts.
-5. The big trunk ends in a ragged edge behind the shrubs; a thick straight limb runs left like a plank: root flare, tapering crooked limbs. Ferns are sparse and evenly spaced.
-Praised: the glossy carpet near the eye, depth into the haze, the low sun.
+**Elenoria eternal woods, after round 2** (6-8, 6-8.5, 6-8.5; round 1 5-8, 5.5-8, 5.5-8.5).
+1. Crowns are a thin, uniform speckle on bare straight limbs: layered overlapping leaf masses that block the sun, dark inside, bright rims, few small gaps, readable leaves.
+2. The middle ground is a flat plane with smeared horizontal shadow streaks and airbrushed green patches: relief, stones, roots, raised moss, curled litter of varied size with contact shadow.
+3. The sun is a pale disc in a cream wash that bleaches the left third: a hot core broken by branches, shafts, dark silhouettes and a closed dark wood behind.
+4. Shrubs are fine uniform fuzz without stems: two or three species with readable leaves and dark insides, saplings, something on the empty left.
+5. The near plants are one clean waxy green of one size that ends abruptly: varied size, tilt, yellowing, damage, a ragged edge into the litter.
+Praised: the big trunk, warm backlight, near leaves and orange litter, depth into the haze.
 
-**Grukmar bog marches, after round 1** (5.5-9, 6-9, 6-9, against a photograph).
-1. Crowns are broad leaf cards in ragged clumps with floating dark scraps: fine feathery sprays in layered flat pads with bright tops.
-2. Moss is brown beaded strings and rectangular cards: gray-green tapering skeins of mixed length along every bough.
-3. Trunks are smooth cones that meet the water in a clean line: deep flutes, split buttresses, pale fibrous bark, a dark wet line, clusters of knees.
-4. Duckweed is a tiled speckle with a hard diagonal light wedge: irregular drifts with broken edges and open dark water.
-5. Lily pads are dark flat polygons: smaller, clustered, varied greens, bright lifted rims. A hard horizon line shows behind the far trees.
-Praised by all: depth through fog and the warm-to-cool light, "more mood than" the photograph.
+**Grukmar bog marches, after round 2** (5.5-9, 6-9, 5.5-9 against a photograph; round 1 the same). Two rounds without progress on crowns and moss: change the approach.
+1. Crowns are thin flat umbrellas of leaf specks: dense, feathery, tiered clumps far down the trunk, sunlit tops, shaded undersides.
+2. Moss is short dark hard-edged drips like torn cloth: long pale gray wispy curtains of varied length that catch the light.
+3. A dotted mesh shows on the flare of the pale trunk left of centre: the fade between levels, seen by all three. Fixed after judging: wood now changes level at once.
+4. Trunks are smooth cones of one shape: deep flutes, split buttresses, irregular feet, lean.
+5. Lily pads look like bent shards above the water, duckweed like a smear: flat, round, notched pads in clusters, crisp dark reflections between.
+Praised: layered haze, depth, one coherent mood.
 
 **Wyrmreach** has no picture to be judged against. Seen by the orchestrator: the crust reads well; crystals fading between levels show a dotted pattern, and loose shards near the eye look like flat black scraps. In the black garden the sky shows blocky steps near the ember light, and the ground beyond the first rows is very dark.
 
