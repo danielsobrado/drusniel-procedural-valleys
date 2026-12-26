@@ -1,28 +1,14 @@
-import type { SkyColors } from '../engine/SkyDome';
 import type { GovernorSettings } from '../engine/FrameGovernor';
 import type { AirFeature, FeatureChoice, FeatureId, LookFeature, SavingFeature } from '../library/three/features';
+import { LIGHTS, type LightTone } from '../library/three/air/lights';
 import data from './lab.generated.json';
+import type lights from './lights.generated.json';
 
 export interface ControlRange {
   readonly min: number;
   readonly max: number;
   readonly step: number;
   readonly default: number;
-}
-
-export interface LightTone extends SkyColors {
-  readonly label: string;
-  readonly sun: string;
-  readonly sunPower: number;
-  readonly bounce: string;
-  /** Colour of the haze; the horizon's when left out. */
-  readonly air?: string;
-  readonly fillPower: number;
-  readonly exposure: number;
-  readonly azimuth: number;
-  readonly elevation: number;
-  readonly haze: number;
-  readonly clouds: number;
 }
 
 export interface QualityLevel {
@@ -53,7 +39,7 @@ export interface FeatureText {
   readonly label: string;
   readonly note: string;
 }
-export type LightId = keyof Data['lights'];
+export type LightId = keyof typeof lights;
 export type QualityId = keyof Data['quality'];
 export type LeafPaletteId = keyof Data['leafPalettes'];
 
@@ -68,7 +54,7 @@ interface LabConfig extends Record<RangeSection, Readonly<Record<string, Control
   readonly features: { readonly looks: Readonly<Record<LookFeature, FeatureText>>; readonly air: Readonly<Record<AirFeature, FeatureText>>; readonly savings: Readonly<Record<SavingFeature, FeatureText>> };
 }
 
-export const LAB_CONFIG: LabConfig = data;
+export const LAB_CONFIG: LabConfig = { ...data, lights: LIGHTS as LabConfig['lights'] };
 
 export const FEATURE_TEXTS: Readonly<Record<FeatureId, FeatureText>> = { ...LAB_CONFIG.features.looks, ...LAB_CONFIG.features.air, ...LAB_CONFIG.features.savings };
 

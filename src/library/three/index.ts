@@ -9,9 +9,13 @@ export {
   type WindSettings
 } from './environment';
 export { SunShafts, withShafts, type ShaftSource } from './air/SunShafts';
+export { findLight, LIGHTS, type LightTone } from './air/lights';
+export { SkyDome, type SkyColors } from './air/SkyDome';
+export { SunRig, type SunState } from './air/SunRig';
 export { valleyHaze, type HazeSource } from './air/valleyHaze';
 export { AIR_FEATURES, FEATURES, FeatureSet, LOOK_FEATURES, PLAIN_FEATURES, SAVING_FEATURES, type FeatureChoice, type FeatureId } from './features';
 export { CROWN_SHADOW_LAYER, crownShadowGeometry, crownShadowMaterial, receiveCrownShadows } from './crownShadow';
+export { silhouetteGeometry } from './silhouette';
 export { LOOK_VALUES } from './looks/values';
 export { FoliageMaterial, type LeafLightExtras, type LeafLightNodes } from './FoliageMaterial';
 export { toGeometry } from './geometry';
@@ -26,6 +30,7 @@ export { GroundTiles } from './GroundTiles';
 export { createSurroundings } from './surroundings';
 export { SurfaceTextures } from './textures';
 export { ValleyScene, type ValleySceneOptions } from './ValleyScene';
+export { ValleyWorld, type OpenValley, type ValleyWorldOptions } from './ValleyWorld';
 export { BILLBOARD_REACH, singlePlacement, VegetationKit, type LayerChoice } from './VegetationKit';
 export { VegetationLayer, type LayerLevel, type LayerOptions, type LayerPart, type LevelLoad } from './VegetationLayer';
 export { ShadowTurns, type LeafShadows } from './ShadowTurns';

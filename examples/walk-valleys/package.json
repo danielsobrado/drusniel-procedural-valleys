@@ -1,0 +1,17 @@
+{
+  "name": "walk-valleys-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@drusniel/procedural-valleys": "file:../..",
+    "three": "~0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "~0.187.0",
+    "vite": "^8.0.0"
+  }
+}

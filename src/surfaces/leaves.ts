@@ -45,7 +45,7 @@ const OUTLINES = {
   oak: (s) => ovate(0.31, 1.35, 0.75)(s) * (0.72 + 0.34 * Math.abs(Math.sin(s * Math.PI * 4.2 + 0.5))),
   beech: (s) => ovate(0.31, 0.92, 0.85)(s) * (0.97 + 0.05 * fract(s * 9)),
   birch: (s) => ovate(0.36, 0.66, 0.95)(s) * (0.92 + 0.12 * fract(s * 8)),
-  willow: ovate(0.085, 0.8, 0.8),
+  willow: ovate(0.11, 0.8, 0.8),
   ash: ovate(0.19, 0.85, 0.9),
   acacia: ovate(0.27, 0.95, 0.6),
   tropical: ovate(0.22, 0.78, 0.95),
@@ -151,35 +151,20 @@ class LeafCanvas {
 const bend = (sway: number, top: number) => (t: number): readonly [number, number] =>
   [0.5 + sway * Math.sin(t * 2.4), 0.01 + t * top];
 
-interface AlternateSpray {
-  readonly outline: Outline;
-  readonly leaves: number;
-  readonly length: number;
-  readonly angle: number;
-  readonly top: number;
-  readonly from?: number;
-  readonly veins?: number;
-}
-
-/** Leaves on alternate sides of a twig and one at its end. */
-function alternate(canvas: LeafCanvas, random: () => number, shape: AlternateSpray): void {
-  const { outline, leaves, length, angle, top, from = 0.14, veins } = shape;
-  const at = bend(0.035, top);
-  canvas.twig([0, 0.25, 0.5, 0.75, 1].map(at), 0.011, 0.005);
-  for (let leaf = 0; leaf < leaves; leaf += 1) {
-    const share = leaf / (leaves - 1);
-    const [x, y] = at(lerp(from, 1, share));
-    const side = leaf % 2 === 0 ? 1 : -1;
-    const open = share > 0.99 ? 0 : lerp(angle, angle * 0.45, share);
-    canvas.leaf({
-      x,
-      y,
-      angle: side * open + (random() - 0.5) * 0.3,
-      length: length * (0.86 + random() * 0.24) * (1 - share * 0.12),
-      outline,
-      tone: random(),
-      veins
-    });
+/** Strands of narrow leaves that hang side by side and end unevenly, so that few sheets make a curtain. */
+function curtain(canvas: LeafCanvas, random: () => number): void {
+  const strands = 6;
+  for (let strand = 0; strand < strands; strand += 1) {
+    const x = (strand + 0.3 + 0.4 * random()) / strands;
+    const [from, to] = [0.02 + 0.16 * random(), 0.7 + 0.24 * random()];
+    const sway = (random() - 0.5) * 0.07;
+    const at = (t: number): readonly [number, number] => [x + Math.sin(t * Math.PI) * sway, lerp(from, to, t)];
+    canvas.twig([0, 0.25, 0.5, 0.75, 1].map(at), 0.0045, 0.002);
+    for (let leaf = 0; leaf < 26; leaf += 1) {
+      const [px, py] = at(leaf / 25);
+      const angle = leaf === 25 ? 0 : (leaf % 2 === 0 ? 1 : -1) * (0.28 + 0.3 * random());
+      canvas.leaf({ x: px, y: py, angle, length: 0.075 + 0.035 * random(), outline: OUTLINES.willow, tone: random(), veins: 0 });
+    }
   }
 }
 
@@ -292,7 +277,7 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
       }
     }
   },
-  willow: (canvas, random) => alternate(canvas, random, { outline: OUTLINES.willow, leaves: 52, length: 0.17, angle: 0.75, top: 0.86, from: 0.04, veins: 0 }),
+  willow: curtain,
   ash: (canvas, random) => {
     pinnate(canvas, random, 0.5, 0.02, -0.62, 0.62, 7, 0.17, OUTLINES.ash);
     pinnate(canvas, random, 0.5, 0.02, 0.62, 0.62, 7, 0.17, OUTLINES.ash);

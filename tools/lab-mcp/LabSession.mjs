@@ -12,6 +12,9 @@ const IDLE_MINUTES = 5;
 const GROWING = ['core', 'trees', 'understory', 'valley'];
 const HIDE_PANELS = '.app-shell > :not(.viewport), .viewport > :not(canvas) { display: none !important } .viewport { position: fixed !important; inset: 0 }';
 
+/** Stop the page from drawing while nobody asks, which would keep the graphics card busy, or let it go on. */
+const rest = (tab, still) => tab?.evaluate((quiet) => window.valleyLab?.stage.rest(quiet), still).catch(() => undefined);
+
 /**
  * The Lab in a browser without a window, kept open between calls and closed when
  * nobody asks for it. When a file of the project has changed, the page is loaded
@@ -38,6 +41,7 @@ export class LabSession {
         const once = async () => {
           const page = await this.#page();
           page.problems.length = 0;
+          await rest(page.tab, false);
           const result = await work(page.tab);
           return { result, problems: [...new Set(page.problems)] };
         };
@@ -50,6 +54,7 @@ export class LabSession {
           return once();
         });
       } finally {
+        await rest(this.#open?.tab, true);
         this.#idle = setTimeout(() => void this.close(), IDLE_MINUTES * 60_000);
       }
     });

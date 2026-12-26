@@ -18,6 +18,8 @@ export interface WalkGround {
   heightAt(x: number, z: number): number;
   /** Metres from the middle a walker may go, along x and z. */
   readonly half: readonly [number, number];
+  /** The nearest place that is free of trunks and stones. */
+  clear?(x: number, z: number): { readonly x: number; readonly z: number };
 }
 
 /** Walking at eye height: keys and drag on a desktop, a thumb stick on a phone. */
@@ -97,8 +99,10 @@ export class WalkMode {
     const wanted = new Vector3((c * side - s * ahead) / length, 0, (-s * side - c * ahead) / length).multiplyScalar(speed);
     this.pace.lerp(wanted, 1 - Math.exp(-seconds * 9));
     const [limitX, limitZ] = [ground.half[0] - 2, ground.half[1] - 2];
-    const x = MathUtils.clamp(this.feet.x + this.pace.x * seconds, -limitX, limitX);
-    const z = MathUtils.clamp(this.feet.z + this.pace.z * seconds, -limitZ, limitZ);
+    const next = { x: this.feet.x + this.pace.x * seconds, z: this.feet.z + this.pace.z * seconds };
+    const free = ground.clear?.(next.x, next.z) ?? next;
+    const x = MathUtils.clamp(free.x, -limitX, limitX);
+    const z = MathUtils.clamp(free.z, -limitZ, limitZ);
     const travelled = Math.hypot(x - this.feet.x, z - this.feet.z);
     if (this.held.has('Space') && this.lift === 0) {
       this.fall = JUMP;

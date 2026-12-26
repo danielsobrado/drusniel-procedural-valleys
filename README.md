@@ -42,6 +42,8 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
   and thin out with distance without popping.
 - **Valleys:** eleven scenes, most with a stream, banks, groves and clearings. Plants stand where they would grow. Two are long
   maps, of 1.2 and 1.6 km.
+- **Stones:** boulders, slabs, crags and cobbles, half sunk, with moss and lichen.
+- **Walks:** `ValleyWorld` puts any scene into a game: ground, light, sky, and trunks and stones that stop a walker.
 - **Seasons and weather:** spring, summer, autumn, winter, snow, drought and wind are live settings on shared uniforms,
   so changing one rebuilds nothing.
 - **Light and crowns:** 16 features from drusniel-world-builder, such as light through leaf thickness, moving sun flecks
@@ -116,7 +118,8 @@ valley.update(camera);
 - `@drusniel/procedural-valleys/three` draws them. It needs three.js 0.187 and `WebGPURenderer`.
 - `@drusniel/procedural-valleys/worker` grows them off the main thread.
 
-See [using the library](docs/library.md) and the [example](examples/three-valley/main.ts).
+See [using the library](docs/library.md) and two examples: [one valley](examples/three-valley/main.ts) put together by hand, and
+[a walk through every scene](examples/walk-valleys/main.ts) with `ValleyWorld`.
 
 > Status: beta. Recipes and names may still change.
 

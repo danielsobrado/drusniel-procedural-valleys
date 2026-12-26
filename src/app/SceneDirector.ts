@@ -3,6 +3,7 @@ import { findGrass } from '../blades/grasses';
 import { LAB_PRESETS } from '../config/interfaceConfig';
 import { LAB_CONFIG, type QualityLevel } from '../config/labConfig';
 import type { Stage } from '../engine/Stage';
+import type { WalkGround } from '../engine/WalkMode';
 import { ValleyScene } from '../library/three/ValleyScene';
 import { BILLBOARD_REACH, type VegetationKit } from '../library/three/VegetationKit';
 import type { LevelLoad } from '../library/three/VegetationLayer';
@@ -11,6 +12,7 @@ import type { ValleyMeshes } from '../library/buildValley';
 import { findSpecies } from '../trees/species';
 import { findValley, type WalkStart } from '../valley/valleys';
 import { ValleyTerrain } from '../valley/ValleyTerrain';
+import { walkStart } from '../valley/walkStart';
 import type { CameraView, ProjectState } from './ProjectState';
 import { GROVE_SIZE, sceneRecipe } from './sceneRecipes';
 import { createBuilder } from './createBuilder';
@@ -112,15 +114,12 @@ export class SceneDirector {
     if (start !== undefined) {
       return start;
     }
-    const { land } = sceneRecipe(state);
-    const terrain = new ValleyTerrain(land, state.valley.seed);
-    const z = (land.length ?? land.size) / 2 - 42;
-    const x = terrain.centre(z) + state.land.stream * 0.5 + 5;
-    return { x, z, yaw: Math.atan2(-(terrain.centre(z - 30) + 2 - x), 30) };
+    return walkStart(sceneRecipe(state));
   }
 
-  public get walkGround(): { heightAt(x: number, z: number): number; half: readonly [number, number] } {
-    return { heightAt: (x, z) => Math.max(this.land?.heightAt(x, z) ?? 0, -0.5), half: this.land?.half ?? [20, 20] };
+  public get walkGround(): WalkGround {
+    const colliders = this.land?.colliders;
+    return { heightAt: (x, z) => Math.max(this.land?.heightAt(x, z) ?? 0, -0.5), half: this.land?.half ?? [20, 20], ...(colliders && { clear: (x: number, z: number) => colliders.clear(x, z) }) };
   }
 
   /** Plants and triangles drawn at each level now. */

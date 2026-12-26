@@ -97,6 +97,29 @@ its settings: `plumes` is the share of stems, and `plumeLength`, `plumeWidth`, `
 `plumeTone` shape and colour them. `joints` sets how finely near blades bend, `roll` lays bent blades broadside with the
 wind, and `gloss` makes them shine. Plumes need multisampling for soft edges.
 
+## A world to walk through
+
+`ValleyWorld` does for a game what the Lab does: it grows a scene, lights it, and changes to another when asked. The scene
+before stays in view until the next one is ready.
+
+```ts
+import { VALLEYS, VegetationBuilder } from '@drusniel/procedural-valleys';
+import { ValleyWorld } from '@drusniel/procedural-valleys/three';
+
+const world = new ValleyWorld({ renderer, scene, builder });          // builder: see "Off the main thread"
+const { start } = await world.open('oak-vale');                       // any id of VALLEYS, or a definition of your own
+
+// Every frame
+const { x, y, z } = world.walk(wantedX, wantedZ);                     // out of trunks and stones, on the ground
+world.update(camera, seconds, camera.position, [{ x, y, z, radius: 0.55 }]); // shadows round the player, grass under the feet
+renderer.render(scene, camera);
+```
+
+`open` returns `null` when another scene was asked for meanwhile. `setLight({ preset, azimuth, elevation })` changes the
+sun, sky and haze; `LIGHTS` lists the presets, which are in `config/lights.yaml`. For a physics engine of your own,
+`valleyColliders(valley)` gives every trunk and large stone as an upright cylinder, and `ColliderMap` finds those near a
+place. [walk-valleys](../examples/walk-valleys/main.ts) is a small game that walks through every scene.
+
 ## A valley
 
 `VALLEYS` has eleven recipes. Change a copy, or write one:
@@ -115,8 +138,9 @@ the hills beyond the map, from 0 to 1.
 const framed = { ...recipe, placed: [{ kind: 'plant', id: 'rainforest_nest_fern', x: 0.7, z: 47.7, size: 1.7 }] };
 ```
 
-An entry of `VALLEYS` may also name a `light` and give changes to `leaf` and `blades`, and a `start` for a walk. The Lab
-follows them; your own scene can read them too.
+An entry of `VALLEYS` names its `light`, and may give changes to `leaf` and `blades`, and a `start` for a walk. The Lab
+and `ValleyWorld` follow them; your own scene can read them too. Stones are plants of the kind `stone`, sown by
+`planting`.
 
 `generateValley` returns only the ground and the placements. `buildValley` also grows the meshes, and `ValleyScene`
 draws the result. It has `heightAt(x, z)`, `press`, `setDetail({ … })`, `layers` and `dispose`.
@@ -132,7 +156,7 @@ kit.environment.setWind({ bearing: 60, strength: 0.8, gusts: 0.5 });
 kit.environment.setLeafLight({ transmission: 0.9 });
 ```
 
-Lights, shadows, sky and fog are yours. Leaves add light through the leaf to the sun you give them.
+Lights, shadows, sky and fog are yours, or those of `ValleyWorld`, whose `SunRig` and `SkyDome` also work alone. Leaves add light through the leaf to the sun you give them.
 
 ## Features of light, crowns and speed
 
@@ -195,6 +219,9 @@ have these names:
 When `crownShadows` goes off, `ValleyScene` lets one kind of tree after another change to the shadows of its leaves, as
 their shaders can only be made while they are drawn. With layers of your own, give the `ViewScope` a `ShadowTurns` as
 `turns` and call `turns.next()?.update(view)` each frame; without it all change at once, which can hold the page.
+
+Whatever casts a shadow does so as a simpler shape than the one in view: a tree as the body of its crown on its coarsest
+wood, a plant as its coarsest mesh. In Spruce gorge that took the shadow pass from 921,000 triangles to 207,000.
 
 Three more are set with `setFeatures`: `noisePicture` reads noise from a small repeating picture, `grassField` keeps what
 grass needs to know of the ground in a map round the viewer, and `grassCulling` skips patches of grass by their true

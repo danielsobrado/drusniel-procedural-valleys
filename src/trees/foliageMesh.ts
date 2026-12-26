@@ -53,7 +53,7 @@ const FEWEST = { sprays: 10, fronds: 22 } as const;
 /** How much of the area of the dropped sprays the kept ones make up for. */
 const REGROW = 0.46;
 
-const WIDTHS: Readonly<Partial<Record<TreeSpecies['leaf'], number>>> = { willow: 0.6, birch: 0.8, heather: 0.9, palm: 0.42 };
+const WIDTHS: Readonly<Partial<Record<TreeSpecies['leaf'], number>>> = { willow: 0.72, birch: 0.8, heather: 0.9, palm: 0.42 };
 
 function sprayCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkeleton, seed: number): LeafCard[] {
   const { leafDensity, leafSize, leafTurn, leafDroop } = shape;

@@ -25,8 +25,8 @@ export interface LayerPart {
   readonly geometry: BufferGeometry;
   readonly material: Material;
   readonly castShadow: boolean;
-  /** Part of a crown, whose shadow `LayerOptions.crownShadow` can throw instead. */
-  readonly crown?: boolean;
+  /** Its shadow can be thrown by `LayerOptions.silhouette` instead. */
+  readonly outlined?: boolean;
 }
 
 export interface LayerLevel {
@@ -48,8 +48,10 @@ export interface LayerOptions {
   readonly fades?: boolean;
   /** Metres of a plant of size 1 that follow the slope below it. */
   readonly foot?: number;
-  /** One simple body that throws the shadow of a whole crown, whatever its level. */
-  readonly crownShadow?: LayerPart;
+  /** One simple body that throws the shadow of a whole plant, whatever its level. */
+  readonly silhouette?: LayerPart;
+  /** Metres beyond which the silhouette throws none, for a plant of size 1; no limit when left out. */
+  readonly silhouetteTo?: number;
   /** Called when the layer is disposed, for what only it uses. */
   readonly onDispose?: () => void;
 }
@@ -103,7 +105,7 @@ export class VegetationLayer {
   private readonly bounds = new Sphere();
   private meshes: LevelMeshes[] = [];
   private casters: CrownCasters | null = null;
-  /** Whether crowns throw simple shadows at the moment. */
+  /** Whether silhouettes throw the shadows at the moment. */
   private simple = false;
   private placed = EMPTY;
   /** Cells in the order they are drawn. */
@@ -171,8 +173,8 @@ export class VegetationLayer {
       matrix.compose(place.fromArray(items, at), lean, size.setScalar(items[at + 4]));
       matrix.toArray(this.matrices, index * 16);
       const footing = ground?.(place.x, place.z);
-      // Plants that lie along the slope already do not follow it a second time.
-      const [slopeX, slopeZ] = footing === undefined || items[at + 7] !== 0 || items[at + 8] !== 0 ? [0, 0] : footing.slope;
+      // What a plant leans with the slope already it does not follow a second time.
+      const [slopeX, slopeZ] = footing === undefined ? [0, 0] : [footing.slope[0] + items[at + 7], footing.slope[1] + items[at + 8]];
       this.footings.set([slopeX, slopeZ, slopeX * place.x + slopeZ * place.z, this.options.foot ?? 0.3, ...(footing?.color ?? [-1, 0, 0])], index * FOOTING_STRIDE);
     }
     this.createMeshes(count);
@@ -234,13 +236,13 @@ export class VegetationLayer {
   public dispose(): void {
     this.clearMeshes();
     this.levels.forEach(({ parts }) => parts.forEach(({ geometry }) => geometry.dispose()));
-    this.options.crownShadow?.geometry.dispose();
+    this.options.silhouette?.geometry.dispose();
     this.options.onDispose?.();
     this.object.removeFromParent();
   }
 
-  private casts({ castShadow, crown }: LayerPart, simply: boolean): boolean {
-    return castShadow && !(simply && crown === true);
+  private casts({ castShadow, outlined }: LayerPart, simply: boolean): boolean {
+    return castShadow && !(simply && outlined === true);
   }
 
   /** Metres within which a plant of a size is drawn at all. */
@@ -279,7 +281,7 @@ export class VegetationLayer {
     const at = index * PLACEMENT_STRIDE;
     const [x, y, z] = [items[at], items[at + 1], items[at + 2]];
     const size = items[at + 4];
-    const { far, fades } = this.options;
+    const { far, fades, silhouetteTo = Infinity } = this.options;
     const metres = Math.hypot(x - place.x, y - place.y, z - place.z);
     const distance = metres / (size * reach);
     const { center, radius } = this.bounds;
@@ -291,7 +293,7 @@ export class VegetationLayer {
     }
     // The map is a square across the light, so its corners reach farther than its sides.
     const shades = !shadowSkip || shadowArea.w === 0 || Math.hypot(x - shadowArea.x, y - shadowArea.y, z - shadowArea.z) < shadowArea.w * 1.5 + this.sphere.radius;
-    if (shades && this.simple) {
+    if (shades && this.simple && distance < silhouetteTo) {
       this.casters?.add(this.matrices, index);
     }
     const shrink = Math.min(1, (far - distance) / (far * SHRINK));
@@ -344,9 +346,9 @@ export class VegetationLayer {
     if (count === 0) {
       return;
     }
-    const { crownShadow } = this.options;
-    if (crownShadow !== undefined) {
-      this.casters = new CrownCasters(crownShadow, count);
+    const { silhouette } = this.options;
+    if (silhouette !== undefined) {
+      this.casters = new CrownCasters(silhouette, count);
       this.object.add(this.casters.mesh);
     }
     this.meshes = this.levels.map(({ parts, billboard }) => {
@@ -354,7 +356,7 @@ export class VegetationLayer {
       const seeds = new InstancedBufferAttribute(new Float32Array(count * 4), 4);
       const places = billboard === true ? new InstancedBufferAttribute(new Float32Array(count * 4), 4) : null;
       const footings = billboard === true ? null : new InstancedInterleavedBuffer(new Float32Array(count * FOOTING_STRIDE), FOOTING_STRIDE);
-      const meshes = parts.map(({ geometry, material, castShadow, crown }) => {
+      const meshes = parts.map(({ geometry, material, castShadow, outlined }) => {
         geometry.setAttribute(INSTANCE_SEED, seeds);
         if (places !== null) {
           geometry.setAttribute(BILLBOARD_PLACE, places);
@@ -367,7 +369,7 @@ export class VegetationLayer {
         mesh.instanceMatrix = matrices;
         mesh.name = this.object.name;
         mesh.castShadow = castShadow;
-        if (crown === true) {
+        if (outlined === true) {
           mesh.onAfterShadow = () => {
             this.leavesDrawn = true;
           };

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { parse } from 'yaml';
 
-const CONFIGURATIONS = ['lab', 'interface', 'presets'].map((name) => ({
+const CONFIGURATIONS = ['lab', 'lights', 'interface', 'presets'].map((name) => ({
   source: `config/${name}.yaml`,
   output: `src/config/${name}.generated.json`
 }));

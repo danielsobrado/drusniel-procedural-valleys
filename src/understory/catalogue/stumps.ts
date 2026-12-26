@@ -102,7 +102,7 @@ export function createSteppeTwistedJuniperSnag(b: OrganicMeshBuilder): void {
 }
 
 export function createSavannaTermiteStump(b: OrganicMeshBuilder): void {
-  const earth: Tones = [C('#7c4a30'), C('#c08a60')];
+  const earth: Tones = [C('#5a4332'), C('#8f7355')];
   addSnag(b, {
     seed: 14, bark: [C('#574231'), C('#a08362')], heart: C('#8c6a48'),
     trunk: [[-0.1, -0.07, 0], [-0.11, 0.2, 0.02], [-0.14, 0.44, 0.05], [-0.2, 0.72, 0.08], [-0.28, 0.98, 0.02]],

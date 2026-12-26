@@ -9,7 +9,7 @@ export default defineConfig({
   worker: { format: 'es' },
   resolve: { dedupe: ['three'] },
   // Found one by one on a first start, they would bring a second three.js along, and shaders would fail.
-  optimizeDeps: { include: ['three', 'three/examples/jsm/controls/OrbitControls.js', 'three/examples/jsm/exporters/GLTFExporter.js', 'three/tsl', 'three/webgpu'] },
+  optimizeDeps: { entries: ['index.html'], include: ['three', 'three/examples/jsm/controls/OrbitControls.js', 'three/examples/jsm/exporters/GLTFExporter.js', 'three/tsl', 'three/webgpu'] },
   test: {
     include: ['tests/**/*.test.ts'],
     testTimeout: 30_000

@@ -18,8 +18,9 @@ function addFollowers(b: OrganicMeshBuilder, seed: number, count: number, reach:
 }
 
 const boulder = (b: OrganicMeshBuilder): void => {
-  addStone(b, { seed: 3, center: [0, 0.32, 0], size: [0.95, 0.72, 0.78], faces: 12, worn: 0.3, moss: 0.75, rows: 18, sides: 26 });
-  addFollowers(b, 5, 6, 0.95, 0.24, 0.45);
+  addStone(b, { seed: 3, center: [0, 0.2, 0], size: [1.05, 0.68, 0.82], faces: 9, worn: 0.1, moss: 0.5, rows: 18, sides: 26 });
+  addStone(b, { seed: 8, center: [0.82, 0.1, 0.42], size: [0.5, 0.36, 0.42], turn: 1.9, faces: 9, worn: 0.12, moss: 0.45, rows: 12, sides: 16 });
+  addFollowers(b, 5, 8, 1, 0.26, 0.35);
 };
 
 const slab = (b: OrganicMeshBuilder): void => {
@@ -29,10 +30,10 @@ const slab = (b: OrganicMeshBuilder): void => {
 };
 
 const crag = (b: OrganicMeshBuilder): void => {
-  addStone(b, { seed: 31, center: [0, 0.7, 0], size: [0.85, 1.35, 0.72], faces: 10, worn: 0.08, moss: 0.4, rows: 20, sides: 24 });
-  addStone(b, { seed: 32, center: [0.75, 0.32, 0.25], size: [0.62, 0.72, 0.55], turn: 1.1, faces: 10, worn: 0.12, moss: 0.65, rows: 14, sides: 18 });
+  addStone(b, { seed: 31, center: [0, 0.32, 0], size: [1.15, 1.05, 0.8], faces: 9, worn: 0.08, moss: 0.4, rows: 20, sides: 24 });
+  addStone(b, { seed: 32, center: [0.75, 0.32, 0.25], size: [0.78, 0.62, 0.6], turn: 1.1, faces: 10, worn: 0.12, moss: 0.65, rows: 14, sides: 18 });
   addStone(b, { seed: 33, center: [-0.65, 0.18, 0.4], size: [0.55, 0.45, 0.45], turn: 2.3, faces: 10, worn: 0.15, moss: 0.7, rows: 12, sides: 16 });
-  addFollowers(b, 34, 5, 1.2, 0.2, 0.4);
+  addFollowers(b, 34, 8, 1.3, 0.26, 0.35);
 };
 
 /** Stones a stream left, sorted from large in the middle to small at the edge. */
@@ -52,6 +53,6 @@ const stone = (id: string, height: number, conform: boolean, build: PlantDefinit
 export const STONES: readonly PlantDefinition[] = [
   stone('stone_boulder', 1, false, boulder),
   stone('stone_slab', 0.65, true, slab),
-  stone('stone_crag', 1.95, false, crag),
+  stone('stone_crag', 1.35, false, crag),
   stone('stone_cobbles', 0.13, true, cobbles)
 ];

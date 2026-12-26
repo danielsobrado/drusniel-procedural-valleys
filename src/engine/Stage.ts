@@ -6,7 +6,8 @@ import type { VegetationEnvironment } from '../library/three/environment';
 import { CameraRig } from './CameraRig';
 import { FrameGovernor } from './FrameGovernor';
 import { ScenePicture } from './ScenePicture';
-import { SunRig } from './SunRig';
+import { LIGHTS } from '../library/three/air/lights';
+import { SunRig } from '../library/three/air/SunRig';
 import { WalkMode } from './WalkMode';
 
 export interface ViewInsets {
@@ -44,6 +45,7 @@ export class Stage {
   public shadowReach = 12;
   /** Keep the resolution whatever the frame rate, so costs can be compared. */
   public steady = false;
+  private resting = false;
   /** Keeps the orbit camera above the ground. */
   public groundAt: ((x: number, z: number) => number) | null = null;
 
@@ -115,7 +117,7 @@ export class Stage {
     this.picture.shafts.strength = light.rays;
     this.picture.shafts.glow = light.glow;
     this.picture.shafts.blur = light.blur;
-    this.renderer.toneMappingExposure = LAB_CONFIG.lights[light.preset].exposure * light.exposure;
+    this.renderer.toneMappingExposure = LIGHTS[light.preset].exposure * light.exposure;
   }
 
   /** Shift the picture so the subject stays in the middle of what panels leave free. */
@@ -233,6 +235,12 @@ export class Stage {
     }
   }
 
+  /** Stop drawing while nobody looks. Pictures and measurements are still made when asked for. */
+  public rest(still: boolean): void {
+    this.resting = still;
+    this.resume();
+  }
+
   /** Time spent holding the picture is not a slow frame. */
   private resume(): void {
     this.last = performance.now();
@@ -246,7 +254,7 @@ export class Stage {
   }
 
   private tick(time: number): void {
-    if (!this.running || this.held > 0) {
+    if (!this.running || this.resting || this.held > 0) {
       return;
     }
     const elapsed = time - this.last;

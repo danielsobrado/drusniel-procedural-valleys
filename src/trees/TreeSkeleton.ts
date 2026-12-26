@@ -291,10 +291,13 @@ function growTwigs(
   }
 }
 
-/** Shoots that fall from the outer half of a twig, never through the ground. */
+/** Shoots on each twig that weeps. */
+const SHOOTS = 4;
+
+/** Shoots that fall from a twig in a curtain, never through the ground. */
 function growShoots(draw: Draw, shape: TreeShape, carrier: Limb, keys: readonly number[], limbs: Limb[], bearers: LeafBearer[]): void {
-  for (let index = 0; index < 2; index += 1) {
-    const { place, heading, radius } = sampleLimb(carrier, 0.62 + 0.36 * index);
+  for (let index = 0; index < SHOOTS; index += 1) {
+    const { place, heading, radius } = sampleLimb(carrier, 0.34 + (0.64 * index) / (SHOOTS - 1));
     const fall = Math.min(shape.weep * shape.height * (0.55 + 0.7 * draw(...keys, index, 1)), place[1] - 0.12 * shape.height);
     if (fall < shape.leafSize * 0.6) {
       continue;
@@ -310,7 +313,7 @@ function growShoots(draw: Draw, shape: TreeShape, carrier: Limb, keys: readonly 
     });
     const shoot: Limb = {
       points,
-      radii: points.map((_, step) => radius * 0.4 * (1 - step * 0.14)),
+      radii: points.map((_, step) => radius * 0.2 * (1 - step * 0.14)),
       order: 3,
       phase: draw(...keys, index, 4),
       parentRadius: radius

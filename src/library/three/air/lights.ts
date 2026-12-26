@@ -1,0 +1,30 @@
+import data from '../../../config/lights.generated.json';
+import type { SkyColors } from './SkyDome';
+
+/** Colours and strengths of sun, sky and air at one time of day. */
+export interface LightTone extends SkyColors {
+  readonly label: string;
+  readonly sun: string;
+  readonly sunPower: number;
+  readonly bounce: string;
+  /** Colour of the haze; mixed from the sky when left out. */
+  readonly air?: string;
+  readonly fillPower: number;
+  readonly exposure: number;
+  /** Degrees round from +z, and above the horizon. */
+  readonly azimuth: number;
+  readonly elevation: number;
+  readonly haze: number;
+  readonly clouds: number;
+}
+
+/** The lights scenes name in `ValleyLight.preset`. */
+export const LIGHTS: Readonly<Record<string, LightTone>> = data;
+
+export function findLight(id: string): LightTone {
+  const found = LIGHTS[id];
+  if (found === undefined) {
+    throw new Error(`There is no light called "${id}".`);
+  }
+  return found;
+}

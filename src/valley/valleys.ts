@@ -6,7 +6,7 @@ export { REALMS, type RealmId, type ValleyDefinition, type ValleyLight, type Wal
 const LANDSCAPES: readonly ValleyDefinition[] = [
   valley('oak-vale', 'Oak vale', 'Old oaks over a flowering meadow', 'summer', {
     seed: 7,
-    light: ['morning', 118, 24],
+    light: ['morning', 118, 24, 0.3],
     trees: trees(['oak', 4], ['beech', 2], ['ash', 1.5], ['ancient_oak', 0.35], ['willow', 2, 'water'], ['alder', 2, 'water']),
     shrubs: trees(['hazel', 3, 'edge'], ['bush', 3], ['bramble_bush', 2, 'edge']),
     understory: plants(
@@ -19,7 +19,7 @@ const LANDSCAPES: readonly ValleyDefinition[] = [
   }),
   valley('birch-water', 'Birch water', 'White stems and gold leaf along a stream', 'autumn', {
     seed: 21,
-    light: ['golden', 132, 17],
+    light: ['golden', 132, 17, 0.3],
     planting: { treeDensity: 13, groves: 0.6, clearing: 20, shrubDensity: 1.1, understoryDensity: 26 },
     trees: trees(['birch', 6], ['maple', 1.4], ['spruce', 0.8, undefined, 0.8], ['alder', 2, 'water']),
     shrubs: trees(['dwarf_birch', 3, 'edge', 1.4], ['heath', 4, 'light'], ['juniper', 0.6, 'light', 0.6]),
@@ -62,11 +62,12 @@ const LANDSCAPES: readonly ValleyDefinition[] = [
     seed: 9,
     light: ['noon', -132, 40],
     land: { relief: 24, floorWidth: 26, meander: 22, stream: 8, streamDepth: 0.9 },
-    planting: { treeDensity: 15, groves: 0.3, clearing: 14, shrubDensity: 1.8, understoryDensity: 50, grassCover: 0.95, stoneDensity: 2.4 },
-    trees: trees(['rainforest', 2], ['kapok', 5], ['palm', 3, 'water']),
+    planting: { treeDensity: 15, groves: 0.3, clearing: 14, shrubDensity: 1.8, understoryDensity: 70, grassCover: 0.95, stoneDensity: 2.4 },
+    trees: trees(['rainforest', 2], ['kapok', 3], ['canopy', 3], ['palm', 3, 'water']),
     shrubs: trees(['kapok', 3, 'shade', 0.3], ['bush', 2]),
     understory: plants(
-      ['rainforest_tree_fern', 3, 'shade'], ['rainforest_monstera_patch', 6, 'shade'], ['rainforest_bird_of_paradise', 3, 'edge'], ['seasonal_heliconia_cluster', 3, 'edge'],
+      ['rainforest_undergrowth', 12, undefined, 1.2], ['rainforest_elephant_ear', 2.4, 'edge'], ['rainforest_nest_fern', 2, 'shade'],
+      ['rainforest_tree_fern', 2, 'shade'], ['rainforest_monstera_patch', 5, 'shade'], ['rainforest_bird_of_paradise', 3, 'edge'], ['seasonal_heliconia_cluster', 3, 'edge'],
       ['seasonal_cycad_crown', 2, 'edge'], ['seasonal_bamboo_culm_clump', 1.4, 'water'], ['fern_lady', 6, 'shade'], ['rainforest_bromeliad_epiphyte', 2, 'shade']
     ),
     grass: 'jungle',
@@ -95,7 +96,7 @@ const LANDSCAPES: readonly ValleyDefinition[] = [
   }, { leaf: { flecks: 0.3, transmission: 0.45 }, blades: { density: 35, width: 0.085, shortHeight: 0.24, tallHeight: 0.62 }, start: { x: 0, z: 52, yaw: 0, pitch: 0.1 } }),
   valley('acacia-plain', 'Acacia plain', 'Gold grass, flat crowns and a baobab', 'summer', {
     seed: 31,
-    light: ['golden', 146, 14],
+    light: ['gleam', 128, 15, 0.35],
     land: { relief: 9, floorWidth: 70, meander: 12, roughness: 0.35, stream: 0 },
     planting: { treeDensity: 3.4, groves: 0.85, clearing: 6, shrubDensity: 2, understoryDensity: 9, stoneDensity: 2 },
     trees: trees(['acacia', 6], ['baobab', 0.6], ['dead', 0.5]),
@@ -111,14 +112,14 @@ const LANDSCAPES: readonly ValleyDefinition[] = [
     seed: 17,
     light: ['frost', 112, 17],
     land: { relief: 38, floorWidth: 26, roughness: 0.6, stream: 3.6 },
-    planting: { treeDensity: 12, groves: 0.7, clearing: 18, shrubDensity: 1, understoryDensity: 9, grassCover: 0.55, stoneDensity: 2.6 },
+    planting: { treeDensity: 12, groves: 0.7, clearing: 18, shrubDensity: 2.2, understoryDensity: 14, grassCover: 0.75, stoneDensity: 5 },
     trees: trees(['spruce', 5], ['pine', 2], ['birch', 2], ['larch', 1]),
     shrubs: trees(['spruce', 3, undefined, 0.2], ['dwarf_birch', 2, 'light', 1.3]),
     understory: plants(
-      ['tundra_crowberry_cushion', 3, 'light'], ['taiga_labrador_tea_bush', 3, 'edge'], ['tundra_reindeer_lichen_clump', 3, 'light'],
+      ['tundra_crowberry_cushion', 3, 'light'], ['taiga_labrador_tea_bush', 5, 'edge'], ['tundra_reindeer_lichen_clump', 3, 'light'],
       ['floor_mossy_stump', 0.8, 'shade'], ['floor_fallen_log', 0.8, 'shade']
     ),
-    grass: 'tundra',
+    grass: 'steppe',
     soil: ['#5d5a48', '#4b4335', '#54504a']
   }),
   valley('cypress-fen', 'Cypress fen', 'Swollen trunks in still, dark water', 'summer', {
@@ -129,7 +130,7 @@ const LANDSCAPES: readonly ValleyDefinition[] = [
     trees: trees(['swamp_cypress', 6, 'water'], ['willow', 1, 'water'], ['alder', 2]),
     shrubs: trees(['bush', 3], ['hazel', 1]),
     understory: plants(
-      ['wetland_cattails', 8, 'water', 0.8], ['wetland_skunk_cabbage_rosette', 4, 'water'], ['wetland_cypress_knees', 3, 'water'], ['wetland_pitcher_plant_cluster', 3, 'edge'],
+      ['wetland_cattails', 8, 'water', 0.8], ['wetland_skunk_cabbage_rosette', 4, 'water'], ['wetland_cypress_knees', 1, 'water'], ['wetland_pitcher_plant_cluster', 1, 'edge'],
       ['wetland_bog_myrtle_clump', 3, 'edge'], ['wetland_sundew_sphagnum_pad', 3, 'light'], ['fern_lady', 4, 'shade']
     ),
     grass: 'reedbed',
@@ -151,7 +152,7 @@ const LANDSCAPES: readonly ValleyDefinition[] = [
   }),
   valley('great-pass', 'Great pass', 'A mile of larch and spruce between high walls', 'autumn', {
     seed: 23,
-    light: ['golden', 140, 18],
+    light: ['gleam', 150, 17, 0.35],
     land: { size: 260, length: 1600, relief: 62, floorWidth: 44, meander: 38, roughness: 0.6, stream: 7, streamDepth: 0.7 },
     planting: { treeDensity: 9, groves: 0.7, clearing: 28, shrubDensity: 1.4, understoryDensity: 16, grassCover: 0.95, stoneDensity: 5 },
     trees: trees(['larch', 4], ['spruce', 4], ['pine', 1.5], ['birch', 1.5]),
@@ -160,8 +161,8 @@ const LANDSCAPES: readonly ValleyDefinition[] = [
       ['fern_bracken', 4, 'edge'], ['taiga_lingonberry_tussock', 4, 'shade'], ['floor_moss_cushions', 3, 'shade'], ['floor_mossy_stump', 0.8, 'shade'],
       ['taiga_horsetail_reed_patch', 3, 'water'], ['floor_fallen_log', 0.8, 'shade']
     ),
-    grass: 'taiga',
-    soil: ['#5a5a36', '#4a3d28', '#54504a']
+    grass: 'hay',
+    soil: ['#5c5a38', '#4a3d28', '#54504a']
   })
 ];
 

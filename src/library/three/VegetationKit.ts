@@ -10,6 +10,7 @@ import { billboardGeometry, createBillboardMaterial } from './billboards/billboa
 import { VegetationEnvironment } from './environment';
 import { toGeometry } from './geometry';
 import { crownShadowGeometry, crownShadowMaterial } from './crownShadow';
+import { silhouetteGeometry } from './silhouette';
 import { followCrownNormals } from './looks/crownNormals';
 import { createPlantMaterial, createTreeMaterials, TREE_BEND, type TreeMaterials } from './materials';
 import { createStoneMaterial } from './stoneMaterial';
@@ -25,6 +26,8 @@ export const singlePlacement = (size = 1, turn = 0, tint = 0.5): Float32Array =>
 
 /** Distances where the levels of a tree begin, in heights of the tree. */
 const TREE_REACH = [0, 2.4, 5.6, 12] as const;
+/** Undergrowth throws shadows up to the level of detail before this one. */
+const PLANT_SHADOWS = 2;
 const PLANT_REACH = [0, 1.6, 9, 22] as const;
 /** Metres a tree's levels never begin before, so shrubs keep their leaves. */
 const TREE_LEAST = [0, 7, 18, 40] as const;
@@ -114,12 +117,12 @@ export class VegetationKit {
     let leaves: BufferGeometry | null = null;
     const meshes = tree.levels.map((level, index): LayerLevel => {
       const detail = levels[index];
-      const parts: LayerPart[] = [{ geometry: toGeometry(level.wood, `${species.id}-wood-${detail}`, shape.height), material: wood, castShadow: true }];
+      const parts: LayerPart[] = [{ geometry: toGeometry(level.wood, `${species.id}-wood-${detail}`, shape.height), material: wood, castShadow: true, outlined: true }];
       if (level.foliage.indices.length > 0) {
         const geometry = toGeometry(level.foliage, `${species.id}-leaves-${detail}`, shape.height);
         followCrownNormals(this.environment, geometry, detail);
         leaves ??= geometry;
-        parts.push({ geometry, material: foliage, castShadow: true, crown: true });
+        parts.push({ geometry, material: foliage, castShadow: true, outlined: true });
       }
       return { parts, detail, from: index === 0 ? 0 : Math.max(TREE_LEAST[detail], TREE_REACH[detail] * shape.height) };
     });
@@ -132,9 +135,11 @@ export class VegetationKit {
       fades: true,
       foot: 0.4 + shape.height * 0.06,
       levels: picture === null ? meshes : [...meshes, picture.level],
-      ...(crown !== null && {
-        crownShadow: { geometry: crownShadowGeometry(crown, species.id), material: this.shadowMaterial(species.palette.autumn !== undefined), castShadow: true }
-      }),
+      silhouette: {
+        geometry: silhouetteGeometry(species.id, [meshes[meshes.length - 1].parts[0].geometry], crown === null ? null : crownShadowGeometry(crown, species.id)),
+        material: this.shadowMaterial(species.palette.autumn !== undefined),
+        castShadow: true
+      },
       ...(picture !== null && { onDispose: picture.dispose })
     });
     layer.setPlacements(placements, ground);
@@ -150,15 +155,20 @@ export class VegetationKit {
   public plantLayer(id: string, meshes: readonly PlantMesh[], levels: readonly number[], placements = singlePlacement(), ground?: (x: number, z: number) => Footing): VegetationLayer {
     const { height, kind } = findPlant(id);
     const material = this.plantMaterial(kind === 'ice' || kind === 'stone' ? kind : 'plant');
+    const steps = meshes.map((mesh, index): LayerLevel => ({
+      parts: [{ geometry: toGeometry(mesh, `${id}-${levels[index]}`, height), material, castShadow: levels[index] < PLANT_SHADOWS, outlined: true }],
+      detail: levels[index],
+      from: index === 0 ? 0 : PLANT_REACH[levels[index]] * Math.max(0.7, Math.sqrt(height))
+    }));
+    // A stone shades its own faces, so its shadow keeps closer to its shape.
+    const outline = steps[Math.min(steps.length - 1, kind === 'stone' ? 2 : 3)];
     const layer = new VegetationLayer({
       name: id,
       far: 24 + height * 30,
       foot: Math.max(0.12, height * 0.55),
-      levels: meshes.map((mesh, index) => ({
-        parts: [{ geometry: toGeometry(mesh, `${id}-${levels[index]}`, height), material, castShadow: levels[index] < 2 }],
-        detail: levels[index],
-        from: index === 0 ? 0 : PLANT_REACH[levels[index]] * Math.max(0.7, Math.sqrt(height))
-      }))
+      levels: steps,
+      silhouette: { geometry: silhouetteGeometry(id, [outline.parts[0].geometry]), material: this.shadowMaterial(false), castShadow: true },
+      silhouetteTo: steps.find(({ detail }) => detail >= PLANT_SHADOWS)?.from
     });
     layer.setPlacements(placements, ground);
     return layer;
@@ -210,7 +220,7 @@ export class VegetationKit {
     });
     return {
       level: {
-        parts: [{ geometry: billboardGeometry(source), material, castShadow: true, crown: true }],
+        parts: [{ geometry: billboardGeometry(source), material, castShadow: true, outlined: true }],
         from: Math.max(BILLBOARD_LEAST, BILLBOARD_REACH * shape.height),
         detail: BILLBOARD_DETAIL,
         billboard: true

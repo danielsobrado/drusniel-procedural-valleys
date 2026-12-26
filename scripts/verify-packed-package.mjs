@@ -142,20 +142,22 @@ export default tree;
     throw new Error(`The package contains assets: ${assets.join(', ')}`);
   }
 
-  const exampleDirectory = join(consumerDirectory, 'example');
-  await cp(resolve(repositoryRoot, 'examples/three-valley'), exampleDirectory, {
-    recursive: true,
-    filter: (source) => !source.includes('node_modules')
-  });
-  await run(
-    process.execPath,
-    [resolve(repositoryRoot, 'node_modules/typescript/bin/tsc'), '--project', 'tsconfig.json'],
-    exampleDirectory
-  );
-  await build({ root: exampleDirectory, configFile: false, logLevel: 'error' });
-  const bundled = await readdir(join(exampleDirectory, 'dist/assets'));
-  if (!bundled.some((name) => name.startsWith('worker-'))) {
-    throw new Error('The example was bundled without the worker.');
+  for (const example of ['three-valley', 'walk-valleys']) {
+    const exampleDirectory = join(consumerDirectory, example);
+    await cp(resolve(repositoryRoot, 'examples', example), exampleDirectory, {
+      recursive: true,
+      filter: (source) => !source.includes('node_modules')
+    });
+    await run(
+      process.execPath,
+      [resolve(repositoryRoot, 'node_modules/typescript/bin/tsc'), '--project', 'tsconfig.json'],
+      exampleDirectory
+    );
+    await build({ root: exampleDirectory, configFile: false, logLevel: 'error' });
+    const bundled = await readdir(join(exampleDirectory, 'dist/assets'));
+    if (!bundled.some((name) => name.startsWith('worker-'))) {
+      throw new Error(`The example ${example} was bundled without the worker.`);
+    }
   }
   console.log('The packed package works in a separate project.');
 } finally {

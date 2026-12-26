@@ -3,6 +3,7 @@
 Every realm has its own land, plants and picture style, so that a player knows where they are at one look. The land follows
 the published lore and the asset bible of drusniel-world-builder. A scene is a `ValleyDefinition` with a `realm`; it lies in
 `src/valley/realms/`, shows on the shelf "World of Drusniel" of the Lab, and is in `VALLEYS` of the library like any other.
+It must name its `light`, so that a game that opens it gets the picture described here.
 
 | Realm | Scene | Land | Picture | State |
 |---|---|---|---|---|

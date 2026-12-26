@@ -54,5 +54,7 @@ export {
 } from '../valley/ValleyRecipe';
 export { findValley, REALMS, VALLEYS, type RealmId, type ValleyDefinition, type ValleyLight, type WalkStart } from '../valley/valleys';
 export { buildValley, type ValleyLayer, type ValleyMeshes } from './buildValley';
+export { ColliderMap, valleyColliders, type Collider } from './colliders';
+export { walkStart } from '../valley/walkStart';
 export { VegetationBuilder, type BuilderJobs, type BuilderOptions, type BuilderResults } from './VegetationBuilder';
 export type { VegetationReply, VegetationRequest, VegetationResults } from './vegetationMessages';

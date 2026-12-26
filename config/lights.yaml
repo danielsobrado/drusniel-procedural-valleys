@@ -1,0 +1,10 @@
+# Sun and sky of each light, for the Lab and for games. The Lab's sliders move round them.
+# `air` is the colour of the haze; without it the haze is mixed from the sky.
+morning: { label: Morning, sun: '#ffe2b8', sunPower: 4.0, zenith: '#3f78b8', horizon: '#cfdce0', glow: '#ffd9a0', bounce: '#6d6a48', fillPower: 1.5, exposure: 1.0, azimuth: 58, elevation: 24, haze: 0.24, clouds: 0.35 }
+noon: { label: Noon, sun: '#fff3dd', sunPower: 4.4, zenith: '#3f79bd', horizon: '#bcd3e2', glow: '#fff0cf', bounce: '#75724c', fillPower: 1.5, exposure: 1.0, azimuth: 36, elevation: 46, haze: 0.16, clouds: 0.5 }
+golden: { label: Golden hour, sun: '#ffd4a3', sunPower: 4.5, zenith: '#3a69a6', horizon: '#d3d2cc', glow: '#ffb066', bounce: '#7a5f3a', fillPower: 1.3, exposure: 1.0, azimuth: 118, elevation: 14, haze: 0.3, clouds: 0.38 }
+gleam: { label: Low bright sun, sun: '#ffe0b8', sunPower: 4.3, zenith: '#3f7cc0', horizon: '#c6d6de', glow: '#ffb867', bounce: '#6d6440', fillPower: 1.35, exposure: 1.0, azimuth: -140, elevation: 15, haze: 0.28, clouds: 0.35 }
+overcast: { label: Overcast, sun: '#e9eef2', sunPower: 1.1, zenith: '#94a2ad', horizon: '#c8d0d3', glow: '#dfe5e8', bounce: '#666a55', fillPower: 3.0, exposure: 1.0, azimuth: 30, elevation: 52, haze: 0.5, clouds: 0.95 }
+frost: { label: Winter sun, sun: '#ffe9d2', sunPower: 4.4, zenith: '#6f97c0', horizon: '#dbe3ea', glow: '#ffe4c4', bounce: '#a9b6c4', fillPower: 1.3, exposure: 1.08, azimuth: 62, elevation: 18, haze: 0.22, clouds: 0.3 }
+dusk: { label: Dusk, sun: '#ff8b5c', sunPower: 1.8, zenith: '#38486e', horizon: '#c08d86', glow: '#ff7a4c', bounce: '#5a4a4c', fillPower: 1.25, exposure: 1.12, azimuth: 128, elevation: 6, haze: 0.5, clouds: 0.6 }
+canopy: { label: Under the canopy, sun: '#ffe6b4', sunPower: 3.2, zenith: '#1c66b0', horizon: '#c4dce6', glow: '#ffeccb', air: '#4f7f9c', bounce: '#2c3d30', fillPower: 0.64, exposure: 1.0, azimuth: -140, elevation: 47, haze: 1, clouds: 0.56 }

@@ -9,6 +9,10 @@ import { choose, groveAt, PlacementBook, SHRUB_VARIANTS, TREE_VARIANTS } from '.
 import { SpacingGrid } from './SpacingGrid';
 import type { Placements, TreeShare, ValleyRecipe } from './ValleyRecipe';
 import type { ValleyTerrain } from './ValleyTerrain';
+import { walkStart } from './walkStart';
+
+/** Metres round the start of a walk without trees, shrubs and stones. */
+const START_ROOM = 2.6;
 
 export interface PlantedValley {
   readonly placements: readonly Placements[];
@@ -68,6 +72,9 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
     }
   };
   const plants = new SpacingGrid(2);
+  // Whoever begins a walk here has nothing right before the eyes.
+  const start = walkStart(recipe);
+  trunks.add(start.x, start.z, START_ROOM);
   for (const { kind, id, x, z, size = 1, turn = 0, variant = 0 } of recipe.placed ?? []) {
     if (kind === 'plant') {
       plants.add(x, z, plantRoom(id) * size);

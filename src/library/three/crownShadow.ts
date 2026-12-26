@@ -1,7 +1,12 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, MeshBasicNodeMaterial, Sphere, Vector3, type DirectionalLight } from 'three/webgpu';
 import type { VegetationEnvironment } from './environment';
-import { attribute, dot, float, floor, fract, mix, oneMinus, screenCoordinate, smoothstep, vec2 } from './tsl';
+import { attribute, dot, float, floor, fract, mix, oneMinus, positionGeometry, screenCoordinate, smoothstep, vec2 } from './tsl';
 
+/** `cover` of parts that let no light through, such as trunks. */
+export const SOLID_COVER = 2;
+
+/** Gaps in a crown's shadow on one metre. */
+const GAPS = 1.5;
 const BANDS = 7;
 const SIDES = 10;
 /** Share of a crown's leaves, by distance from its axis, that lie inside its shadow shape. */
@@ -70,12 +75,15 @@ export function receiveCrownShadows({ shadow }: DirectionalLight): void {
   shadow.camera.layers.enable(CROWN_SHADOW_LAYER);
 }
 
-/** Leaves the shadow open where a crown is thin, and more as its leaves fall. */
+/** Leaves the shadow open where a crown is thin, and more as its leaves fall; bare twigs keep some of it. */
 export function crownShadowMaterial(environment: VegetationEnvironment, sheds: boolean): MeshBasicNodeMaterial {
   const material = new MeshBasicNodeMaterial({ side: DoubleSide });
   material.name = 'crown-shadow';
   const grain = fract(fract(dot(floor(screenCoordinate.xy), vec2(0.06711056, 0.00583715))).mul(52.9829189));
-  const leaves = sheds ? oneMinus(smoothstep(0.1, 1, environment.bare).mul(0.92)) : float(1);
-  material.maskShadowNode = grain.lessThan(mix(float(0.2), float(0.76), attribute('cover', 'float')).mul(leaves));
+  const leaves = sheds ? oneMinus(smoothstep(0.1, 1, environment.bare).mul(0.8)) : float(1);
+  // Gaps as large as sprays of leaves, so that the edge of a shadow is not that of a smooth body.
+  const gap = environment.noise(vec2(positionGeometry.x.add(positionGeometry.z.mul(0.7)), positionGeometry.y.mul(1.2).add(positionGeometry.z.mul(0.7))).mul(GAPS)).lessThan(0.6);
+  const cover = attribute('cover', 'float');
+  material.maskShadowNode = grain.lessThan(mix(float(0.2), float(0.92), cover.min(1)).mul(leaves)).and(gap).or(cover.greaterThan(1.5));
   return material;
 }

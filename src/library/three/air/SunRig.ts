@@ -1,11 +1,26 @@
-import { Color, DirectionalLight, HemisphereLight, Vector3, type Camera, type Scene } from 'three/webgpu';
-import type { LightState } from '../app/ProjectState';
-import { LAB_CONFIG } from '../config/labConfig';
-import { valleyHaze } from '../library/three/air/valleyHaze';
-import { receiveCrownShadows } from '../library/three/crownShadow';
-import type { VegetationEnvironment } from '../library/three/environment';
-import { uniform } from '../library/three/tsl';
+import { Color, DirectionalLight, HemisphereLight, Vector3, type Camera, type Material, type Scene } from 'three/webgpu';
+import { receiveCrownShadows } from '../crownShadow';
+import type { VegetationEnvironment } from '../environment';
+import { uniform } from '../tsl';
+import { findLight } from './lights';
 import { SkyDome } from './SkyDome';
+import { valleyHaze } from './valleyHaze';
+
+/** A light by name and what is changed of it. Left out, a value is the light's own. */
+export interface SunState {
+  /** One of `LIGHTS`. */
+  readonly preset: string;
+  /** Degrees round from +z, and above the horizon. */
+  readonly azimuth?: number;
+  readonly elevation?: number;
+  /** Strength of sun and sky against the light's own. */
+  readonly intensity?: number;
+  readonly fill?: number;
+  readonly haze?: number;
+  /** Light a low sun leaves in the air before it. */
+  readonly glow?: number;
+  readonly clouds?: number;
+}
 
 const DISTANCE = 160;
 
@@ -21,7 +36,7 @@ export class SunRig {
   private frame = 0;
   private every = 1;
 
-  public constructor(scene: Scene, private readonly environment: VegetationEnvironment) {
+  public constructor(private readonly scene: Scene, private readonly environment: VegetationEnvironment) {
     this.sky = new SkyDome(environment);
     this.sun.castShadow = true;
     this.sun.shadow.bias = -0.0004;
@@ -48,8 +63,9 @@ export class SunRig {
     }
   }
 
-  public configure({ preset, azimuth, elevation, intensity, fill, haze, glow, clouds }: LightState): void {
-    const tone = LAB_CONFIG.lights[preset];
+  public configure({ preset, intensity = 1, fill = 1, glow = 0, ...own }: SunState): void {
+    const tone = findLight(preset);
+    const { azimuth = tone.azimuth, elevation = tone.elevation, haze = tone.haze, clouds = tone.clouds } = own;
     const [turn, height] = [(azimuth * Math.PI) / 180, (elevation * Math.PI) / 180];
     this.direction.set(Math.cos(height) * Math.sin(turn), Math.sin(height), Math.cos(height) * Math.cos(turn));
     this.environment.sunDirection.value.copy(this.direction);
@@ -70,6 +86,15 @@ export class SunRig {
     this.environment.skyHorizon.value.set(tone.horizon);
     this.environment.skyZenith.value.set(tone.zenith);
     this.centre.setX(Infinity);
+  }
+
+  public dispose(): void {
+    this.scene.remove(this.sky.mesh, this.sun, this.sun.target, this.fill);
+    this.scene.fogNode = null;
+    this.sun.dispose();
+    this.fill.dispose();
+    this.sky.mesh.geometry.dispose();
+    (this.sky.mesh.material as Material).dispose();
   }
 
   /** Keep a square of shadow `reach` metres wide each way round a place. */

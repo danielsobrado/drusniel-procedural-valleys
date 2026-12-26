@@ -1,6 +1,6 @@
 import { BackSide, Color, Mesh, MeshBasicNodeMaterial, SphereGeometry, Vector3 } from 'three/webgpu';
-import type { VegetationEnvironment } from '../library/three/environment';
-import { mix, oneMinus, positionWorldDirection, pow, smoothstep, uniform, vec2, vec3, type ShaderNode } from '../library/three/tsl';
+import type { VegetationEnvironment } from '../environment';
+import { mix, oneMinus, positionWorldDirection, pow, smoothstep, uniform, vec2, vec3, type ShaderNode } from '../tsl';
 
 export interface SkyColors {
   readonly zenith: string;

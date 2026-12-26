@@ -61,7 +61,7 @@ const BASE_BARK_PROFILES = {
     verticalCracks: 0.1,
     lenticels: 0,
     deep: [0.05, 0.027, 0.016],
-    high: [0.3, 0.155, 0.075],
+    high: [0.21, 0.138, 0.09],
     mottle: 0.35,
     roughness: 0.88,
     roughnessVariation: 0.1,

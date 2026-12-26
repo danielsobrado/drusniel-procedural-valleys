@@ -29,8 +29,8 @@ export const DRYLAND: readonly TreeSpeciesRow[] = [
       twigs: 8,
       twigLength: 0.44,
       weep: 0,
-      leafDensity: 12,
-      leafSize: 0.32,
+      leafDensity: 16.8,
+      leafSize: 0.24,
       leafTurn: 0.35,
       leafDroop: -0.05
     }

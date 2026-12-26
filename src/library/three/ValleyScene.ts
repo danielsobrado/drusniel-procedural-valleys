@@ -4,6 +4,7 @@ import type { BladePalette, BladeSettings } from '../../blades/BladeSettings';
 import type { BladeReach } from '../../blades/stems';
 import { footingAt, groundHeight, groundRange, type Footing } from '../../valley/GroundMap';
 import type { ValleyMeshes } from '../buildValley';
+import { ColliderMap, valleyColliders } from '../colliders';
 import { soilShade } from '../../blades/stand';
 import { BladeField, type Press } from './BladeField';
 import { mappedGround, type MappedGround } from './ground';
@@ -44,6 +45,8 @@ export class ValleyScene {
   public readonly blades: BladeField;
 
   public readonly layers: readonly VegetationLayer[];
+  /** Trunks and large stones, for walkers and physics. */
+  public readonly colliders: ColliderMap;
   private readonly ground: MappedGround;
   private readonly soil: GroundMaterial;
   private readonly land: GroundTiles;
@@ -63,6 +66,7 @@ export class ValleyScene {
     const { environment } = kit;
     const grass = findGrass(recipe.grass);
     this.object.name = 'valley';
+    this.colliders = new ColliderMap(valleyColliders(valley));
     this.view.detail = detail;
     this.view.turns = this.turns;
     this.ground = mappedGround(ground, valley.contacts);

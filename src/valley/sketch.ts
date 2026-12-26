@@ -22,6 +22,8 @@ export interface ValleyLight {
   /** Degrees round from +z, and above the horizon. */
   readonly azimuth: number;
   readonly elevation: number;
+  /** Light a low sun leaves in the air before it; none when left out. */
+  readonly glow?: number;
 }
 
 export interface ValleyDefinition {
@@ -63,11 +65,11 @@ type Spot = readonly [string, number, number, number?, number?, number?];
 export const placed = (kind: PlacedPlant['kind'], ...rows: Spot[]): PlacedPlant[] =>
   rows.map(([id, x, z, size = 1, turn = 0, variant = 0]) => ({ kind, id, x, z, size, turn, variant }));
 
-const STONES = plants(['stone_boulder', 4], ['stone_slab', 2.5], ['stone_crag', 0.8], ['stone_cobbles', 3]);
+const STONES = plants(['stone_boulder', 4], ['stone_slab', 2.5], ['stone_crag', 1.2], ['stone_cobbles', 3]);
 
 interface Sketch {
   readonly seed: number;
-  readonly light: readonly [preset: string, azimuth: number, elevation: number];
+  readonly light: readonly [preset: string, azimuth: number, elevation: number, glow?: number];
   readonly land?: Partial<ValleyLand>;
   readonly planting?: Partial<ValleyPlanting>;
   readonly trees: TreeShare[];
@@ -84,14 +86,14 @@ export const valley = (
   label: string,
   description: string,
   season: ValleyDefinition['season'],
-  { seed, light: [preset, azimuth, elevation], land, planting, soil: [open, shade, bank], ...rest }: Sketch,
+  { seed, light: [preset, azimuth, elevation, glow], land, planting, soil: [open, shade, bank], ...rest }: Sketch,
   look: Pick<ValleyDefinition, 'realm' | 'leaf' | 'blades' | 'start'> = {}
 ): ValleyDefinition => ({
   id,
   label,
   description,
   season,
-  light: { preset, azimuth, elevation },
+  light: { preset, azimuth, elevation, ...(glow !== undefined && { glow }) },
   ...look,
   recipe: { stones: STONES, seed, land: { ...LAND, ...land }, planting: { ...PLANTING, ...planting }, soil: { open, shade, bank }, ...rest }
 });
