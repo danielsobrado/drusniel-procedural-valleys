@@ -452,14 +452,14 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
     for (let skein = 0; skein < skeins; skein += 1) {
       const root = lerp(0.13, 0.87, (skein + 0.15 + random() * 0.7) / skeins);
       const reach = [0.94, 0.38, 0.7, 0.24, 0.55][skein] * (0.85 + random() * 0.18);
-      const [width, sway, phase] = [lerp(0.07, 0.12, random()), 0.02 + random() * 0.03, random() * TAU];
+      const [width, sway, phase] = [lerp(0.08, 0.15, random()), 0.03 + random() * 0.04, random() * TAU];
       for (let hair = 0; hair < 420 * reach; hair += 1) {
         const t = random() ** 1.25;
         const ragged = 0.65 + 0.35 * Math.sin(t * reach * 31 + phase * 3);
         const x = root + sway * Math.sin(t * reach * 9 + phase) + (random() + random() - 1) * width * (1 - t) ** 0.55 * ragged;
         const [length, turn, curl, tone] = [0.05 + 0.09 * random(), (random() - 0.5) * 0.9, (random() - 0.5) * 1.6, random()];
         const at = (step: number): readonly [number, number] => [clamp(x + Math.sin(turn + curl * step) * length * step, 0.01, 0.99), Math.min(0.99, t * reach + Math.cos(turn + curl * step) * length * step)];
-        canvas.twig([0, 0.33, 0.66, 1].map(at), 0.0034, 0.0014, { tone, light: 0.3 + 0.34 * tone });
+        canvas.twig([0, 0.33, 0.66, 1].map(at), 0.0026, 0.001, { tone, light: 0.34 + 0.36 * tone });
       }
     }
   },
@@ -480,6 +480,11 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
 const FINE_KINDS: ReadonlySet<LeafKind> = new Set(['spray', 'lace', 'beard', 'bough', 'plume', 'brush']);
 /** How many times more pixels a side pictures of fine parts have. */
 const FINE_SCALE = 2;
+
+/** Pictures whose edges are finer than a pixel at most distances. */
+const SOFT_KINDS: ReadonlySet<LeafKind> = new Set(['bough', 'plume', 'brush']);
+
+export const isSoftLeaf = (kind: LeafKind): boolean => SOFT_KINDS.has(kind);
 
 export const isFineLeaf = (kind: LeafKind): boolean => FINE_KINDS.has(kind);
 

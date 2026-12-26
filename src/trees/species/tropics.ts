@@ -223,11 +223,11 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
       leafDensity: 20,
       massing: 0.92,
       massSize: 0.2,
-      massHeight: 0.62,
+      massHeight: 0.55,
       massShade: 0.25,
       leafSize: 0.6,
       leafTurn: 0.9,
-      leafDroop: 0.18,
+      leafDroop: 0.3,
       moss: 1,
       mossLength: 0.46
     }

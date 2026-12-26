@@ -158,6 +158,9 @@ export function growCards(species: TreeSpecies, shape: TreeShape, skeleton: Tree
   return (species.palm === true ? cards : rankedEvenly(cards, hashUnit(seed, 901))).sort((a, b) => a.rank - b.rank);
 }
 
+/** Light that a spray of a cushion takes: they stand so close that the bake would count the same leaves over and over. */
+const GATHERED_COVER = 0.45;
+
 /** Moss goes later than leaves: its thin strips cannot grow to stand in for those that went. */
 const MOSS_RANK = 0.6;
 
@@ -206,7 +209,7 @@ export function buildFoliageMesh(cards: readonly LeafCard[], skeleton: TreeSkele
   const grown = (cards.length / Math.max(1, kept.length)) ** REGROW;
   // Light is baked for the whole crown, so levels of detail agree on it.
   const leafy = cards.filter(({ moss }) => moss !== true);
-  const light = bakeSkyLight([...leafy.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), ...snow.pads.map(padCentre)], shape.leafSize);
+  const light = bakeSkyLight([...leafy.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), ...snow.pads.map(padCentre)], shape.leafSize, shape.massing > 0 ? GATHERED_COVER : 1);
   const writer = new MeshWriter();
   let leaf = 0;
   for (const card of kept) {

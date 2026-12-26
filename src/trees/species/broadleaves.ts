@@ -349,7 +349,7 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
     form: 'dome',
     leaf: 'bough',
     bark: 'karst_gnarl',
-    palette: { shade: '#2e411d', light: '#6d8234', autumn: ['#6b3f1a', '#a8742c'], bark: '#a89a82' },
+    palette: { shade: '#2a2c1b', light: '#5c5a33', autumn: ['#6b3f1a', '#a8742c'], bark: '#a89a82' },
     shape: {
       height: 21,
       trunkRadius: 1.05,
@@ -373,13 +373,13 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
       plates: 0.6,
       twigLength: 0.4,
       weep: 0,
-      leafDensity: 5.2,
+      leafDensity: 11,
       massing: 0.9,
-      massSize: 0.18,
-      massHeight: 0.45,
-      massShade: 0.7,
-      leafSize: 1.2,
-      leafTurn: 0.85,
+      massSize: 0.16,
+      massHeight: 0.55,
+      massShade: 0.5,
+      leafSize: 0.85,
+      leafTurn: 0.9,
       leafDroop: 0.2,
       climbers: 1
     }
@@ -392,7 +392,7 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
     form: 'oval',
     leaf: 'bough',
     bark: 'karst_gnarl',
-    palette: { shade: '#2c4119', light: '#7f9440', autumn: ['#9c4f1a', '#d79a35'], bark: '#9a907c' },
+    palette: { shade: '#363a20', light: '#7a7440', autumn: ['#9c4f1a', '#d79a35'], bark: '#9a907c' },
     shape: {
       height: 14,
       trunkRadius: 0.34,
@@ -414,13 +414,13 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
       twigLength: 0.42,
       weep: 0,
       plates: 0.8,
-      leafDensity: 5,
+      leafDensity: 12,
       massing: 0.9,
       massSize: 0.18,
-      massHeight: 0.4,
-      massShade: 0.75,
-      leafSize: 0.95,
-      leafTurn: 0.8,
+      massHeight: 0.5,
+      massShade: 0.45,
+      leafSize: 0.7,
+      leafTurn: 0.9,
       leafDroop: 0.15
     }
   }
