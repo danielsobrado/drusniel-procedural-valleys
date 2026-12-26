@@ -46,8 +46,8 @@ export const LOOK_VALUES = {
   sunGlow: { haze: 0.75, metres: 20, narrow: 16, spill: 0.04, radius: 0.36 },
   /** Blur of an open lens: samples, its widest radius against the picture's height, the metres over which it sets in, and its share at the sharpest. */
   lens: { taps: 14, radius: 0.0065, far: [6, 26], near: [0.6, 1.8], least: 0.13 },
-  /** Gap and rounded lip of a plate and its greatest slope, against its size; difference in tone; metres where plates fade. */
-  crust: { gap: 0.05, bevel: 0.16, tilt: 0.42, tone: 0.42, reach: [45, 110] },
+  /** Gap and rounded lip of a plate and its greatest slope, against its size; difference in tone; where in the noise sand drifts begin and close; metres where plates fade. */
+  crust: { gap: 0.045, bevel: 0.1, tilt: 0.5, tone: 0.5, sand: [0.5, 0.62], reach: [45, 110] },
   /** Share of the sky in a crystal seen from the front, and what a flat angle adds. */
   mirror: { straight: 0.07, glancing: 0.6 },
   barkRelief: { depth: 0.025, near: 4, far: 14 }

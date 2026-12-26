@@ -62,9 +62,9 @@ function writeShard(writer: MeshWriter, { foot, heading, length, radius, shoulde
   const ring = (row: number): Vec3[] => {
     const t = (row / rows) * shoulder;
     return angles.map((angle, side) => {
-      const uneven = 1 + (draw(4, side) - 0.5) * 0.5 + (draw(5, side, row) - 0.5) * gnarl * 0.4;
-      const reach = radius * uneven * lerp(1, 0.62, t / Math.max(shoulder, 0.01));
-      const slant = row === rows ? (draw(6, side) - 0.5) * length * 0.1 : 0;
+      const uneven = 1 + (draw(4, side) - 0.5) * 0.7 + (draw(5, side, row) - 0.5) * gnarl * 0.4;
+      const reach = radius * uneven * lerp(1, 0.46, t / Math.max(shoulder, 0.01));
+      const slant = row === rows ? (draw(6, side) - 0.5) * length * 0.22 : 0;
       return along(add(middle(t), add(scale(across, Math.cos(angle) * reach), scale(beside, Math.sin(angle) * reach * 0.8))), heading, slant);
     });
   };

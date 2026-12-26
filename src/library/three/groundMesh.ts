@@ -64,7 +64,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   const grown = cover.mul(mix(float(0.35), float(0.95), thinned));
   const white = smoothstep(oneMinus(environment.snow), oneMinus(environment.snow).add(0.3), normalWorldGeometry.y.mul(0.72).add(coarse.mul(0.4)))
     .mul(smoothstep(0, 0.08, environment.snow));
-  const plates = crust === undefined ? null : crackedCrust(place, distance, crust);
+  const plates = crust === undefined ? null : crackedCrust(environment, place, distance, crust);
   const uneven = bumps(environment, place, 0.05).mul(near).mul(oneMinus(white.mul(0.75)));
   const slope = plates === null ? uneven : uneven.add(plates.xy);
   material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));

@@ -1086,18 +1086,19 @@
     },
     "ember": {
       "label": "Ember light",
-      "sun": "#ff7a3c",
-      "sunPower": 3.4,
-      "zenith": "#0b1a24",
-      "horizon": "#1f4a4e",
-      "glow": "#ff6a2c",
-      "bounce": "#4a2050",
-      "fillPower": 2.2,
+      "sun": "#ff9560",
+      "sunPower": 2.6,
+      "zenith": "#07141c",
+      "horizon": "#1d4247",
+      "glow": "#a8401a",
+      "air": "#1a3a42",
+      "bounce": "#4a2a66",
+      "fillPower": 3.2,
       "exposure": 1.1,
-      "azimuth": -112,
+      "azimuth": -118,
       "elevation": 9,
       "haze": 0.9,
-      "clouds": 0.25
+      "clouds": 0.05
     }
   },
   "styles": {
@@ -1135,9 +1136,9 @@
       "label": "Grim",
       "shadow": "#67727f",
       "light": "#8f8878",
-      "saturation": 0.45,
-      "contrast": 1.28,
-      "tint": 0.45,
+      "saturation": 0.6,
+      "contrast": 1.22,
+      "tint": 0.4,
       "steps": 0,
       "haze": 1.25
     }

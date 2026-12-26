@@ -61,8 +61,8 @@ export const GRASSES: readonly GrassDefinition[] = [
   grass('ash_grass', 'Ash grass', 1, 'slender', ['#77736a', '#c4bfb2', '#a39c8c'], {
     shortHeight: 0.05, tallHeight: 0.6, width: 0.022, density: 75, patchMeters: 6, bend: 1.1, splay: 0.5, tufts: 0.85, lean: 0.9, gaps: 1, islands: 0.35, reach: 0.7, seedHeads: 0.1, joints: 4, roll: 0.4, variety: 0.5
   }),
-  grass('violet_grass', 'Violet grass', 1, 'slender', ['#3a1550', '#c64fb4', '#7a3f9a'], {
-    shortHeight: 0.24, tallHeight: 0.7, width: 0.036, density: 115, patchMeters: 9, bend: 0.95, splay: 0.6, tufts: 0.5, lean: 0.75, gaps: 0.4, reach: 0.85, seedHeads: 0.03, joints: 5, roll: 0.5, gloss: 0.5, variety: 0.7, rootLight: 0.25, dryPatches: 0.3
+  grass('violet_grass', 'Violet grass', 1, 'slender', ['#32186a', '#a452e6', '#d44fc0'], {
+    shortHeight: 0.24, tallHeight: 0.7, width: 0.036, density: 95, patchMeters: 9, bend: 0.95, splay: 0.6, tufts: 0.5, lean: 0.75, gaps: 0.4, reach: 0.85, seedHeads: 0.03, joints: 5, roll: 0.5, gloss: 0.5, variety: 0.7, rootLight: 0.25, dryPatches: 0.3
   }),
   grass('silver_grass', 'Silver grass', 12, 'strap', ['#14260d', '#3a5722', '#7d5a2a'], {
     shortHeight: 1.25, tallHeight: 1.85, width: 0.11, density: 80, patchMeters: 9, bend: 1.65, splay: 0.35, twist: 0.5, tufts: 0.6, lean: 0.5, mounds: 0.4, gaps: 0,
