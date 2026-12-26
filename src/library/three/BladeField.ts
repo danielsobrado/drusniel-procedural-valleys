@@ -2,7 +2,7 @@ import { Group, type WebGPURenderer } from 'three/webgpu';
 import { PLUME_COLORS, type BladePalette, type BladeSettings, type BladeShape } from '../../blades/BladeSettings';
 import { findGrass } from '../../blades/grasses';
 import { OUTLINE_CODES } from '../../blades/silhouette';
-import { createPlumeTemplate, PLUME, PLUME_DETAILS } from '../../blades/plume';
+import { createPlumeTemplate, PLUME, PLUME_DETAILS, simplerPlume } from '../../blades/plume';
 import { createBladeTemplate, drawnStems, TILE_SIZE, type BladeReach } from '../../blades/stems';
 import { createBladeMaterial, grassField, MAX_PRESSES, type BladeMaterial } from './bladeMaterial';
 import type { VegetationEnvironment } from './environment';
@@ -190,7 +190,7 @@ export class BladeField {
     if (plumes > 0) {
       this.plumeMaterial ??= createPlumeMaterial(this.environment, this.ground, this.blades.uniforms, this.map);
       this.plumes ??= new TileLayer(this.object, 'plume-tile', this.plumeMaterial);
-      this.plumes.grow(PLUME_DETAILS.map((detail) => ({ from: detail.from, ...createPlumeTemplate(detail) })), Math.max(1, Math.round(stems * plumes)));
+      this.plumes.grow(PLUME_DETAILS.map((detail) => ({ from: detail.from, ...createPlumeTemplate(simplerPlume(detail, joints)) })), Math.max(1, Math.round(stems * plumes)));
     } else {
       this.plumes?.clear();
     }

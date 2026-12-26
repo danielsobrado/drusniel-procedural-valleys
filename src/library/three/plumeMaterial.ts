@@ -54,7 +54,7 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
     const distance = place.sub(uniforms.focus as ShaderNode).length().toVar();
     const kept = min(float(1), pow(uniforms.near.mul(PLUME.nearShare).div(distance.max(0.01)), PLUME.thinning)).toVar();
     const edge = oneMinus(smoothstep(uniforms.far.mul(0.8), uniforms.far, distance));
-    const coverage = smoothstep(rank, rank.add(0.1), kept.mul(1.1)).mul(edge).mul(smoothstep(PLUME.clear[0], PLUME.clear[1], distance)).toVar();
+    const coverage = smoothstep(rank, rank.add(0.1), kept.mul(1.1)).mul(edge).toVar();
     const result = vec3(stem.x, HIDDEN, stem.y).toVar();
     If(coverage.greaterThan(0.01), () => {
       const field = map !== null && environment.features.has('grassField') ? map.at(place) : grassField(place, s.patchMeters);
@@ -65,8 +65,9 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
         const { windDirection: wind, time } = environment;
         const { force, gust } = environment.windAt(place);
         const heading = normalize(mix(tuft.lean, wind, force.mul(1.2).clamp(0.3, 0.9)).add(wind.mul(0.2))).toVar();
-        const size = min(float(PLUME.largest), pow(kept, -PLUME.growth)).mul(coverage).toVar();
-        const height = s.tallHeight.mul(s.seedHeight).mul(mix(float(0.7), 1, grown)).mul(mix(0.74, 1.14, variation)).toVar();
+        const clear = smoothstep(PLUME.clear[0], PLUME.clear[1], distance).toVar();
+        const size = min(float(PLUME.largest), pow(kept, -PLUME.growth)).mul(coverage).mul(clear).toVar();
+        const height = s.tallHeight.mul(s.seedHeight).mul(mix(float(0.7), 1, grown)).mul(mix(0.74, 1.14, variation)).mul(clear).toVar();
         const sway = sin(time.mul(1.9).add(variation.mul(6.28)).sub(place.dot(wind).mul(0.9))).mul(0.06).mul(force.min(1.5));
         const bow = s.bend.mul(0.35).add(force.mul(0.42)).add(gust.mul(0.1)).mul(mix(0.7, 1.25, second)).add(sway).min(1.5).toVar();
         const isStem = part.lessThan(0.5);

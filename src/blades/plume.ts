@@ -23,18 +23,31 @@ export const PLUME = {
   largest: 2.4
 } as const;
 
+export interface PlumeDetail {
+  readonly from: number;
+  readonly stem: number;
+  readonly along: number;
+  readonly across: number;
+  readonly cards: number;
+}
+
 /** Pieces of a plume by detail: along the stem, along and across a card, and cards. */
-export const PLUME_DETAILS = [
+export const PLUME_DETAILS: readonly PlumeDetail[] = [
   { from: 0, stem: 5, along: 6, across: 3, cards: 3 },
   { from: 4, stem: 3, along: 4, across: 2, cards: 3 },
   { from: 14, stem: 1, along: 3, across: 1, cards: 2 }
-] as const;
-export type PlumeDetail = (typeof PLUME_DETAILS)[number];
+];
 
 export interface PlumeTemplate {
   /** Across (-1 to 1 on the stem, 0 to 1 on a card), along (0 to 1), and 0 for the stem or the number of the card. */
   readonly positions: Float32Array;
   readonly indices: Uint16Array;
+}
+
+/** Fewer pieces for a field whose blades have fewer than eight joints. */
+export function simplerPlume({ from, stem, along, across, cards }: PlumeDetail, joints: number): PlumeDetail {
+  const less = (pieces: number, fewest: number): number => Math.max(Math.min(pieces, fewest), Math.round(pieces * Math.min(1, joints / 8)));
+  return { from, stem: less(stem, 1), along: less(along, 3), across: less(across, 1), cards };
 }
 
 export function createPlumeTemplate({ stem, along, across, cards }: PlumeDetail): PlumeTemplate {

@@ -274,7 +274,7 @@ export function createBladeMaterial(
         turned.assign(normalize(mix(turned, vec2(lying.x, lying.y.negate()), s.roll)));
         // A rounded ribbon, tilted by the bend of the blade it lies on.
         const rolled = s.roll.mul(smoothstep(0.1, 0.7, r)).toVar();
-        const widthAxis = normalize(vec3(turned.y, curveSeed.mul(1.7).sub(0.5).mul(rolled), turned.x)).toVar();
+        const widthAxis = normalize(vec3(turned.y, curveSeed.mul(2.8).sub(0.7).mul(rolled), turned.x)).toVar();
         const forwardAxis = vec3(turned.x.negate(), 0, turned.y);
         const tipward = smoothstep(0.15, 1, r);
         const ribbon = normalize(vec3(0, 1, 0).add(widthAxis.mul(side).mul(mix(float(0.6), 0.25, tipward))).add(forwardAxis.mul(tipward).mul(0.45)));

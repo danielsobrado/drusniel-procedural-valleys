@@ -31,6 +31,8 @@ export interface QualityLevel {
   readonly grassNear: number;
   readonly grassFar: number;
   readonly grassDensity: number;
+  /** Most joints a blade may have. */
+  readonly grassJoints: number;
   readonly shadowTexels: number;
   /** Frames that share one shadow map. */
   readonly shadowEvery: number;

@@ -960,6 +960,7 @@
       "grassNear": 4,
       "grassFar": 38,
       "grassDensity": 0.5,
+      "grassJoints": 3,
       "shadowTexels": 1024,
       "shadowEvery": 3,
       "billboardTexels": 64
@@ -971,6 +972,7 @@
       "grassNear": 6,
       "grassFar": 52,
       "grassDensity": 0.75,
+      "grassJoints": 5,
       "shadowTexels": 2048,
       "shadowEvery": 2,
       "billboardTexels": 96
@@ -982,6 +984,7 @@
       "grassNear": 8,
       "grassFar": 66,
       "grassDensity": 1,
+      "grassJoints": 8,
       "shadowTexels": 2048,
       "shadowEvery": 2,
       "billboardTexels": 96
@@ -993,6 +996,7 @@
       "grassNear": 12,
       "grassFar": 90,
       "grassDensity": 1.3,
+      "grassJoints": 10,
       "shadowTexels": 4096,
       "shadowEvery": 1,
       "billboardTexels": 128

@@ -285,8 +285,10 @@ export class SceneDirector {
     this.grassKey = key;
     const { id, ...settings } = grass;
     const { palette, shape } = findGrass(id);
-    const { grassNear: near, grassFar: far, grassDensity } = this.quality;
-    this.land.blades.configure({ settings: { ...settings, density: settings.density * grassDensity }, shape, reach: { near, far } });
+    const { grassNear: near, grassFar: far, grassDensity, grassJoints } = this.quality;
+    // Plumes make the picture of a stand, so fewer of them go than of its blades.
+    const counts = { density: settings.density * grassDensity, plumes: settings.plumes / Math.sqrt(grassDensity), joints: Math.min(settings.joints, grassJoints) };
+    this.land.blades.configure({ settings: { ...settings, ...counts }, shape, reach: { near, far } });
     this.land.setGrassPalette(palette);
   }
 
