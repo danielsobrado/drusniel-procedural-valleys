@@ -42,7 +42,7 @@ export const LOOK_VALUES = {
   /** Trodden snow: its colour against clean snow, that of mud against the path's own, and the depth of ruts with the metres they are measured over. */
   slush: { wet: [0.56, 0.5, 0.46], mud: 0.85, depth: 0.07, step: 0.09 },
   /** Fallen needles on snow, more of them below crowns, and the shade at the foot of what stands in it. */
-  snowFloor: { specks: { metre: [47, 38], line: [0.86, 0.9], canopy: 0.12, color: [0.05, 0.04, 0.03], share: 0.75 }, shade: 0.28 },
+  snowFloor: { specks: { metre: [47, 38], line: [0.9, 0.95], canopy: 0.2, color: [0.09, 0.075, 0.06], share: 0.5 }, shade: 0.28 },
   crownEdges: { outer: 0.28, sideways: 0.34, near: 26, far: 62 },
   airLight: { near: 38, far: 260, strength: 0.26 },
   leafSheen: { needle: 0.06, wet: 0.55, darken: 0.28 },
