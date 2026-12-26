@@ -16,6 +16,8 @@ const STRAND_RADIUS = 0.022;
 /** Sprays on each metre of a climbing stem and of a hanging one. */
 const CLIMBING_SPRAYS = 5.5;
 const HANGING_SPRAYS = 3;
+/** Metres of trunk radius they cover; thicker trunks take more. */
+const CLIMBED_RADIUS = 0.35;
 /** Their size against the sprays of the crown. */
 const CLIMBING_SIZE = 0.62;
 const HANGING_SIZE = 0.27;
@@ -72,7 +74,7 @@ function climbTrunk(draw: Draw, shape: TreeShape, trunk: Limb): Climbers {
     const points = Array.from({ length: STRAND_RINGS }, (_, ring) => at(ring / (STRAND_RINGS - 1)).place);
     const limb: Limb = { points, radii: points.map((_, ring) => STRAND_RADIUS * lerp(1.3, 0.5, ring / STRAND_RINGS)), order: 2, phase: draw(strand, 4), parentRadius: 0 };
     limbs.push(limb);
-    const sprays = Math.round(limbLength(limb) * CLIMBING_SPRAYS);
+    const sprays = Math.round(limbLength(limb) * CLIMBING_SPRAYS * clamp(Math.sqrt(shape.trunkRadius / CLIMBED_RADIUS), 1, 2.4));
     for (let spray = 0; spray < sprays; spray += 1) {
       const { place, out, middle } = at((spray + draw(strand, spray, 5)) / sprays);
       const turn = (draw(strand, spray, 6) - 0.5) * 1.8;

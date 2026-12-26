@@ -114,7 +114,7 @@ export function crownLight(environment: VegetationEnvironment, { kind, skyLight,
     wrap: environment.wrap,
     transmission: environment.transmission.mul(leafy).mul(vec3(1.15, 1.1, 0.62)),
     sky,
-    sun: mix(float(0.55), float(1), smoothstep(0.1, 0.55, sky)).mul(mix(float(1), smoothstep(0.15, 0.95, skyLight).mul(0.72).add(0.2), unshaded)),
+    sun: mix(float(0.3), float(1), smoothstep(0.12, 0.7, sky)).mul(mix(float(1), smoothstep(0.15, 0.95, skyLight).mul(0.72).add(0.2), unshaded)),
     gloss: float(gloss),
     extra: lightExtras(environment, kind, smoothstep(0.2, 0.8, skyLight), leafy)
   };
