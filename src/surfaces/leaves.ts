@@ -33,7 +33,10 @@ export type LeafKind =
   | 'feather'
   | 'beard'
   | 'spray'
-  | 'lace';
+  | 'lace'
+  | 'bough'
+  | 'plume'
+  | 'brush';
 
 /** Where a renderer should cut the leaves out. */
 export const LEAF_ALPHA_TEST = 0.45;
@@ -55,6 +58,7 @@ const OUTLINES = {
   petal: (s) => 0.42 * Math.sqrt(Math.max(0, s * (1.55 - s) * 1.8)) * smoothstep(1.02, 0.86, s),
   needle: (s) => 0.028 * smoothstep(1, 0.7, s),
   fineNeedle: (s) => 0.045 * smoothstep(1, 0.55, s),
+  bristle: (s) => 0.05 * smoothstep(1, 0.4, s),
   frond: ovate(0.044, 0.6, 0.7),
   small: ovate(0.235, 0.85, 0.9),
   lace: ovate(0.13, 0.8, 0.6)
@@ -260,6 +264,54 @@ function fineSpray(canvas: LeafCanvas, random: () => number, { outline, shoots, 
   }
 }
 
+interface LeafMassDrawing {
+  readonly outline: Outline;
+  readonly length: number;
+  /** Shoots that make the ragged rim, and how far they turn to the sides, in radians. */
+  readonly shoots: number;
+  readonly spread: number;
+  /** Half the width of a shoot's leaves at its foot. */
+  readonly thick: number;
+  /** Leaves on each shoot in each layer. */
+  readonly leaves: number;
+  /** Angle of a leaf from its shoot. */
+  readonly open: number;
+}
+
+/** Layers from the dark inside of a mass to its lit tips. */
+const MASS_LAYERS = [{ light: -0.27, leaves: 1, reach: 0.94 }, { light: -0.08, leaves: 0.7, reach: 0.98 }, { light: 0.1, leaves: 0.5, reach: 1 }] as const;
+
+/** Leaves over leaves: closed in the middle, dark inside, and open only at its ragged rim. */
+function leafMass(canvas: LeafCanvas, random: () => number, { outline, length, shoots, spread, thick, leaves, open }: LeafMassDrawing): void {
+  const stems = Array.from({ length: shoots }, (_, index) => {
+    const share = shoots === 1 ? 0 : (index / (shoots - 1)) * 2 - 1;
+    const angle = share * spread + (random() - 0.5) * 0.12;
+    // Within the picture whatever the angle.
+    const room = Math.min(0.94 / Math.max(0.2, Math.cos(angle)), 0.47 / Math.max(0.05, Math.abs(Math.sin(angle))));
+    return { angle, reach: Math.min(room, 0.94) * (0.58 + 0.42 * random()) - length * 0.6, sag: (random() - 0.5) * 0.3, own: (random() - 0.5) * 0.12 };
+  });
+  for (const { light, leaves: share, reach: extent } of MASS_LAYERS) {
+    for (const { angle, reach, sag, own } of stems) {
+      const count = Math.round(leaves * share);
+      for (let leaf = 0; leaf < count; leaf += 1) {
+        const t = ((leaf + random()) / count) ** 0.8 * extent;
+        const across = (random() + random() - 1) * thick * (1.15 - t);
+        const heading = angle + sag * t;
+        canvas.leaf({
+          x: 0.5 + Math.sin(heading) * reach * t + Math.cos(heading) * across,
+          y: 0.03 + Math.cos(heading) * reach * t - Math.sin(heading) * across,
+          angle: heading + (random() - 0.5) * 2 * open * (1.1 - t * 0.5) + (across / thick) * 0.5,
+          length: length * (0.7 + random() * 0.5),
+          outline,
+          tone: random(),
+          veins: 0,
+          light: light + own + (t - 0.5) * 0.12
+        });
+      }
+    }
+  }
+}
+
 /** Leaflets in pairs along one stalk, as ash, acacia and palm carry them. */
 function pinnate(canvas: LeafCanvas, random: () => number, x: number, y: number, angle: number, size: number, pairs: number, leaflet: number, outline: Outline, veins = 0.2): void {
   const at = (t: number): readonly [number, number] => [x + Math.sin(angle) * size * t, y + Math.cos(angle) * size * t];
@@ -460,6 +512,9 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
   },
   spray: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.small, shoots: 13, offshoots: 4, length: 0.039, spacing: 0.6, breadth: 0.47 }),
   lace: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.lace, shoots: 13, offshoots: 5, length: 0.036, spacing: 0.36, breadth: 0.48 }),
+  bough: (canvas, random) => leafMass(canvas, random, { outline: OUTLINES.small, length: 0.052, shoots: 15, spread: 1.35, thick: 0.13, leaves: 48, open: 1.2 }),
+  plume: (canvas, random) => leafMass(canvas, random, { outline: OUTLINES.lace, length: 0.055, shoots: 21, spread: 1.3, thick: 0.07, leaves: 62, open: 0.95 }),
+  brush: (canvas, random) => leafMass(canvas, random, { outline: OUTLINES.bristle, length: 0.06, shoots: 23, spread: 1.15, thick: 0.05, leaves: 105, open: 0.75 }),
   heather: (canvas, random) => {
     for (let shoot = 0; shoot < 9; shoot += 1) {
       const angle = lerp(-0.8, 0.8, shoot / 8);
@@ -469,7 +524,7 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
 };
 
 /** Pictures of many tiny leaves. */
-const FINE_KINDS: ReadonlySet<LeafKind> = new Set(['spray', 'lace', 'beard']);
+const FINE_KINDS: ReadonlySet<LeafKind> = new Set(['spray', 'lace', 'beard', 'bough', 'plume', 'brush']);
 /** How many times more pixels a side pictures of fine parts have. */
 const FINE_SCALE = 2;
 

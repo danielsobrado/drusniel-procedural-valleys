@@ -347,7 +347,7 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
     description: 'Dark giant of an old wood, wrapped in ivy',
     group: 'broadleaf',
     form: 'dome',
-    leaf: 'spray',
+    leaf: 'bough',
     bark: 'karst_gnarl',
     palette: { shade: '#1e2e14', light: '#5a6e2c', autumn: ['#6b3f1a', '#a8742c'], bark: '#a89a82' },
     shape: {
@@ -374,7 +374,11 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
       twigLength: 0.4,
       weep: 0,
       leafDensity: 4.6,
-      leafSize: 0.82,
+      massing: 0.9,
+      massSize: 0.26,
+      massHeight: 0.45,
+      massShade: 0.7,
+      leafSize: 1.4,
       leafTurn: 0.35,
       leafDroop: 0.2,
       climbers: 1
@@ -386,7 +390,7 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
     description: 'Crooked limbs with small leaves in open layers',
     group: 'broadleaf',
     form: 'oval',
-    leaf: 'spray',
+    leaf: 'bough',
     bark: 'karst_gnarl',
     palette: { shade: '#2c4119', light: '#7f9440', autumn: ['#9c4f1a', '#d79a35'], bark: '#9a907c' },
     shape: {
@@ -410,8 +414,12 @@ export const BROADLEAVES: readonly TreeSpeciesRow[] = [
       twigLength: 0.42,
       weep: 0,
       plates: 0.8,
-      leafDensity: 3.6,
-      leafSize: 0.85,
+      leafDensity: 4.4,
+      massing: 0.9,
+      massSize: 0.24,
+      massHeight: 0.4,
+      massShade: 0.6,
+      leafSize: 1.05,
       leafTurn: 0.25,
       leafDroop: 0.15
     }

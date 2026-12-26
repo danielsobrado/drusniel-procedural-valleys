@@ -48,6 +48,13 @@ export interface TreeShape {
   readonly leafDroop: number;
   /** Storeys the boughs gather in, with open air between; 0 spreads them evenly. */
   readonly tiers: number;
+  /** Share of the sprays gathered in cushions on the boughs; the others stand along the twigs. */
+  readonly massing: number;
+  /** Half the width of a cushion against the crown's radius, and its height against its width. */
+  readonly massSize: number;
+  readonly massHeight: number;
+  /** How dark cushions are at their rim and underside: 0 leaves them to the light of the crown. */
+  readonly massShade: number;
   /** 0 lets twigs grow all round a bough, 1 lays them out flat. */
   readonly plates: number;
   /** Bare dead boughs left on the trunk below the crown. */
@@ -69,7 +76,7 @@ export interface TreeShape {
 }
 
 /** Parts most trees do without. A species names only those it has. */
-export const PLAIN_SHAPE = { lean: 0, crook: 0, deadwood: 0, tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3, moss: 0, mossLength: 0.14, snowLoad: 0, flutes: 0, flareHeight: 1 } as const satisfies Partial<TreeShape>;
+export const PLAIN_SHAPE = { lean: 0, crook: 0, deadwood: 0, tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3, moss: 0, mossLength: 0.14, snowLoad: 0, massing: 0, massSize: 0.3, massHeight: 0.5, massShade: 0.6, flutes: 0, flareHeight: 1 } as const satisfies Partial<TreeShape>;
 
 export type NumericShapeKey = keyof TreeShape;
 

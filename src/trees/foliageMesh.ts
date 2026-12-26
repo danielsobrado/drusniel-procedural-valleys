@@ -18,6 +18,7 @@ import {
 import { MeshWriter, type PlantMesh } from '../core/mesh';
 import { hashUnit } from '../core/random';
 import { bakeSkyLight } from './skyLight';
+import { growLeafMasses, massCards, massNormal } from './leafMasses';
 import { padCentre, writeSnowPad, type SnowPad } from './snowPads';
 import { limbLength, sampleLimb, type TreeSkeleton } from './TreeSkeleton';
 import type { TreeShape, TreeSpecies } from './TreeShape';
@@ -32,6 +33,8 @@ export interface LeafCard {
   /** Bend towards the ground from foot to tip. */
   readonly droop: number;
   readonly clump: Vec3;
+  /** Half size of the cushion it belongs to, whose roundness then lights it. */
+  readonly half?: Vec3;
   readonly phase: number;
   /** Order of removal, 0..1: a level of detail keeps the lowest. */
   readonly rank: number;
@@ -68,7 +71,15 @@ function sprayCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkelet
   }
   const lengths = skeleton.bearers.map(({ limb }) => limbLength(limb));
   const wanted = lengths.reduce((sum, own) => sum + own * leafDensity + 1, 0);
-  const density = leafDensity * Math.min(1, MAX_CARDS / wanted);
+  const most = Math.min(wanted, MAX_CARDS);
+  const loose = 1 - clamp(shape.massing);
+  const masses = growLeafMasses(skeleton, shape, seed);
+  const width = WIDTHS[species.leaf] ?? 0.95;
+  const gathered = masses.length === 0 ? [] : massCards(masses, shape, most * (1 - loose), width, seed);
+  if (loose === 0) {
+    return gathered;
+  }
+  const density = leafDensity * Math.min(1, MAX_CARDS / wanted) * loose;
   const cards: LeafCard[] = [];
   skeleton.bearers.forEach(({ limb, clump }, bearer) => {
     const draw = (...keys: readonly number[]): number => hashUnit(seed, 900, bearer, ...keys);
@@ -93,7 +104,7 @@ function sprayCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkelet
         axis,
         side: rotateAbout(level, axis, roll),
         size,
-        width: size * (WIDTHS[species.leaf] ?? 0.95),
+        width: size * width,
         droop: leafDroop,
         clump,
         phase: fract(limb.phase + draw(index, 6) * 0.35),
@@ -103,7 +114,7 @@ function sprayCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkelet
       });
     }
   });
-  return cards;
+  return [...gathered, ...cards];
 }
 
 /** Fronds from one bud: old ones hang, young ones stand. */
@@ -196,7 +207,7 @@ export function buildFoliageMesh(cards: readonly LeafCard[], skeleton: TreeSkele
 }
 
 function writeCard(writer: MeshWriter, card: LeafCard, grown: number, most: number, light: number, skeleton: TreeSkeleton, shape: TreeShape): void {
-  const { foot, axis, side, width, droop, clump, phase, rank, fold } = card;
+  const { foot, axis, side, width, droop, clump, half: cushion, phase, rank, fold } = card;
   const { moss = false } = card;
   const isFrond = card.rows > 2;
   const rows = Math.min(card.rows, isFrond ? most * 3 : most);
@@ -223,7 +234,9 @@ function writeCard(writer: MeshWriter, card: LeafCard, grown: number, most: numb
       // Lit as one body: mostly the crown's own roundness, then its clump's, then the leaf's.
       const crown = normalize(sub(at, [skeleton.crownCentre[0], skeleton.crownCentre[1] - skeleton.crownRadius * 0.25, skeleton.crownCentre[2]]));
       const lobe = normalize(add(sub(at, clump), [0, shape.leafSize * 0.35, 0]));
-      const normal = normalize(add(add(scale(crown, 0.5), scale(lobe, 0.42)), scale(add(facing, scale(side, column * 0.5)), isFrond ? 0.75 : 0.3)));
+      const normal = cushion !== undefined
+        ? normalize(add(scale(massNormal(at, clump, cushion), 0.8), scale(crown, 0.2)))
+        : normalize(add(add(scale(crown, 0.5), scale(lobe, 0.42)), scale(add(facing, scale(side, column * 0.5)), isFrond ? 0.75 : 0.3)));
       writer.positions.push(...at);
       writer.normals.push(...normal);
       writer.uvs.push(0.5 + column * 0.5 + (moss ? MOSS_PICTURE : 0), t);
