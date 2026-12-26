@@ -52,8 +52,8 @@ describe('grass', () => {
   });
 
   it('draws threads with gaps between them, the same each time', () => {
-    const { data, width, height } = createPlumePixels(128, 128);
-    expect(createPlumePixels(128, 128).data).toEqual(data);
+    const { data, width, height } = createPlumePixels();
+    expect(createPlumePixels().data).toEqual(data);
     const covered = data.filter((_, index) => index % 4 === 3).filter((alpha) => alpha > 128).length / (width * height);
     expect(covered).toBeGreaterThan(0.2);
     expect(covered).toBeLessThan(0.9);
