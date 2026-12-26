@@ -84,7 +84,7 @@ export function padHolds({ noise, snow }: VegetationEnvironment, melts = true): 
   const place = vec2(x.add(y.mul(0.6)), z.sub(y.mul(0.5))).add(own);
   const ragged = noise(place.mul(crumbs)).mul(0.55).add(noise(place.mul(crumbs * 3.1)).mul(0.45)).sub(0.5);
   const inside = oneMinus(spot.x.mul(2).sub(1).abs()).min(oneMinus(spot.y).mul(3.2)).min(spot.y.mul(3)).add(ragged.mul(rim));
-  const line = melts ? mix(float(1.2), float(0.24), snow.clamp()) : float(0.3);
+  const line = melts ? mix(float(1.2), float(0.24), snow.clamp()) : float(0.62);
   return inside.greaterThan(line).and(melts ? seenUp().greaterThan(-0.04) : float(1).greaterThan(0));
 }
 
@@ -116,7 +116,7 @@ export const barkSnow = (environment: VegetationEnvironment, normal: ShaderNode,
       const against = normal.xz.dot(windDirection).negate();
       const foot = oneMinus(positionGeometry.y.div(float(blown)).clamp());
       const driven = foot.mul(foot.mul(0.42).add(0.82)).add(streaks.mul(1.5)).add(against.mul(0.34)).add(height.sub(0.5).mul(0.3));
-      return settled.max(smoothstep(0.42, 1.05, driven).mul(snow).mul(0.92));
+      return settled.max(smoothstep(0.36, 0.95, driven).mul(snow).mul(0.92));
     }
   );
 

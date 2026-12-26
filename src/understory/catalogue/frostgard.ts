@@ -5,7 +5,7 @@ import type { OrganicMeshBuilder } from '../OrganicMeshBuilder';
 import type { PlantDefinition } from './PlantDefinition';
 
 const STEM = [hexColor('#6a5233'), hexColor('#a88a5e')] as const;
-const HEAD = [hexColor('#ece3d5'), hexColor('#bba88c')] as const;
+const HEAD = [hexColor('#f1e4de'), hexColor('#c9b1a4')] as const;
 const HEADS = 34;
 const LOBES = 18;
 const BLADES = 34;

@@ -133,7 +133,7 @@ const BASE_BARK_PROFILES = {
   },
   // Long pale ribs that run up the trunk side by side.
   ribbed: {
-    plates: [24, 2],
+    plates: [30, 2],
     warp: 0.7,
     fissureWidth: 0.34,
     fissureDepth: 1,
@@ -141,7 +141,7 @@ const BASE_BARK_PROFILES = {
     micro: 0.55,
     verticalCracks: 0.5,
     lenticels: 0,
-    deep: [0.075, 0.062, 0.052],
+    deep: [0.12, 0.104, 0.091],
     high: [0.3, 0.272, 0.24],
     mottle: 0.35,
     roughness: 0.93,
