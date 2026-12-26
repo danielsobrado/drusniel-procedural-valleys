@@ -264,64 +264,6 @@ function fineSpray(canvas: LeafCanvas, random: () => number, { outline, shoots, 
   }
 }
 
-interface LeafMassDrawing {
-  readonly outline: Outline;
-  readonly length: number;
-  /** Shoots that make the ragged rim, and how far they turn to the sides, in radians. */
-  readonly shoots: number;
-  readonly spread: number;
-  /** Half the width of a shoot's leaves at its foot. */
-  readonly thick: number;
-  /** Leaves on each shoot in each layer. */
-  readonly leaves: number;
-  /** Angle of a leaf from its shoot. */
-  readonly open: number;
-  /** Side twigs on each shoot, which break up its straight line. */
-  readonly forks?: number;
-}
-
-/** Layers from the dark inside of a mass to its lit tips. */
-const MASS_LAYERS = [{ light: -0.32, leaves: 1, reach: 0.94 }, { light: -0.08, leaves: 0.7, reach: 0.98 }, { light: 0.15, leaves: 0.45, reach: 1 }] as const;
-
-/** Height in the picture where its shoots part, with room for leaves below. */
-const MASS_FOOT = 0.1;
-
-/** Leaves over leaves: closed in the middle, dark inside, and open only at its ragged rim. */
-function leafMass(canvas: LeafCanvas, random: () => number, { outline, length, shoots, spread, thick, leaves, open, forks = 0 }: LeafMassDrawing): void {
-  const stems = Array.from({ length: shoots }, (_, index) => {
-    const share = shoots === 1 ? 0 : (index / (shoots - 1)) * 2 - 1;
-    const angle = share * spread + (random() - 0.5) * 0.12;
-    // Within the picture whatever the angle.
-    const room = Math.min((0.97 - MASS_FOOT) / Math.max(0.2, Math.cos(angle)), 0.47 / Math.max(0.05, Math.abs(Math.sin(angle))));
-    return { angle, reach: Math.min(room, 0.94) * (0.64 + 0.36 * random()) - length * 0.6, sag: (random() - 0.5) * 0.3, own: (random() - 0.5) * 0.12 };
-  });
-  for (const { light, leaves: share, reach: extent } of MASS_LAYERS) {
-    for (const { angle, reach, sag, own } of stems) {
-      const count = Math.round(leaves * share);
-      for (let leaf = 0; leaf < count; leaf += 1) {
-        const t = ((leaf + random()) / count) ** 0.8 * extent;
-        const across = (random() + random() - 1) * thick * (1.15 - t);
-        const heading = angle + sag * t;
-        // Every other leaf stands on a side twig, if there are any.
-        const fork = forks > 0 && leaf % 2 === 1 ? 1 + (leaf >> 1) % forks : 0;
-        const foot = fork === 0 ? t : (fork / (forks + 1)) * 0.85 * extent;
-        const turn = heading + (fork % 2 === 0 ? -1 : 1) * 0.8;
-        const out = fork === 0 ? 0 : random() * 0.2 * (1.2 - foot);
-        const x = clamp(0.5 + Math.sin(heading) * reach * foot + Math.cos(heading) * across + Math.sin(turn) * out, 0.02, 0.98);
-        const y = MASS_FOOT + Math.cos(heading) * reach * foot - Math.sin(heading) * across + Math.cos(turn) * out;
-        const points = heading + (random() - 0.5) * 2 * open * (1.1 - t * 0.5) + (across / thick) * 0.5;
-        const size = length * (0.7 + random() * 0.5);
-        const [tone, stray] = [random(), (random() - 0.5) * 0.16];
-        // A leaf cut off by the picture's edge would show as a straight line in the crown.
-        if ([x + Math.sin(points) * size, y + Math.cos(points) * size, y].some((place) => place < 0.01 || place > 0.99)) {
-          continue;
-        }
-        canvas.leaf({ x, y, angle: points, length: size, outline, tone, veins: 0, light: light + own + (t - 0.5) * 0.12 + stray });
-      }
-    }
-  }
-}
-
 /** Leaflets in pairs along one stalk, as ash, acacia and palm carry them. */
 function pinnate(canvas: LeafCanvas, random: () => number, x: number, y: number, angle: number, size: number, pairs: number, leaflet: number, outline: Outline, veins = 0.2): void {
   const at = (t: number): readonly [number, number] => [x + Math.sin(angle) * size * t, y + Math.cos(angle) * size * t];
@@ -504,29 +446,28 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
     }
   },
   feather: (canvas, random) => branched(canvas, random, { outline: ovate(0.1, 0.8, 0.7), twigs: 11, leaves: 17, length: 0.085, angle: 1.05, veins: 0 }),
-  // Skeins of hanging moss, foot down like every picture: fine threads that part and end one by one, so that a curtain has no cut edge.
+  // Skeins of hanging moss, foot down like every picture: short curled hairs felted into a few ragged tails, so that no thread runs straight.
   beard: (canvas, random) => {
-    const skeins = 12;
+    const skeins = 5;
     for (let skein = 0; skein < skeins; skein += 1) {
-      const root = lerp(0.07, 0.93, (skein + 0.2 + random() * 0.6) / skeins);
-      const reach = [0.95, 0.4, 0.66, 0.28, 0.84, 0.52, 0.74, 0.35, 0.9, 0.46, 0.6, 0.3][skein] * (0.85 + random() * 0.18);
-      const [width, sway, phase, start] = [lerp(0.022, 0.05, random()), 0.018 + random() * 0.03, random() * TAU, random() * 0.06];
-      for (let thread = 0; thread < 34; thread += 1) {
-        const across = random() + random() - 1;
-        const [own, fray, tone] = [reach * lerp(1, 0.55, Math.abs(across)) * (0.45 + random() * 0.6), (random() - 0.5) * 0.07, random()];
-        const at = (t: number): readonly [number, number] => [
-          clamp(root + sway * Math.sin(t * own * 11 + phase) + across * width * (1 - 0.35 * t) + fray * t * t, 0.01, 0.99),
-          start * Math.abs(across) + t * Math.min(own, 0.96)
-        ];
-        canvas.twig(Array.from({ length: 11 }, (_, step) => at(step / 10)), 0.0036, 0.0012, { tone, light: 0.3 + 0.34 * tone });
+      const root = lerp(0.13, 0.87, (skein + 0.15 + random() * 0.7) / skeins);
+      const reach = [0.94, 0.38, 0.7, 0.24, 0.55][skein] * (0.85 + random() * 0.18);
+      const [width, sway, phase] = [lerp(0.07, 0.12, random()), 0.02 + random() * 0.03, random() * TAU];
+      for (let hair = 0; hair < 420 * reach; hair += 1) {
+        const t = random() ** 1.25;
+        const ragged = 0.65 + 0.35 * Math.sin(t * reach * 31 + phase * 3);
+        const x = root + sway * Math.sin(t * reach * 9 + phase) + (random() + random() - 1) * width * (1 - t) ** 0.55 * ragged;
+        const [length, turn, curl, tone] = [0.05 + 0.09 * random(), (random() - 0.5) * 0.9, (random() - 0.5) * 1.6, random()];
+        const at = (step: number): readonly [number, number] => [clamp(x + Math.sin(turn + curl * step) * length * step, 0.01, 0.99), Math.min(0.99, t * reach + Math.cos(turn + curl * step) * length * step)];
+        canvas.twig([0, 0.33, 0.66, 1].map(at), 0.0034, 0.0014, { tone, light: 0.3 + 0.34 * tone });
       }
     }
   },
   spray: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.small, shoots: 13, offshoots: 4, length: 0.039, spacing: 0.6, breadth: 0.47 }),
   lace: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.lace, shoots: 13, offshoots: 5, length: 0.036, spacing: 0.36, breadth: 0.48 }),
-  bough: (canvas, random) => leafMass(canvas, random, { outline: OUTLINES.small, length: 0.082, shoots: 11, spread: 1.4, thick: 0.1, leaves: 30, open: 1.6, forks: 4 }),
-  plume: (canvas, random) => leafMass(canvas, random, { outline: OUTLINES.lace, length: 0.036, shoots: 19, spread: 1.4, thick: 0.05, leaves: 150, open: 1.1, forks: 6 }),
-  brush: (canvas, random) => leafMass(canvas, random, { outline: OUTLINES.bristle, length: 0.042, shoots: 21, spread: 1.25, thick: 0.035, leaves: 210, open: 0.9, forks: 7 }),
+  bough: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.small, shoots: 15, offshoots: 6, length: 0.055, spacing: 0.5, breadth: 0.46 }),
+  plume: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.lace, shoots: 15, offshoots: 5, length: 0.042, spacing: 0.34, breadth: 0.48 }),
+  brush: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.bristle, shoots: 19, offshoots: 7, length: 0.055, spacing: 0.11, breadth: 0.42 }),
   heather: (canvas, random) => {
     for (let shoot = 0; shoot < 9; shoot += 1) {
       const angle = lerp(-0.8, 0.8, shoot / 8);
