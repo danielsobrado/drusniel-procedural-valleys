@@ -307,7 +307,8 @@
         "light": {
           "azimuth": -131,
           "elevation": 18,
-          "glow": 0.8
+          "glow": 0.8,
+          "blur": 0.8
         }
       },
       "view": {

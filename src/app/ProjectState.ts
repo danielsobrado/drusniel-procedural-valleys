@@ -35,6 +35,8 @@ export interface LightState {
   rays: number;
   /** Light that spills over what stands before a low sun. */
   glow: number;
+  /** Blur of the lens before and behind the middle distance. */
+  blur: number;
   exposure: number;
 }
 

@@ -17,6 +17,7 @@ import {
 import type { VegetationEnvironment } from '../environment';
 import { LOOK_VALUES } from '../looks/values';
 import { dot, exp, float, Fn, getViewPosition, If, interleavedGradientNoise, Loop, max, mix, oneMinus, pow, screenCoordinate, screenUV, select, smoothstep, step, texture, uniform, vec2, vec3, vec4, type ShaderNode } from '../tsl';
+import { lensBlur } from './lensBlur';
 import { crossing, raysOf, sunOnScreen } from './sunView';
 
 export interface ShaftSource {
@@ -45,6 +46,8 @@ export class SunShafts {
   public strength = 1;
   /** Light of the sun that spills over what stands round it, whether or not something covers it. */
   public glow = 0;
+  /** Blur of the lens before and behind the middle distance. */
+  public blur = 0;
 
   private readonly march: { readonly target: RenderTarget; readonly quad: QuadMesh };
   private readonly spread: readonly { readonly target: RenderTarget; readonly quad: QuadMesh }[];
@@ -57,6 +60,7 @@ export class SunShafts {
   /** Of the rays through the wood and of those round the sun. */
   private readonly power = uniform(new Vector2());
   private readonly spill = uniform(0);
+  private readonly lens = uniform(0);
   private readonly tint = uniform(new Vector3(1, 1, 1));
   private readonly texel = uniform(new Vector2(1, 1));
   private shadowMap: ShaderNode = null;
@@ -103,6 +107,11 @@ export class SunShafts {
     })();
   }
 
+  /** The picture of the scene as the lens sees it. */
+  public seen(picture: Texture): ShaderNode {
+    return lensBlur(picture, { strength: this.lens, aspect: this.aspect, distanceAt: (place) => this.distanceAt(place) });
+  }
+
   /** Whether the last `update` found rays to draw. */
   public get active(): boolean {
     return this.power.value.x + this.power.value.y > 0;
@@ -118,6 +127,8 @@ export class SunShafts {
     const woodPower = features.has('woodRays') && map !== null && sun.castShadow ? this.strength * wood.strength * (wood.clearAir + haze.value) : 0;
     const roundPower = features.has('sunRays') ? this.strength * round.strength * raysOf(view, sunDirection.value.y) : 0;
     this.power.value.set(woodPower, roundPower);
+    this.lens.value = this.blur;
+    this.fromClip.value.copy(camera.projectionMatrixInverse);
     this.spill.value = this.glow * LOOK_VALUES.sunGlow.spill * raysOf(view, sunDirection.value.y);
     this.sunUv.value.set(view.u, view.v);
     this.aspect.value = width / height;
@@ -129,7 +140,6 @@ export class SunShafts {
       this.useShadowMap(map);
     }
     this.toWorld.value.copy(camera.matrixWorld);
-    this.fromClip.value.copy(camera.projectionMatrixInverse);
     this.eye.value.setFromMatrixPosition(camera.matrixWorld);
     this.shadowMatrix.value.copy(sun.shadow.matrix);
     const [columns, rows] = [width, height].map((side) => Math.max(1, Math.round(side * SCALE)));
@@ -264,6 +274,6 @@ export class SunShafts {
 
 /** A quad of the picture with the rays laid over it. */
 export const withShafts = (picture: Texture, shafts: SunShafts): ShaderNode => {
-  const seen = texture(picture, screenUV);
-  return vec4(seen.rgb.add(shafts.light).max(seen.rgb.mul(0.85)), 1);
+  const seen = shafts.seen(picture).toVar();
+  return vec4(seen.add(shafts.light).max(seen.mul(0.85)), 1);
 };

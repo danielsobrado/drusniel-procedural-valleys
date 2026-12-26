@@ -114,6 +114,7 @@ export class Stage {
     this.sun.configure(light);
     this.picture.shafts.strength = light.rays;
     this.picture.shafts.glow = light.glow;
+    this.picture.shafts.blur = light.blur;
     this.renderer.toneMappingExposure = LAB_CONFIG.lights[light.preset].exposure * light.exposure;
   }
 

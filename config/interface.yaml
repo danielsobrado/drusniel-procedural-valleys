@@ -116,6 +116,7 @@ labels:
     intensity: Sunlight
     fill: Sky light
     glow: Glow of a low sun
+    blur: Lens blur
   leaf:
     transmission: Sun through leaves
     wrap: Soft shading

@@ -112,7 +112,7 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
   const spot = vec2(along, across.mul(0.98).add(0.01).add(pattern).div(PLUME_PATTERNS));
   const threads = texture(picture, spot).toVar();
   const silk = mix(uniforms.plume as ShaderNode, uniforms.plumeAged as ShaderNode, toneOut.y);
-  const lightness = threads.x.sub(0.5).mul(2.1).add(1).max(0.15).mul(threads.y.sub(0.5).mul(0.16).add(1));
+  const lightness = threads.x.sub(0.46).mul(2.1).add(1).max(0.15).mul(threads.y.sub(0.5).mul(0.16).add(1));
   const plume = silk.mul(lightness).mul(mix(float(0.55), float(1.05), smoothstep(0, 0.6, along)));
   const cane = mix((uniforms.base as ShaderNode).mul(1.2), uniforms.stem as ShaderNode, smoothstep(0.05, 0.45, along)).mul(mix(s.rootLight, float(1), toneOut.z));
   const color = isStem.select(cane, plume).mul(toneOut.x);
