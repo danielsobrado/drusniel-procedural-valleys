@@ -1,5 +1,6 @@
 import { DepthTexture, HalfFloatType, RenderPipeline, RenderTarget, Vector2, type DirectionalLight, type Object3D, type PerspectiveCamera, type Scene, type WebGPURenderer } from 'three/webgpu';
 import { SunShafts, withShafts } from '../library/three/air/SunShafts';
+import { isPlainStyle, StyleGrade, type PictureStyle } from '../library/three/air/pictureStyle';
 import type { VegetationEnvironment } from '../library/three/environment';
 
 /**
@@ -11,6 +12,10 @@ export class ScenePicture {
   public readonly shafts: SunShafts;
   private readonly target: RenderTarget;
   private readonly output: RenderPipeline;
+  /** The same with a style, made when one is first asked for. */
+  private styled: RenderPipeline | null = null;
+  private readonly grade = new StyleGrade();
+  private plain = true;
   private readonly size = new Vector2();
 
   public constructor(
@@ -24,6 +29,15 @@ export class ScenePicture {
     this.output = new RenderPipeline(renderer, withShafts(this.target.texture, this.shafts));
   }
 
+  /** Lay a style over the picture. The plain one leaves the extra shader out. */
+  public setStyle(style: PictureStyle): void {
+    this.plain = isPlainStyle(style);
+    this.grade.configure(style);
+    if (!this.plain) {
+      this.styled ??= new RenderPipeline(this.renderer, this.grade.apply(withShafts(this.target.texture, this.shafts)));
+    }
+  }
+
   public draw(scene: Scene, camera: PerspectiveCamera): void {
     const { renderer, target } = this;
     renderer.getDrawingBufferSize(this.size);
@@ -32,7 +46,7 @@ export class ScenePicture {
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     this.shafts.update(renderer, camera, this.size.x, this.size.y);
-    this.output.render();
+    (this.plain || this.styled === null ? this.output : this.styled).render();
   }
 
   /** Make the shaders of an object as this picture needs them. */

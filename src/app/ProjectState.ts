@@ -1,6 +1,6 @@
 import type { BladeSettings } from '../blades/BladeSettings';
 import { findGrass, isGrassId } from '../blades/grasses';
-import { featureDefaults, LAB_CONFIG, snapToRange, type LeafPaletteId, type LightId, type QualityId, type RangeSection } from '../config/labConfig';
+import { featureDefaults, LAB_CONFIG, snapToRange, type LeafPaletteId, type LightId, type QualityId, type RangeSection, type StyleId } from '../config/labConfig';
 import { INTERFACE_CONFIG, LAB_PRESETS } from '../config/interfaceConfig';
 import type { FeatureChoice, FeatureId } from '../library/three/features';
 import { SEASONS, type LeafLightSettings, type SeasonName, type SeasonSettings, type WindSettings } from '../library/three/environment';
@@ -40,6 +40,18 @@ export interface LightState {
   exposure: number;
 }
 
+export interface StyleState {
+  id: StyleId;
+  saturation: number;
+  contrast: number;
+  /** How far shadows and lights lean to the hues of the style. */
+  tint: number;
+  /** Soft bands of light, 0 for none. */
+  steps: number;
+  /** Share of the light's haze. */
+  haze: number;
+}
+
 /** What a project started from; its values are what "reset" returns to. */
 export interface ProjectOrigin {
   kind: 'preset' | 'scene' | 'species';
@@ -75,6 +87,7 @@ export interface ProjectState {
   season: { name: SeasonName | 'own' } & Mutable<SeasonSettings>;
   wind: Mutable<WindSettings>;
   light: LightState;
+  style: StyleState;
   leaf: Mutable<LeafLightSettings>;
   features: Mutable<FeatureChoice>;
   view: { level: (typeof VIEW_LEVELS)[number]; turntable: boolean; wireframe: boolean; figure: boolean };
@@ -88,6 +101,11 @@ const defaults = (section: RangeSection): Record<string, number> =>
 export const lightState = (preset: LightId): LightState => {
   const { azimuth, elevation, haze, clouds } = LAB_CONFIG.lights[preset];
   return { ...(defaults('light') as unknown as LightState), preset, azimuth, elevation, haze, clouds };
+};
+
+export const styleState = (id: StyleId): StyleState => {
+  const { saturation, contrast, tint, steps, haze } = LAB_CONFIG.styles[id];
+  return { id, saturation, contrast, tint, steps, haze };
 };
 
 const grassState = (id: string): ProjectState['grass'] => ({ id, ...findGrass(id).settings });
@@ -135,6 +153,7 @@ function baseProject(): ProjectState {
     season: seasonState('summer'),
     wind: defaults('wind') as unknown as ProjectState['wind'],
     light: lightState('morning'),
+    style: styleState('realistic'),
     leaf: defaults('leaf') as unknown as ProjectState['leaf'],
     features: { ...featureDefaults() },
     view: { level: 'auto', turntable: false, wireframe: false, figure: false },
@@ -150,8 +169,8 @@ export function projectFrom(origin: ProjectOrigin): ProjectState {
   const state = baseProject();
   state.origin = { ...origin };
   if (origin.kind === 'scene') {
-    const { season, recipe, light, leaf, blades } = findValley(origin.id);
-    Object.assign(state, valleyParts(origin.id), { mode: 'valley', season: seasonState(season), light: lightState((light as LightId | undefined) ?? SCENE_LIGHTS[season]) });
+    const { season, recipe, light, style, leaf, blades } = findValley(origin.id);
+    Object.assign(state, valleyParts(origin.id), { mode: 'valley', season: seasonState(season), light: lightState((light as LightId | undefined) ?? SCENE_LIGHTS[season]), style: styleState((style as StyleId | undefined) ?? 'realistic') });
     Object.assign(state.leaf, leaf);
     setSubject(state, recipe.trees[0].species);
     state.grass = { ...grassState(recipe.grass), ...blades };
@@ -193,7 +212,7 @@ let known: { key: string; project: ProjectState } | null = null;
 
 /** Values the project had before anyone changed them. A subject or scene chosen since brings its own. */
 export function startingPoint(state: ProjectState): ProjectState {
-  const key = JSON.stringify([state.origin, state.subject.id, state.valley.id, state.grass.id, state.season.name, state.light.preset]);
+  const key = JSON.stringify([state.origin, state.subject.id, state.valley.id, state.grass.id, state.season.name, state.light.preset, state.style.id]);
   if (known?.key !== key) {
     const project = projectFrom(state.origin);
     if (project.subject.id !== state.subject.id) {
@@ -210,6 +229,9 @@ export function startingPoint(state: ProjectState): ProjectState {
     }
     if (project.light.preset !== state.light.preset) {
       project.light = lightState(state.light.preset);
+    }
+    if (project.style.id !== state.style.id) {
+      project.style = styleState(state.style.id);
     }
     known = { key, project };
   }
@@ -291,6 +313,7 @@ export function normalizeProject(raw: unknown): ProjectState {
     season: { ...numbers('season', source.season, project.season), name: oneOf(part('season').name, ['own', ...(Object.keys(SEASONS) as SeasonName[])], project.season.name) },
     wind: numbers('wind', source.wind, project.wind),
     light: { ...numbers('light', source.light, project.light), preset: oneOf(part('light').preset, Object.keys(LAB_CONFIG.lights) as LightId[], project.light.preset) },
+    style: { ...numbers('style', source.style, project.style), id: oneOf(part('style').id, Object.keys(LAB_CONFIG.styles) as StyleId[], project.style.id) },
     leaf: numbers('leaf', source.leaf, project.leaf),
     features: switches(part('features'), project.features),
     view: {

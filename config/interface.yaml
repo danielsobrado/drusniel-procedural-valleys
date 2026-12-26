@@ -122,6 +122,10 @@ labels:
     fill: Sky light
     glow: Glow of a low sun
     blur: Lens blur
+  style:
+    tint: Tinted shadows and lights
+    steps: Steps of light (0 = none)
+    haze: Share of the haze
   leaf:
     transmission: Sun through leaves
     wrap: Soft shading

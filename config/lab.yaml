@@ -140,6 +140,14 @@ light:
   rays: { min: 0, max: 3, step: 0.05, default: 1 }
   exposure: { min: 0.4, max: 2, step: 0.01, default: 1 }
 
+# The defaults leave a picture as it is; `styles` below has the numbers of each.
+style:
+  saturation: { min: 0, max: 2, step: 0.01, default: 1 }
+  contrast: { min: 0.5, max: 2, step: 0.01, default: 1 }
+  tint: { min: 0, max: 1, step: 0.01, default: 0 }
+  steps: { min: 0, max: 12, step: 1, default: 0 }
+  haze: { min: 0, max: 3, step: 0.01, default: 1 }
+
 leaf:
   transmission: { min: 0, max: 2, step: 0.01, default: 0.75 }
   wrap: { min: 0, max: 1, step: 0.01, default: 0.45 }
@@ -196,6 +204,14 @@ lights:
   frost: { label: Winter sun, sun: '#ffe9d2', sunPower: 2.8, zenith: '#6f97c0', horizon: '#dbe3ea', glow: '#ffe4c4', bounce: '#a9b6c4', fillPower: 2.05, exposure: 1, azimuth: 62, elevation: 20, haze: 0.35, clouds: 0.3 }
   dusk: { label: Dusk, sun: '#ff8b5c', sunPower: 1.8, zenith: '#38486e', horizon: '#c08d86', glow: '#ff7a4c', bounce: '#5a4a4c', fillPower: 1.6, exposure: 1.12, azimuth: 128, elevation: 6, haze: 0.8, clouds: 0.6 }
   canopy: { label: Under the canopy, sun: '#ffe6b4', sunPower: 3.2, zenith: '#1c66b0', horizon: '#c4dce6', glow: '#ffeccb', air: '#4f7f9c', bounce: '#2c3d30', fillPower: 0.64, exposure: 1.0, azimuth: -140, elevation: 47, haze: 1, clouds: 0.56 }
+
+# Picture styles: numbers laid over the finished picture and the haze. `shadow` and `light` are the hues dark and bright
+# parts lean to, by as much as `tint`; `steps` counts soft bands of light, 0 for none; `haze` multiplies the light's own.
+styles:
+  realistic: { label: Realistic, shadow: '#808080', light: '#808080', saturation: 1, contrast: 1, tint: 0, steps: 0, haze: 1 }
+  painted: { label: Painted, shadow: '#54628c', light: '#a88f66', saturation: 1.22, contrast: 1.08, tint: 0.4, steps: 7, haze: 1.1 }
+  storybook: { label: Storybook, shadow: '#6a6f96', light: '#a69a70', saturation: 1.35, contrast: 0.88, tint: 0.35, steps: 5, haze: 0.8 }
+  grim: { label: Grim, shadow: '#67727f', light: '#8f8878', saturation: 0.45, contrast: 1.28, tint: 0.45, steps: 0, haze: 1.25 }
 
 leafPalettes:
   fresh: { label: Fresh, shade: '#3f7a2c', light: '#a5c94f' }

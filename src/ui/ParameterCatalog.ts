@@ -1,7 +1,7 @@
-import { BILLBOARD_TEXELS, BILLBOARD_VIEWS, grassState, lightState, seasonState, startingPoint, type ProjectState, type TrialLayout } from '../app/ProjectState';
+import { BILLBOARD_TEXELS, BILLBOARD_VIEWS, grassState, lightState, seasonState, startingPoint, styleState, type ProjectState, type TrialLayout } from '../app/ProjectState';
 import { GRASSES } from '../blades/grasses';
 import { INTERFACE_CONFIG, settingLabel, type InspectorTab } from '../config/interfaceConfig';
-import { featureDefaults, FEATURE_TEXTS, LAB_CONFIG, rangeOf, type ControlRange, type LeafPaletteId, type LightId, type RangeSection } from '../config/labConfig';
+import { featureDefaults, FEATURE_TEXTS, LAB_CONFIG, rangeOf, type ControlRange, type LeafPaletteId, type LightId, type RangeSection, type StyleId } from '../config/labConfig';
 import { AIR_FEATURES, LOOK_FEATURES, SAVING_FEATURES, type FeatureId } from '../library/three/features';
 import type { SeasonName } from '../library/three/environment';
 
@@ -124,6 +124,17 @@ const LIGHT: ChoiceControl = {
   }
 };
 
+const STYLE: ChoiceControl = {
+  id: 'style.id',
+  type: 'chips',
+  label: 'Style',
+  options: Object.entries(LAB_CONFIG.styles).map(([id, { label }]) => ({ id, label })),
+  read: ({ style }) => style.id,
+  write: (draft, value) => {
+    draft.style = styleState(value as StyleId);
+  }
+};
+
 const LEVEL: ChoiceControl = {
   id: 'view.level',
   type: 'chips',
@@ -231,7 +242,8 @@ const COMMON: readonly ControlGroup[] = [
   { id: 'wind', tab: 'season', label: 'Wind', controls: ranges('wind', ['strength', 'gusts', 'speed', 'bearing']) },
   { id: 'sky', tab: 'light', label: 'Time of day', controls: [LIGHT] },
   { id: 'sun', tab: 'light', label: 'Sun', controls: ranges('light', ['azimuth', 'elevation', 'intensity']) },
-  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'haze', 'glow', 'rays', 'blur', 'exposure']) }
+  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'haze', 'glow', 'rays', 'blur', 'exposure']) },
+  { id: 'style', tab: 'light', label: 'Picture style', controls: [STYLE, ...ranges('style', ['saturation', 'contrast', 'tint', 'steps', 'haze'])] }
 ];
 
 const GROVE: ControlGroup = {

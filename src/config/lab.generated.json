@@ -649,6 +649,38 @@
       "default": 1
     }
   },
+  "style": {
+    "saturation": {
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 1
+    },
+    "contrast": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.01,
+      "default": 1
+    },
+    "tint": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "steps": {
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "default": 0
+    },
+    "haze": {
+      "min": 0,
+      "max": 3,
+      "step": 0.01,
+      "default": 1
+    }
+  },
   "leaf": {
     "transmission": {
       "min": 0,
@@ -965,6 +997,48 @@
       "elevation": 47,
       "haze": 1,
       "clouds": 0.56
+    }
+  },
+  "styles": {
+    "realistic": {
+      "label": "Realistic",
+      "shadow": "#808080",
+      "light": "#808080",
+      "saturation": 1,
+      "contrast": 1,
+      "tint": 0,
+      "steps": 0,
+      "haze": 1
+    },
+    "painted": {
+      "label": "Painted",
+      "shadow": "#54628c",
+      "light": "#a88f66",
+      "saturation": 1.22,
+      "contrast": 1.08,
+      "tint": 0.4,
+      "steps": 7,
+      "haze": 1.1
+    },
+    "storybook": {
+      "label": "Storybook",
+      "shadow": "#6a6f96",
+      "light": "#a69a70",
+      "saturation": 1.35,
+      "contrast": 0.88,
+      "tint": 0.35,
+      "steps": 5,
+      "haze": 0.8
+    },
+    "grim": {
+      "label": "Grim",
+      "shadow": "#67727f",
+      "light": "#8f8878",
+      "saturation": 0.45,
+      "contrast": 1.28,
+      "tint": 0.45,
+      "steps": 0,
+      "haze": 1.25
     }
   },
   "leafPalettes": {

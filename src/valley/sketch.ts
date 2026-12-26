@@ -26,6 +26,8 @@ export interface ValleyDefinition {
   readonly realm?: RealmId;
   /** One of the Lab's lights; the season chooses when left out. */
   readonly light?: string;
+  /** One of the picture styles, such as `grim`; the plain picture when left out. */
+  readonly style?: string;
   /** Changes to the light in leaves and below them. */
   readonly leaf?: { readonly transmission?: number; readonly flecks?: number };
   /** Changes to the grass of the recipe. */
@@ -73,7 +75,7 @@ export const valley = (
   description: string,
   season: ValleyDefinition['season'],
   { seed, land, planting, soil: [open, shade, bank], ...rest }: Sketch,
-  look: Pick<ValleyDefinition, 'realm' | 'light' | 'leaf' | 'blades' | 'start'> = {}
+  look: Pick<ValleyDefinition, 'realm' | 'light' | 'style' | 'leaf' | 'blades' | 'start'> = {}
 ): ValleyDefinition => ({
   id,
   label,

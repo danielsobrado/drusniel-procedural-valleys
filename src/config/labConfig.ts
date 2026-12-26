@@ -1,6 +1,7 @@
 import type { SkyColors } from '../engine/SkyDome';
 import type { GovernorSettings } from '../engine/FrameGovernor';
 import type { AirFeature, FeatureChoice, FeatureId, LookFeature, SavingFeature } from '../library/three/features';
+import type { PictureStyle } from '../library/three/air/pictureStyle';
 import data from './lab.generated.json';
 
 export interface ControlRange {
@@ -42,7 +43,7 @@ export interface QualityLevel {
   readonly billboardTexels: number;
 }
 
-export const RANGE_SECTIONS = ['subject', 'shape', 'grass', 'plot', 'grove', 'valley', 'land', 'planting', 'detail', 'trial', 'season', 'wind', 'light', 'leaf'] as const;
+export const RANGE_SECTIONS = ['subject', 'shape', 'grass', 'plot', 'grove', 'valley', 'land', 'planting', 'detail', 'trial', 'season', 'wind', 'light', 'style', 'leaf'] as const;
 export type RangeSection = (typeof RANGE_SECTIONS)[number];
 
 type Data = typeof data;
@@ -55,11 +56,13 @@ export interface FeatureText {
 }
 export type LightId = keyof Data['lights'];
 export type QualityId = keyof Data['quality'];
+export type StyleId = keyof Data['styles'];
 export type LeafPaletteId = keyof Data['leafPalettes'];
 
 interface LabConfig extends Record<RangeSection, Readonly<Record<string, ControlRange>>> {
   readonly app: Data['app'];
   readonly lights: Readonly<Record<LightId, LightTone>>;
+  readonly styles: Readonly<Record<StyleId, PictureStyle & { readonly label: string }>>;
   readonly quality: Readonly<Record<QualityId, QualityLevel>>;
   readonly leafPalettes: Data['leafPalettes'];
   readonly governor: GovernorSettings;
