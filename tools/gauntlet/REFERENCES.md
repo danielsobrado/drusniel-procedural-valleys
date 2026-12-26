@@ -30,6 +30,16 @@ tricks), low (needs far more geometry or light than a browser has).
 
 Capture with `python3 tools/gauntlet/capture.py PORT OUT.png KIND ID --size 1200x675 ...`.
 
+## Scenes of Drusniel
+
+| Scene | Picture | What to take from it |
+|---|---|---|
+| elenoria-eternal-woods | enshrouded-forest | Deep shade, gold gap, dense near ground cover, litter |
+| frostgard-pine-road | tsushima-snow | Pale leaning trunks, snow on upper sides, reeds, a trodden road |
+| wyrmreach-black-garden | dragonwilds-blight | Tone only: violet and blue grass, black bare trees, teal air, ember light |
+| wyrmreach-gray-crust | none; the lore decides | Bone-gray crust, crystals, a wrong horizon |
+| grukmar-bog-marches | photo-cypress | Plants and water; the fog and murk are ours |
+
 ## Pictures
 
 Format: name | source | what makes it convincing | what to crop.
@@ -68,6 +78,14 @@ Format: name | source | what makes it convincing | what to crop.
 - firewatch-aspen | https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_eb64648f294463df89e55f9363cdf159aebcf11e.1920x1080.jpg | Large pale trunks frame the view; teal haze grows with distance; one warm ray; grass tips catch orange light. | Nothing.
 - firewatch-dusk | https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_80432f2d4f4192017115c23e7dff090df95b204a.1920x1080.jpg | Flat dark shapes in four or five haze colours, from yellow to violet; no detail needed in the dark. | Nothing.
 - firewatch-pines | https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_c7e16bc8d5a6d40ab1f7c339395d26d8f6eb57ff.1920x1080.jpg | Pines as dark clumps with clear gaps; plain gold grass; big simple clouds. | Tower: use the left or right third.
+
+**Enshrouded**, (c) Keen Games
+
+- enshrouded-forest | https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203620/7520f2cfadeb67c022dfcf105bcb31a0847bd97b/ss_7520f2cfadeb67c022dfcf105bcb31a0847bd97b.1920x1080.jpg | Low sun through a gap, shafts in dust, dark crowns; round-leaved plants near the eye, brown litter with moss between. | Archer and beast: use the right 38%. A tower stays in the haze.
+
+**RuneScape: Dragonwilds**, (c) Jagex
+
+- dragonwilds-blight | https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1374490/b2897e311de35e03ec34d9c60db0f7cc6334e30b/ss_b2897e311de35e03ec34d9c60db0f7cc6334e30b.1920x1080.jpg | Lit grass from magenta to deep blue, thorny black trees, dark teal air. | Full of characters, so for tone only, never for a pair.
 
 **Photographs**, Wikimedia Commons. Authors and licences as given on Commons.
 
