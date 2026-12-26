@@ -7,6 +7,8 @@ const GRAVITY = 14;
 const JUMP = 5;
 const LOOK = 0.0032;
 const STICK = 56;
+/** Radians the eye looks down at the start of a walk. */
+const LEVEL = -0.04;
 
 const KEYS: Readonly<Record<string, readonly [number, number]>> = {
   KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0]
@@ -56,11 +58,11 @@ export class WalkMode {
     return this.ground !== null;
   }
 
-  public enter(ground: WalkGround, x: number, z: number, yaw: number): void {
+  public enter(ground: WalkGround, x: number, z: number, yaw: number, pitch = LEVEL): void {
     this.ground = ground;
     this.feet.set(x, ground.heightAt(x, z), z);
     this.yaw = yaw;
-    this.pitch = -0.04;
+    this.pitch = pitch;
     this.lift = 0;
     this.pace.set(0, 0, 0);
     this.apply();

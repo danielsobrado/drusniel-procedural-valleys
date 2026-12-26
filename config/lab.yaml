@@ -35,14 +35,19 @@ shape:
   leafSize: { min: 0.08, max: 1.6, step: 0.01, default: 0.5 }
   leafTurn: { min: 0, max: 1, step: 0.01, default: 0.7 }
   leafDroop: { min: -0.5, max: 1.2, step: 0.01, default: 0.2 }
+  tiers: { min: 0, max: 8, step: 1, default: 0 }
+  plates: { min: 0, max: 1, step: 0.01, default: 0 }
+  climbers: { min: 0, max: 1, step: 0.01, default: 0 }
+  vines: { min: 0, max: 40, step: 1, default: 0 }
+  vineLength: { min: 0.05, max: 0.9, step: 0.01, default: 0.3 }
 
 grass:
-  shortHeight: { min: 0.02, max: 1, step: 0.01, default: 0.24 }
-  tallHeight: { min: 0.05, max: 1.8, step: 0.01, default: 0.82 }
+  shortHeight: { min: 0.02, max: 2, step: 0.01, default: 0.24 }
+  tallHeight: { min: 0.05, max: 2.5, step: 0.01, default: 0.82 }
   width: { min: 0.008, max: 0.12, step: 0.001, default: 0.045 }
   density: { min: 20, max: 400, step: 5, default: 230 }
   patchMeters: { min: 2, max: 40, step: 0.5, default: 17 }
-  bend: { min: 0, max: 1.4, step: 0.01, default: 0.42 }
+  bend: { min: 0, max: 2, step: 0.01, default: 0.42 }
   splay: { min: 0, max: 2, step: 0.01, default: 0.6 }
   twist: { min: 0, max: 2, step: 0.01, default: 0.85 }
   tufts: { min: 0, max: 1, step: 0.01, default: 0.32 }
@@ -50,10 +55,25 @@ grass:
   mounds: { min: 0, max: 1, step: 0.01, default: 0.42 }
   gaps: { min: 0, max: 1, step: 0.01, default: 0.75 }
   seedHeads: { min: 0, max: 0.8, step: 0.01, default: 0.12 }
-  seedHeight: { min: 1, max: 2, step: 0.01, default: 1.3 }
+  seedHeight: { min: 0.5, max: 2, step: 0.01, default: 1.3 }
   variety: { min: 0, max: 1, step: 0.01, default: 0.34 }
   rootLight: { min: 0.1, max: 1, step: 0.01, default: 0.5 }
   dryPatches: { min: 0, max: 1, step: 0.01, default: 0.34 }
+  joints: { min: 1, max: 10, step: 1, default: 5 }
+  roll: { min: 0, max: 1, step: 0.01, default: 0 }
+  gloss: { min: 0, max: 5, step: 0.01, default: 0.12 }
+  plumes: { min: 0, max: 0.4, step: 0.005, default: 0 }
+  plumeLength: { min: 0.1, max: 1, step: 0.01, default: 0.42 }
+  plumeWidth: { min: 0.1, max: 1.6, step: 0.01, default: 0.75 }
+  plumeDroop: { min: 0, max: 2.5, step: 0.01, default: 1 }
+  plumeSoftness: { min: 0, max: 1, step: 0.01, default: 0.5 }
+  plumeTone: { min: 0, max: 1, step: 0.01, default: 0.15 }
+
+# The ground a grass is shown on: a slope up to a crest on either side of a level strip.
+plot:
+  relief: { min: 0, max: 12, step: 0.1, default: 0 }
+  floorWidth: { min: 0, max: 60, step: 1, default: 60 }
+  roughness: { min: 0, max: 1.5, step: 0.01, default: 0.05 }
 
 grove:
   seed: { min: 0, max: 9999, step: 1, default: 4 }
@@ -80,7 +100,7 @@ planting:
   groves: { min: 0, max: 1, step: 0.01, default: 0.75 }
   clearing: { min: 0, max: 80, step: 1, default: 26 }
   shrubDensity: { min: 0, max: 3, step: 0.05, default: 0.8 }
-  understoryDensity: { min: 0, max: 50, step: 0.5, default: 16 }
+  understoryDensity: { min: 0, max: 160, step: 0.5, default: 16 }
   grassCover: { min: 0, max: 1, step: 0.01, default: 1 }
   backdrop: { min: 0, max: 1, step: 0.05, default: 0.8 }
   stoneDensity: { min: 0, max: 12, step: 0.1, default: 3.5 }
@@ -115,6 +135,8 @@ light:
   intensity: { min: 0, max: 2, step: 0.01, default: 1 }
   fill: { min: 0, max: 2.5, step: 0.01, default: 1 }
   haze: { min: 0, max: 1.5, step: 0.01, default: 0.3 }
+  glow: { min: 0, max: 2, step: 0.01, default: 0 }
+  blur: { min: 0, max: 2, step: 0.01, default: 0 }
   clouds: { min: 0, max: 1, step: 0.01, default: 0.45 }
   rays: { min: 0, max: 3, step: 0.05, default: 1 }
   exposure: { min: 0.4, max: 2, step: 0.01, default: 1 }
@@ -124,6 +146,7 @@ leaf:
   wrap: { min: 0, max: 1, step: 0.01, default: 0.45 }
   occlusion: { min: 0, max: 1, step: 0.01, default: 1 }
   wet: { min: 0, max: 1, step: 0.01, default: 0 }
+  flecks: { min: 0, max: 1, step: 0.01, default: 1 }
 
 # Light, crown and performance features of the world builder's vegetation. `on`
 # is what a new project starts with; the Lab switches each one. Looks that are
@@ -164,14 +187,16 @@ features:
     grassCulling: { on: true, label: Skip grass out of view closely, note: "Each tile of grass knows the ground under it, so more of them are found to be outside the picture" }
     drawOrder: { on: true, label: Near things first, note: "Near plants are drawn before far ones, ground and sky last, so what they hide is not shaded" }
 
-# Sun and sky of each light; the sliders above move round them.
+# Sun and sky of each light; the sliders above move round them. `air` is the colour of the haze, or the horizon's.
 lights:
   morning: { label: Morning, sun: '#ffe2b8', sunPower: 4.0, zenith: '#3f78b8', horizon: '#cfdce0', glow: '#ffd9a0', bounce: '#6d6a48', fillPower: 1.5, exposure: 1.0, azimuth: 58, elevation: 24, haze: 0.24, clouds: 0.35 }
   noon: { label: Noon, sun: '#fff3dd', sunPower: 4.4, zenith: '#3f79bd', horizon: '#bcd3e2', glow: '#fff0cf', bounce: '#75724c', fillPower: 1.5, exposure: 1.0, azimuth: 36, elevation: 46, haze: 0.16, clouds: 0.5 }
   golden: { label: Golden hour, sun: '#ffd4a3', sunPower: 4.5, zenith: '#3a69a6', horizon: '#d3d2cc', glow: '#ffb066', bounce: '#7a5f3a', fillPower: 1.3, exposure: 1.0, azimuth: 118, elevation: 14, haze: 0.3, clouds: 0.38 }
+  gleam: { label: Low bright sun, sun: '#ffe8cc', sunPower: 3.3, zenith: '#5590cc', horizon: '#cfdfe8', glow: '#ffb052', bounce: '#6d6440', fillPower: 1.5, exposure: 0.95, azimuth: -140, elevation: 15, haze: 0.45, clouds: 0.35 }
   overcast: { label: Overcast, sun: '#e9eef2', sunPower: 1.1, zenith: '#94a2ad', horizon: '#c8d0d3', glow: '#dfe5e8', bounce: '#666a55', fillPower: 3.0, exposure: 1.0, azimuth: 30, elevation: 52, haze: 0.5, clouds: 0.95 }
   frost: { label: Winter sun, sun: '#ffe9d2', sunPower: 3.4, zenith: '#6f97c0', horizon: '#dbe3ea', glow: '#ffe4c4', bounce: '#a9b6c4', fillPower: 1.25, exposure: 1, azimuth: 62, elevation: 18, haze: 0.22, clouds: 0.3 }
   dusk: { label: Dusk, sun: '#ff8b5c', sunPower: 1.8, zenith: '#38486e', horizon: '#c08d86', glow: '#ff7a4c', bounce: '#5a4a4c', fillPower: 1.25, exposure: 1.12, azimuth: 128, elevation: 6, haze: 0.5, clouds: 0.6 }
+  canopy: { label: Under the canopy, sun: '#ffe6b4', sunPower: 3.2, zenith: '#1c66b0', horizon: '#c4dce6', glow: '#ffeccb', air: '#4f7f9c', bounce: '#2c3d30', fillPower: 0.64, exposure: 1.0, azimuth: -140, elevation: 47, haze: 1, clouds: 0.56 }
 
 leafPalettes:
   fresh: { label: Fresh, shade: '#3f7a2c', light: '#a5c94f' }
@@ -184,10 +209,10 @@ leafPalettes:
 
 # What each level spends. `auto` starts from the device and steps down when frames stay slow.
 quality:
-  low: { label: Low, pixelRatio: 1, detail: 0.55, grassNear: 4, grassFar: 38, grassDensity: 0.5, shadowTexels: 1024, shadowEvery: 3, billboardTexels: 64 }
-  medium: { label: Medium, pixelRatio: 1.25, detail: 0.8, grassNear: 6, grassFar: 52, grassDensity: 0.75, shadowTexels: 2048, shadowEvery: 2, billboardTexels: 96 }
-  high: { label: High, pixelRatio: 1.5, detail: 1, grassNear: 8, grassFar: 66, grassDensity: 1, shadowTexels: 2048, shadowEvery: 2, billboardTexels: 96 }
-  ultra: { label: Ultra, pixelRatio: 2, detail: 1.6, grassNear: 12, grassFar: 90, grassDensity: 1.3, shadowTexels: 4096, shadowEvery: 1, billboardTexels: 128 }
+  low: { label: Low, pixelRatio: 1, detail: 0.42, grassNear: 4, grassFar: 38, grassDensity: 0.5, grassJoints: 3, shadowTexels: 1024, shadowEvery: 3, billboardTexels: 64 }
+  medium: { label: Medium, pixelRatio: 1.25, detail: 0.8, grassNear: 6, grassFar: 52, grassDensity: 0.75, grassJoints: 5, shadowTexels: 2048, shadowEvery: 2, billboardTexels: 96 }
+  high: { label: High, pixelRatio: 1.5, detail: 1, grassNear: 8, grassFar: 66, grassDensity: 1, grassJoints: 8, shadowTexels: 2048, shadowEvery: 2, billboardTexels: 96 }
+  ultra: { label: Ultra, pixelRatio: 2, detail: 1.6, grassNear: 12, grassFar: 90, grassDensity: 1.3, grassJoints: 10, shadowTexels: 4096, shadowEvery: 1, billboardTexels: 128 }
 
 # Resolution while things move, from the measured time between frames.
 governor:

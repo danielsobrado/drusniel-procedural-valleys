@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createBladeTemplate, createStems, drawnStems, GRASSES, standHeight, TILE_SIZE, tuftOccupancy } from '../src/library';
+import { createBladeTemplate, createPlumePixels, createPlumeTemplate, createStems, drawnStems, findGrass, GRASSES, PLUME_DETAILS, simplerPlume, soilShade, standHeight, TILE_SIZE, tuftOccupancy } from '../src/library';
 
 describe('grass', () => {
   const reach = { near: 8, far: 66 };
@@ -39,5 +39,28 @@ describe('grass', () => {
 
   it('has lighter blades with fewer segments', () => {
     expect(createBladeTemplate(2).indices.length).toBeLessThan(createBladeTemplate(5).indices.length);
+  });
+
+  it('has lighter plumes far away and with fewer joints', () => {
+    const triangles = PLUME_DETAILS.map((detail) => createPlumeTemplate(detail).indices.length / 3);
+    expect(triangles).toEqual([...triangles].sort((a, b) => b - a));
+    for (const detail of PLUME_DETAILS) {
+      const { positions, indices } = createPlumeTemplate(simplerPlume(detail, 3));
+      expect(indices.length / 3).toBeLessThanOrEqual(createPlumeTemplate(detail).indices.length / 3);
+      expect(Math.max(...indices)).toBe(positions.length / 3 - 1);
+    }
+  });
+
+  it('draws threads with gaps between them, the same each time', () => {
+    const { data, width, height } = createPlumePixels();
+    expect(createPlumePixels().data).toEqual(data);
+    const covered = data.filter((_, index) => index % 4 === 3).filter((alpha) => alpha > 128).length / (width * height);
+    expect(covered).toBeGreaterThan(0.2);
+    expect(covered).toBeLessThan(0.9);
+  });
+
+  it('keeps plumes and dark soil to the grasses that ask for them', () => {
+    expect(GRASSES.filter(({ settings }) => settings.plumes > 0).map(({ id }) => id)).toEqual(['silver_grass']);
+    expect(soilShade(findGrass('hay').settings.tallHeight)).toBe(0);
   });
 });

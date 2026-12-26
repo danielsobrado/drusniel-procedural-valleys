@@ -1,6 +1,6 @@
-import type { TreeSpecies } from '../TreeShape';
+import type { TreeSpeciesRow } from '../TreeShape';
 
-export const CONIFERS: readonly TreeSpecies[] = [
+export const CONIFERS: readonly TreeSpeciesRow[] = [
   {
     id: 'spruce',
     label: 'Norway spruce',

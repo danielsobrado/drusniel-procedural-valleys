@@ -58,6 +58,15 @@ describe('Lab projects', () => {
   });
 });
 
+it('stands a grass on a slope when its preset asks for one', () => {
+  const heights = (id: string): number => {
+    const { lowest, highest } = generateValley(sceneRecipe(projectFrom({ kind: 'preset', id })), 65).ground;
+    return highest - lowest;
+  };
+  expect(heights('silver-grass')).toBeGreaterThan(3);
+  expect(heights('summer-meadow')).toBeLessThan(0.5);
+});
+
 it('gives every tree, plant and grass an id of its own', () => {
   const ids = [...TREE_SPECIES, ...PLANTS, ...GRASSES].map(({ id }) => id);
   expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);

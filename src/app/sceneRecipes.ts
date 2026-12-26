@@ -9,9 +9,9 @@ export const GROVE_SIZE = 72;
 /** Room for grass round a row of large trees. */
 const LAB_SIZE = 200;
 
-/** Level ground with grass, on which a single plant stands. */
-function plinth({ grass }: ProjectState): ValleyRecipe {
-  return { seed: 1, land: FLAT, planting: BARE, trees: [], shrubs: [], understory: [], grass: grass.id, soil: { open: '#5a5636', shade: '#4a3f2a', bank: '#5a5040' } };
+/** Level ground with grass, on which a single plant stands; grass on stage may have a slope. */
+function plinth({ grass, subject, plot }: ProjectState): ValleyRecipe {
+  return { seed: 1, land: subject.kind === 'grass' ? { ...FLAT, ...plot } : FLAT, planting: BARE, trees: [], shrubs: [], understory: [], grass: grass.id, soil: { open: '#5a5636', shade: '#4a3f2a', bank: '#5a5040' } };
 }
 
 /** The scene whose plants keep a species company in a grove. */

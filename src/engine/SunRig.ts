@@ -14,7 +14,7 @@ export class SunRig {
   public readonly sky: SkyDome;
   public readonly sun = new DirectionalLight();
   private readonly fill = new HemisphereLight();
-  private readonly fog = { density: uniform(0.004), warm: uniform(new Color()) };
+  private readonly air = { density: uniform(0.004), warm: uniform(new Color()), cool: uniform(new Color()), glow: uniform(0), glowColor: uniform(new Color()) };
   private readonly direction = new Vector3(0, 1, 0);
   private readonly centre = new Vector3(Infinity, 0, 0);
   private reach = 0;
@@ -29,13 +29,13 @@ export class SunRig {
     this.sun.shadow.radius = 2.2;
     this.sun.shadow.autoUpdate = false;
     receiveCrownShadows(this.sun);
-    scene.fogNode = valleyHaze(environment, this.fog);
+    scene.fogNode = valleyHaze(environment, this.air);
     scene.add(this.sky.mesh, this.sun, this.sun.target, this.fill);
   }
 
   /** Metres beyond which less than half a percent of anything shows through the haze. */
   public get hazeReach(): number {
-    return this.fog.density.value > 0 ? Math.sqrt(-Math.log(0.005)) / this.fog.density.value : 0;
+    return this.air.density.value > 0 ? Math.sqrt(-Math.log(0.005)) / this.air.density.value : 0;
   }
 
   /** Shadow detail: texels of the map, and how many frames share one. */
@@ -48,7 +48,7 @@ export class SunRig {
     }
   }
 
-  public configure({ preset, azimuth, elevation, intensity, fill, haze, clouds }: LightState): void {
+  public configure({ preset, azimuth, elevation, intensity, fill, haze, glow, clouds }: LightState): void {
     const tone = LAB_CONFIG.lights[preset];
     const [turn, height] = [(azimuth * Math.PI) / 180, (elevation * Math.PI) / 180];
     this.direction.set(Math.cos(height) * Math.sin(turn), Math.sin(height), Math.cos(height) * Math.cos(turn));
@@ -58,8 +58,13 @@ export class SunRig {
     this.fill.color.set(tone.zenith).lerp(new Color(tone.horizon), 0.3);
     this.fill.groundColor.set(tone.bounce);
     this.fill.intensity = tone.fillPower * fill;
-    this.fog.warm.value.set(tone.horizon).lerp(new Color(tone.glow), 0.18);
-    this.fog.density.value = haze * 0.012;
+    const horizon = new Color(tone.horizon);
+    const light = new Color(tone.glow);
+    this.air.warm.value.copy(horizon).lerp(light, 0.18);
+    this.air.cool.value.copy(tone.air === undefined ? horizon.lerp(new Color(tone.zenith), 0.42).multiplyScalar(0.86) : new Color(tone.air));
+    this.air.glow.value = glow;
+    this.air.glowColor.value.copy(light);
+    this.air.density.value = haze * 0.012;
     this.environment.haze.value = haze;
     this.sky.configure(tone, this.direction, clouds);
     this.environment.skyHorizon.value.set(tone.horizon);

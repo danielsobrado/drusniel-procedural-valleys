@@ -43,6 +43,8 @@ export interface LeafLightSettings {
   readonly occlusion: number;
   /** Rain on leaves and bark; seen while `leafSheen` or `barkGrade` is on. */
   readonly wet: number;
+  /** Sun that falls through gaps in the crowns; seen while `sunFlecks` is on. */
+  readonly flecks: number;
 }
 
 export interface WindNodes {
@@ -77,6 +79,7 @@ export class VegetationEnvironment {
   public readonly wrap = uniform(0.45);
   public readonly occlusion = uniform(1);
   public readonly wet = uniform(0);
+  public readonly flecks = uniform(1);
   /** Towards the sun; sun flecks need it. */
   public readonly sunDirection = uniform(new Vector3(0.4, 0.8, 0.45));
   /** Mean colour of the ground, for the feet of plants and the light it throws up. */

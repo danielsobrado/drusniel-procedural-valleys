@@ -59,6 +59,18 @@ export interface ValleyPlanting {
   readonly stoneDensity?: number;
 }
 
+/** A plant set by hand. It takes its place before the others find theirs. */
+export interface PlacedPlant {
+  readonly kind: 'tree' | 'shrub' | 'plant';
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+  readonly size?: number;
+  /** Radians. */
+  readonly turn?: number;
+  readonly variant?: number;
+}
+
 export interface ValleyRecipe {
   readonly seed: number;
   readonly land: ValleyLand;
@@ -68,6 +80,7 @@ export interface ValleyRecipe {
   readonly understory: readonly PlantShare[];
   /** Stones, by their ids in the plant catalogue. */
   readonly stones?: readonly PlantShare[];
+  readonly placed?: readonly PlacedPlant[];
   readonly grass: string;
   /** Soil in the open and in the shade, and the colour of wet banks. */
   readonly soil: { readonly open: string; readonly shade: string; readonly bank: string };

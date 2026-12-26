@@ -113,6 +113,8 @@ export class Stage {
   public setLight(light: LightState): void {
     this.sun.configure(light);
     this.picture.shafts.strength = light.rays;
+    this.picture.shafts.glow = light.glow;
+    this.picture.shafts.blur = light.blur;
     this.renderer.toneMappingExposure = LAB_CONFIG.lights[light.preset].exposure * light.exposure;
   }
 
@@ -149,6 +151,8 @@ export class Stage {
       this.camera.clearViewOffset();
       this.renderer.setPixelRatio(ratio);
       this.renderer.setSize(clientWidth, clientHeight, false);
+      // The light may have changed since the last frame.
+      this.aimSun(0);
       this.onFrame?.(this.camera, 0);
       this.picture.draw(this.scene, this.camera);
       return await new Promise((resolve, reject) =>
@@ -270,13 +274,17 @@ export class Stage {
       }
     }
     this.camera.updateMatrixWorld();
-    const focus = this.walk.active ? this.walk.feet : this.controls.target;
-    this.sun.setQuality(this.quality.shadowTexels, this.shadowRest ? this.quality.shadowEvery : 1);
-    this.sun.follow(focus, this.shadowReach, this.camera, seconds);
+    this.aimSun(seconds);
     this.renderer.info.reset();
     this.onFrame?.(this.camera, seconds);
     this.picture.draw(this.scene, this.camera);
     this.onDrawn?.(this.camera);
+  }
+
+  private aimSun(seconds: number): void {
+    const focus = this.walk.active ? this.walk.feet : this.controls.target;
+    this.sun.setQuality(this.quality.shadowTexels, this.shadowRest ? this.quality.shadowEvery : 1);
+    this.sun.follow(focus, this.shadowReach, this.camera, seconds);
   }
 
   private report(time: number): void {

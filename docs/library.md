@@ -28,7 +28,8 @@ scene.add(oak.object);
 oak.update(view.read(camera));
 ```
 
-`shape` changes any number of the species. `TREE_SPECIES` lists them all with their own values. `kit.createPlant(id)`
+`shape` changes any number of the species, also climbers on the trunk, hanging vines (`climbers`, `vines`, `vineLength`)
+and storeys of flat boughs (`tiers`, `plates`). `TREE_SPECIES` lists them all with their own values. `kit.createPlant(id)`
 does the same for understory plants, which `PLANTS` lists.
 
 Pass placements to plant many at once with one draw call for each part and level:
@@ -91,9 +92,14 @@ grass.setPresses([{ x, y, z, radius: 0.6 }]); // up to four feet
 `ground` gives the shader its height, cover and soil colour. `mappedGround` makes one from a `GroundMap`; write your own
 `GroundNodes` to stand grass on another terrain.
 
+`silver_grass` carries plumes: a stem and a few cards whose threads are drawn by code. Any grass can wear them through
+its settings: `plumes` is the share of stems, and `plumeLength`, `plumeWidth`, `plumeDroop`, `plumeSoftness` and
+`plumeTone` shape and colour them. `joints` sets how finely near blades bend, `roll` lays bent blades broadside with the
+wind, and `gloss` makes them shine. Plumes need multisampling for soft edges.
+
 ## A valley
 
-`VALLEYS` has ten recipes. Change a copy, or write one:
+`VALLEYS` has eleven recipes. Change a copy, or write one:
 
 ```ts
 const { recipe } = findValley('oak-vale');
@@ -102,6 +108,15 @@ const mine = { ...recipe, seed: 12, planting: { ...recipe.planting, treeDensity:
 
 `land.length` makes a map longer than wide; `long-vale` and `great-pass` are 1.2 and 1.6 km. `planting.backdrop` plants
 the hills beyond the map, from 0 to 1.
+
+`placed` sets single plants by hand, in metres from the middle; everything else then finds its place round them:
+
+```ts
+const framed = { ...recipe, placed: [{ kind: 'plant', id: 'rainforest_nest_fern', x: 0.7, z: 47.7, size: 1.7 }] };
+```
+
+An entry of `VALLEYS` may also name a `light` and give changes to `leaf` and `blades`, and a `start` for a walk. The Lab
+follows them; your own scene can read them too.
 
 `generateValley` returns only the ground and the placements. `buildValley` also grows the meshes, and `ValleyScene`
 draws the result. It has `heightAt(x, z)`, `press`, `setDetail({ … })`, `layers` and `dispose`.

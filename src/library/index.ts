@@ -1,7 +1,8 @@
 export { BLADE_SHAPES, type BladePalette, type BladeSettings, type BladeShape, type GrassDefinition } from '../blades/BladeSettings';
 export { findGrass, GRASSES, isGrassId, MEADOW } from '../blades/grasses';
 export { bladeSilhouette, OUTLINE_CODES, SILHOUETTE, type Outline } from '../blades/silhouette';
-export { standHeight, TUFT_FIELD, tuftOccupancy } from '../blades/stand';
+export { createPlumePixels, createPlumeTemplate, PLUME, PLUME_DETAILS, simplerPlume, type PlumeDetail, type PlumePixels, type PlumeTemplate } from '../blades/plume';
+export { soilShade, standHeight, TUFT_FIELD, tuftOccupancy } from '../blades/stand';
 export {
   createBladeTemplate,
   createStems,
@@ -51,7 +52,7 @@ export {
   type ValleyPlanting,
   type ValleyRecipe
 } from '../valley/ValleyRecipe';
-export { findValley, VALLEYS, type ValleyDefinition, type ValleyLight } from '../valley/valleys';
+export { findValley, REALMS, VALLEYS, type RealmId, type ValleyDefinition, type ValleyLight, type WalkStart } from '../valley/valleys';
 export { buildValley, type ValleyLayer, type ValleyMeshes } from './buildValley';
 export { VegetationBuilder, type BuilderJobs, type BuilderOptions, type BuilderResults } from './VegetationBuilder';
 export type { VegetationReply, VegetationRequest, VegetationResults } from './vegetationMessages';

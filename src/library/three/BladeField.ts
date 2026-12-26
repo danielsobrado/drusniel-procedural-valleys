@@ -1,12 +1,16 @@
-import { BufferAttribute, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, Sphere, type WebGPURenderer } from 'three/webgpu';
-import type { BladePalette, BladeSettings, BladeShape } from '../../blades/BladeSettings';
+import { Group, type WebGPURenderer } from 'three/webgpu';
+import { PLUME_COLORS, type BladePalette, type BladeSettings, type BladeShape } from '../../blades/BladeSettings';
 import { findGrass } from '../../blades/grasses';
 import { OUTLINE_CODES } from '../../blades/silhouette';
-import { createBladeTemplate, createStems, drawnStems, TILE_SIZE, type BladeReach } from '../../blades/stems';
+import { createPlumeTemplate, PLUME, PLUME_DETAILS, simplerPlume } from '../../blades/plume';
+import { createBladeTemplate, drawnStems, TILE_SIZE, type BladeReach } from '../../blades/stems';
 import { createBladeMaterial, grassField, MAX_PRESSES, type BladeMaterial } from './bladeMaterial';
 import type { VegetationEnvironment } from './environment';
+import type { FoliageMaterial } from './FoliageMaterial';
 import { GrassFieldMap } from './GrassFieldMap';
 import { flatGround, type GroundNodes } from './ground';
+import { createPlumeMaterial } from './plumeMaterial';
+import { TileLayer } from './TileLayer';
 import { uniform } from './tsl';
 
 export interface BladeFieldOptions {
@@ -34,19 +38,16 @@ export interface Press {
   readonly radius: number;
 }
 
-/** Segments of a blade in near, middle and far tiles, and where each begins. */
+/** Where tiles of each detail begin, and their share of a blade's joints. */
 const DETAILS = [
-  { from: 0, segments: 5 },
-  { from: 7, segments: 3 },
-  { from: 20, segments: 2 }
+  { from: 0, share: 1 },
+  { from: 2, share: 0.75 },
+  { from: 7, share: 0.5 },
+  { from: 20, share: 0.3 }
 ] as const;
 
-interface Tile {
-  readonly mesh: Mesh<InstancedBufferGeometry>;
-  readonly detail: number;
-  /** Whether its bounds follow the ground below it. */
-  tight: boolean | null;
-}
+/** What a tile is grown from; any other setting is only a number of the shaders. */
+const GROWING = ['density', 'joints', 'plumes'] as const;
 
 const DEFAULT_REACH: BladeReach = { near: 8, far: 66 };
 
@@ -59,15 +60,16 @@ export class BladeField {
   public readonly object = new Group();
 
   private readonly blades: BladeMaterial;
-  private readonly free: Tile[][] = DETAILS.map(() => []);
-  private readonly shown = new Map<string, Tile>();
+  private readonly tiles: TileLayer;
+  /** Made with the first plume. */
+  private plumes: TileLayer | null = null;
+  private plumeMaterial: FoliageMaterial | null = null;
   private readonly extent: readonly [number, number];
   private readonly heights: readonly [number, number];
   private readonly heightsNear: BladeFieldOptions['heightsNear'];
   private readonly map: GrassFieldMap | null;
   private readonly patches: { value: number };
-  private stems: { stem: InstancedBufferAttribute; facing: InstancedBufferAttribute; count: number };
-  private templates: readonly { position: BufferAttribute; index: BufferAttribute }[];
+  private readonly ground: GroundNodes;
   private settings: BladeSettings;
   private reach: BladeReach;
 
@@ -82,32 +84,31 @@ export class BladeField {
     const patches = uniform(this.settings.patchMeters);
     this.map = options.renderer == null ? null : new GrassFieldMap(options.renderer, (place) => grassField(place, patches));
     this.patches = patches;
-    this.blades = createBladeMaterial(environment, options.ground ?? flatGround(), {
+    this.ground = options.ground ?? flatGround();
+    this.blades = createBladeMaterial(environment, this.ground, {
       settings: this.settings,
       palette: options.palette ?? grass.palette,
       shape: options.shape ?? grass.shape,
       reach: this.reach
     }, this.map);
-    this.templates = DETAILS.map(({ segments }) => {
-      const { positions, indices } = createBladeTemplate(segments);
-      return { position: new BufferAttribute(positions, 3), index: new BufferAttribute(indices, 1) };
-    });
-    this.stems = this.growStems();
+    this.tiles = new TileLayer(this.object, 'blade-tile', this.blades.material);
+    this.grow();
   }
 
   /** Stems drawn at the moment. */
   public get stemCount(): number {
-    let sum = 0;
-    this.shown.forEach(({ mesh }) => {
-      sum += mesh.geometry.instanceCount;
-    });
-    return sum;
+    return this.tiles.drawn + (this.plumes?.drawn ?? 0);
   }
 
-  /** Change the grass while it stands. Only a new density costs more than a few numbers. */
+  /** Metres its tall patches reach. */
+  public get height(): number {
+    return this.settings.tallHeight;
+  }
+
+  /** Change the grass while it stands. Only another number or shape of stems costs more than a few numbers. */
   public configure({ settings = {}, palette, shape, reach }: Pick<BladeFieldOptions, 'settings' | 'palette' | 'shape' | 'reach'>): void {
     const { uniforms } = this.blades;
-    const { density } = this.settings;
+    const before = this.settings;
     this.settings = { ...this.settings, ...settings };
     this.reach = { ...this.reach, ...reach };
     for (const [key, value] of Object.entries(settings) as [keyof BladeSettings, number][]) {
@@ -122,10 +123,12 @@ export class BladeField {
       uniforms.base.value.set(palette.base);
       uniforms.tip.value.set(palette.tip);
       uniforms.dry.value.set(palette.dry);
+      for (const key of ['stem', 'plume', 'plumeAged'] as const) {
+        uniforms[key].value.set(palette[key] ?? PLUME_COLORS[key]);
+      }
     }
-    if (this.settings.density !== density) {
-      this.clearTiles();
-      this.stems = this.growStems();
+    if (GROWING.some((key) => this.settings[key] !== before[key])) {
+      this.grow();
     }
   }
 
@@ -166,85 +169,44 @@ export class BladeField {
         this.place(key, i, j, nearest);
       }
     }
-    for (const [key, tile] of this.shown) {
-      if (!wanted.has(key)) {
-        this.release(key, tile);
-      }
-    }
+    this.tiles.keep(wanted);
+    this.plumes?.keep(wanted);
   }
 
   public dispose(): void {
-    this.clearTiles();
+    this.tiles.clear();
+    this.plumes?.clear();
+    this.plumeMaterial?.dispose();
     this.blades.material.dispose();
     this.map?.dispose();
     this.object.removeFromParent();
   }
 
-  private growStems(): BladeField['stems'] {
-    const count = Math.max(1, Math.round(this.settings.density * TILE_SIZE * TILE_SIZE));
-    const { stems, facings } = createStems(count);
-    return { stem: new InstancedBufferAttribute(stems, 4), facing: new InstancedBufferAttribute(facings, 2), count };
+  private grow(): void {
+    const { density, joints, plumes } = this.settings;
+    const stems = density * TILE_SIZE * TILE_SIZE;
+    const details = DETAILS.map(({ from, share }) => ({ from, ...createBladeTemplate(Math.max(2, Math.round(joints * share))) }));
+    this.tiles.grow(details, Math.max(1, Math.round(stems)));
+    if (plumes > 0) {
+      this.plumeMaterial ??= createPlumeMaterial(this.environment, this.ground, this.blades.uniforms, this.map);
+      this.plumes ??= new TileLayer(this.object, 'plume-tile', this.plumeMaterial);
+      this.plumes.grow(PLUME_DETAILS.map((detail) => ({ from: detail.from, ...createPlumeTemplate(simplerPlume(detail, joints)) })), Math.max(1, Math.round(stems * plumes)));
+    } else {
+      this.plumes?.clear();
+    }
   }
 
   private place(key: string, i: number, j: number, distance: number): void {
-    const wanted = DETAILS.reduce((best, { from }, index) => (distance >= from ? index : best), 0);
-    let tile = this.shown.get(key);
-    if (tile !== undefined && tile.detail !== wanted) {
-      this.release(key, tile);
-      tile = undefined;
-    }
-    if (tile === undefined) {
-      tile = this.free[wanted].pop() ?? this.createTile(wanted);
-      tile.mesh.position.set(i * TILE_SIZE, 0, j * TILE_SIZE);
-      tile.mesh.updateMatrix();
-      tile.mesh.visible = true;
-      tile.tight = null;
-      this.shown.set(key, tile);
-    }
-    this.bound(tile, i * TILE_SIZE, j * TILE_SIZE);
-    tile.mesh.geometry.instanceCount = drawnStems(this.stems.count, distance, this.reach);
-  }
-
-  /** Bounds round the ground of one tile, or of the whole field while the tiles need not be told apart. */
-  private bound(tile: Tile, x: number, z: number): void {
+    const [x, z] = [i * TILE_SIZE, j * TILE_SIZE];
+    // Bounds follow the ground of one tile, or of the whole field while tiles need not be told apart.
     const tight = this.heightsNear !== undefined && this.environment.features.has('grassCulling');
-    if (tile.tight === tight) {
-      return;
+    const heights = tight && this.heightsNear !== undefined ? this.heightsNear(x, z, TILE_SIZE / 2) : this.heights;
+    const { tallHeight, seedHeight, plumes, plumeLength } = this.settings;
+    const tall = Math.max(1.5, tallHeight * seedHeight);
+    this.tiles.place(key, x, z, distance, drawnStems(this.tiles.count, distance, this.reach), heights, tall);
+    if (plumes > 0) {
+      const reach = { near: this.reach.near * PLUME.nearShare, far: this.reach.far };
+      this.plumes?.place(key, x, z, distance, drawnStems(this.plumes.count, distance, reach, PLUME.thinning), heights, tall + plumeLength * PLUME.largest);
     }
-    tile.tight = tight;
-    const [low, high] = tight && this.heightsNear !== undefined ? this.heightsNear(x, z, TILE_SIZE / 2) : this.heights;
-    const sphere = (tile.mesh.geometry.boundingSphere ??= new Sphere());
-    sphere.center.set(0, (low + high) / 2, 0);
-    sphere.radius = Math.hypot(TILE_SIZE * 0.75, (high - low) / 2 + 1.5);
-  }
-
-  private release(key: string, tile: Tile): void {
-    tile.mesh.visible = false;
-    this.shown.delete(key);
-    this.free[tile.detail].push(tile);
-  }
-
-  private createTile(detail: number): Tile {
-    const geometry = new InstancedBufferGeometry();
-    const { position, index } = this.templates[detail];
-    geometry.setAttribute('position', position);
-    geometry.setIndex(index);
-    geometry.setAttribute('stem', this.stems.stem);
-    geometry.setAttribute('facing', this.stems.facing);
-    const mesh = new Mesh(geometry, this.blades.material);
-    mesh.name = 'blade-tile';
-    mesh.receiveShadow = true;
-    mesh.matrixAutoUpdate = false;
-    this.object.add(mesh);
-    return { mesh, detail, tight: null };
-  }
-
-  private clearTiles(): void {
-    for (const { mesh } of [...this.shown.values(), ...this.free.flat()]) {
-      this.object.remove(mesh);
-      mesh.geometry.dispose();
-    }
-    this.shown.clear();
-    this.free.forEach((tiles) => tiles.splice(0));
   }
 }

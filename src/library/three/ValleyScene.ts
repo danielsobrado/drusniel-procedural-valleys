@@ -4,6 +4,7 @@ import type { BladePalette, BladeSettings } from '../../blades/BladeSettings';
 import type { BladeReach } from '../../blades/stems';
 import { footingAt, groundHeight, groundRange, type Footing } from '../../valley/GroundMap';
 import type { ValleyMeshes } from '../buildValley';
+import { soilShade } from '../../blades/stand';
 import { BladeField, type Press } from './BladeField';
 import { mappedGround, type MappedGround } from './ground';
 import { createGroundMaterial, type GroundMaterial } from './groundMesh';
@@ -146,7 +147,7 @@ export class ValleyScene {
 
   public setGrassPalette(palette: BladePalette): void {
     this.blades.configure({ palette });
-    this.soil.setGrass(palette);
+    this.soil.setGrass(palette, soilShade(this.blades.height));
   }
 
   public dispose(): void {

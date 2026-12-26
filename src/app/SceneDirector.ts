@@ -1,5 +1,6 @@
 import { Box3, CapsuleGeometry, Group, Mesh, MeshStandardNodeMaterial, SphereGeometry, Vector3, type Camera, type Material, type Object3D } from 'three/webgpu';
 import { findGrass } from '../blades/grasses';
+import { LAB_PRESETS } from '../config/interfaceConfig';
 import { LAB_CONFIG, type QualityLevel } from '../config/labConfig';
 import type { Stage } from '../engine/Stage';
 import { ValleyScene } from '../library/three/ValleyScene';
@@ -8,6 +9,7 @@ import type { LevelLoad } from '../library/three/VegetationLayer';
 import { ViewScope, type DetailSettings } from '../library/three/ViewScope';
 import type { ValleyMeshes } from '../library/buildValley';
 import { findSpecies } from '../trees/species';
+import { findValley, type WalkStart } from '../valley/valleys';
 import { ValleyTerrain } from '../valley/ValleyTerrain';
 import type { CameraView, ProjectState } from './ProjectState';
 import { GROVE_SIZE, sceneRecipe } from './sceneRecipes';
@@ -74,6 +76,11 @@ export class SceneDirector {
     if (this.stand?.bounds !== undefined) {
       return this.stage.viewOf(this.stand.bounds, 1, [0, 0.05, 1]);
     }
+    const preset = state.origin.kind === 'preset' ? LAB_PRESETS.find(({ id }) => id === state.origin.id) : undefined;
+    if (preset?.view !== undefined && state.mode === 'plant' && state.subject.id === preset.subject) {
+      const { position, target } = preset.view;
+      return { position: this.above(position), target: this.above(target) };
+    }
     if (state.mode === 'plant' || state.mode === 'lab') {
       const box = this.subjectBox();
       return this.stage.viewOf(box, state.subject.kind === 'grass' ? 0.8 : 1);
@@ -94,8 +101,17 @@ export class SceneDirector {
     };
   }
 
+  /** A place whose height counts from the ground. */
+  private above([x, y, z]: readonly number[]): number[] {
+    return [x, (this.land?.heightAt(x, z) ?? 0) + y, z];
+  }
+
   /** A place to begin a walk: beside the stream, looking up the valley. */
-  public walkStart(state: ProjectState): { readonly x: number; readonly z: number; readonly yaw: number } {
+  public walkStart(state: ProjectState): WalkStart {
+    const { start } = findValley(state.valley.id);
+    if (start !== undefined) {
+      return start;
+    }
     const { land } = sceneRecipe(state);
     const terrain = new ValleyTerrain(land, state.valley.seed);
     const z = (land.length ?? land.size) / 2 - 42;
@@ -203,7 +219,7 @@ export class SceneDirector {
   /** Layers hide meshes that draw nothing yet; shaders are made for those too. */
   private withHidden(object: Object3D): Object3D {
     object.traverse((child) => {
-      if (child.name !== 'blade-tile') {
+      if (child.name !== 'blade-tile' && child.name !== 'plume-tile') {
         child.visible = true;
       }
     });
@@ -274,8 +290,10 @@ export class SceneDirector {
     this.grassKey = key;
     const { id, ...settings } = grass;
     const { palette, shape } = findGrass(id);
-    const { grassNear: near, grassFar: far, grassDensity } = this.quality;
-    this.land.blades.configure({ settings: { ...settings, density: settings.density * grassDensity }, shape, reach: { near, far } });
+    const { grassNear: near, grassFar: far, grassDensity, grassJoints } = this.quality;
+    // Plumes make the picture of a stand, so fewer of them go than of its blades.
+    const counts = { density: settings.density * grassDensity, plumes: settings.plumes / Math.sqrt(grassDensity), joints: Math.min(settings.joints, grassJoints) };
+    this.land.blades.configure({ settings: { ...settings, ...counts }, shape, reach: { near, far } });
     this.land.setGrassPalette(palette);
   }
 

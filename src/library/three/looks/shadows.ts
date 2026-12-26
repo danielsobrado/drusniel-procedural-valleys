@@ -15,7 +15,7 @@ export function sunFlecks(environment: VegetationEnvironment): ShaderNode {
   const sway = sin(time.mul(branchHz * Math.PI * 2).sub(dot(floor, wind).mul(0.35))).mul(swayMetres).mul(windStrength.min(1.5));
   const place = floor.add(wind.mul(sway));
   const gaps = noise(place.div(metres)).mul(0.62).add(noise(place.div(metres * 0.37).add(5.1)).mul(0.38));
-  return smoothstep(threshold, threshold + 0.09, gaps);
+  return smoothstep(threshold, threshold + 0.09, gaps).mul(environment.flecks);
 }
 
 /** What the vegetation's own shadows do to a surface that receives them. */

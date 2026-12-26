@@ -58,7 +58,12 @@
       "leafDensity": "Sprays per metre",
       "leafSize": "Spray size (m)",
       "leafTurn": "Sprays turn every way",
-      "leafDroop": "Droop"
+      "leafDroop": "Droop",
+      "tiers": "Storeys of the crown",
+      "plates": "Flat boughs",
+      "climbers": "Climbers on the trunk",
+      "vines": "Hanging vines",
+      "vineLength": "Length of vines"
     },
     "grass": {
       "shortHeight": "Short patches (m)",
@@ -77,7 +82,21 @@
       "seedHeight": "Seed head height",
       "variety": "Blade variety",
       "rootLight": "Light at the root",
-      "dryPatches": "Dry patches"
+      "dryPatches": "Dry patches",
+      "joints": "Joints of a near blade",
+      "roll": "Bent blades turn over",
+      "gloss": "Shine",
+      "plumes": "Stems with a plume",
+      "plumeLength": "Plume length (m)",
+      "plumeWidth": "Fan width",
+      "plumeDroop": "Threads bow over",
+      "plumeSoftness": "Soft threads",
+      "plumeTone": "Silver to gold"
+    },
+    "plot": {
+      "relief": "Height of the slope (m)",
+      "floorWidth": "Level strip (m)",
+      "roughness": "Rough ground"
     },
     "grove": {
       "treeDensity": "Plants per 1000 m²",
@@ -129,13 +148,16 @@
       "azimuth": "Sun bearing (°)",
       "elevation": "Sun height (°)",
       "intensity": "Sunlight",
-      "fill": "Sky light"
+      "fill": "Sky light",
+      "glow": "Glow of a low sun",
+      "blur": "Lens blur"
     },
     "leaf": {
       "transmission": "Sun through leaves",
       "wrap": "Soft shading",
       "occlusion": "Shade inside crowns",
-      "wet": "Wet leaves and bark"
+      "wet": "Wet leaves and bark",
+      "flecks": "Sun through gaps in crowns"
     }
   },
   "levels": [
