@@ -106,7 +106,7 @@ export function writeSnowPad(writer: MeshWriter, pad: SnowPad, detail: number, l
       // Flat on top with a round shoulder, not a roof with a ridge.
       const rise = crest * (1 - s ** 4) * lump - s ** 4 * width * PAD.hang - front;
       const place = add(add(middle, scale(side, s * width * lump)), [0, rise + thickness * 0.35, 0]);
-      const out = normalize(add(add(scale(side, s ** 3 * 1.2), [0, 1, 0]), scale(up, 0.1)));
+      const out = normalize(add(add(scale(side, s ** 3 * 1.2 + s * 0.5), [0, 1, 0]), scale(up, 0.1)));
       writer.positions.push(...place);
       writer.normals.push(...out);
       writer.uvs.push(SNOW_PICTURE + s * 0.5 + 0.5, t);
