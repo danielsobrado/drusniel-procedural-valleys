@@ -29,15 +29,17 @@ phone: short updates, result first, and say what was not verified. Never announc
 
 ## Where things stand
 
-- V0.4 is on `main` and deployed: the woods, bog and pine road of Drusniel after rounds 2 and 3. STATUS.md has the scores: nothing is won yet.
-- Tags `v0.2.0-beta.0`, `v0.3.0-beta.0` and `v0.4.0-beta.0` belong on the commits named "Release V0.2...", "Release V0.3..." and "Release V0.4...". The session that made them was
+- V0.5 is on `main` and deployed: nine scenes of Drusniel, and two rounds of work on tree crowns. STATUS.md has the scores: nothing is won yet.
+- Tags `v0.2.0-beta.0`, `v0.3.0-beta.0`, `v0.4.0-beta.0` and `v0.5.0-beta.0` belong on the commits named "Release V0.2...", "Release V0.3..." "Release V0.4..." and "Release V0.5...". The session that made them was
   refused when pushing tags; if `git ls-remote --tags origin` lacks them, push them.
 - Scenes of Drusniel: plan and state in docs/world-scenes.md. Each realm has a file in src/valley/realms/.
 
 ## Next, in this order
 
-1. Tree crowns: the first gap named in Elenoria, Frostgard and Grukmar alike. Work on crowns once for all three (dense layered sprays, dark inside,
-   lit rims), then the scenes of Drusniel marked "Planned".
+1. The scores of Elenoria, Grukmar and Frostgard have stood near 5.5 for three rounds while one part at a time was reworked. Work on the whole
+   picture instead: Elenoria's ground, shrubs and closed background; Grukmar's fine flat needle sprays, moss curtains and trunk feet; Frostgard's
+   dense straw, sunken road and sloping land. STATUS.md has the words of the critics.
+   Find references for the four newest scenes and judge them, then build the three still marked "Planned".
 2. Silver grass and coastal jungle, round 2: STATUS.md lists the gaps, largest first.
 3. Green hills (reference zelda-hills), autumn grove, aspen path, bamboo grove, gold foothills, cedar slope, dusk forest.
 4. Budget: oak vale, birch water and spruce gorge draw about a million triangles at eye height; the limit is 500,000 and 200 draw calls.

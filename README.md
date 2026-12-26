@@ -5,6 +5,24 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 
 **[Open the Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/)** in your browser.
 
+## V0.5 four new realms and fuller crowns
+
+- **Four new scenes of Drusniel:** a frozen fjord of Frostgard under northern lights, the storm coast of Wyrmreach, the grain march of
+  Lumeshire, and the fungus deep of Umbra'kor. Nine scenes are on the shelf now.
+- **New to shape:** sea swell and foam, cracked ice, stars, northern lights, driven rain, cloud shadows, wheat in waves, a cavern roof and
+  glowing fungi, each with sliders in the Lab.
+- **Fuller crowns:** leaves gather in clumps that are lit as one body and thin out toward the rim; firs stand as tiered spires.
+
+![V0.5: northern lights over the frozen fjord of Frostgard](docs/images/v0-5-fjord.jpg)
+
+![V0.5: the fungus deep of Umbra'kor](docs/images/v0-5-fungus-deep.jpg)
+
+![V0.5: the grain march of Lumeshire](docs/images/v0-5-grain-march.jpg)
+
+![V0.5: the storm coast of Wyrmreach](docs/images/v0-5-storm-coast.jpg)
+
+![V0.5: fuller crowns in the Bog Marches and on the pine road](docs/images/v0-5-crowns.jpg)
+
 ## V0.4 deeper woods, bog and snow
 
 - **Eternal Woods:** fluted oaks with crooked boughs, fine layered leaves, thickets, and a floor of hollows, moss and curled litter.

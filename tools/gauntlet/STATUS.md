@@ -43,6 +43,10 @@ Before the join, realm scenes as their builders counted them, triangles and call
 gray crust 216k/121, 123k/90, 55k/68; black garden 416k/152, 242k/120, 75k/81; Eternal Woods 428k/188, 235k/155, 79k/91; Bog Marches
 294k/177, 177k/117, 80k/89. Bold is over. The shadow map is drawn every second or third frame, so the same view can print different totals.
 
+V0.5 at high, 1200x675, triangles and calls: fjord 226k/109, storm coast 412k/158, grain march 370k/188, fungus deep 299k/116, Eternal Woods
+278k/196, Bog Marches 204k/**202**, pine road 397k/122. Low, by the builders, in frames that redraw shadows: grain march **111k**, fjord **101.5k**,
+fungus deep **100.4k**; Eternal Woods 94k with one print of 129k before the last trim. The four new scenes have no reference yet and are not judged.
+
 V0.4 at high, triangles and calls: Eternal Woods 342k/142 upright and 269k/196 wide, Bog Marches 277k/145 and 196k/192, pine road 398k/123, coastal
 jungle 317k/166 upright. Snow pass (711k/227) and oak vale (1,171k/247) are still over. Low, by the builders: 90k, 78k and under 100k.
 
