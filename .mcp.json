@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "valley-lab": { "command": "node", "args": ["tools/lab-mcp/server.mjs"] }
+  }
+}

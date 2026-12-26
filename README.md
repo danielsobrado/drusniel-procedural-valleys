@@ -110,6 +110,11 @@ See [using the library](docs/library.md) and the [example](examples/three-valley
 
 > Status: beta. Recipes and names may still change.
 
+## For assistants
+
+An MCP server lets an assistant such as Claude Code picture any scene, compare it before and after a change
+to the code or the settings, and time a frame. See [the Lab for an assistant](docs/mcp.md).
+
 ## Commands
 
 | Command | Does |
