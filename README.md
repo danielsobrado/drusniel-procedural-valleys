@@ -94,6 +94,17 @@ See [using the library](docs/library.md) and the [example](examples/three-valley
 
 The Lab's ranges, presets and texts are in `config/*.yaml`.
 
+## Other Drusniel projects
+
+| Project | What it is |
+|---|---|
+| [God's End](https://gods-end.com/) ([code](https://github.com/danielsobrado/drusniel-gods-end)) | A third-person RPG to explore in the browser |
+| [Lore](https://www.drusniel.com/) ([code](https://github.com/danielsobrado/drusniel)) | The story and the world of Drusniel |
+| [Stones](https://danielsobrado.github.io/drusniel-procedural-stones/) ([code](https://github.com/danielsobrado/drusniel-procedural-stones)) | Boulders, cliffs, spires and basalt columns: a library and a Lab |
+| [Houses](https://danielsobrado.github.io/drusniel-procedural-houses/) ([code](https://github.com/danielsobrado/drusniel-procedural-houses)) | Medieval houses, towers, gates and walls: a library and a Lab |
+| [Textures](https://danielsobrado.github.io/drusniel-procedural-textures/) ([code](https://github.com/danielsobrado/drusniel-procedural-textures)) | A material laboratory for layered procedural textures |
+| [Valleys](https://danielsobrado.github.io/drusniel-procedural-valleys/) ([code](https://github.com/danielsobrado/drusniel-procedural-valleys)) | This project: grass, trees, undergrowth and planted valleys |
+
 ## Origin and licence
 
 The grass, trees and understory began in [drusniel-world-builder](https://github.com/danielsobrado/drusniel-world-builder).
