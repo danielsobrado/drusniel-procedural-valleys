@@ -110,15 +110,20 @@ export const barkSnow = (environment: VegetationEnvironment, normal: ShaderNode,
       const { blown } = LOOK_VALUES.snow;
       const { x, y, z } = positionWorld;
       const settled = smoothstep(0.3, 0.55, normal.y.add(height.sub(0.5).mul(0.3))).mul(smoothstep(0.1, 0.5, snow));
-      // Fine lines along the fibres, broken off unevenly, thickest on the side the wind blows at.
+      // Patches longer than wide, thickest on the side the wind blows at and at the foot.
       const fibre = x.sub(z);
-      const streaks = noise(vec2(fibre.mul(24), y.mul(1.7))).mul(0.5).add(noise(vec2(fibre.mul(9), y.mul(0.8))).mul(0.3)).add(noise(vec2(x.add(z).mul(1.6), y.mul(0.7))).mul(0.2)).sub(0.5);
+      const patches = noise(vec2(fibre.mul(2.6), y.mul(0.75))).mul(0.55).add(noise(vec2(fibre.mul(8), y.mul(2.6))).mul(0.3)).add(noise(vec2(x.add(z).mul(2.1), y.mul(1.1))).mul(0.15)).sub(0.5);
       const against = normal.xz.dot(windDirection).negate();
       const foot = oneMinus(positionGeometry.y.div(float(blown)).clamp());
-      const driven = foot.mul(foot.mul(0.42).add(0.82)).add(streaks.mul(1.5)).add(against.mul(0.34)).add(height.sub(0.5).mul(0.3));
-      return settled.max(smoothstep(0.36, 0.95, driven).mul(snow).mul(0.92));
+      const [bare, ridges, line, edge] = LOOK_VALUES.barkSnow.rows;
+      const driven = foot.mul(foot).mul(0.72).add(patches.mul(bare)).add(against.mul(0.3)).add(float(0.6).sub(height).mul(ridges));
+      return settled.max(smoothstep(line, line + edge, driven).mul(snow).mul(1.1).min(1));
     }
   );
+
+/** Snow on bark shows the plates below it. */
+export const crusted = ({ snowColor, snowClumps }: VegetationEnvironment, height: ShaderNode): ShaderNode =>
+  snowColor.mul(mix(float(1), mix(float(LOOK_VALUES.barkSnow.hollow), float(1), smoothstep(0.1, 0.75, height)), step(0.001, snowClumps)));
 
 /** Snow on small plants; `own` is a number of each. */
 export const plantSnow = (environment: VegetationEnvironment, own: ShaderNode): ShaderNode =>
