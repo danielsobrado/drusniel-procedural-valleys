@@ -1,6 +1,7 @@
 import { Color, Vector2, Vector3, Vector4 } from 'three/webgpu';
-import { dot, Fn, sin, smoothstep, step, uniform, vec2, type ShaderNode } from './tsl';
+import { dot, Fn, normalWorldGeometry, positionWorld, sin, smoothstep, step, uniform, vec2, type ShaderNode } from './tsl';
 import { PLAIN_FLOOR, PLAIN_WATER, type FloorSettings, type WaterSettings } from '../../valley/surfaceSettings';
+import { GlowMap } from './GlowMap';
 import { FeatureSet, type FeatureChoice } from './features';
 import { noiseNode, pictureNoiseNode } from './noise';
 
@@ -50,6 +51,8 @@ export interface LeafLightSettings {
   readonly flecks: number;
   /** Sky that crowns keep from plants and soil below them. */
   readonly canopy: number;
+  /** Light that fungi give. */
+  readonly glow: number;
 }
 
 export interface WindNodes {
@@ -92,12 +95,19 @@ export class VegetationEnvironment {
   /** Northern lights and stars, in the sky and in what mirrors it. */
   public readonly aurora = uniform(0);
   public readonly stars = uniform(0);
+  /** How much of the sun passing clouds take from the land, 0 for none. */
+  public readonly cloudShade = uniform(0);
   public readonly transmission = uniform(0.75);
   public readonly wrap = uniform(0.45);
   public readonly occlusion = uniform(1);
   public readonly wet = uniform(0);
   public readonly flecks = uniform(1);
   public readonly canopy = uniform(0);
+  public readonly glow = uniform(1);
+  /** Motes that drift in the air, 0 for none. */
+  public readonly spores = uniform(0);
+  /** What glowing growths throw on the land round them; see `GlowMap`. */
+  public readonly glowMap = new GlowMap();
   public readonly water = uniformsOf(PLAIN_WATER);
   public readonly floor = uniformsOf(PLAIN_FLOOR);
   /** Towards the sun; sun flecks need it. */
@@ -132,6 +142,16 @@ export class VegetationEnvironment {
   public beyondShadows(place: ShaderNode): ShaderNode {
     const { xyz, w: reach } = this.shadowArea;
     return smoothstep(reach.mul(0.85), reach.mul(1.05), place.sub(xyz).length()).mul(step(0.001, reach));
+  }
+
+  /** Coloured light from fungi at a place in the world, less of it high above them. */
+  public glowAt(place: ShaderNode): ShaderNode {
+    return this.glowMap.at(place).mul(this.glow);
+  }
+
+  /** The same thrown back by the surface that is drawn. */
+  public glowOn(surface: ShaderNode): ShaderNode {
+    return surface.mul(this.glowAt(positionWorld)).mul(normalWorldGeometry.y.mul(0.3).add(0.7));
   }
 
   /** Turn features on or off, all at once. Returns whether shaders have to be made again. */

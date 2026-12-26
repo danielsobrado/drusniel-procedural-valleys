@@ -6,7 +6,8 @@ import type { VegetationEnvironment } from './environment';
 import type { GroundNodes } from './ground';
 import { crackedCrust } from './looks/crust';
 import { floorCover, slush, trackColour, trodden } from './looks/floor';
-import { meadowPatches } from './looks/meadow';
+import { farFields } from './looks/fields';
+import { gustWaves, meadowPatches } from './looks/meadow';
 import { applyShadowLooks } from './looks/shadows';
 import { LOOK_VALUES } from './looks/values';
 import { cameraPosition, float, max, mix, normalize, normalWorldGeometry, oneMinus, positionWorld, smoothstep, texture, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
@@ -23,7 +24,7 @@ function bumps({ noise }: VegetationEnvironment, place: ShaderNode, strength: nu
 export interface GroundMaterial {
   readonly material: MeshStandardNodeMaterial;
   /** `shade` is the share of light that tall grass keeps from the soil, `patchwork` as in `BladeSettings`. */
-  setGrass(palette: BladePalette, shade?: number, patchwork?: number): void;
+  setGrass(palette: BladePalette, shade?: number, patchwork?: number, waves?: number): void;
 }
 
 export interface GroundLook {
@@ -35,6 +36,8 @@ export interface GroundLook {
   readonly water?: number | null;
   /** Plates the ground is broken into. */
   readonly crust?: CrackedCrust;
+  /** Fields of so many metres beyond the borders of the land. */
+  readonly fields?: { readonly metres: number; readonly half: readonly [number, number] };
 }
 
 const LITTER = [new Color('#33241a'), new Color('#8c6c42')] as const;
@@ -91,6 +94,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   const dry = uniform(new Color(palette.dry));
   const shade = uniform(0);
   const patchwork = uniform(1);
+  const waves = uniform(0);
   const place = positionWorld.xz;
   const distance = place.sub(cameraPosition.xz).length();
   const near = oneMinus(smoothstep(14, 46, distance));
@@ -102,12 +106,14 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   const parched = smoothstep(0.46, 0.7, noise(place.mul(0.045).add(53.7))).mul(0.34).add(environment.dry.mul(0.75)).clamp();
   const green = mix(base, tip, noise(place.mul(1.4)).mul(0.35).add(0.32))
     .mul(mix(vec3(0.88, 0.97, 0.92), vec3(1.08, 1.03, 0.84), smoothstep(0.3, 0.7, patch)));
-  const turf = mix(green, dry.mul(1.05), parched.mul(0.75)).mul(fine.mul(0.3).add(0.8)).mul(mix(vec3(1), meadowPatches(environment, place), patchwork));
+  const grain = mix(green, dry.mul(1.05), parched.mul(0.75)).mul(fine.mul(0.3).add(0.8)).mul(mix(vec3(1), meadowPatches(environment, place), patchwork));
+  const swept = grain.mul(gustWaves(environment.windAt(place).gust.mul(environment.windStrength.min(1)), waves));
+  const turf = look.fields === undefined ? swept : farFields(environment, place, swept, look.fields);
   const thinned = smoothstep(grassReach * 0.12, grassReach * 0.75, distance);
   const grown = cover.mul(mix(float(0.35), float(0.95), thinned));
   const white = smoothstep(oneMinus(environment.snow), oneMinus(environment.snow).add(0.3), normalWorldGeometry.y.mul(0.72).add(coarse.mul(0.4)))
     .mul(smoothstep(0, 0.08, environment.snow));
-  // Wind lays snow in long drifts with ripples across them.
+  // Wind lays snow in long drifts with ripples across them, where it is not too steep for them to hold.
   const drift = (p: ShaderNode): ShaderNode => noise(vec2(p.x.mul(0.16).add(p.y.mul(0.07)), p.y.mul(0.42))).mul(0.85).add(noise(vec2(p.x.mul(0.9), p.y.mul(2.4).add(p.x.mul(0.5)))).mul(0.09));
   const lies = drift(place).toVar();
   const drifted = vec2(lies.sub(drift(place.add(vec2(0.2, 0)))), lies.sub(drift(place.add(vec2(0, 0.2))))).mul(0.62 / 0.2);
@@ -141,7 +147,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const step = LOOK_VALUES.slush.step;
     const rutted = path === undefined ? vec2(0) : vec2(sunk(place.add(vec2(step, 0))).sub(sunk(place)), sunk(place.add(vec2(0, step))).sub(sunk(place))).mul(LOOK_VALUES.slush.depth / step).mul(walked.mul(0.8).add(0.2).mul(smoothstep(0, 0.1, path.w))).mul(near);
     const level = bumps(environment, place, 0.05).mul(near);
-    const uneven = (strewn === null ? level : level.mul(oneMinus(strewn.leaves)).add(strewn.slope.mul(near))).mul(oneMinus(lying.mul(0.75))).add(drifted.mul(lying));
+    const uneven = (strewn === null ? level : level.mul(oneMinus(strewn.leaves)).add(strewn.slope.mul(near))).mul(oneMinus(lying.mul(0.75))).add(drifted.mul(lying).mul(smoothstep(0.6, 0.86, normalWorldGeometry.y)));
     const cut = path === undefined ? uneven : uneven.add(rutted);
     const slope = plates === null ? cut : cut.add(plates.xy);
     material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));
@@ -153,11 +159,13 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const bright = environment.snowColor.mul(feet === undefined ? float(1) : oneMinus(feet.x.mul(hollow)));
     const settled = mix(bright, vec3(...specks.color), dropped.mul(specks.share));
     material.colorNode = vec4(mix(paved, settled, lying).mul(dim), 1);
+    material.emissiveNode = environment.glowOn(mix(paved, settled, lying));
     applyShadowLooks(material, environment, false);
   });
   return {
     material,
-    setGrass(next, shaded = 0, patches = 1) {
+    setGrass(next, shaded = 0, patches = 1, combed = 0) {
+      waves.value = combed;
       shade.value = shaded;
       patchwork.value = patches;
       base.value.set(next.base);

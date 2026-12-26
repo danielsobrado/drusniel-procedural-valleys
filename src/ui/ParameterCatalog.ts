@@ -229,20 +229,20 @@ const LEAF_LIGHT: ControlGroup = {
   tab: 'leaves',
   label: 'Light on leaves',
   note: 'Trees, plants and grass share this light.',
-  controls: ranges('leaf', ['transmission', 'wrap', 'occlusion', 'wet', 'flecks', 'canopy'], true)
+  controls: ranges('leaf', ['transmission', 'wrap', 'occlusion', 'wet', 'flecks', 'canopy', 'glow'], true)
 };
 
 const COMMON: readonly ControlGroup[] = [
   { id: 'grass-kind', tab: 'grass', label: 'Kind', controls: [GRASS] },
   { id: 'stand', tab: 'grass', label: 'Stand', controls: ranges('grass', ['shortHeight', 'tallHeight', 'density', 'patchMeters', 'patchwork', 'islands', 'dryPatches', 'reach']) },
-  { id: 'blade', tab: 'grass', label: 'Blade', controls: ranges('grass', ['width', 'bend', 'twist', 'joints', 'roll', 'gloss', 'variety', 'rootLight']) },
+  { id: 'blade', tab: 'grass', label: 'Blade', controls: ranges('grass', ['width', 'bend', 'twist', 'joints', 'roll', 'gloss', 'waves', 'variety', 'rootLight']) },
   { id: 'tufts', tab: 'grass', label: 'Tufts and seed heads', controls: ranges('grass', ['tufts', 'lean', 'splay', 'mounds', 'gaps', 'seedHeads', 'seedHeight']) },
   { id: 'plumes', tab: 'grass', label: 'Plumes', controls: ranges('grass', ['plumes', 'plumeLength', 'plumeWidth', 'plumeDroop', 'plumeSoftness', 'plumeTone']) },
   { id: 'season', tab: 'season', label: 'Season', controls: [SEASON, ...ranges('season', ['autumn', 'bare', 'spring', 'dry', 'snow', 'snowClumps'])] },
   { id: 'wind', tab: 'season', label: 'Wind', controls: ranges('wind', ['strength', 'gusts', 'speed', 'bearing']) },
   { id: 'sky', tab: 'light', label: 'Time of day', controls: [LIGHT] },
   { id: 'sun', tab: 'light', label: 'Sun', controls: ranges('light', ['azimuth', 'elevation', 'intensity']) },
-  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'stars', 'aurora', 'haze', 'glow', 'rays', 'shafts', 'blur', 'exposure']) },
+  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'cumulus', 'cloudShade', 'spores', 'stars', 'aurora', 'haze', 'glow', 'rays', 'shafts', 'blur', 'exposure']) },
   { id: 'style', tab: 'light', label: 'Picture style', controls: [STYLE, ...ranges('style', ['saturation', 'contrast', 'tint', 'steps', 'haze'])] }
 ];
 
@@ -258,10 +258,10 @@ const GROVE: ControlGroup = {
 const PLOT: ControlGroup = { id: 'plot', tab: 'scene', label: 'Ground', controls: ranges('plot', ['relief', 'floorWidth', 'roughness']) };
 
 const VALLEY: readonly ControlGroup[] = [
-  { id: 'land', tab: 'scene', label: 'Land', controls: [seedOf('valley'), range('land', 'length', { fixed: true }), ...ranges('land', ['relief', 'floorWidth', 'meander', 'roughness', 'stream', 'streamDepth', 'drifts', 'sea', 'shore', 'bluff'])] },
+  { id: 'land', tab: 'scene', label: 'Land', controls: [seedOf('valley'), range('land', 'length', { fixed: true }), ...ranges('land', ['relief', 'floorWidth', 'meander', 'roughness', 'stream', 'streamDepth', 'drifts', 'roof', 'sea', 'shore', 'bluff'])] },
   { id: 'water', tab: 'scene', label: 'Water', controls: ranges('water', ['margin', 'ripples', 'mirror', 'woods', 'murk', 'duckweed', 'ice', 'swell', 'foam', 'spray'], true) },
   { id: 'planting', tab: 'scene', label: 'Planting', controls: ranges('planting', ['treeDensity', 'groves', 'clearing', 'shrubDensity', 'understoryDensity', 'grassCover', 'gathered', 'swept', 'sweptTo', 'backdrop', 'stoneDensity']) },
-  { id: 'surface', tab: 'scene', label: 'Path and crust', controls: ranges('surface', ['pathWidth', 'pathWear', 'pathDepth', 'pathRidge', 'crust', 'crustPlate']) }
+  { id: 'surface', tab: 'scene', label: 'Path and crust', controls: ranges('surface', ['pathWidth', 'pathWear', 'pathDepth', 'pathRidge', 'crust', 'crustPlate', 'fields']) }
 ];
 
 const VIEW: ControlGroup = {

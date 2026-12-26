@@ -37,6 +37,10 @@ export interface LightState {
   /** Northern lights and stars, 0 for none. */
   aurora: number;
   stars: number;
+  /** Heaped clouds, and the share of the sun that their shadows take. */
+  cumulus: number;
+  cloudShade: number;
+  spores: number;
   rays: number;
   /** 0 lights the whole air of a wood, 1 leaves shafts with shade between. */
   shafts: number;
@@ -82,7 +86,7 @@ export interface ProjectState {
   land: Mutable<Required<Omit<ValleyLand, 'size'>>>;
   planting: Mutable<Required<ValleyPlanting>>;
   /** Path and crust of the ground. */
-  surface: { pathWidth: number; pathWear: number; pathDepth: number; pathRidge: number; crust: number; crustPlate: number };
+  surface: { pathWidth: number; pathWear: number; pathDepth: number; pathRidge: number; crust: number; crustPlate: number; fields: number };
   detail: {
     reach: number;
     billboards: boolean;
@@ -110,8 +114,8 @@ const defaults = (section: RangeSection): Record<string, number> =>
   Object.fromEntries(Object.entries(LAB_CONFIG[section]).map(([key, range]) => [key, range.default]));
 
 export const lightState = (preset: LightId): LightState => {
-  const { azimuth, elevation, haze, clouds, aurora = 0, stars = 0 } = LAB_CONFIG.lights[preset];
-  return { ...(defaults('light') as unknown as LightState), preset, azimuth, elevation, haze, clouds, aurora, stars };
+  const { azimuth, elevation, haze, clouds, aurora = 0, stars = 0, cumulus = 0, cloudShade = 0, spores = 0 } = LAB_CONFIG.lights[preset];
+  return { ...(defaults('light') as unknown as LightState), preset, azimuth, elevation, haze, clouds, aurora, stars, cumulus, cloudShade, spores };
 };
 
 export const styleState = (id: StyleId): StyleState => {
@@ -132,7 +136,8 @@ function valleyParts(id: string): Pick<ProjectState, 'valley' | 'land' | 'planti
   if (recipe.crust !== undefined) {
     Object.assign(surface, { crust: recipe.crust.amount, crustPlate: recipe.crust.plate });
   }
-  return { valley: { id, seed: recipe.seed }, land: { drifts: 0, sea: 0, shore: 0, bluff: 0, ...land, length }, planting: { backdrop: 0, stoneDensity: 0, gathered: 0, swept: 0, sweptTo: 0, ...recipe.planting }, surface };
+  surface.fields = recipe.fields ?? 0;
+  return { valley: { id, seed: recipe.seed }, land: { drifts: 0, roof: 0, sea: 0, shore: 0, bluff: 0, ...land, length }, planting: { backdrop: 0, stoneDensity: 0, gathered: 0, swept: 0, sweptTo: 0, ...recipe.planting }, surface };
 }
 
 function subjectKind(id: string): ProjectState['subject']['kind'] | null {

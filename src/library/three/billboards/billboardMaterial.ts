@@ -1,5 +1,7 @@
 import { BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, OneFactor, Sphere, Vector3, ZeroFactor } from 'three/webgpu';
+import { isFungus } from '../../../trees/fungusMesh';
 import type { VegetationEnvironment } from '../environment';
+import { fungusLight } from '../looks/fungus';
 import { FoliageMaterial } from '../FoliageMaterial';
 import { airLight, barkGrade } from '../looks/tone';
 import { besidePads, frost, leafSnow, padColour, PAD_BRIGHT } from '../looks/snow';
@@ -149,7 +151,7 @@ export function createBillboardMaterial(environment: VegetationEnvironment, pale
     material.normalNode = transformNormalToView(normal);
     // A billboard takes no shadows, not even its own.
     material.leafLight = crownLight(environment, { kind: leafKindOf(species), skyLight, leafy: oneMinus(wood).mul(oneMinus(snow)), gloss: glossOf(species), unshaded: float(1) });
-    material.emissiveNode = features.has('airLight') ? airLight(environment) : null;
+    material.emissiveNode = isFungus(species) ? fungusLight(environment, palette.light, tone, seed.x) : features.has('airLight') ? airLight(environment) : null;
   });
 
   // Clumps of the picture come and go as sprays of the mesh do.

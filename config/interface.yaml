@@ -86,6 +86,7 @@ labels:
     joints: Joints of a near blade
     roll: Bent blades turn over
     gloss: Shine
+    waves: Waves in the wind
     plumes: Stems with a plume
     plumeLength: Plume length (m)
     plumeWidth: Fan width
@@ -112,6 +113,7 @@ labels:
     stream: Stream width (m)
     streamDepth: Stream depth (m)
     drifts: Drifts and mounds (m)
+    roof: Rock roof of a cavern (m, 0 = none)
     sea: Width of the sea (m, 0 = none)
     shore: Place of the shore (m)
     bluff: Height behind the shore (m)
@@ -133,6 +135,7 @@ labels:
     pathRidge: Ridge between its ruts
     crust: Cracked crust
     crustPlate: Size of a plate (m)
+    fields: Fields on the hills (m, 0 = none)
   detail:
     reach: Reach of details
     billboardFrom: Billboards from (tree heights)
@@ -155,6 +158,9 @@ labels:
     glow: Glow of a low sun
     shafts: Shafts stand apart
     aurora: Northern lights
+    cumulus: Heaped clouds
+    cloudShade: Shadows of clouds
+    spores: Drifting spores
     blur: Lens blur
   style:
     tint: Tinted shadows and lights
@@ -167,6 +173,7 @@ labels:
     wet: Wet leaves and bark
     flecks: Sun through gaps in crowns
     canopy: Shade below crowns
+    glow: Glow of fungi
   water:
     margin: Wet bank (m)
     ripples: Ripples
@@ -186,7 +193,7 @@ labels:
 # Levels of detail, from the closest view.
 levels: [Close, Near, Middle, Far, Billboard]
 seasons: { spring: Spring, summer: Summer, autumn: Autumn, winter: Winter }
-groups: { broadleaf: Broadleaf trees, conifer: Conifers, tropical: Tropical trees, dry: Dryland trees, shrub: Shrubs, crystal: Crystals }
+groups: { broadleaf: Broadleaf trees, conifer: Conifers, tropical: Tropical trees, dry: Dryland trees, shrub: Shrubs, crystal: Crystals and fungi }
 
 # Shelves of the understory catalogue, by the start of a plant's id.
 understory:

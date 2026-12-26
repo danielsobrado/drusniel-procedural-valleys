@@ -15,10 +15,10 @@ It must name its `light`, so that a game that opens it gets the picture describe
 | Wyrmreach | `wyrmreach-storm-coast` | Salt grass and leaning scrub before a storm sea | Steel gray, driven spray | Built |
 | Grukmar | `grukmar-bog-marches` | Fluted swamp trees, hanging moss, duckweed, reeds, fog | Murky, green-brown, lantern-warm gaps | Built |
 | Grukmar | `grukmar-dry-ridge` | Upland grass and pine above the bog | Dusty orange evening | Planned |
-| Lumeshire | `lumeshire-grain-march` | Wheat, poplar rows and hedges beside a road | Bright and clean, storybook | Planned |
+| Lumeshire | `lumeshire-grain-march` | Wheat, poplar rows and hedges beside a road | Bright and clean, storybook | Built |
 | Contia | `contia-river-terraces` | Cypress rows, clipped green, ochre earth | Warm, few strong colours, flat shade | Planned |
 | Stonehold | `stonehold-high-pass` | Bare rock, juniper, heath and crooked pine | Thin clear air, long shadows | Planned |
-| Umbra'kor | `umbrakor-fungus-deep` | Cavern with tree-high fungus, pale moss, a dark river | No sky: glow of fungus in blackness | Planned |
+| Umbra'kor | `umbrakor-fungus-deep` | Cavern with tree-high fungus, pale moss, a dark river | No sky: glow of fungus in blackness | Built |
 
 Lore that binds: Wyrmreach has no unified style and stays a mystery inland; Umbra'kor has no open sky; Elenoria has no giant
 glowing spires; Frostgard is lived in, with giants beyond the passes.

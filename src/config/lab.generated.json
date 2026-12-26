@@ -400,6 +400,12 @@
       "step": 0.01,
       "default": 0.12
     },
+    "waves": {
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 0
+    },
     "plumes": {
       "min": 0,
       "max": 0.4,
@@ -552,6 +558,12 @@
       "step": 0.01,
       "default": 0
     },
+    "roof": {
+      "min": 0,
+      "max": 80,
+      "step": 0.5,
+      "default": 0
+    },
     "sea": {
       "min": 0,
       "max": 1400,
@@ -675,6 +687,12 @@
       "max": 6,
       "step": 0.05,
       "default": 1.4
+    },
+    "fields": {
+      "min": 0,
+      "max": 200,
+      "step": 1,
+      "default": 0
     }
   },
   "detail": {
@@ -836,6 +854,24 @@
       "step": 0.01,
       "default": 0
     },
+    "spores": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "cumulus": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "cloudShade": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
     "rays": {
       "min": 0,
       "max": 3,
@@ -923,6 +959,12 @@
       "max": 1,
       "step": 0.01,
       "default": 0
+    },
+    "glow": {
+      "min": 0,
+      "max": 3,
+      "step": 0.01,
+      "default": 1
     }
   },
   "water": {

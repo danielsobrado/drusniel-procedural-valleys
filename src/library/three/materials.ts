@@ -1,6 +1,7 @@
 import { Color, CustomBlending, DoubleSide, MeshStandardNodeMaterial, OneFactor, Vector2, ZeroFactor } from 'three/webgpu';
 import { BARK_PICTURE } from '../../surfaces/bark';
 import { isSoftLeaf, LEAF_ALPHA_TEST } from '../../surfaces/leaves';
+import { isFungus } from '../../trees/fungusMesh';
 import { MOSS_PICTURE } from '../../trees/foliageMesh';
 import type { TreeSpecies } from '../../trees/TreeShape';
 import type { VegetationEnvironment } from './environment';
@@ -10,6 +11,7 @@ import { leafGloss, veined } from './looks/veins';
 import { leafEdge } from './looks/edges';
 import { skyBelowCrowns, soiledFoot } from './looks/feet';
 import { reliefPlace } from './looks/relief';
+import { paintFungus } from './looks/fungus';
 import { skyMirror } from './looks/mirror';
 import { barkSnow, besidePads, crusted, frost, heaped, leafSnow, onPad, padColour, padHolds, padRelief, plantSnow, seenUp } from './looks/snow';
 import { applyShadowLooks } from './looks/shadows';
@@ -81,6 +83,9 @@ export function createTreeMaterials(
   const palette = leafPalette(species);
   const wood = createWoodMaterial(species, palette.bark, textures, environment);
   wood.positionNode = position;
+  if (isFungus(species)) {
+    environment.features.shade(wood, () => paintFungus(wood, environment, { stem: palette.bark, cap: palette.shade, light: palette.light }));
+  }
   const crown = uniform(new Vector2(0, 1));
 
   const foliage = new FoliageMaterial({ side: DoubleSide, roughness: 0.8 });
@@ -252,6 +257,7 @@ export function createPlantMaterial(environment: VegetationEnvironment, ice = fa
       gloss: ice ? float(1.6) : features.has('leafVeins') ? leafGloss(environment) : float(0.14),
       extra: ice ? {} : lightExtras(environment, 'plant', smoothstep(0.05, 0.4, metres), leafy)
     };
+    material.emissiveNode = environment.glowOn(rooted);
     applyShadowLooks(material, environment, false);
   });
   return material;

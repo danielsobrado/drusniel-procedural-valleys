@@ -31,7 +31,7 @@ export const FROSTGARD: readonly ValleyDefinition[] = [
     seed: 11,
     light: ['polar', 168, 36],
     land: { relief: 62, floorWidth: 26, meander: 5, roughness: 0.5, stream: 15, streamDepth: 0.6, drifts: 0.35, sea: 120, shore: 8 },
-    planting: { treeDensity: 5, groves: 0.7, clearing: 24, shrubDensity: 1.6, understoryDensity: 22, grassCover: 0, backdrop: 0.35, stoneDensity: 1.2 },
+    planting: { treeDensity: 4.6, groves: 0.7, clearing: 24, shrubDensity: 1.6, understoryDensity: 22, grassCover: 0, backdrop: 0.3, stoneDensity: 1.2 },
     trees: [{ species: 'fir', weight: 5, scale: 0.6, shape: FIR }],
     shrubs: [{ species: 'dwarf_birch', weight: 5, scale: 1.3, shape: DWARF }, { species: 'spruce', weight: 1, scale: 0.2, shape: { twigs: 5, branches: 40, leafSize: 0.8, leafDensity: 4, snowLoad: 0.8 } }],
     understory: [{ id: 'frostgard_bare_twigs', weight: 2 }, { id: 'frostgard_straw_tussock', weight: 1, habitat: 'water' }],
