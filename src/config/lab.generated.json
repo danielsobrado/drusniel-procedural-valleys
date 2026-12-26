@@ -1079,14 +1079,14 @@
       "glow": "#e8bf74",
       "air": "#8f9078",
       "bounce": "#33361f",
-      "fillPower": 2.5,
+      "fillPower": 1.9,
       "exposure": 1,
       "azimuth": -152,
       "elevation": 17,
       "haze": 1.7,
       "clouds": 0.9,
-      "sunGlow": 0.8,
-      "rays": 1.2
+      "sunGlow": 0.5,
+      "rays": 0.9
     }
   },
   "leafPalettes": {

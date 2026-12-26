@@ -215,7 +215,7 @@ lights:
   dusk: { label: Dusk, sun: '#ff8b5c', sunPower: 1.8, zenith: '#38486e', horizon: '#c08d86', glow: '#ff7a4c', bounce: '#5a4a4c', fillPower: 1.6, exposure: 1.12, azimuth: 128, elevation: 6, haze: 0.8, clouds: 0.6 }
   canopy: { label: Under the canopy, sun: '#ffe6b4', sunPower: 3.2, zenith: '#1c66b0', horizon: '#c4dce6', glow: '#ffeccb', air: '#4f7f9c', bounce: '#2c3d30', fillPower: 0.64, exposure: 1.0, azimuth: -140, elevation: 47, haze: 1, clouds: 0.56 }
   ancient: { label: Ancient wood, sun: '#ffd08a', sunPower: 6.4, zenith: '#7f97a6', horizon: '#e6d3a4', glow: '#ffcf80', air: '#8d8a5c', bounce: '#3a3a20', fillPower: 0.55, exposure: 1.0, azimuth: -164, elevation: 21, haze: 0.34, clouds: 0.3, sunGlow: 0.55, rays: 0.8 }
-  murk: { label: Bog murk, sun: '#e9c98c', sunPower: 2.6, zenith: '#87907e', horizon: '#a8a27c', glow: '#e8bf74', air: '#8f9078', bounce: '#33361f', fillPower: 2.5, exposure: 1.0, azimuth: -152, elevation: 17, haze: 1.7, clouds: 0.9, sunGlow: 0.8, rays: 1.2 }
+  murk: { label: Bog murk, sun: '#e9c98c', sunPower: 2.6, zenith: '#87907e', horizon: '#a8a27c', glow: '#e8bf74', air: '#8f9078', bounce: '#33361f', fillPower: 1.9, exposure: 1.0, azimuth: -152, elevation: 17, haze: 1.7, clouds: 0.9, sunGlow: 0.5, rays: 0.9 }
 
 leafPalettes:
   fresh: { label: Fresh, shade: '#3f7a2c', light: '#a5c94f' }
