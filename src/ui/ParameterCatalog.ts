@@ -216,7 +216,7 @@ const seedOf = (section: RangeSection): RangeControl => range(section, 'seed', {
 
 const TREE_GROUPS: readonly ControlGroup[] = [
   { id: 'individual', tab: 'plant', label: 'This tree', controls: [seedOf('subject'), range('subject', 'age')] },
-  { id: 'trunk', tab: 'plant', label: 'Trunk', controls: ranges('shape', ['height', 'trunkRadius', 'flare', 'flareHeight', 'flutes', 'stems', 'lean', 'sweep', 'gnarl', 'crook', 'forks', 'forkHeight']) },
+  { id: 'trunk', tab: 'plant', label: 'Trunk', controls: ranges('shape', ['height', 'trunkRadius', 'flare', 'flareHeight', 'flutes', 'fluteDepth', 'stems', 'lean', 'sweep', 'gnarl', 'crook', 'forks', 'forkHeight']) },
   { id: 'crown', tab: 'plant', label: 'Crown', controls: ranges('shape', ['crownBase', 'crownWidth', 'lopsided', 'tiers', 'plates']) },
   { id: 'branches', tab: 'plant', label: 'Branches', controls: ranges('shape', ['branches', 'branchAngle', 'topAngle', 'rise', 'twigs', 'twigLength', 'weep', 'deadwood']) },
   { id: 'climbers', tab: 'plant', label: 'Climbers and moss', controls: ranges('shape', ['climbers', 'vines', 'vineLength', 'moss', 'mossLength', 'snowLoad']) },

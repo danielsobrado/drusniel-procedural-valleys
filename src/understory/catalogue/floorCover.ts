@@ -89,16 +89,16 @@ export function createSurfaceRoots(b: OrganicMeshBuilder): void {
 
 /** Round pads with a notch, flat on the water, some with a rim that lifts, and one white flower. */
 export function createLilyPads(b: OrganicMeshBuilder): void {
-  const pads = 19;
+  const pads = 26;
   for (let pad = 0; pad < pads; pad += 1) {
     const random = (key: number): number => hashUnit(145, pad, key);
     const [x, , z] = around(pad * GOLDEN_ANGLE + random(1) * 1.3, 0.74 * ((pad + 0.4) / pads) ** 0.7);
-    const radius = lerp(0.045, 0.118, random(2) ** 1.4);
-    const [turn, lift] = [random(3) * TAU, random(4) > 0.55 ? 0.03 : 0.008];
+    const radius = lerp(0.04, 0.105, random(2) ** 1.4);
+    const [turn, lift] = [random(3) * TAU, random(4) > 0.8 ? 0.01 : 0.002];
     const tone = mixed([C('#6f9440'), C('#e0e690')], random(5), 1.9 + 1.1 * random(6));
     const rim = random(7) > 0.82 ? C('#a07a40').multiplyScalar(2) : tone.clone().multiplyScalar(1.5);
     b.addSurface({
-      rows: 3,
+      rows: 2,
       sides: 14,
       at: (round, v) => {
         // The first and the last side meet in the notch.
