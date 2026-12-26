@@ -18,7 +18,7 @@ tricks), low (needs far more geometry or light than a browser has).
 |---|---|---|---|
 | silver-grass | tsushima-pampas-field; second: tsushima-pampas | `preset summer-meadow`, until the preset exists | medium |
 | jungle | windrose-jungle | `scene jungle-river --mode walk` | medium |
-| green-hills | zelda-faron | `scene oak-vale --mode walk`, until it exists | high |
+| green-hills | zelda-hills | `scene oak-vale --mode walk`, until it exists | high |
 | autumn-grove | witness-autumn | `scene birch-water --mode walk`, `preset autumn-maple` | high |
 | aspen-path | firewatch-aspen | `scene birch-water --mode walk`, until it exists | high |
 | bamboo-grove | tsushima-bamboo-path | none yet | medium |
@@ -54,6 +54,7 @@ Format: name | source | what makes it convincing | what to crop.
 
 **The Legend of Zelda: Breath of the Wild**, (c) Nintendo
 
+- zelda-hills | https://nintendo.fandom.com/wiki/Special:FilePath/ZeldaU_screenholder.png | Hero grass: thin arching blades in tufts, bright tips over deep green roots; clear light and shade patches; few flowers; hills in many pale layers to the horizon; sun glow from the left. | Rider in the middle: use the left 37% or the right 56%.
 - zelda-faron | https://nintendo.fandom.com/wiki/Special:FilePath/BotW_NS2E_Faron_Grasslands_Promotional_Screenshot.png | Thin upright blades in one soft green; colour comes from the ground, so the field reads as one surface; edges of light and shade are clear; warm air on the cliffs. | Horse and rider fill the centre: use the left or right third.
 - zelda-plateau | https://nintendo.fandom.com/wiki/Special:FilePath/BotW_NS2E_Great_Plateau_Promotional_Screenshot_2.png | Far hills as flat layers from teal to violet; low mist between them. For far views only. | Character, towers, roof.
 

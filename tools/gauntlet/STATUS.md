@@ -6,10 +6,11 @@ Scores are ours vs reference, out of 10. A piece is won with 2 of 3 blind critic
 |---|---|---|---|---|
 | silver-grass | `preset summer-meadow` | tsushima-pampas-field | baseline 3.5-9, 3-9, 3.5-9 | Behind, 0 of 3 |
 | jungle | `scene jungle-river` | windrose-jungle (left part) | baseline 4-8.5, 3.5-8.5, 4-8.5 | Behind, 0 of 3 |
-| green-hills | `scene oak-vale` | zelda-faron (left part) | baseline 6-3.5, 5.5-3.5, 6-3.5 | Not counted: the crop is hazy and without a subject. Needs a better reference |
+| green-hills | `scene oak-vale` | zelda-faron (left part) | baseline 6-3.5, 5.5-3.5, 6-3.5 | Not counted: that crop was hazy and without a subject. Next time against zelda-hills |
 | autumn-grove | `scene birch-water` | witness-autumn (right part) | baseline 5.5-8, 5.5-8.5, 5-7.5 | Behind, 0 of 3 |
 
-The baseline critics had seen background that named the games, so they were not fully blind.
+The critics never learn that one picture is ours, but agents started from one session see its first message, which names the project and
+the games. So they are not free of context. Read wins with that in mind.
 
 ## Open critique
 
