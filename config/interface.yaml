@@ -62,6 +62,19 @@ labels:
     variety: Blade variety
     rootLight: Light at the root
     dryPatches: Dry patches
+    joints: Joints of a near blade
+    roll: Bent blades turn over
+    gloss: Shine
+    plumes: Stems with a plume
+    plumeLength: Plume length (m)
+    plumeWidth: Fan width
+    plumeDroop: Threads bow over
+    plumeSoftness: Soft threads
+    plumeTone: Silver to gold
+  plot:
+    relief: Height of the slope (m)
+    floorWidth: Level strip (m)
+    roughness: Rough ground
   grove:
     treeDensity: Plants per 1000 m²
     groves: Clumping
@@ -102,6 +115,8 @@ labels:
     elevation: Sun height (°)
     intensity: Sunlight
     fill: Sky light
+    glow: Glow of a low sun
+    blur: Lens blur
   leaf:
     transmission: Sun through leaves
     wrap: Soft shading

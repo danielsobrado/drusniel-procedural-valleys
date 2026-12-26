@@ -33,6 +33,10 @@ export interface LightState {
   haze: number;
   clouds: number;
   rays: number;
+  /** Light that spills over what stands before a low sun. */
+  glow: number;
+  /** Blur of the lens before and behind the middle distance. */
+  blur: number;
   exposure: number;
 }
 
@@ -52,6 +56,8 @@ export interface ProjectState {
   shape: Mutable<TreeShape>;
   leafPalette: LeafPaletteId | 'own';
   grass: { id: string } & Mutable<BladeSettings>;
+  /** Ground a grass on stage stands on. */
+  plot: { relief: number; floorWidth: number; roughness: number };
   grove: { seed: number; treeDensity: number; groves: number; understoryDensity: number; shrubDensity: number; relief: number };
   valley: { id: string; seed: number };
   land: Mutable<Required<Omit<ValleyLand, 'size'>>>;
@@ -121,6 +127,7 @@ function baseProject(): ProjectState {
     shape: { ...findSpecies('oak').shape },
     leafPalette: 'own',
     grass: grassState('meadow'),
+    plot: defaults('plot') as unknown as ProjectState['plot'],
     grove: defaults('grove') as unknown as ProjectState['grove'],
     ...valleyParts('oak-vale'),
     detail: { ...(defaults('detail') as Pick<ProjectState['detail'], 'reach' | 'billboardFrom' | 'blend'>), billboards: true, tint: false, views: '6', texels: 'auto' },
@@ -173,6 +180,9 @@ export function projectFrom(origin: ProjectOrigin): ProjectState {
   state.trial.layout = (preset.layout as TrialLayout | undefined) ?? 'levels';
   state.light.haze = preset.haze ?? state.light.haze;
   state.wind.strength = preset.wind ?? state.wind.strength;
+  for (const [section, values] of Object.entries(preset.set ?? {}) as [RangeSection, Record<string, number>][]) {
+    Object.assign(state[section], values);
+  }
   return state;
 }
 
@@ -264,6 +274,7 @@ export function normalizeProject(raw: unknown): ProjectState {
     shape: numbers('shape', source.shape, project.shape),
     leafPalette: oneOf(source.leafPalette, ['own', ...(Object.keys(LAB_CONFIG.leafPalettes) as LeafPaletteId[])], project.leafPalette),
     grass: numbers('grass', source.grass, project.grass),
+    plot: numbers('plot', source.plot, project.plot),
     grove: numbers('grove', source.grove, project.grove),
     valley: numbers('valley', source.valley, project.valley),
     land: numbers('land', source.land, project.land),

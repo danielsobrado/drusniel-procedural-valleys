@@ -40,5 +40,9 @@ export const LOOK_VALUES = {
     /** Rays round the sun: how far it shines, their fall, and the angles where a high sun ends them. */
     round: { strength: 0.34, radius: 0.45, decay: 0.8, margin: 0.35, facing: 0.12, lowSun: 35, highSun: 55 }
   },
+  /** Light of a low sun in the haze before far things, the metres it needs to build up, how narrow it stands round the sun, and what spills over the picture. */
+  sunGlow: { haze: 0.75, metres: 20, narrow: 16, spill: 0.04, radius: 0.36 },
+  /** Blur of an open lens: samples, its widest radius against the picture's height, the metres over which it sets in, and its share at the sharpest. */
+  lens: { taps: 14, radius: 0.0065, far: [6, 26], near: [0.6, 1.8], least: 0.13 },
   barkRelief: { depth: 0.025, near: 4, far: 14 }
 } as const;

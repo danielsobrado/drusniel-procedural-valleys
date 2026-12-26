@@ -223,13 +223,14 @@ const LEAF_LIGHT: ControlGroup = {
 const COMMON: readonly ControlGroup[] = [
   { id: 'grass-kind', tab: 'grass', label: 'Kind', controls: [GRASS] },
   { id: 'stand', tab: 'grass', label: 'Stand', controls: ranges('grass', ['shortHeight', 'tallHeight', 'density', 'patchMeters', 'dryPatches']) },
-  { id: 'blade', tab: 'grass', label: 'Blade', controls: ranges('grass', ['width', 'bend', 'twist', 'variety', 'rootLight']) },
+  { id: 'blade', tab: 'grass', label: 'Blade', controls: ranges('grass', ['width', 'bend', 'twist', 'joints', 'roll', 'gloss', 'variety', 'rootLight']) },
   { id: 'tufts', tab: 'grass', label: 'Tufts and seed heads', controls: ranges('grass', ['tufts', 'lean', 'splay', 'mounds', 'gaps', 'seedHeads', 'seedHeight']) },
+  { id: 'plumes', tab: 'grass', label: 'Plumes', controls: ranges('grass', ['plumes', 'plumeLength', 'plumeWidth', 'plumeDroop', 'plumeSoftness', 'plumeTone']) },
   { id: 'season', tab: 'season', label: 'Season', controls: [SEASON, ...ranges('season', ['autumn', 'bare', 'spring', 'dry', 'snow'])] },
   { id: 'wind', tab: 'season', label: 'Wind', controls: ranges('wind', ['strength', 'gusts', 'speed', 'bearing']) },
   { id: 'sky', tab: 'light', label: 'Time of day', controls: [LIGHT] },
   { id: 'sun', tab: 'light', label: 'Sun', controls: ranges('light', ['azimuth', 'elevation', 'intensity']) },
-  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'haze', 'rays', 'exposure']) }
+  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'haze', 'glow', 'rays', 'blur', 'exposure']) }
 ];
 
 const GROVE: ControlGroup = {
@@ -238,6 +239,8 @@ const GROVE: ControlGroup = {
   label: 'Grove',
   controls: [seedOf('grove'), ...ranges('grove', ['treeDensity', 'groves', 'shrubDensity', 'understoryDensity', 'relief'])]
 };
+
+const PLOT: ControlGroup = { id: 'plot', tab: 'scene', label: 'Ground', controls: ranges('plot', ['relief', 'floorWidth', 'roughness']) };
 
 const VALLEY: readonly ControlGroup[] = [
   { id: 'land', tab: 'scene', label: 'Land', controls: [seedOf('valley'), range('land', 'length', { fixed: true }), ...ranges('land', ['relief', 'floorWidth', 'meander', 'roughness', 'stream', 'streamDepth'])] },
@@ -341,7 +344,7 @@ export function controlGroups(state: ProjectState): readonly ControlGroup[] {
       ? TREE_GROUPS
       : [plant];
   const shown = isValley(state) && state.subject.kind !== 'tree' ? [plant] : own;
-  return [...shown, LEAF_LIGHT, ...COMMON, LOOKS, ...(isValley(state) ? VALLEY : state.mode === 'grove' ? [GROVE] : state.mode === 'lab' ? [trialGroup(state)] : []), SAVINGS, DETAIL, VIEW];
+  return [...shown, LEAF_LIGHT, ...COMMON, LOOKS, ...(isValley(state) ? VALLEY : state.mode === 'grove' ? [GROVE] : state.mode === 'lab' ? [trialGroup(state)] : state.subject.kind === 'grass' ? [PLOT] : []), SAVINGS, DETAIL, VIEW];
 }
 
 export const isChanged = (state: ProjectState, control: Control): boolean => control.read(state) !== control.read(startingPoint(state));

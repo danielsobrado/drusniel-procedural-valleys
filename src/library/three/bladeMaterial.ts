@@ -1,5 +1,5 @@
 import { Color, DoubleSide, Vector2, Vector4 } from 'three/webgpu';
-import type { BladePalette, BladeSettings, BladeShape } from '../../blades/BladeSettings';
+import { PLUME_COLORS, type BladePalette, type BladeSettings, type BladeShape } from '../../blades/BladeSettings';
 import { OUTLINE_CODES, SILHOUETTE } from '../../blades/silhouette';
 import { TUFT_FIELD } from '../../blades/stand';
 import { THINNING, type BladeReach } from '../../blades/stems';
@@ -14,6 +14,7 @@ import { noiseNode } from './noise';
 import {
   attribute,
   cos,
+  cross,
   exp,
   float,
   Fn,
@@ -43,6 +44,8 @@ import {
 /** Feet, wheels or anything else that can press grass down at once. */
 export const MAX_PRESSES = 4;
 const HIDDEN = -1e4;
+/** Share of its width a blade keeps at the eye. */
+const NEAR_WIDTH = 0.5;
 /** Half of the sharpest bend a blade takes. */
 const MAX_HALF_BEND = 1.18;
 
@@ -54,6 +57,9 @@ export interface BladeUniforms {
   readonly base: { value: Color };
   readonly tip: { value: Color };
   readonly dry: { value: Color };
+  readonly stem: { value: Color };
+  readonly plume: { value: Color };
+  readonly plumeAged: { value: Color };
   readonly near: NumberUniform;
   readonly far: NumberUniform;
   readonly focus: { value: Vector2 };
@@ -121,6 +127,14 @@ function tuftNodes({ occupancy, lean }: GrassField): { crown: ShaderNode; should
   };
 }
 
+/** The tuft at a place and how tall the grass has grown there, 0..1: `standHeight` for the graphics card. */
+export function standNodes(s: BladeUniforms['settings'], field: GrassField): { tuft: ReturnType<typeof tuftNodes> & { occupancy: ShaderNode }; grown: ShaderNode } {
+  const tuft = { ...tuftNodes(field), occupancy: field.occupancy };
+  const weight = s.tufts.mul(oneMinus(field.swell.mul(TUFT_FIELD.tallRelief)));
+  const base = field.swell.mul(oneMinus(weight)).add(tuft.occupancy.mul(weight)).clamp();
+  return { tuft, grown: base.add(oneMinus(base).mul(tuft.crown).mul(s.mounds)).clamp().toVar() };
+}
+
 /**
  * Rest and wind turn one centre line. The chord of a circular arc is worked out
  * with short series, which stay finite when the blade stands straight.
@@ -141,6 +155,9 @@ function createUniforms(settings: BladeSettings, palette: BladePalette, shape: B
     base: uniform(new Color(palette.base)),
     tip: uniform(new Color(palette.tip)),
     dry: uniform(new Color(palette.dry)),
+    stem: uniform(new Color(palette.stem ?? PLUME_COLORS.stem)),
+    plume: uniform(new Color(palette.plume ?? PLUME_COLORS.plume)),
+    plumeAged: uniform(new Color(palette.plumeAged ?? PLUME_COLORS.plumeAged)),
     near: uniform(reach.near),
     far: uniform(reach.far),
     focus: uniform(new Vector2()),
@@ -191,11 +208,8 @@ export function createBladeMaterial(
       const cover = (feet === undefined ? ground.cover(place) : ground.cover(place).mul(oneMinus(feet.y.mul(LOOK_VALUES.footShade.thinned)))).toVar();
       const footShade = feet === undefined ? float(1) : oneMinus(feet.x.mul(LOOK_VALUES.footShade.blades));
       const field = map !== null && environment.features.has('grassField') ? map.at(place) : grassField(place, s.patchMeters);
-      const { swell, patch } = field;
-      const tuft = { ...tuftNodes(field), occupancy: field.occupancy };
-      const weight = s.tufts.mul(oneMinus(swell.mul(TUFT_FIELD.tallRelief)));
-      const base = swell.mul(oneMinus(weight)).add(tuft.occupancy.mul(weight)).clamp();
-      const grown = base.add(oneMinus(base).mul(tuft.crown).mul(s.mounds)).clamp().toVar();
+      const { patch } = field;
+      const { tuft, grown } = standNodes(s, field);
       const isSeed = fract(rank.mul(977.13).add(own)).lessThan(s.seedHeads).and(grown.greaterThan(0.12)).toVar();
       const height = mix(s.shortHeight.mul(0.85), s.tallHeight, grown)
         .mul(mix(float(0.55), 1, cover))
@@ -218,20 +232,23 @@ export function createBladeMaterial(
           .mul(widened)
           .mul(coverage)
           .mul(silhouetteNode(outline, r, curveSeed))
+          // Right before the eye a blade of full width would hide the stand.
+          .mul(mix(float(NEAR_WIDTH), 1, smoothstep(0.4, 3, distance)))
           .mul(0.62);
 
         const turn = variation.mul(2).sub(1).mul(s.twist).mul(detail).mul(r.mul(r));
         const turned = normalize(vec2(facing.x.add(facing.y.mul(turn)), facing.y.sub(facing.x.mul(turn)))).toVar();
         const forward = vec2(facing.x.negate(), facing.y);
-        const splayed = mix(forward, tuft.lean, s.lean.add(tuft.shoulder.mul(0.32)).clamp());
+        const { force, gust } = environment.windAt(place);
+        const { windDirection: direction, time } = environment;
+        // Blades that roll over also lie down with the wind.
+        const splayed = mix(mix(forward, tuft.lean, s.lean.add(tuft.shoulder.mul(0.32)).clamp()), direction, s.roll.mul(force.min(1)).mul(0.85));
         const rest = normalize(splayed.add(vec2(1e-4, 0)))
           .mul(s.bend)
           .mul(mix(float(0.55), 1.35, curveSeed))
           .mul(mix(float(1.5), 0.85, tuft.occupancy))
           .mul(tuft.shoulder.mul(s.splay).add(1))
           .mul(isSeed.select(float(0.4), float(1)));
-        const { force, gust } = environment.windAt(place);
-        const { windDirection: direction, time } = environment;
         const phase = variation.mul(2.2).add(place.dot(direction).mul(1.3)).sub(time.mul(2.6));
         const push = force.mul(sin(phase).mul(0.2).add(0.8)).mul(mix(float(0.6), 1, stature)).mul(oneMinus(variation.mul(0.3))).mul(0.62);
         const bend = rest.add(direction.mul(push));
@@ -253,14 +270,25 @@ export function createBladeMaterial(
         }
 
         const slope = ground.normal(place).toVar();
+        const lying = normalize(bend.add(vec2(1e-4, 0)));
+        turned.assign(normalize(mix(turned, vec2(lying.x, lying.y.negate()), s.roll)));
         // A rounded ribbon, tilted by the bend of the blade it lies on.
-        const widthAxis = vec3(turned.y, 0, turned.x);
+        const rolled = s.roll.mul(smoothstep(0.1, 0.7, r)).toVar();
+        const widthAxis = normalize(vec3(turned.y, curveSeed.mul(2.8).sub(0.7).mul(rolled), turned.x)).toVar();
         const forwardAxis = vec3(turned.x.negate(), 0, turned.y);
         const tipward = smoothstep(0.15, 1, r);
         const ribbon = normalize(vec3(0, 1, 0).add(widthAxis.mul(side).mul(mix(float(0.6), 0.25, tipward))).add(forwardAxis.mul(tipward).mul(0.45)));
         const lean = local.xz.div(local.y.max(height.mul(0.12)).max(1e-3));
         const bounded = lean.mul(float(1.2).div(lean.length().max(1.2))).mul(smoothstep(0.02, 0.35, r)).mul(0.75);
-        normalOut.assign(normalize(mix(slope, ribbon, smoothstep(0, 0.28, r)).sub(vec3(bounded.x, 0, bounded.y))));
+        const upright = normalize(mix(slope, ribbon, smoothstep(0, 0.28, r)).sub(vec3(bounded.x, 0, bounded.y)));
+        // The true face of a blade that lies over, a little rounded across.
+        const chord = normalize(local.add(vec3(0, 1e-4, 0))).toVar();
+        const along = chord.mul(chord.y.mul(2)).sub(vec3(0, 1, 0)).toVar();
+        const face = cross(widthAxis, along).toVar();
+        const facedUp = normalize(face.mul(face.y.greaterThanEqual(0).select(float(1), float(-1))).add(vec3(0, 1e-4, 0)));
+        // A blade is a shallow channel: some part of it faces up wherever it lies level, and shines along its length.
+        const crest = normalize(vec3(0, 1.0001, 0).sub(along.mul(along.y)));
+        normalOut.assign(normalize(mix(upright, mix(facedUp, crest, mix(float(0.35), 0.95, variation)).add(widthAxis.mul(side).mul(0.4)), rolled)));
 
         // Pigment belongs to the stem: worked out here, not again for every pixel.
         const warmth = mix(vec3(0.88, 0.97, 0.92), vec3(1.08, 1.03, 0.84), smoothstep(0.3, 0.7, patch));
@@ -307,7 +335,7 @@ export function createBladeMaterial(
       transmission: environment.transmission.mul(smoothstep(0.1, 0.9, r)).mul(vec3(1.1, 1.1, 0.6)).mul(0.9),
       sky: shade,
       sun: mix(float(0.55), float(1), shade),
-      gloss: float(0.12).mul(detail),
+      gloss: s.gloss.mul(detail),
       extra: lightExtras(environment, 'plant', smoothstep(0.3, 1, r), float(1))
     };
     applyShadowLooks(material, environment, false);

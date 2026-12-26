@@ -1,4 +1,5 @@
 import data from './interface.generated.json';
+import type { RangeSection } from './labConfig';
 import presets from './presets.generated.json';
 
 export type InspectorTab = 'plant' | 'leaves' | 'grass' | 'season' | 'light' | 'scene';
@@ -36,6 +37,10 @@ export interface LabPreset {
   readonly light?: string;
   readonly wind?: number;
   readonly haze?: number;
+  /** Values of single settings, by section. */
+  readonly set?: Readonly<Partial<Record<RangeSection, Readonly<Record<string, number>>>>>;
+  /** Where the camera starts; heights count from the ground. */
+  readonly view?: { readonly position: readonly number[]; readonly target: readonly number[] };
 }
 
 export const LAB_PRESETS = presets.presets as readonly LabPreset[];

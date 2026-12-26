@@ -91,6 +91,11 @@ grass.setPresses([{ x, y, z, radius: 0.6 }]); // up to four feet
 `ground` gives the shader its height, cover and soil colour. `mappedGround` makes one from a `GroundMap`; write your own
 `GroundNodes` to stand grass on another terrain.
 
+`silver_grass` carries plumes: a stem and a few cards whose threads are drawn by code. Any grass can wear them through
+its settings: `plumes` is the share of stems, and `plumeLength`, `plumeWidth`, `plumeDroop`, `plumeSoftness` and
+`plumeTone` shape and colour them. `joints` sets how finely near blades bend, `roll` lays bent blades broadside with the
+wind, and `gloss` makes them shine. Plumes need multisampling for soft edges.
+
 ## A valley
 
 `VALLEYS` has ten recipes. Change a copy, or write one:

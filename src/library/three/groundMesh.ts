@@ -33,7 +33,8 @@ function bumps({ noise }: VegetationEnvironment, place: ShaderNode, strength: nu
 
 export interface GroundMaterial {
   readonly material: MeshStandardNodeMaterial;
-  setGrass(palette: BladePalette): void;
+  /** `shade` is the share of light that tall grass keeps from the soil. */
+  setGrass(palette: BladePalette, shade?: number): void;
 }
 
 /** Soil near by; far off it takes the colour of the grass that has thinned away. */
@@ -44,6 +45,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   const base = uniform(new Color(palette.base));
   const tip = uniform(new Color(palette.tip));
   const dry = uniform(new Color(palette.dry));
+  const shade = uniform(0);
   const place = positionWorld.xz;
   const distance = place.sub(cameraPosition.xz).length();
   const near = oneMinus(smoothstep(14, 46, distance));
@@ -68,12 +70,13 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const bare = feet === undefined ? soil : mix(soil, soil.mul(vec3(...litter)), feet.y);
     const land = mix(bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone))));
     const shaded = feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)));
-    material.colorNode = vec4(mix(shaded, environment.snowColor, white), 1);
+    material.colorNode = vec4(mix(shaded.mul(oneMinus(shade.mul(cover))), environment.snowColor, white), 1);
     applyShadowLooks(material, environment, false);
   });
   return {
     material,
-    setGrass(next) {
+    setGrass(next, shaded = 0) {
+      shade.value = shaded;
       base.value.set(next.base);
       tip.value.set(next.tip);
       dry.value.set(next.dry);

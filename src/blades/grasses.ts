@@ -18,7 +18,16 @@ export const MEADOW: BladeSettings = {
   seedHeight: 1.3,
   variety: 0.34,
   rootLight: 0.5,
-  dryPatches: 0.34
+  dryPatches: 0.34,
+  joints: 5,
+  roll: 0,
+  gloss: 0.12,
+  plumes: 0,
+  plumeLength: 0.42,
+  plumeWidth: 0.75,
+  plumeDroop: 1,
+  plumeSoftness: 0.5,
+  plumeTone: 0.15
 };
 
 const grass = (
@@ -42,7 +51,11 @@ export const GRASSES: readonly GrassDefinition[] = [
   grass('tundra', 'Tundra', 10, 'slender', ['#5c5f3a', '#a3a07a', '#94794a'], { shortHeight: 0.06, tallHeight: 0.17, width: 0.02, density: 130, patchMeters: 7, seedHeads: 0.08, seedHeight: 1.6, gaps: 1, dryPatches: 0.6 }),
   grass('savanna', 'Savanna', 3, 'slender', ['#7a5f36', '#d4b87c', '#9a7f4a'], { shortHeight: 0.3, tallHeight: 1, width: 0.04, density: 120, patchMeters: 8, seedHeads: 0.32, seedHeight: 1.18, tufts: 0.55, gaps: 1, bend: 0.5, dryPatches: 0.5 }),
   grass('steppe', 'Cold steppe', 2, 'slender', ['#66613c', '#b9ae80', '#a08c5a'], { shortHeight: 0.16, tallHeight: 0.46, width: 0.026, density: 120, patchMeters: 9, seedHeads: 0.18, tufts: 0.7, gaps: 1, dryPatches: 0.6 }),
-  grass('reedbed', 'Reed bed', 12, 'reed', ['#3b5532', '#8b9a56', '#8e7e48'], { shortHeight: 0.4, tallHeight: 1.15, width: 0.034, density: 110, patchMeters: 5, seedHeads: 0.14, bend: 0.22, splay: 1.1, gaps: 0.6 })
+  grass('reedbed', 'Reed bed', 12, 'reed', ['#3b5532', '#8b9a56', '#8e7e48'], { shortHeight: 0.4, tallHeight: 1.15, width: 0.034, density: 110, patchMeters: 5, seedHeads: 0.14, bend: 0.22, splay: 1.1, gaps: 0.6 }),
+  grass('silver_grass', 'Silver grass', 12, 'strap', ['#14260d', '#3a5722', '#7d5a2a'], {
+    shortHeight: 1.25, tallHeight: 1.85, width: 0.11, density: 80, patchMeters: 9, bend: 1.65, splay: 0.35, twist: 0.5, tufts: 0.6, lean: 0.5, mounds: 0.4, gaps: 0,
+    seedHeads: 0, seedHeight: 0.9, variety: 0.8, rootLight: 0.12, dryPatches: 0.12, joints: 8, roll: 0.8, gloss: 0.5, plumes: 0.045, plumeLength: 0.52, plumeWidth: 0.64, plumeTone: 0.05
+  })
 ];
 
 const BY_ID = new Map(GRASSES.map((entry) => [entry.id, entry]));
