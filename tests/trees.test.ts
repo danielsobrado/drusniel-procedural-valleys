@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { PlantMesh } from '../src/core/mesh';
 import { findSpecies, generateTree, TREE_LEVELS, TREE_SPECIES } from '../src/library';
+import { growClimbers } from '../src/trees/climbers';
+import type { GeneratedTree } from '../src/trees/generateTree';
+import { PLAIN_SHAPE, type TreeShape } from '../src/trees/TreeShape';
+import { growSkeleton } from '../src/trees/TreeSkeleton';
 
 function expectSound(mesh: PlantMesh, name: string): void {
   const vertices = mesh.positions.length / 3;
@@ -51,5 +55,32 @@ describe('generateTree', () => {
 
   it('refuses a species it does not know', () => {
     expect(() => generateTree({ species: 'nothing', seed: 1 })).toThrow();
+  });
+});
+
+describe('climbers, vines and storeys', () => {
+  const grow = (shape: Partial<TreeShape>): GeneratedTree => generateTree({ species: 'oak', seed: 4, shape }, [0]);
+  const plain = grow({});
+
+  it('are left out of a tree that has none', () => {
+    expect(findSpecies('oak').shape).toMatchObject(PLAIN_SHAPE);
+    expect(growClimbers(findSpecies('oak'), plain.shape, growSkeleton(findSpecies('oak'), plain.shape, 1), 1)).toEqual({ limbs: [], cards: [] });
+  });
+
+  it('cover the trunk below the crown with leaves', () => {
+    const below = ({ levels }: GeneratedTree): number => levels[0].foliage.positions.filter((value, index) => index % 3 === 1 && value < 1.5).length;
+    expect(below(grow({ climbers: 0.6 }))).toBeGreaterThan(below(plain) + 100);
+  });
+
+  it('hang vines that stay above the ground', () => {
+    const { limbs } = growClimbers(findSpecies('oak'), { ...plain.shape, vines: 20, vineLength: 0.9 }, growSkeleton(findSpecies('oak'), plain.shape, 1), 1);
+    expect(limbs.length).toBeGreaterThan(10);
+    expect(Math.min(...limbs.flatMap(({ points }) => points.map(([, y]) => y)))).toBeGreaterThan(0.5);
+  });
+
+  it('gather boughs in storeys', () => {
+    const feet = (tiers: number): number[] => growSkeleton(findSpecies('oak'), { ...plain.shape, forks: 1, tiers }, 1).limbs.filter(({ order }) => order === 1).map(({ points }) => points[0][1]).sort((a, b) => a - b);
+    const widest = (heights: number[]): number => Math.max(...heights.slice(1).map((height, index) => height - heights[index]));
+    expect(widest(feet(3))).toBeGreaterThan(widest(feet(0)) * 1.5);
   });
 });
