@@ -38,7 +38,7 @@ export const LOOK_VALUES = {
   /** Metres of a heap and share of its crumbs, the line above which leaves are covered without and in full snow, the softness of its edge, and the metres a trunk is blown white from its foot. */
   snow: { metres: 1.15, crumbs: 0.3, leaf: [1.25, 0.1], edge: 0.16, blown: 6.5 },
   /** Snow blown on bark: how patchy it lies, how much sooner it fills furrows than ridges, the line above which it holds, the softness of its edge, and its tone in a furrow. */
-  barkSnow: { rows: [1.9, 0.75, 0.33, 0.26], hollow: 0.74 },
+  barkSnow: { rows: [2.3, 0.7, 0.36, 0.17], hollow: 0.74 },
   /** Pads of snow on boughs: how ragged their rim is and its crumbs on a metre, their colour in deep shade, the rime on needles beside them, and the share of loose loads that stays there. */
   snowPads: { rim: 1.5, crumbs: 2.6, shade: [0.4, 0.41, 0.44], frost: 0.95, loads: 0.8 },
   /** Trodden snow: where it begins and gives way to mud, its colour against clean snow, that of mud against the path's own, and the depth of ruts with the metres they are measured over. */

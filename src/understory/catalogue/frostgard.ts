@@ -26,7 +26,7 @@ interface Straw {
 }
 
 /** Hairs in one head. */
-const HAIRS = 14;
+const HAIRS = 36;
 
 const createStraw = ({ key, stems, blades, foot, reach, lean, bend, swept, headed, head }: Straw) => (b: OrganicMeshBuilder): void => {
   const heading = hashUnit(key, 1) * TAU;
@@ -63,29 +63,26 @@ const createStraw = ({ key, stems, blades, foot, reach, lean, bend, swept, heade
     if (chance(7) > headed) {
       continue;
     }
-    // Hairs leave the last stretch of the stem close together, the lowest standing out furthest.
-    const size = head * lerp(0.7, 1.2, chance(8));
+    // Hairs of a soft dome that nods over the end of its stem: the middle ones stand, those at the rim hang.
+    const size = head * lerp(0.6, 1.25, chance(8));
     for (let hair = 0; hair < HAIRS; hair += 1) {
+      if (!b.keeps(hair)) {
+        continue;
+      }
       const own = (salt: number): number => hashUnit(key * 64 + stem, hair, salt, 317);
-      const t = hair / (HAIRS - 1);
-      const back = (1 - t) * size * 0.9;
-      b.addSculptedLeaf({
-        origin: [place[0] - Math.sin(angle) * cos * back, place[1] - Math.cos(angle) * back, place[2] - Math.sin(angle) * sin * back],
-        yaw: yaw + (own(1) - 0.5) * lerp(5.6, 3.2, t),
-        pitch: Math.PI / 2 - angle - lerp(0.2, 1.7, own(2)),
-        roll: (own(3) - 0.5) * 2,
-        length: size * lerp(0.45, 0.85, own(4)),
-        width: size * 0.15,
-        arch: size * 0.22,
-        segments: 2,
-        colorBase: HEAD[1].clone().multiplyScalar(tone * 0.9),
-        colorTip: HEAD[0].clone().multiplyScalar(tone)
-      });
+      const out = Math.sqrt((hair + own(1)) / HAIRS);
+      const turn = hair * 2.399963 + own(2);
+      const [dx, dz] = [Math.cos(turn) * out, Math.sin(turn) * out];
+      const from: Point = [place[0] + cos * size * 0.25 + dx * size * 0.3, place[1] + size * (0.2 - 0.24 * out * out), place[2] + sin * size * 0.25 + dz * size * 0.3];
+      const long = size * lerp(0.3, 0.6, own(3));
+      const fall = lerp(0.35, -1.1, out ** 1.5) + (own(4) - 0.5) * 0.5;
+      const shade = tone * lerp(0.8, 1.12, own(5));
+      b.addSpike(from, [from[0] + (dx * 0.8 + cos * 0.35) * long, from[1] + fall * long, from[2] + (dz * 0.8 + sin * 0.35) * long], size * 0.032 * b.grown, HEAD[0].clone().multiplyScalar(shade), HEAD[1].clone().multiplyScalar(shade));
     }
   }
 };
 
-const BARK = [hexColor('#2e241f'), hexColor('#5d4a40')] as const;
+const BARK = [hexColor('#46372f'), hexColor('#77635a')] as const;
 const TWIGS = 9;
 
 /** Bare twigs, some that stand through the snow and some that fell on it, with cones between. */
@@ -100,13 +97,13 @@ function createBareTwigs(b: OrganicMeshBuilder): void {
     const rise = fallen ? 0.04 : long * lerp(0.6, 0.95, chance(5));
     const out = fallen ? long : long * 0.45;
     const at = (t: number): Point => [x + cos * out * t, 0.012 + rise * t ** 0.8, z + sin * out * t + Math.sin(t * 5 + twig) * 0.02];
-    b.addTube([at(0), at(0.5), at(1)], [0.0075, 0.0055, 0.0035], 3, { colorBase: BARK[0], colorTip: BARK[1], capEnd: false });
+    b.addTube([at(0), at(0.5), at(1)], [0.0052, 0.0042, 0.003], 3, { colorBase: BARK[0], colorTip: BARK[1], capEnd: false });
     for (let side = 0; side < 4; side += 1) {
       const t = lerp(0.3, 0.9, (side + chance(6 + side)) / 4);
       const [px, py, pz] = at(t);
       const turn = yaw + (side % 2 === 0 ? 0.8 : -0.8);
       const reach = long * 0.42 * (1.1 - t * 0.5);
-      b.addSpike([px, py, pz], [px + Math.cos(turn) * reach * 0.7, py + (fallen ? 0.02 : reach * 0.75), pz + Math.sin(turn) * reach * 0.7], 0.0032, BARK[0], BARK[1]);
+      b.addSpike([px, py, pz], [px + Math.cos(turn) * reach * 0.7, py + (fallen ? 0.02 : reach * 0.75), pz + Math.sin(turn) * reach * 0.7], 0.0024, BARK[0], BARK[1]);
     }
     if (fallen) {
       b.addBlob({ center: [x - cos * 0.12, 0.02, z + sin * 0.15], radiusX: 0.034, radiusY: 0.02, radiusZ: 0.021, rings: 3, sides: 6, colorBase: BARK[0], colorTop: BARK[1] });
@@ -115,8 +112,8 @@ function createBareTwigs(b: OrganicMeshBuilder): void {
 }
 
 export const FROSTGARD_FLORA: readonly PlantDefinition[] = [
-  { id: 'frostgard_straw_tussock', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.55, weight: 1, conform: false, build: createStraw({ key: 1, stems: 28, blades: 30, foot: 0.2, reach: [0.24, 0.62], lean: [0.02, 0.42], bend: 1.2, swept: 0.3, headed: 0.85, head: 0.11 }) },
-  { id: 'frostgard_leaning_straw', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.4, weight: 1, conform: false, build: createStraw({ key: 2, stems: 18, blades: 18, foot: 0.16, reach: [0.2, 0.55], lean: [0.2, 0.8], bend: 1.1, swept: 0.6, headed: 0.7, head: 0.095 }) },
+  { id: 'frostgard_straw_tussock', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.55, weight: 1, conform: false, build: createStraw({ key: 1, stems: 28, blades: 30, foot: 0.2, reach: [0.24, 0.62], lean: [0.02, 0.42], bend: 1.2, swept: 0.3, headed: 0.8, head: 0.12 }) },
+  { id: 'frostgard_leaning_straw', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.4, weight: 1, conform: false, build: createStraw({ key: 2, stems: 18, blades: 18, foot: 0.16, reach: [0.2, 0.55], lean: [0.2, 0.8], bend: 1.1, swept: 0.6, headed: 0.65, head: 0.1 }) },
   { id: 'frostgard_fallen_straw', biome: 9, kind: 'smallPlant', motionProfile: 'grass-tuft', height: 0.16, weight: 1, conform: true, build: createStraw({ key: 3, stems: 12, blades: 20, foot: 0.18, reach: [0.2, 0.5], lean: [0.9, 1.45], bend: 0.35, swept: 0.75, headed: 0.12, head: 0.06 }) },
   { id: 'frostgard_bare_twigs', biome: 9, kind: 'smallPlant', motionProfile: 'rigid', height: 0.34, weight: 1, conform: true, build: createBareTwigs }
 ];
