@@ -276,13 +276,15 @@ interface LeafMassDrawing {
   readonly leaves: number;
   /** Angle of a leaf from its shoot. */
   readonly open: number;
+  /** Side twigs on each shoot, which break up its straight line. */
+  readonly forks?: number;
 }
 
 /** Layers from the dark inside of a mass to its lit tips. */
 const MASS_LAYERS = [{ light: -0.27, leaves: 1, reach: 0.94 }, { light: -0.08, leaves: 0.7, reach: 0.98 }, { light: 0.1, leaves: 0.5, reach: 1 }] as const;
 
 /** Leaves over leaves: closed in the middle, dark inside, and open only at its ragged rim. */
-function leafMass(canvas: LeafCanvas, random: () => number, { outline, length, shoots, spread, thick, leaves, open }: LeafMassDrawing): void {
+function leafMass(canvas: LeafCanvas, random: () => number, { outline, length, shoots, spread, thick, leaves, open, forks = 0 }: LeafMassDrawing): void {
   const stems = Array.from({ length: shoots }, (_, index) => {
     const share = shoots === 1 ? 0 : (index / (shoots - 1)) * 2 - 1;
     const angle = share * spread + (random() - 0.5) * 0.12;
@@ -297,15 +299,20 @@ function leafMass(canvas: LeafCanvas, random: () => number, { outline, length, s
         const t = ((leaf + random()) / count) ** 0.8 * extent;
         const across = (random() + random() - 1) * thick * (1.15 - t);
         const heading = angle + sag * t;
+        // Every other leaf stands on a side twig, if there are any.
+        const fork = forks > 0 && leaf % 2 === 1 ? 1 + (leaf >> 1) % forks : 0;
+        const foot = fork === 0 ? t : (fork / (forks + 1)) * 0.85 * extent;
+        const turn = heading + (fork % 2 === 0 ? -1 : 1) * 0.8;
+        const out = fork === 0 ? 0 : random() * 0.2 * (1.2 - foot);
         canvas.leaf({
-          x: 0.5 + Math.sin(heading) * reach * t + Math.cos(heading) * across,
-          y: 0.03 + Math.cos(heading) * reach * t - Math.sin(heading) * across,
+          x: clamp(0.5 + Math.sin(heading) * reach * foot + Math.cos(heading) * across + Math.sin(turn) * out, length, 1 - length),
+          y: 0.03 + Math.cos(heading) * reach * foot - Math.sin(heading) * across + Math.cos(turn) * out,
           angle: heading + (random() - 0.5) * 2 * open * (1.1 - t * 0.5) + (across / thick) * 0.5,
           length: length * (0.7 + random() * 0.5),
           outline,
           tone: random(),
           veins: 0,
-          light: light + own + (t - 0.5) * 0.12
+          light: light + own + (t - 0.5) * 0.12 + (random() - 0.5) * 0.16
         });
       }
     }
@@ -512,7 +519,7 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
   },
   spray: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.small, shoots: 13, offshoots: 4, length: 0.039, spacing: 0.6, breadth: 0.47 }),
   lace: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.lace, shoots: 13, offshoots: 5, length: 0.036, spacing: 0.36, breadth: 0.48 }),
-  bough: (canvas, random) => leafMass(canvas, random, { outline: OUTLINES.small, length: 0.052, shoots: 15, spread: 1.35, thick: 0.13, leaves: 48, open: 1.2 }),
+  bough: (canvas, random) => leafMass(canvas, random, { outline: OUTLINES.small, length: 0.048, shoots: 13, spread: 1.4, thick: 0.1, leaves: 74, open: 1.7, forks: 4 }),
   plume: (canvas, random) => leafMass(canvas, random, { outline: OUTLINES.lace, length: 0.055, shoots: 21, spread: 1.3, thick: 0.07, leaves: 62, open: 0.95 }),
   brush: (canvas, random) => leafMass(canvas, random, { outline: OUTLINES.bristle, length: 0.06, shoots: 23, spread: 1.15, thick: 0.05, leaves: 105, open: 0.75 }),
   heather: (canvas, random) => {
