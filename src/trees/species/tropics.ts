@@ -195,7 +195,7 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
     form: 'oval',
     leaf: 'plume',
     bark: 'ribbed',
-    palette: { shade: '#4a6a2c', light: '#b6ca5e', autumn: ['#98541e', '#c07c36'], bark: '#b3ab98' },
+    palette: { shade: '#647a38', light: '#ccd672', autumn: ['#98541e', '#c07c36'], bark: '#b3ab98' },
     shape: {
       height: 17,
       trunkRadius: 0.5,
@@ -208,7 +208,7 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
       crook: 0.9,
       forks: 1,
       forkHeight: 0.6,
-      crownBase: 0.24,
+      crownBase: 0.26,
       crownWidth: 0.3,
       lopsided: 0.45,
       branches: 34,
@@ -222,14 +222,14 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
       weep: 0,
       leafDensity: 7,
       massing: 0.92,
-      massSize: 0.27,
+      massSize: 0.24,
       massHeight: 0.34,
-      massShade: 0.5,
+      massShade: 0.4,
       leafSize: 0.9,
       leafTurn: 0.35,
       leafDroop: 0.18,
       moss: 1,
-      mossLength: 0.34
+      mossLength: 0.4
     }
   }
 ];

@@ -1,7 +1,7 @@
 import { placed, valley, type ValleyDefinition } from '../sketch';
 
 /** Young firs with heavy, hanging shelves. */
-const FIR = { crownWidth: 0.25, leafDroop: 0.6, leafSize: 1.05, leafDensity: 4.6, branches: 52, twigs: 5, rise: -0.05, snowLoad: 0.9 } as const;
+const FIR = { crownWidth: 0.25, leafDroop: 0.6, leafSize: 0.8, leafDensity: 5, branches: 52, twigs: 5, rise: -0.05, snowLoad: 0.9, massing: 0.95, massSize: 0.32, massHeight: 0.45, massShade: 0.4 } as const;
 
 export const FROSTGARD: readonly ValleyDefinition[] = [
   valley('frostgard-pine-road', 'Pine road', 'Tall wind-worn pines along a sled road in the snow', 'winter', {

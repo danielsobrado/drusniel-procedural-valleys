@@ -1,6 +1,7 @@
 import { acrossAxes, add, along, clamp, cross, lerp, normalize, scale, smoothstep, type Vec3 } from '../core/math';
 import type { MeshWriter } from '../core/mesh';
 import { hashUnit } from '../core/random';
+import { growLeafMasses, type LeafMass } from './leafMasses';
 import { limbLength, sampleLimb, type TreeSkeleton } from './TreeSkeleton';
 import type { TreeShape } from './TreeShape';
 
@@ -25,12 +26,38 @@ const PIECES = [[6, 6], [4, 5], [2, 3], [2, 2]] as const;
 /** Shares of a bough: where its load begins, its half width, and its height against that. */
 const PAD = { from: [0.04, 0.3], past: 0.04, half: 0.48, thickness: 0.34, hang: 0.3 } as const;
 
+/** The same on a cushion of leaves: how far it reaches along and across, how high it lies, its height, and how far its end sinks. */
+const CAP = { along: [-0.85, 1.05], half: 0.86, seat: 0.74, thickness: 0.42, sink: 0.55 } as const;
+
+/** Loads that lie over cushions of leaves and hang with their outer ends. */
+function capMasses(masses: readonly LeafMass[], { snowLoad, leafDroop }: TreeShape, seed: number): SnowPad[] {
+  return masses.flatMap(({ centre, heading, half, phase }, index): SnowPad[] => {
+    const draw = (key: number): number => hashUnit(seed, 975, index, key);
+    if (draw(1) > 0.15 + 0.75 * snowLoad) {
+      return [];
+    }
+    const across = normalize(cross(heading, [0, 1, 0]));
+    const load = lerp(0.65, 1.1, draw(2));
+    const shift = (draw(3) - 0.5) * half[2] * 0.4;
+    const spine = Array.from({ length: SPINE }, (_, step): Vec3 => {
+      const forward = lerp(CAP.along[0], CAP.along[1], step / (SPINE - 1)) * load;
+      const dome = Math.sqrt(Math.max(0, 1 - forward * forward * 0.75)) * CAP.seat;
+      const sink = Math.max(0, forward) ** 2 * (CAP.sink * half[1] + Math.max(0, leafDroop) * half[0] * 0.35);
+      return add(add(add(centre, scale(heading, forward * half[0])), scale(across, shift)), [0, dome * half[1] - sink, 0]);
+    });
+    return [{ spine, sides: spine.map(() => across), half: half[2] * CAP.half * load, thickness: half[1] * CAP.thickness, phase, own: draw(4) }];
+  });
+}
+
 /** Pads for every main bough; `snowLoad` is how much of them lies under snow. */
-export function growSnowPads({ bearers }: TreeSkeleton, shape: TreeShape, seed: number): SnowPad[] {
+export function growSnowPads(skeleton: TreeSkeleton, shape: TreeShape, seed: number): SnowPad[] {
   if (shape.snowLoad <= 0) {
     return [];
   }
-  return bearers.flatMap(({ limb }, index): SnowPad[] => {
+  if (shape.massing > 0) {
+    return capMasses(growLeafMasses(skeleton, shape, seed), shape, seed);
+  }
+  return skeleton.bearers.flatMap(({ limb }, index): SnowPad[] => {
     const draw = (key: number): number => hashUnit(seed, 970, index, key);
     if (limb.order !== 1 || draw(1) > 0.35 + shape.snowLoad) {
       return [];

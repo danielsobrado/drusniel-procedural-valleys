@@ -132,7 +132,7 @@ function hangVines(draw: Draw, shape: TreeShape, boughs: readonly Limb[]): Climb
 /** Strips of moss on each metre of bough at full growth, their width in metres, and the light they get. */
 const MOSS_STRIPS = 5;
 const MOSS_WIDTH = 0.85;
-const MOSS_LIT = 0.8;
+const MOSS_LIT = 1;
 
 /** Curtains of gray moss: uneven strips side by side below the boughs. */
 function hangMoss(draw: Draw, shape: TreeShape, boughs: readonly Limb[]): LeafCard[] {
@@ -160,7 +160,7 @@ function hangMoss(draw: Draw, shape: TreeShape, boughs: readonly Limb[]): LeafCa
         rank: draw(index, strip, 8),
         rows: 2,
         fold: 0.12,
-        lit: MOSS_LIT * lerp(0.7, 1.1, draw(index, strip, 9)),
+        lit: MOSS_LIT * lerp(0.7, 1, draw(index, strip, 9)),
         moss: true
       };
     });
