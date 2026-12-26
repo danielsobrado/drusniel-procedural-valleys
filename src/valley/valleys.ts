@@ -1,4 +1,4 @@
-import type { Habitat, PlantShare, TreeShare, ValleyLand, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
+import type { Habitat, PlacedPlant, PlantShare, TreeShare, ValleyLand, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
 
 export interface ValleyDefinition {
   readonly id: string;
@@ -7,6 +7,17 @@ export interface ValleyDefinition {
   /** Season and light the valley looks its best in. */
   readonly season: 'spring' | 'summer' | 'autumn' | 'winter';
   readonly recipe: ValleyRecipe;
+  /** One of the Lab's lights; the season chooses when left out. */
+  readonly light?: string;
+  /** Where a walk begins. Angles are radians; the middle of the valley when left out. */
+  readonly start?: WalkStart;
+}
+
+export interface WalkStart {
+  readonly x: number;
+  readonly z: number;
+  readonly yaw: number;
+  readonly pitch?: number;
 }
 
 const LAND: ValleyLand = { size: 180, relief: 26, floorWidth: 34, meander: 16, roughness: 0.5, stream: 5, streamDepth: 0.55 };
@@ -18,6 +29,11 @@ const trees = (...rows: Row<string>[]): TreeShare[] =>
 const plants = (...rows: Row<string>[]): PlantShare[] =>
   rows.map(([id, weight, habitat, scale]) => ({ id, weight, ...(habitat && { habitat }), ...(scale && { scale }) }));
 
+type Spot = readonly [string, number, number, number?, number?, number?];
+/** Rows of id, x, z, size, turn and variant. */
+const placed = (kind: PlacedPlant['kind'], ...rows: Spot[]): PlacedPlant[] =>
+  rows.map(([id, x, z, size = 1, turn = 0, variant = 0]) => ({ kind, id, x, z, size, turn, variant }));
+
 interface Sketch {
   readonly seed: number;
   readonly land?: Partial<ValleyLand>;
@@ -25,6 +41,7 @@ interface Sketch {
   readonly trees: TreeShare[];
   readonly shrubs: TreeShare[];
   readonly understory: PlantShare[];
+  readonly placed?: PlacedPlant[];
   readonly grass: string;
   readonly soil: readonly [string, string, string];
 }
@@ -34,12 +51,14 @@ const valley = (
   label: string,
   description: string,
   season: ValleyDefinition['season'],
-  { seed, land, planting, soil: [open, shade, bank], ...rest }: Sketch
+  { seed, land, planting, soil: [open, shade, bank], ...rest }: Sketch,
+  look: Pick<ValleyDefinition, 'light' | 'start'> = {}
 ): ValleyDefinition => ({
   id,
   label,
   description,
   season,
+  ...look,
   recipe: { seed, land: { ...LAND, ...land }, planting: { ...PLANTING, ...planting }, soil: { open, shade, bank }, ...rest }
 });
 
@@ -107,6 +126,23 @@ export const VALLEYS: readonly ValleyDefinition[] = [
     grass: 'jungle',
     soil: ['#4a4a28', '#3f3220', '#5a4a34']
   }),
+  valley('coastal-jungle', 'Coastal jungle', 'Vines, broad leaves and palms in blue haze', 'summer', {
+    seed: 12,
+    land: { relief: 7, floorWidth: 90, meander: 0, roughness: 0.3, stream: 0 },
+    planting: { treeDensity: 13, groves: 0.15, clearing: 8, shrubDensity: 0.5, understoryDensity: 95, grassCover: 0.9, backdrop: 0.6 },
+    trees: trees(['canopy', 6], ['palm', 2]),
+    shrubs: trees(['kapok', 3, undefined, 0.32]),
+    understory: plants(
+      ['rainforest_undergrowth', 12], ['rainforest_elephant_ear', 1.6], ['rainforest_nest_fern', 1.6], ['rainforest_sword_lily', 1], ['fern_lady', 3, 'shade', 1.3], ['floor_leaf_litter', 2]
+    ),
+    placed: [
+      ...placed('tree', ['canopy', -5.6, 41, 1.05, 0.4, 2], ['canopy', 4.6, 42, 1, 1.9, 0], ['canopy', 7.4, 37, 1.1, 3.4, 1], ['canopy', -10, 31, 1, 2.6, 1], ['canopy', 6.6, 27, 0.9, 5, 2],
+        ['palm', -3.6, 18, 1.05, 0.6, 0], ['palm', -1.2, 12, 1.15, 2.2, 1], ['palm', 2.6, 4, 1.1, 4.1, 0], ['palm', -6.5, 6, 1.1, 5.2, 2]),
+      ...placed('plant', ['rainforest_nest_fern', 0.75, 47.8, 1.15, 0.7], ['rainforest_elephant_ear', 0.35, 49.3, 0.62, 1.1], ['rainforest_elephant_ear', -2.3, 48.2, 0.9, 2.4], ['rainforest_sword_lily', -1.35, 49.6, 0.85, 0.3], ['rainforest_nest_fern', 2.9, 45.5, 1.1, 2.1])
+    ],
+    grass: 'jungle',
+    soil: ['#3a3a20', '#33281a', '#4a3d2a']
+  }, { light: 'canopy', start: { x: 0, z: 52, yaw: 0, pitch: 0.1 } }),
   valley('acacia-plain', 'Acacia plain', 'Gold grass, flat crowns and a baobab', 'summer', {
     seed: 31,
     land: { relief: 9, floorWidth: 70, meander: 12, roughness: 0.35, stream: 0 },

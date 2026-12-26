@@ -56,7 +56,7 @@ export class SunRig {
     this.fill.color.set(tone.zenith).lerp(new Color(tone.horizon), 0.55);
     this.fill.groundColor.set(tone.bounce);
     this.fill.intensity = tone.fillPower * fill;
-    this.fog.color.set(tone.horizon);
+    this.fog.color.set(tone.air ?? tone.horizon);
     this.fog.density = haze * 0.012;
     this.environment.haze.value = haze;
     this.sky.configure(tone, this.direction, clouds);

@@ -15,6 +15,8 @@ export interface LightTone extends SkyColors {
   readonly sun: string;
   readonly sunPower: number;
   readonly bounce: string;
+  /** Colour of the haze; the horizon's when left out. */
+  readonly air?: string;
   readonly fillPower: number;
   readonly exposure: number;
   readonly azimuth: number;

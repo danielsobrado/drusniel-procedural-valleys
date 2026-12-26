@@ -42,7 +42,19 @@ export interface TreeShape {
   /** 0 lies flat like spruce, 1 turns every way. */
   readonly leafTurn: number;
   readonly leafDroop: number;
+  /** Storeys the boughs gather in, with open air between; 0 spreads them evenly. */
+  readonly tiers: number;
+  /** 0 lets twigs grow all round a bough, 1 lays them out flat. */
+  readonly plates: number;
+  /** Leafy climbers on the trunk: 0 none, 1 hides most of the bark. */
+  readonly climbers: number;
+  /** Thin vines that hang from the boughs, and the length of the longest as a share of the height. */
+  readonly vines: number;
+  readonly vineLength: number;
 }
+
+/** Parts most trees do without. A species names only those it has. */
+export const PLAIN_SHAPE = { tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3 } as const satisfies Partial<TreeShape>;
 
 export type NumericShapeKey = keyof TreeShape;
 
@@ -73,3 +85,6 @@ export interface TreeSpecies {
   readonly palette: TreePalette;
   readonly shape: TreeShape;
 }
+
+/** A row of the catalogue, whose shape may leave out what `PLAIN_SHAPE` has. */
+export type TreeSpeciesRow = Omit<TreeSpecies, 'shape'> & { readonly shape: Omit<TreeShape, keyof typeof PLAIN_SHAPE> & Partial<TreeShape> };

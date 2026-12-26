@@ -16,6 +16,8 @@ export interface WoodDetail {
 /** Metres of bark in one repeat of its picture. */
 const BARK_METRES = 1.1;
 const ROOTS = 5;
+/** Rings a trunk keeps at any level, as far as it has them. */
+const TRUNK_RINGS = 7;
 
 function sidesFor(limb: Limb, { sides }: WoodDetail, thickest: number): number {
   if (limb.order >= 2) {
@@ -39,7 +41,9 @@ function withFoot(limb: Limb, flare: number): Limb {
 function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: number, skip: number, seed: number): void {
   const isTrunk = source.order === 0 && source.parentRadius === 0;
   const limb = withFoot(source, shape.flare);
-  const rows = limb.points.map((_, index) => index).filter((index) => index < 4 || index % skip === 0 || index === limb.points.length - 1);
+  // A trunk of few rings keeps enough of them to stay a curve.
+  const step = isTrunk ? Math.max(1, Math.min(skip, Math.floor(limb.points.length / TRUNK_RINGS))) : skip;
+  const rows = limb.points.map((_, index) => index).filter((index) => index < 4 || index % step === 0 || index === limb.points.length - 1);
   const start = writer.count;
   const repeats = Math.max(1, Math.round((TAU * limb.radii[0]) / BARK_METRES));
   let [side] = acrossAxes(normalize(sub(limb.points[1], limb.points[0])));

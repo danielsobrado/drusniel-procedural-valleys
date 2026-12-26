@@ -125,8 +125,9 @@ function palmCards(shape: TreeShape, skeleton: TreeSkeleton, seed: number): Leaf
   });
 }
 
-export function growCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkeleton, seed: number): LeafCard[] {
-  const cards = species.palm === true ? palmCards(shape, skeleton, seed) : sprayCards(species, shape, skeleton, seed);
+/** Every spray of a tree in the order levels of detail keep them; `extra` are those of climbers and vines. */
+export function growCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkeleton, seed: number, extra: readonly LeafCard[] = []): LeafCard[] {
+  const cards = [...(species.palm === true ? palmCards(shape, skeleton, seed) : sprayCards(species, shape, skeleton, seed)), ...extra];
   return (species.palm === true ? cards : rankedEvenly(cards, hashUnit(seed, 901))).sort((a, b) => a.rank - b.rank);
 }
 

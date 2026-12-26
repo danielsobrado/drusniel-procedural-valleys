@@ -151,6 +151,36 @@
       "max": 1.2,
       "step": 0.01,
       "default": 0.2
+    },
+    "tiers": {
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "default": 0
+    },
+    "plates": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "climbers": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "vines": {
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 0
+    },
+    "vineLength": {
+      "min": 0.05,
+      "max": 0.9,
+      "step": 0.01,
+      "default": 0.3
     }
   },
   "grass": {
@@ -812,6 +842,22 @@
       "elevation": 6,
       "haze": 0.8,
       "clouds": 0.6
+    },
+    "canopy": {
+      "label": "Under the canopy",
+      "sun": "#ffe9bd",
+      "sunPower": 4.2,
+      "zenith": "#4c7fb6",
+      "horizon": "#a9c0cc",
+      "glow": "#ffeccb",
+      "air": "#5d8ea6",
+      "bounce": "#3d4a30",
+      "fillPower": 1.25,
+      "exposure": 1,
+      "azimuth": -140,
+      "elevation": 47,
+      "haze": 1.1,
+      "clouds": 0.62
     }
   },
   "leafPalettes": {

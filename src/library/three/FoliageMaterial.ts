@@ -50,7 +50,9 @@ class LeafLightingModel extends LightingModel {
     const through = this.through(facing, against);
     reflectedLight.directDiffuse.addAssign(diffuseColor.rgb.mul(lightColor).mul(lit.add(through)).mul(sun).mul(INV_PI));
     const half = lightDirection.add(positionViewDirection).normalize();
-    const shine = pow(normalView.dot(half).clamp(), 22).mul(facing.clamp()).mul(gloss).mul(sun);
+    // Waxy leaves mirror little of what falls on them head-on and much of what grazes them.
+    const glancing = pow(oneMinus(positionViewDirection.dot(half).clamp()), 5).mul(0.75).add(0.25);
+    const shine = pow(normalView.dot(half).clamp(), 22).mul(facing.clamp()).mul(glancing).mul(gloss).mul(sun);
     reflectedLight.directSpecular.addAssign(lightColor.mul(shine).mul(INV_PI));
     if (extra?.rim !== undefined) {
       const grazing = oneMinus(normalView.dot(positionViewDirection).abs().clamp());

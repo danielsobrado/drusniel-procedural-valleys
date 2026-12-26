@@ -3,9 +3,12 @@ import { CONIFERS } from './species/conifers';
 import { DRYLAND } from './species/dryland';
 import { SHRUBS } from './species/shrubs';
 import { TROPICS } from './species/tropics';
-import type { TreeSpecies } from './TreeShape';
+import { PLAIN_SHAPE, type TreeSpecies } from './TreeShape';
 
-export const TREE_SPECIES: readonly TreeSpecies[] = [...BROADLEAVES, ...CONIFERS, ...TROPICS, ...DRYLAND, ...SHRUBS];
+export const TREE_SPECIES: readonly TreeSpecies[] = [...BROADLEAVES, ...CONIFERS, ...TROPICS, ...DRYLAND, ...SHRUBS].map((row) => ({
+  ...row,
+  shape: { ...PLAIN_SHAPE, ...row.shape }
+}));
 
 const BY_ID = new Map(TREE_SPECIES.map((species) => [species.id, species]));
 

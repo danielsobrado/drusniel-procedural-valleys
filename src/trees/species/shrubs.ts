@@ -1,6 +1,6 @@
-import type { TreeSpecies } from '../TreeShape';
+import type { TreeSpeciesRow } from '../TreeShape';
 
-export const SHRUBS: readonly TreeSpecies[] = [
+export const SHRUBS: readonly TreeSpeciesRow[] = [
   {
     id: 'hazel',
     label: 'Hazel',

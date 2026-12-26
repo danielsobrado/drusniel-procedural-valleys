@@ -29,6 +29,28 @@ export interface LeafOptions {
   readonly colorTip?: Rgb;
 }
 
+export interface VeinedLeafOptions {
+  readonly origin: Point;
+  readonly yaw: number;
+  /** Rise of the midrib at its foot, and how far it bends down until the tip, in radians. */
+  readonly pitch: number;
+  readonly bend: number;
+  readonly roll?: number;
+  readonly length: number;
+  readonly width: number;
+  /** Width of the foot against the widest part: 0 is a lance, 0.8 a heart. */
+  readonly heart?: number;
+  /** Side veins on each half, and how deep the leaf folds between them, as a share of its width. */
+  readonly veins: number;
+  readonly pleat?: number;
+  /** Waves along the edge, and how far the edges hang, as shares of the width. */
+  readonly ruffle?: number;
+  readonly sag?: number;
+  readonly colorBase: Rgb;
+  readonly colorTip: Rgb;
+  readonly colorVein: Rgb;
+}
+
 export interface BlossomOptions {
   readonly center?: Point;
   readonly radius?: number;
@@ -340,6 +362,62 @@ export class OrganicMeshBuilder {
         const previous = first + (row - 1) * 3;
         this.quad(previous, previous + 1, previous + 4, previous + 3);
         this.quad(previous + 1, previous + 2, previous + 5, previous + 4);
+      }
+    }
+    this.flutter = 0;
+  }
+
+  /**
+   * A large leaf with a pale midrib and side veins. Rows of corners follow the
+   * veins, so colour and folds need no picture.
+   */
+  public addVeinedLeaf({ origin, yaw, pitch, bend, roll = 0, length, width, heart = 0, veins: authored, pleat = 0.035, ruffle = 0.05, sag = 0.12, colorBase, colorTip, colorVein }: VeinedLeafOptions): void {
+    const veins = this.rounds(Math.round(authored * this.finer), 2);
+    const rows = veins * 2;
+    const halves = this.detail.rings < 0.5 ? 1 : this.detail.portrait ? 4 : this.detail.rings < 1 ? 2 : 3;
+    const columns = halves * 2 + 1;
+    const first = this.vertexCount;
+    const [cy, sy, cr, sr] = [Math.cos(yaw), Math.sin(yaw), Math.cos(roll), Math.sin(roll)];
+    this.phase = fract(yaw * 0.731 + origin[1] * 2.3 + first * GOLDEN_SHARE);
+    const color = new Rgb();
+    let [out, up] = [0, 0];
+    for (let row = 0; row <= rows; row += 1) {
+      const t = row / rows;
+      const slope = pitch - bend * t ** 1.3;
+      if (row > 0) {
+        out += (Math.cos(slope) * length) / rows;
+        up += (Math.sin(slope) * length) / rows;
+      }
+      const lance = Math.sin(Math.PI * Math.min(1, t * 0.94 + 0.03)) ** 0.8;
+      const heartShape = Math.sqrt(Math.max(0, 1 - t ** 1.7)) * (0.82 + 0.18 * Math.sin(Math.PI * Math.min(1, t * 1.8)));
+      const half = Math.max(0.004, (lance + (heartShape - lance) * heart) * width * 0.5);
+      const onVein = row % 2 === 0;
+      for (let column = 0; column < columns; column += 1) {
+        const s = column / halves - 1;
+        const away = Math.abs(s);
+        // Lobes of a heart reach back past the stalk; veins run forward to the tip.
+        const ahead = half * away * (0.55 - heart * 1.25 * (1 - t) ** 2);
+        const fold = (onVein ? 1 : -1) * pleat * width * Math.min(1, away * 2.2) * (1 - t * 0.6);
+        const wave = Math.sin(t * veins * 2.1 + Math.sign(s) * 1.3 + yaw * 3) * ruffle * width * away ** 2.5;
+        const lift = fold + wave - sag * half * 2 * away ** 1.7 + (column === halves ? -0.02 * width : 0);
+        const across = s * half;
+        const level = across * cr - lift * sr;
+        const rise = across * sr + lift * cr;
+        const forward = out + ahead * Math.cos(slope) - rise * Math.sin(slope);
+        this.flutter = 0.25 * t + 0.35 * away;
+        color.copy(colorBase).lerp(colorTip, 0.15 + 0.55 * t + 0.3 * away);
+        if (column === halves || (onVein && away < 0.99)) {
+          color.lerp(colorVein, column === halves ? 0.85 : 0.5 * (1 - away * 0.6));
+        } else {
+          color.multiplyScalar(onVein ? 1 : 0.86);
+        }
+        this.vertex([origin[0] + forward * cy - level * sy, origin[1] + up + ahead * Math.sin(slope) + rise * Math.cos(slope), origin[2] + forward * sy + level * cy], color, column / (columns - 1), t);
+      }
+    }
+    for (let row = 0; row < rows; row += 1) {
+      for (let column = 0; column + 1 < columns; column += 1) {
+        const a = first + row * columns + column;
+        this.quad(a, a + 1, a + columns + 1, a + columns);
       }
     }
     this.flutter = 0;

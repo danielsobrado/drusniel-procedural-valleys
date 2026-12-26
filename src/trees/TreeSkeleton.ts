@@ -170,6 +170,15 @@ function growLeaders(draw: Draw, shape: TreeShape, trunk: Limb): Limb[] {
   });
 }
 
+/** Jitter of a bough within its storey. */
+const STOREY_SPREAD = 0.3;
+
+/** Share of the crown's height where a bough starts, drawn towards its storey. */
+function storeyShare(share: number, tiers: number, chance: number): number {
+  const count = Math.round(tiers);
+  return count < 1 ? share : (Math.min(count - 1, Math.floor(share * count)) + 0.5 + (chance - 0.5) * STOREY_SPREAD) / count;
+}
+
 /** Point the outer end of a limb is allowed to reach. */
 function branchLength(shape: TreeShape, form: CrownForm, place: Vec3, angle: number, lean: number): number {
   const base = shape.crownBase * shape.height;
@@ -195,7 +204,7 @@ function growCrown(draw: Draw, species: TreeSpecies, shape: TreeShape, axes: rea
       const keys = [40, axisIndex, index];
       const { whorl } = species;
       const share = whorl === undefined
-        ? (index + 0.5 * draw(...keys, 1)) / perAxis
+        ? storeyShare((index + 0.5 * draw(...keys, 1)) / perAxis, shape.tiers, draw(...keys, 6))
         : (Math.floor(index / whorl) + 0.22 * draw(...keys, 1)) / Math.ceil(perAxis / whorl);
       const t = lerp(from, 0.985, share);
       const { place, heading, radius } = sampleLimb(axis, t);
@@ -250,7 +259,7 @@ function growTwigs(
     const [across, up] = acrossAxes(heading);
     // Conifer twigs lie in the plane of their branch, others go round it.
     const around = flat ? (sideways > 0 ? 0 : Math.PI) + (draw(...own, 2) - 0.5) * 0.35 : index * GOLDEN_ANGLE + draw(...own, 2);
-    const outward = add(scale(across, Math.cos(around)), scale(up, Math.sin(around) * (flat ? 1 : 0.8)));
+    const outward = add(scale(across, Math.cos(around)), scale(up, Math.sin(around) * (flat ? 1 : 0.8 * (1 - shape.plates))));
     const open = lerp(1.05, 0.55, t) * (0.8 + 0.4 * draw(...own, 3));
     const twig = growLimb(draw, {
       start: place,

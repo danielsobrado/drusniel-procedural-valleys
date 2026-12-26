@@ -273,9 +273,10 @@ export function createRainforestMonsteraPatch(b: OrganicMeshBuilder): void {
       }
     }
   }
-  addHerbStem(b, { seed: 2, root: [0, 0, 0], tip: [0.05, 0.4, -0.02], radius: 0.007, tones: [C('#4d7a38'), C('#a8b878')] });
-  b.addTube([[0.05, 0.39, -0.02], [0.052, 0.45, -0.02], [0.054, 0.5, -0.02]], [0.013, 0.015, 0.006], 9, { colorBase: C('#d8cf90'), colorTip: C('#f2ecb8'), fluteCount: 6, fluteDepth: 0.12, twist: 8 });
-  b.addSculptedLeaf({ origin: [0.036, 0.385, -0.02], yaw: Math.PI, pitch: 1.35, length: 0.16, width: 0.115, arch: -0.03, cup: -0.03, segments: 7, colorBase: C('#dfe0b0'), colorTip: C('#fbf8e6') });
+  addHerbStem(b, { seed: 2, root: [0, 0, 0], tip: [0.05, 0.39, -0.02], radius: 0.007, tones: [C('#4d7a38'), C('#a8b878')] });
+  // A hood that opens towards the light, behind the spike it shelters.
+  b.addTube([[0.05, 0.39, -0.02], [0.052, 0.45, -0.02], [0.054, 0.5, -0.02]], [0.013, 0.015, 0.006], 9, { colorBase: C('#c9a83c'), colorTip: C('#e8d07a'), fluteCount: 6, fluteDepth: 0.12, twist: 8 });
+  b.addVeinedLeaf({ origin: [0.03, 0.385, -0.02], yaw: 0, pitch: 1.9, bend: 1.15, length: 0.17, width: 0.12, heart: 0.5, veins: 4, pleat: 0.012, ruffle: 0.04, sag: 0.42, colorBase: C('#8fa85c'), colorTip: C('#d9d8b4'), colorVein: C('#a3b070') });
 }
 
 export function createRainforestBromeliadEpiphyte(b: OrganicMeshBuilder): void {
@@ -381,5 +382,66 @@ export function createTemperateRainDevilsClub(b: OrganicMeshBuilder): void {
         b.addBlob({ center: [tip[0] + ox, height + 0.02 + share * 0.12, tip[2] + oz], radiusX: 0.0088 * b.grown, radiusY: 0.0088, radiusZ: 0.0088 * b.grown, rings: 4, sides: 6, ribAmp: 0, colorBase: C('#a81a1c'), colorTop: C('#f0503c') });
       }
     }
+  }
+}
+
+/** Heart-shaped blades a metre long that hang from arching stalks. */
+export function createRainforestElephantEar(b: OrganicMeshBuilder): void {
+  const count = 9;
+  for (let index = 0; index < count; index += 1) {
+    const random = (key: number): number => hashUnit(116, index, key);
+    const inner = index / (count - 1);
+    const yaw = index * GOLDEN_ANGLE + (random(1) - 0.5) * 0.5;
+    const rise = lerp(0.55, 1.5, inner) * (0.9 + 0.2 * random(2));
+    const run = lerp(0.62, 0.2, inner);
+    const size = lerp(0.98, 0.74, inner) * (0.85 + 0.25 * random(3));
+    const tip = around(yaw, run, rise);
+    b.addTube([around(yaw, 0.03, -0.03), around(yaw, run * 0.25, rise * 0.6), around(yaw, run * 0.65, rise * 0.95), tip], [0.03, 0.021, 0.015, 0.011], 6, { colorBase: C('#3f5a2c'), colorTip: C('#7d9a52') });
+    const light = 0.8 + 0.35 * inner;
+    b.addVeinedLeaf({
+      origin: tip, yaw, pitch: lerp(-0.1, 0.35, inner), bend: lerp(0.95, 1.25, random(4)), roll: (random(5) - 0.5) * 0.5, length: size, width: size * 0.86, heart: 0.85, veins: 6, pleat: 0.03, ruffle: 0.07, sag: 0.1,
+      colorBase: C('#1f4a1e').multiplyScalar(light), colorTip: C('#3f7a30').multiplyScalar(light), colorVein: C('#8fb465').multiplyScalar(light)
+    });
+  }
+}
+
+/** A nest of broad, wavy blades that rise from one crown and bow outwards. */
+export function createRainforestNestFern(b: OrganicMeshBuilder): void {
+  const count = 15;
+  for (let index = 0; index < count; index += 1) {
+    const random = (key: number): number => hashUnit(117, index, key);
+    const inner = index / (count - 1);
+    const yaw = index * GOLDEN_ANGLE + (random(1) - 0.5) * 0.4;
+    const light = 0.78 + 0.35 * inner;
+    b.addVeinedLeaf({
+      origin: around(yaw, 0.05, 0.02), yaw, pitch: lerp(0.62, 1.42, inner) + (random(2) - 0.5) * 0.16, bend: lerp(1.35, 0.75, inner) * (0.8 + 0.5 * random(3)), roll: (random(4) - 0.5) * 0.4,
+      length: lerp(1.35, 1.15, inner) * (0.85 + 0.25 * random(5)), width: 0.36 * (0.85 + 0.3 * random(6)), veins: 7, pleat: 0.05, ruffle: 0.13, sag: -0.1,
+      colorBase: C('#2c5a24').multiplyScalar(light), colorTip: C('#5c9438').multiplyScalar(light), colorVein: C('#a4b862').multiplyScalar(light)
+    });
+  }
+}
+
+/** Stiff upright swords with a pale edge. */
+export function createRainforestSwordLily(b: OrganicMeshBuilder): void {
+  for (let index = 0; index < 17; index += 1) {
+    const random = (key: number): number => hashUnit(118, index, key);
+    const inner = index / 16;
+    const yaw = index * GOLDEN_ANGLE;
+    b.addSculptedLeaf({ origin: around(yaw, 0.05 * (1 - inner), -0.02), yaw, pitch: lerp(0.75, 1.5, inner) + (random(1) - 0.5) * 0.2, roll: random(2) - 0.5, length: lerp(0.8, 1.2, random(3)), width: 0.075, arch: lerp(0.22, 0.03, inner), cup: 0.02, segments: 6, colorBase: C('#24481f'), colorTip: C('#7f9a48') });
+  }
+}
+
+/** Low arching leaves of two shapes that close over the soil. */
+export function createRainforestUndergrowth(b: OrganicMeshBuilder): void {
+  for (let index = 0; index < 34; index += 1) {
+    const random = (key: number): number => hashUnit(119, index, key);
+    const yaw = index * GOLDEN_ANGLE + random(1) * 0.8;
+    const out = 0.5 * Math.sqrt((index + 0.3) / 34);
+    const light = 0.8 + 0.4 * random(2);
+    const broad = index % 4 === 0;
+    b.addSculptedLeaf({
+      origin: around(yaw, out, 0), yaw: yaw + (random(3) - 0.5) * 1.6, pitch: lerp(1.2, 0.55, random(4)), roll: (random(5) - 0.5) * 0.6, length: broad ? 0.3 : lerp(0.34, 0.56, random(6)), width: broad ? 0.17 : 0.062, arch: broad ? 0.07 : 0.15, cup: 0.014, segments: broad ? 3 : 4,
+      colorBase: C('#1d3f1a').multiplyScalar(light), colorTip: C('#4d8234').multiplyScalar(light)
+    });
   }
 }

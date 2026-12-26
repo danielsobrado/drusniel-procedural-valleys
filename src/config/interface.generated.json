@@ -58,7 +58,12 @@
       "leafDensity": "Sprays per metre",
       "leafSize": "Spray size (m)",
       "leafTurn": "Sprays turn every way",
-      "leafDroop": "Droop"
+      "leafDroop": "Droop",
+      "tiers": "Storeys of the crown",
+      "plates": "Flat boughs",
+      "climbers": "Climbers on the trunk",
+      "vines": "Hanging vines",
+      "vineLength": "Length of vines"
     },
     "grass": {
       "shortHeight": "Short patches (m)",
