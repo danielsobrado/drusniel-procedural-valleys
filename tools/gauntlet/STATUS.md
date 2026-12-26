@@ -16,6 +16,8 @@ Scores are ours vs reference, out of 10. A piece is won with 2 of 3 blind critic
 The critics never learn that one picture is ours, but agents started from one session see its first message, which names the project and
 the games. So they are not free of context. Read wins with that in mind.
 
+Rounds up to here were judged before the owner's rework of light, ground and stones was joined in V0.3; judge all pieces again.
+
 ## Judging shots
 
 ```

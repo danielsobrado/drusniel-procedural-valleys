@@ -56,6 +56,8 @@ phone: short updates, result first, and say what was not verified. Never announc
 
 ## Lessons
 
+- The owner works on `main` from his own machine too. `git fetch` before every push and every deploy, and join his commits first: a deploy once
+  replaced a version he had just published.
 - Agents started from one session see its first message, so critics know the project and the games. Start critics from a clean session if you can.
 - A bad crop makes a false win: the first hills pair was "won" 3 of 3 against a hazy corner without a subject.
 - Critics name causes, not taste: light and value structure came first in every round, before leaf detail.
