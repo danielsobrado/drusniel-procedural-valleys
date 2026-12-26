@@ -2,7 +2,7 @@ import { placed, plants, trees, valley, type ValleyDefinition } from '../sketch'
 
 export const GRUKMAR: readonly ValleyDefinition[] = [
   valley('grukmar-bog-marches', 'Bog Marches', 'Fluted giants under gray moss, in duckweed and fog', 'summer', {
-    seed: 27,
+    seed: 38,
     light: ['murk', -152, 17, 0.5, 0.9],
     land: { relief: 3, floorWidth: 90, meander: 6, roughness: 0.35, stream: 52, streamDepth: 0.25 },
     planting: { treeDensity: 5, groves: 0.35, clearing: 6, shrubDensity: 0.3, understoryDensity: 40, grassCover: 0.9, backdrop: 0.8, stoneDensity: 0 },

@@ -33,7 +33,11 @@ Counted at high, 1200x675, walking: silver grass 461,000 triangles and 78 calls;
 577,000 and 270; oak vale 1,025,000 and 211; birch water 1,049,000 and 255; spruce gorge 979,000 and 249. Only software drawing on WebGL 2 was
 used. No real phone, laptop graphics card or WebGPU device has been measured.
 
-Realm scenes as their builders counted them, triangles and calls at high, medium and low: pine road 383k/145, **255k**/123, **118k**/95;
+After the join with the reworked light and simpler shadows, high, 1200x675, walking: oak vale 1,127,000/225, birch water 1,208,000/230, snow pass
+687,000/227, coastal jungle 262,000/206, silver grass 461,000/77; pine road 177,000/108, gray crust 205,000/107, black garden 403,000/137, Eternal
+Woods 215,000/219, Bog Marches 201,000/200. The scores of the realms were given before the join.
+
+Before the join, realm scenes as their builders counted them, triangles and calls at high, medium and low: pine road 383k/145, **255k**/123, **118k**/95;
 gray crust 216k/121, 123k/90, 55k/68; black garden 416k/152, 242k/120, 75k/81; Eternal Woods 428k/188, 235k/155, 79k/91; Bog Marches
 294k/177, 177k/117, 80k/89. Bold is over. The shadow map is drawn every second or third frame, so the same view can print different totals.
 
