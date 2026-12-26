@@ -4,11 +4,11 @@ export const ELENORIA: readonly ValleyDefinition[] = [
   valley('elenoria-eternal-woods', 'Eternal Woods', 'Ivy-clad giants over leaf litter, with low sun in a gap', 'summer', {
     seed: 43,
     land: { relief: 6, floorWidth: 80, meander: 0, roughness: 0.5, stream: 0 },
-    planting: { treeDensity: 7, groves: 0.2, clearing: 26, shrubDensity: 0.7, understoryDensity: 46, grassCover: 0.4, backdrop: 0.7 },
-    trees: [...trees(['eternal_oak', 4]), { species: 'beech', weight: 2, scale: 1.15, shape: { leafDensity: 2.9, leafSize: 0.8, climbers: 0.5 } }],
+    planting: { treeDensity: 6, groves: 0.2, clearing: 26, shrubDensity: 0.7, understoryDensity: 46, grassCover: 0.4, backdrop: 0.7 },
+    trees: [...trees(['eternal_oak', 4]), { species: 'beech', weight: 2, scale: 1.15, shape: { leafDensity: 2.9, leafSize: 0.8, climbers: 0.3 } }],
     shrubs: [{ species: 'bush', weight: 4, shape: { leafDensity: 30, leafSize: 0.24, stems: 9, crownBase: 0 } }, ...trees(['juniper', 2, undefined, 0.6], ['beech', 1.5, undefined, 0.25])],
     understory: plants(
-      ['floor_round_leaf_carpet', 4, undefined, 1.25], ['floor_leaf_drift', 9], ['fern_lady', 4, 'shade', 0.95], ['fern_bracken', 2, 'edge'],
+      ['floor_round_leaf_carpet', 3, undefined, 1.25], ['floor_leaf_drift', 9], ['fern_lady', 4, 'shade', 0.95], ['fern_bracken', 2, 'edge'],
       ['floor_moss_cushions', 4, 'shade'], ['floor_fallen_log', 0.25]
     ),
     placed: [
@@ -24,6 +24,6 @@ export const ELENORIA: readonly ValleyDefinition[] = [
     soil: ['#4d4028', '#3a2d1c', '#3d3324']
   }, {
     realm: 'elenoria', light: 'ancient', leaf: { transmission: 0.2, wrap: 0.12, flecks: 1, canopy: 0.8 }, floor: { litter: 0.8, moss: 0.55 },
-    blades: { density: 32, shortHeight: 0.08, tallHeight: 0.26, width: 0.02 }, start: { x: 0, z: 52, yaw: 0, pitch: -0.085 }
+    blades: { density: 20, shortHeight: 0.08, tallHeight: 0.26, width: 0.02 }, start: { x: 0, z: 52, yaw: 0, pitch: -0.085 }
   })
 ];

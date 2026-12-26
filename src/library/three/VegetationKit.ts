@@ -158,7 +158,7 @@ export class VegetationKit {
       far: 24 + height * 30,
       foot: floats === true ? 0 : Math.max(0.12, height * 0.55),
       levels: meshes.map((mesh, index) => ({
-        parts: [{ geometry: toGeometry(mesh, `${id}-${levels[index]}`, height), material, castShadow: levels[index] < 2 }],
+        parts: [{ geometry: toGeometry(mesh, `${id}-${levels[index]}`, height), material, castShadow: levels[index] < 2 && floats !== true }],
         detail: levels[index],
         from: index === 0 ? 0 : PLANT_REACH[levels[index]] * Math.max(0.7, Math.sqrt(height))
       }))
