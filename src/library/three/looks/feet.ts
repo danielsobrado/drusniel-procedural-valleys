@@ -3,9 +3,10 @@ import { attribute, float, mix, oneMinus, positionGeometry, positionWorld, selec
 import { LOOK_VALUES } from './values';
 
 /**
- * Names of eight numbers of each plant about the ground it stands on: slope along
+ * Names of the eight numbers of each plant about the ground it stands on: slope along
  * x and z, the slope at its own place, and the metres of the plant that follow it;
- * then the colour of the soil, with x below 0 where that is not known. They come
+ * then the colour of the soil, with x below 0 where that is not known, and the
+ * share of the sky that crowns above it hide. They come
  * with the plant, so no vertex has to look the ground up.
  */
 export const INSTANCE_FOOTING = 'instanceFooting';
@@ -28,8 +29,15 @@ export function followSlope(environment: VegetationEnvironment, position: Shader
 
 /** Colour of the soil below a plant. */
 export function soilOf(environment: VegetationEnvironment): ShaderNode {
-  const soil = attribute(INSTANCE_SOIL, 'vec3');
+  const soil = attribute(INSTANCE_SOIL, 'vec4').xyz;
   return select(soil.x.lessThan(0), environment.groundTone, soil);
+}
+
+/** Share of the sky that is left to a plant below crowns; deeper down among its neighbours it gets less still. */
+export function skyBelowCrowns(environment: VegetationEnvironment, metres: ShaderNode): ShaderNode {
+  const { sky, sunk, reach } = LOOK_VALUES.canopyShade;
+  const hidden = attribute(INSTANCE_SOIL, 'vec4').w.mul(environment.canopy);
+  return oneMinus(hidden.mul(oneMinus(smoothstep(0, reach, metres)).mul(sunk).add(sky)));
 }
 
 /** Soil and shade that climb the foot of a trunk with an uneven edge. */

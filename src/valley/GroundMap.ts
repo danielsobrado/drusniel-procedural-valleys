@@ -65,6 +65,8 @@ export interface Footing {
   readonly slope: readonly [number, number];
   /** Linear colour of the soil. */
   readonly color: readonly [number, number, number];
+  /** Share of the sky that crowns hide; none when left out. */
+  readonly shade?: number;
 }
 
 /** The nearest point of the map, which is close enough for one plant. */

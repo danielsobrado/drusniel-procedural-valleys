@@ -51,10 +51,17 @@ export interface TreeShape {
   /** Thin vines that hang from the boughs, and the length of the longest as a share of the height. */
   readonly vines: number;
   readonly vineLength: number;
+  /** Curtains of gray moss on the boughs, and the length of the longest as a share of the height. */
+  readonly moss: number;
+  readonly mossLength: number;
+  /** Ribs that run up the foot of the trunk; 0 leaves plain roots. */
+  readonly flutes: number;
+  /** How high the root flare climbs, against that of a common tree. */
+  readonly flareHeight: number;
 }
 
 /** Parts most trees do without. A species names only those it has. */
-export const PLAIN_SHAPE = { tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3 } as const satisfies Partial<TreeShape>;
+export const PLAIN_SHAPE = { tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3, moss: 0, mossLength: 0.14, flutes: 0, flareHeight: 1 } as const satisfies Partial<TreeShape>;
 
 export type NumericShapeKey = keyof TreeShape;
 

@@ -49,6 +49,10 @@ labels:
     climbers: Climbers on the trunk
     vines: Hanging vines
     vineLength: Length of vines
+    moss: Hanging moss
+    mossLength: Length of moss
+    flutes: Ribs of the trunk
+    flareHeight: Height of the flare
   grass:
     shortHeight: Short patches (m)
     tallHeight: Tall patches (m)
@@ -128,6 +132,16 @@ labels:
     occlusion: Shade inside crowns
     wet: Wet leaves and bark
     flecks: Sun through gaps in crowns
+    canopy: Shade below crowns
+  water:
+    margin: Wet bank (m)
+    ripples: Ripples
+    mirror: Mirrored sky and banks
+    murk: Dark bog water
+    duckweed: Duckweed
+  floor:
+    litter: Fallen leaves
+    moss: Moss on soil and roots
 
 # Levels of detail, from the closest view.
 levels: [Close, Near, Middle, Far, Billboard]

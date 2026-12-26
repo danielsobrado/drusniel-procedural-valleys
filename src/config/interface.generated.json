@@ -63,7 +63,11 @@
       "plates": "Flat boughs",
       "climbers": "Climbers on the trunk",
       "vines": "Hanging vines",
-      "vineLength": "Length of vines"
+      "vineLength": "Length of vines",
+      "moss": "Hanging moss",
+      "mossLength": "Length of moss",
+      "flutes": "Ribs of the trunk",
+      "flareHeight": "Height of the flare"
     },
     "grass": {
       "shortHeight": "Short patches (m)",
@@ -156,7 +160,19 @@
       "wrap": "Soft shading",
       "occlusion": "Shade inside crowns",
       "wet": "Wet leaves and bark",
-      "flecks": "Sun through gaps in crowns"
+      "flecks": "Sun through gaps in crowns",
+      "canopy": "Shade below crowns"
+    },
+    "water": {
+      "margin": "Wet bank (m)",
+      "ripples": "Ripples",
+      "mirror": "Mirrored sky and banks",
+      "murk": "Dark bog water",
+      "duckweed": "Duckweed"
+    },
+    "floor": {
+      "litter": "Fallen leaves",
+      "moss": "Moss on soil and roots"
     }
   },
   "levels": [

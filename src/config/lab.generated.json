@@ -181,6 +181,30 @@
       "max": 0.9,
       "step": 0.01,
       "default": 0.3
+    },
+    "moss": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "mossLength": {
+      "min": 0.02,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0.14
+    },
+    "flutes": {
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "default": 0
+    },
+    "flareHeight": {
+      "min": 0.3,
+      "max": 3,
+      "step": 0.05,
+      "default": 1
     }
   },
   "grass": {
@@ -440,7 +464,7 @@
     },
     "stream": {
       "min": 0,
-      "max": 24,
+      "max": 80,
       "step": 0.1,
       "default": 5
     },
@@ -679,6 +703,58 @@
       "max": 1,
       "step": 0.01,
       "default": 1
+    },
+    "canopy": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.6
+    }
+  },
+  "water": {
+    "margin": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.22
+    },
+    "ripples": {
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 1
+    },
+    "mirror": {
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 1
+    },
+    "murk": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.15
+    },
+    "duckweed": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    }
+  },
+  "floor": {
+    "litter": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.35
+    },
+    "moss": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.15
     }
   },
   "features": {
@@ -777,6 +853,16 @@
         "on": true,
         "label": "Bark relief",
         "note": "Furrows have depth within 14 m"
+      },
+      "leafVeins": {
+        "on": true,
+        "label": "Veins on near leaves",
+        "note": "Midrib, side veins and worn wax on understory leaves within 11 m"
+      },
+      "floorDressing": {
+        "on": true,
+        "label": "Leaves and moss on the soil",
+        "note": "Fallen leaves and moss between the plants; their amounts are under Forest floor"
       }
     },
     "air": {
@@ -965,6 +1051,42 @@
       "elevation": 47,
       "haze": 1,
       "clouds": 0.56
+    },
+    "ancient": {
+      "label": "Ancient wood",
+      "sun": "#ffd596",
+      "sunPower": 5.2,
+      "zenith": "#6f8796",
+      "horizon": "#e6d3a4",
+      "glow": "#ffdc98",
+      "air": "#a9a06c",
+      "bounce": "#3a3a20",
+      "fillPower": 0.62,
+      "exposure": 1,
+      "azimuth": -164,
+      "elevation": 21,
+      "haze": 1.1,
+      "clouds": 0.3,
+      "sunGlow": 1.3,
+      "rays": 1.6
+    },
+    "murk": {
+      "label": "Bog murk",
+      "sun": "#e9c98c",
+      "sunPower": 1.7,
+      "zenith": "#6c7468",
+      "horizon": "#a8a27c",
+      "glow": "#e8bf74",
+      "air": "#83836a",
+      "bounce": "#33361f",
+      "fillPower": 1.15,
+      "exposure": 1,
+      "azimuth": -152,
+      "elevation": 17,
+      "haze": 1.35,
+      "clouds": 0.9,
+      "sunGlow": 0.8,
+      "rays": 1.2
     }
   },
   "leafPalettes": {

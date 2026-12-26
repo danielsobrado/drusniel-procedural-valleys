@@ -183,6 +183,7 @@ export function createBladeMaterial(
   const tipOut = varyingProperty('vec4', 'bladeTip');
   const soilOut = varyingProperty('vec4', 'bladeSoil');
   const shadeOut = varyingProperty('vec4', 'bladeShade');
+  const skyOut = varyingProperty('float', 'bladeSky');
 
   material.positionNode = Fn(() => {
     const stem = attribute('stem', 'vec4');
@@ -300,6 +301,7 @@ export function createBladeMaterial(
         const root = mix((uniforms.base as ShaderNode).mul(warmth).mul(fresh), straw.mul(0.72), parched.mul(0.8));
         const tip = mix((uniforms.tip as ShaderNode).mul(warmth).mul(fresh), straw.mul(1.35), parched.mul(0.75));
         const tuftTone = tuft.occupancy.sub(0.5).mul(0.2).add(1).mul(footShade);
+        skyOut.assign(oneMinus((ground.canopy?.(place).x ?? float(0)).mul(environment.canopy).mul(LOOK_VALUES.canopyShade.sky)));
         rootOut.assign(vec4(root.mul(tuftTone).mul(jitter), r));
         tipOut.assign(vec4(isSeed.select(mix(tip, seedColor, 0.7), tip).mul(tuftTone).mul(jitter), side));
         soilOut.assign(vec4(ground.color(place).mul(footShade), detail));
@@ -333,7 +335,7 @@ export function createBladeMaterial(
     material.leafLight = {
       wrap: environment.wrap.mul(1.1),
       transmission: environment.transmission.mul(smoothstep(0.1, 0.9, r)).mul(vec3(1.1, 1.1, 0.6)).mul(0.9),
-      sky: shade,
+      sky: shade.mul(skyOut),
       sun: mix(float(0.55), float(1), shade),
       gloss: s.gloss.mul(detail),
       extra: lightExtras(environment, 'plant', smoothstep(0.3, 1, r), float(1))

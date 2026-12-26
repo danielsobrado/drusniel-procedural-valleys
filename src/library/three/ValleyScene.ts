@@ -3,11 +3,13 @@ import { findGrass } from '../../blades/grasses';
 import type { BladePalette, BladeSettings } from '../../blades/BladeSettings';
 import type { BladeReach } from '../../blades/stems';
 import { footingAt, groundHeight, groundRange, type Footing } from '../../valley/GroundMap';
+import { canopyShade } from '../../valley/canopyMap';
 import type { ValleyMeshes } from '../buildValley';
 import { soilShade } from '../../blades/stand';
 import { BladeField, type Press } from './BladeField';
 import { mappedGround, type MappedGround } from './ground';
-import { createGroundMaterial, createWater, type GroundMaterial } from './groundMesh';
+import { createGroundMaterial, type GroundMaterial } from './groundMesh';
+import { createWater } from './waterMesh';
 import { GroundTiles } from './GroundTiles';
 import { createSurroundings } from './surroundings';
 import type { VegetationLayer } from './VegetationLayer';
@@ -64,8 +66,8 @@ export class ValleyScene {
     this.object.name = 'valley';
     this.view.detail = detail;
     this.view.turns = this.turns;
-    this.ground = mappedGround(ground, valley.contacts);
-    this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64);
+    this.ground = mappedGround(ground, valley.contacts, valley.canopy);
+    this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64, { litter: kit.textures.litter(), water: ground.water });
     kit.environment.groundTone.value.setRGB(...meanSurface(ground.surface));
     this.land = new GroundTiles(ground, this.soil.material);
     this.object.add(this.land.object);
@@ -90,7 +92,7 @@ export class ValleyScene {
       ...(reach && { reach })
     });
     this.object.add(this.blades.object);
-    const footing = (x: number, z: number): Footing => footingAt(ground, x, z);
+    const footing = (x: number, z: number): Footing => ({ ...footingAt(ground, x, z), shade: canopyShade(valley.canopy, ground, x, z) });
     this.layers = meshes.layers.map(({ placements, tree, plant, levels }) =>
       tree !== undefined
         ? kit.treeLayer(tree, levels, placements.items, footing)

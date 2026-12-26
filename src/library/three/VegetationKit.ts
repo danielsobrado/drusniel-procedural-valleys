@@ -108,7 +108,10 @@ export class VegetationKit {
     ground?: (x: number, z: number) => Footing
   ): VegetationLayer {
     const { species, shape } = tree;
-    const { wood, foliage, setCrown } = this.treeMaterials(species);
+    const { wood, foliage, setCrown, wearMoss } = this.treeMaterials(species);
+    if (shape.moss > 0) {
+      wearMoss();
+    }
     let leaves: BufferGeometry | null = null;
     const meshes = tree.levels.map((level, index): LayerLevel => {
       const detail = levels[index];

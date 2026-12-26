@@ -1,7 +1,7 @@
 import type { TreeShape } from '../trees/TreeShape';
 
-/** Where a plant likes to stand. */
-export type Habitat = 'shade' | 'light' | 'water' | 'edge' | 'any';
+/** Where a plant likes to stand. `water` is the bank, `mire` the shallow water itself. */
+export type Habitat = 'shade' | 'light' | 'water' | 'mire' | 'edge' | 'any';
 
 /** A share of a mix, e.g. three oaks to one birch. */
 export interface TreeShare {

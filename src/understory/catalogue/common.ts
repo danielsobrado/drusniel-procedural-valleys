@@ -3,6 +3,7 @@ import { GOLDEN_ANGLE, lerp, TAU, type Point, type Vec3 } from '../../core/math'
 import { createRandom } from '../../core/random';
 import type { OrganicMeshBuilder } from '../OrganicMeshBuilder';
 import { buildMossCushions } from './cushions';
+import { createLeafDrift, createRoundLeafCarpet } from './floorCover';
 import { buildFallenLog, buildMossyStump } from './stumps';
 import type { PlantDefinition } from './PlantDefinition';
 
@@ -189,5 +190,7 @@ export const COMMON_FLORA: readonly PlantDefinition[] = [
   { id: 'floor_leaf_litter', biome: 6, kind: 'floor', motionProfile: 'rigid', height: 0.06, weight: 1.6, conform: true, build: buildLeafLitter },
   { id: 'floor_fallen_log', biome: 6, kind: 'floor', motionProfile: 'rigid', height: 0.55, weight: 0.35, conform: true, barkProfile: 'beech', build: buildFallenLog },
   { id: 'floor_mossy_stump', biome: 6, kind: 'floor', motionProfile: 'rigid', height: 0.46, weight: 0.35, conform: false, barkProfile: 'beech', build: buildMossyStump },
+  { id: 'floor_round_leaf_carpet', biome: 6, kind: 'smallPlant', motionProfile: 'grass-tuft', height: 0.3, weight: 1.4, conform: true, build: createRoundLeafCarpet },
+  { id: 'floor_leaf_drift', biome: 6, kind: 'floor', motionProfile: 'rigid', height: 0.06, weight: 1.4, conform: true, build: createLeafDrift },
   { id: 'floor_moss_cushions', biome: 6, kind: 'floor', motionProfile: 'rigid', height: 0.08, weight: 0.8, conform: true, build: buildMossCushions }
 ];

@@ -23,6 +23,9 @@ export interface LightTone extends SkyColors {
   readonly elevation: number;
   readonly haze: number;
   readonly clouds: number;
+  /** Glow round a low sun, and light through the wood; the sliders' own defaults when left out. */
+  readonly sunGlow?: number;
+  readonly rays?: number;
 }
 
 export interface QualityLevel {
@@ -42,7 +45,7 @@ export interface QualityLevel {
   readonly billboardTexels: number;
 }
 
-export const RANGE_SECTIONS = ['subject', 'shape', 'grass', 'plot', 'grove', 'valley', 'land', 'planting', 'detail', 'trial', 'season', 'wind', 'light', 'leaf'] as const;
+export const RANGE_SECTIONS = ['subject', 'shape', 'grass', 'plot', 'grove', 'valley', 'land', 'planting', 'detail', 'trial', 'season', 'wind', 'light', 'leaf', 'water', 'floor'] as const;
 export type RangeSection = (typeof RANGE_SECTIONS)[number];
 
 type Data = typeof data;

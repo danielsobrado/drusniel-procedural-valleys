@@ -25,6 +25,14 @@ export const LOOK_VALUES = {
   footShade: { ground: 0.5, blades: 0.4, thinned: 0.8, litter: [0.72, 0.62, 0.5] },
   /** Soil on the foot of a trunk: metres it climbs, how unevenly, its share, and the shade above it. */
   footSoil: { metres: 0.36, uneven: 0.3, share: 0.68, shade: 0.3, shadeMetres: 0.55 },
+  /** Share of the sky that dense crowns take from what grows below them, more of it down among the stems, and the metres over which that ends. */
+  canopyShade: { sky: 0.5, sunk: 0.35, reach: 0.7 },
+  /** Lines on leaves of the understory: half widths against the leaf, how much lighter they are, and the metres where they end; patches of wax on a metre. */
+  veins: { midrib: 0.045, side: 0.05, blade: 0.3, tone: 0.65, near: 3, far: 11, gloss: 0.26, patches: 7 },
+  /** Fallen leaves: metres to where they are only a tone, and their share in the open against that below crowns. Tufts of moss on a metre. */
+  floor: { fade: [18, 40], open: 0.3, tufts: 23 },
+  /** Trees and banks in water: steps along the mirrored ray, the first in metres and how they grow, and their tone against the soil's. */
+  mirror: { steps: 7, first: 2.5, growth: 1.75, tone: [0.2, 0.26, 0.17] },
   /** `share` is of the reach of the shadow map, and limits the metres. */
   shadowEdge: { metres: 0.3, breakup: 3.4, share: 0.012 },
   crownEdges: { outer: 0.28, sideways: 0.34, near: 26, far: 62 },

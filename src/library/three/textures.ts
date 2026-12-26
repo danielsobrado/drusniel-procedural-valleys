@@ -9,6 +9,7 @@ import {
   type Texture
 } from 'three/webgpu';
 import { createProceduralBarkPixels } from '../../surfaces/bark';
+import { createLitterPixels } from '../../surfaces/litter';
 import { createLeafPixels, type LeafKind } from '../../surfaces/leaves';
 
 function pixels(data: Uint8Array, size: number, name: string): DataTexture {
@@ -55,6 +56,17 @@ export class SurfaceTextures {
       albedo: this.keep(`bark-${profile}`, make('albedoHeight')),
       normal: this.keep(`bark-${profile}-normal`, make('normalRoughness'))
     };
+  }
+
+  /** Fallen leaves on the ground: colour and order, and slope and shade. */
+  public litter(): { readonly albedo: Texture; readonly form: Texture } {
+    let drawn: ReturnType<typeof createLitterPixels> | null = null;
+    const make = (part: 'albedoOrder' | 'slopeShade') => (name: string): Texture => {
+      drawn ??= createLitterPixels(this.size * 4);
+      const made = pixels(drawn[part], drawn.size, name);
+      return Object.assign(made, { wrapS: RepeatWrapping, wrapT: RepeatWrapping, generateMipmaps: true });
+    };
+    return { albedo: this.keep('litter', make('albedoOrder')), form: this.keep('litter-form', make('slopeShade')) };
   }
 
   public dispose(): void {

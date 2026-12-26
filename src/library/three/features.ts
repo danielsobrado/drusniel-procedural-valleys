@@ -20,7 +20,9 @@ export const LOOK_FEATURES = [
   'footShade',
   'footSoil',
   'barkGrade',
-  'barkRelief'
+  'barkRelief',
+  'leafVeins',
+  'floorDressing'
 ] as const;
 
 /** Rays laid over the finished picture. They change at once, without new shaders. */
