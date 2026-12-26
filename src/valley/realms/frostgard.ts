@@ -1,7 +1,7 @@
 import { placed, valley, type ValleyDefinition } from '../sketch';
 
 /** Young firs with heavy, hanging shelves. */
-const FIR = { crownWidth: 0.2, leafDroop: 0.55, leafSize: 0.7, leafDensity: 9.5, branches: 60, twigs: 5, rise: -0.05, snowLoad: 0.9, massing: 0.95, massSize: 0.3, massHeight: 0.3, massShade: 0.4 } as const;
+const FIR = { crownWidth: 0.2, leafDroop: 0.55, leafSize: 0.7, leafDensity: 8.5, branches: 60, twigs: 5, rise: -0.05, snowLoad: 0.9, massing: 0.95, massSize: 0.3, massHeight: 0.3, massShade: 0.4 } as const;
 
 /** Dwarf birch as winter leaves it: a fan of fine bare twigs. */
 const DWARF = { height: 1.15, stems: 10, branches: 44, twigs: 8, twigLength: 0.5, sweep: 0.9, leafDensity: 0 } as const;
