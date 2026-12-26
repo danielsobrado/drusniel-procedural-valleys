@@ -26,7 +26,7 @@ interface Straw {
 }
 
 /** Hairs in one head. */
-const HAIRS = 26;
+const HAIRS = 14;
 
 const createStraw = ({ key, stems, blades, foot, reach, lean, bend, swept, headed, head }: Straw) => (b: OrganicMeshBuilder): void => {
   const heading = hashUnit(key, 1) * TAU;
@@ -75,7 +75,7 @@ const createStraw = ({ key, stems, blades, foot, reach, lean, bend, swept, heade
         pitch: Math.PI / 2 - angle - lerp(0.2, 1.7, own(2)),
         roll: (own(3) - 0.5) * 2,
         length: size * lerp(0.45, 0.85, own(4)),
-        width: size * 0.105,
+        width: size * 0.15,
         arch: size * 0.22,
         segments: 2,
         colorBase: HEAD[1].clone().multiplyScalar(tone * 0.9),
@@ -115,7 +115,7 @@ function createBareTwigs(b: OrganicMeshBuilder): void {
 }
 
 export const FROSTGARD_FLORA: readonly PlantDefinition[] = [
-  { id: 'frostgard_straw_tussock', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.55, weight: 1, conform: false, build: createStraw({ key: 1, stems: 34, blades: 34, foot: 0.2, reach: [0.24, 0.62], lean: [0.02, 0.42], bend: 1.2, swept: 0.3, headed: 0.85, head: 0.11 }) },
+  { id: 'frostgard_straw_tussock', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.55, weight: 1, conform: false, build: createStraw({ key: 1, stems: 28, blades: 30, foot: 0.2, reach: [0.24, 0.62], lean: [0.02, 0.42], bend: 1.2, swept: 0.3, headed: 0.85, head: 0.11 }) },
   { id: 'frostgard_leaning_straw', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.4, weight: 1, conform: false, build: createStraw({ key: 2, stems: 18, blades: 18, foot: 0.16, reach: [0.2, 0.55], lean: [0.2, 0.8], bend: 1.1, swept: 0.6, headed: 0.7, head: 0.095 }) },
   { id: 'frostgard_fallen_straw', biome: 9, kind: 'smallPlant', motionProfile: 'grass-tuft', height: 0.16, weight: 1, conform: true, build: createStraw({ key: 3, stems: 12, blades: 20, foot: 0.18, reach: [0.2, 0.5], lean: [0.9, 1.45], bend: 0.35, swept: 0.75, headed: 0.12, head: 0.06 }) },
   { id: 'frostgard_bare_twigs', biome: 9, kind: 'smallPlant', motionProfile: 'rigid', height: 0.34, weight: 1, conform: true, build: createBareTwigs }
