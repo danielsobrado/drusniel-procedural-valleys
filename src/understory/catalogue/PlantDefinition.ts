@@ -20,5 +20,7 @@ export interface PlantDefinition {
   readonly conform: boolean;
   readonly barkProfile?: string;
   readonly ice?: boolean;
+  /** Lies on the surface of still water. */
+  readonly floats?: boolean;
   readonly build: (builder: OrganicMeshBuilder) => void;
 }

@@ -231,6 +231,8 @@ export class SceneDirector {
     environment.setSeason(state.season.name === 'own' ? this.seasonOf(state) : state.season.name);
     environment.setWind(state.wind);
     environment.setLeafLight(state.leaf);
+    environment.setWater(state.water);
+    environment.setFloor(state.floor);
     this.stage.setLight(state.light, state.style);
   }
 

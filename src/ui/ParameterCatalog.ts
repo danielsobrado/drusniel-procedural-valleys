@@ -216,10 +216,10 @@ const seedOf = (section: RangeSection): RangeControl => range(section, 'seed', {
 
 const TREE_GROUPS: readonly ControlGroup[] = [
   { id: 'individual', tab: 'plant', label: 'This tree', controls: [seedOf('subject'), range('subject', 'age')] },
-  { id: 'trunk', tab: 'plant', label: 'Trunk', controls: ranges('shape', ['height', 'trunkRadius', 'flare', 'stems', 'lean', 'sweep', 'gnarl', 'forks', 'forkHeight']) },
+  { id: 'trunk', tab: 'plant', label: 'Trunk', controls: ranges('shape', ['height', 'trunkRadius', 'flare', 'flareHeight', 'flutes', 'stems', 'lean', 'sweep', 'gnarl', 'forks', 'forkHeight']) },
   { id: 'crown', tab: 'plant', label: 'Crown', controls: ranges('shape', ['crownBase', 'crownWidth', 'lopsided', 'tiers', 'plates']) },
   { id: 'branches', tab: 'plant', label: 'Branches', controls: ranges('shape', ['branches', 'branchAngle', 'topAngle', 'rise', 'twigs', 'twigLength', 'weep', 'deadwood']) },
-  { id: 'climbers', tab: 'plant', label: 'Climbers', controls: ranges('shape', ['climbers', 'vines', 'vineLength']) },
+  { id: 'climbers', tab: 'plant', label: 'Climbers and moss', controls: ranges('shape', ['climbers', 'vines', 'vineLength', 'moss', 'mossLength']) },
   { id: 'sprays', tab: 'leaves', label: 'Leaf sprays', controls: ranges('shape', ['leafDensity', 'leafSize', 'leafTurn', 'leafDroop']) },
   { id: 'colour', tab: 'leaves', label: 'Leaf colour', controls: [LEAF_PALETTE] }
 ];
@@ -229,7 +229,7 @@ const LEAF_LIGHT: ControlGroup = {
   tab: 'leaves',
   label: 'Light on leaves',
   note: 'Trees, plants and grass share this light.',
-  controls: ranges('leaf', ['transmission', 'wrap', 'occlusion', 'wet', 'flecks'], true)
+  controls: ranges('leaf', ['transmission', 'wrap', 'occlusion', 'wet', 'flecks', 'canopy'], true)
 };
 
 const COMMON: readonly ControlGroup[] = [
@@ -246,6 +246,8 @@ const COMMON: readonly ControlGroup[] = [
   { id: 'style', tab: 'light', label: 'Picture style', controls: [STYLE, ...ranges('style', ['saturation', 'contrast', 'tint', 'steps', 'haze'])] }
 ];
 
+const FLOOR: ControlGroup = { id: 'floor', tab: 'scene', label: 'Forest floor', controls: ranges('floor', ['litter', 'moss'], true) };
+
 const GROVE: ControlGroup = {
   id: 'grove',
   tab: 'scene',
@@ -257,6 +259,7 @@ const PLOT: ControlGroup = { id: 'plot', tab: 'scene', label: 'Ground', controls
 
 const VALLEY: readonly ControlGroup[] = [
   { id: 'land', tab: 'scene', label: 'Land', controls: [seedOf('valley'), range('land', 'length', { fixed: true }), ...ranges('land', ['relief', 'floorWidth', 'meander', 'roughness', 'stream', 'streamDepth'])] },
+  { id: 'water', tab: 'scene', label: 'Water', controls: ranges('water', ['margin', 'ripples', 'mirror', 'murk', 'duckweed'], true) },
   { id: 'planting', tab: 'scene', label: 'Planting', controls: ranges('planting', ['treeDensity', 'groves', 'clearing', 'shrubDensity', 'understoryDensity', 'grassCover', 'backdrop']) },
   { id: 'surface', tab: 'scene', label: 'Path and crust', controls: ranges('surface', ['pathWidth', 'pathWear', 'crust', 'crustPlate']) }
 ];
@@ -358,7 +361,7 @@ export function controlGroups(state: ProjectState): readonly ControlGroup[] {
       ? TREE_GROUPS
       : [plant];
   const shown = isValley(state) && state.subject.kind !== 'tree' ? [plant] : own;
-  return [...shown, LEAF_LIGHT, ...COMMON, LOOKS, ...(isValley(state) ? VALLEY : state.mode === 'grove' ? [GROVE] : state.mode === 'lab' ? [trialGroup(state)] : state.subject.kind === 'grass' ? [PLOT] : []), SAVINGS, DETAIL, VIEW];
+  return [...shown, LEAF_LIGHT, ...COMMON, LOOKS, ...(isValley(state) ? VALLEY : state.mode === 'grove' ? [GROVE] : state.mode === 'lab' ? [trialGroup(state)] : state.subject.kind === 'grass' ? [PLOT] : []), FLOOR, SAVINGS, DETAIL, VIEW];
 }
 
 export const isChanged = (state: ProjectState, control: Control): boolean => control.read(state) !== control.read(startingPoint(state));

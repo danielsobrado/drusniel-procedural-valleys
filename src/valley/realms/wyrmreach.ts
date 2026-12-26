@@ -5,6 +5,9 @@ import { placed, plants, trees, valley, type ValleyDefinition } from '../sketch'
 const GRAY = { height: 8.5, trunkRadius: 0.66, stems: 8, crownWidth: 0.34, forkHeight: 0.52, lean: 0.14, gnarl: 0.6 } as const;
 const BLACK = { height: 3.4, trunkRadius: 0.3, stems: 5, crownWidth: 0.26, forkHeight: 0.6, sweep: 0.6 } as const;
 
+/** Nothing here sheds leaves, and no moss lives. */
+const BARREN = { litter: 0, moss: 0 } as const;
+
 /** Crystals in rows that run up the valley, a little out of step, with a lane between two of them. */
 function rows(lanes: readonly number[], from: number, to: number, step: number): PlacedPlant[] {
   return lanes.flatMap((lane, row) =>
@@ -33,7 +36,7 @@ export const WYRMREACH: readonly ValleyDefinition[] = [
     crust: { amount: 1, plate: 1.6 },
     grass: 'ash_grass',
     soil: ['#9a8f80', '#7a7064', '#857a6b']
-  }, { realm: 'wyrmreach', light: 'pale', style: 'grim', start: { x: 0, z: 46, yaw: 0, pitch: 0.08 } }),
+  }, { realm: 'wyrmreach', light: 'pale', style: 'grim', floor: BARREN, start: { x: 0, z: 46, yaw: 0, pitch: 0.08 } }),
   valley('wyrmreach-black-garden', 'Black garden', 'Rows of black crystal in violet, wind-bent grass', 'summer', {
     seed: 19,
     land: { relief: 11, floorWidth: 50, meander: 6, roughness: 0.4, stream: 0 },
@@ -47,5 +50,5 @@ export const WYRMREACH: readonly ValleyDefinition[] = [
     ],
     grass: 'violet_grass',
     soil: ['#2a1c30', '#1c1424', '#241a2a']
-  }, { realm: 'wyrmreach', light: 'ember', style: 'painted', start: { x: 0, z: 48, yaw: 0, pitch: 0.12 } })
+  }, { realm: 'wyrmreach', light: 'ember', style: 'painted', floor: BARREN, start: { x: 0, z: 48, yaw: 0, pitch: 0.12 } })
 ];

@@ -173,7 +173,7 @@ export class VegetationLayer {
       const footing = ground?.(place.x, place.z);
       // Plants that lie along the slope already do not follow it a second time.
       const [slopeX, slopeZ] = footing === undefined || items[at + 7] !== 0 || items[at + 8] !== 0 ? [0, 0] : footing.slope;
-      this.footings.set([slopeX, slopeZ, slopeX * place.x + slopeZ * place.z, this.options.foot ?? 0.3, ...(footing?.color ?? [-1, 0, 0])], index * FOOTING_STRIDE);
+      this.footings.set([slopeX, slopeZ, slopeX * place.x + slopeZ * place.z, this.options.foot ?? 0.3, ...(footing?.color ?? [-1, 0, 0]), footing?.shade ?? 0], index * FOOTING_STRIDE);
     }
     this.createMeshes(count);
   }
@@ -361,7 +361,7 @@ export class VegetationLayer {
         }
         if (footings !== null) {
           geometry.setAttribute(INSTANCE_FOOTING, new InterleavedBufferAttribute(footings, 4, 0));
-          geometry.setAttribute(INSTANCE_SOIL, new InterleavedBufferAttribute(footings, 3, 4));
+          geometry.setAttribute(INSTANCE_SOIL, new InterleavedBufferAttribute(footings, 4, 4));
         }
         const mesh = new InstancedMesh(geometry, material, 0);
         mesh.instanceMatrix = matrices;

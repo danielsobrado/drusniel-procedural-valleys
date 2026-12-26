@@ -15,8 +15,9 @@ export { CROWN_SHADOW_LAYER, crownShadowGeometry, crownShadowMaterial, receiveCr
 export { LOOK_VALUES } from './looks/values';
 export { FoliageMaterial, type LeafLightExtras, type LeafLightNodes } from './FoliageMaterial';
 export { toGeometry } from './geometry';
-export { flatGround, mappedGround, type GroundNodes, type MappedGround } from './ground';
-export { createGroundMaterial, createWater, type GroundMaterial } from './groundMesh';
+export { flatGround, mappedGround, type GroundLayers, type GroundNodes, type MappedGround } from './ground';
+export { createGroundMaterial, type GroundMaterial } from './groundMesh';
+export { createWater } from './waterMesh';
 export { createPlantMaterial, createTreeMaterials, type TreeMaterials } from './materials';
 export { noiseNode } from './noise';
 export { INSTANCE_SEED, swayingPosition, type MotionScale } from './plantMotion';

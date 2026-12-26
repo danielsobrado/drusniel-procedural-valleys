@@ -16,12 +16,17 @@ export interface WoodDetail {
 /** Metres of bark in one repeat of its picture. */
 const BARK_METRES = 1.1;
 const ROOTS = 5;
+/** Metres of a flare's fall, in trunk radii. */
+const FLARE_RADII = 3.2;
 /** Rings a trunk keeps at any level, as far as it has them. */
 const TRUNK_RINGS = 7;
 
-function sidesFor(limb: Limb, { sides }: WoodDetail, thickest: number): number {
+function sidesFor(limb: Limb, { sides }: WoodDetail, thickest: number, flutes: number): number {
   if (limb.order >= 2) {
     return 3;
+  }
+  if (flutes > 0 && limb.order === 0 && limb.parentRadius === 0) {
+    return Math.max(sides, Math.round(flutes * (sides / 18) * 4));
   }
   const share = Math.sqrt(limb.radii[0] / Math.max(thickest, 1e-4));
   return Math.max(3, Math.round(sides * clamp(share, 0.2, 1)));
@@ -38,6 +43,18 @@ function withFoot(limb: Limb, flare: number): Limb {
   return { ...limb, points: [...extra, ...limb.points.slice(1)], radii: [...radii, ...limb.radii.slice(1)] };
 }
 
+/** Repeats of the bark round a fluted trunk, whose skin is longer than its circle. */
+const FLUTED_BARK = 2;
+/** How far the ribs stand out of a fluted trunk, high above its flare. */
+const FLUTE_DEPTH = 0.62;
+
+/** Ribs of uneven size with narrow furrows between, 0..1. */
+function fluted(angle: number, flutes: number, seed: number): number {
+  const warped = angle * flutes + 1.1 * Math.sin(angle * 2 + seed) + 0.7 * Math.sin(angle * 3 - seed);
+  const size = 0.72 + 0.28 * Math.sin(angle * 2 + seed * 1.7) * Math.cos(angle * 3 + seed);
+  return size * Math.abs(Math.cos(warped / 2)) ** 0.75;
+}
+
 function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: number, skip: number, seed: number): void {
   const isTrunk = source.order === 0 && source.parentRadius === 0;
   const limb = withFoot(source, shape.flare);
@@ -45,7 +62,7 @@ function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: nu
   const step = isTrunk ? Math.max(1, Math.min(skip, Math.floor(limb.points.length / TRUNK_RINGS))) : skip;
   const rows = limb.points.map((_, index) => index).filter((index) => (isTrunk && index < 4) || index % step === 0 || index === limb.points.length - 1);
   const start = writer.count;
-  const repeats = Math.max(1, Math.round((TAU * limb.radii[0]) / BARK_METRES));
+  const repeats = Math.max(1, Math.round(((TAU * limb.radii[0]) / BARK_METRES) * (isTrunk && shape.flutes > 0 ? FLUTED_BARK : 1)));
   let [side] = acrossAxes(normalize(sub(limb.points[1], limb.points[0])));
   let travelled = 0;
   let previous = limb.points[0];
@@ -68,9 +85,12 @@ function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: nu
       const angle = ((corner % sides) / sides) * TAU;
       let radius = limb.radii[index] * collar;
       if (isTrunk) {
-        const above = Math.max(0, place[1]) / Math.max(shape.trunkRadius * 3.2, 0.01);
-        const root = 0.35 + 0.65 * Math.max(0, Math.cos(angle * ROOTS + seed % 7)) ** 1.6;
+        const above = Math.max(0, place[1]) / Math.max(shape.trunkRadius * FLARE_RADII * shape.flareHeight, 0.01);
+        const root = shape.flutes > 0 ? fluted(angle, shape.flutes, seed) : 0.35 + 0.65 * Math.max(0, Math.cos(angle * ROOTS + seed % 7)) ** 1.6;
         radius *= 1 + shape.flare * root * Math.exp(-above * 2.6);
+        if (shape.flutes > 0) {
+          radius *= 1 + FLUTE_DEPTH * (root - 0.6) * Math.exp(-above * 0.55);
+        }
         radius *= 1 + 0.07 * shape.gnarl * Math.sin(angle * 3 + place[1] * 2.1 + seed);
       }
       const out: Vec3 = add(scale(side, Math.cos(angle)), scale(up, Math.sin(angle)));
@@ -111,7 +131,7 @@ export function buildWoodMesh(limbs: readonly Limb[], shape: TreeShape, detail: 
     if (limb.order > detail.orders) {
       continue;
     }
-    const sides = sidesFor(limb, detail, shape.trunkRadius);
+    const sides = sidesFor(limb, detail, shape.trunkRadius, shape.flutes);
     const from = writer.count;
     writeLimb(writer, limb, shape, sides, detail.skip, seed);
     seams.push([from, writer.count, sides]);

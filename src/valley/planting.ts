@@ -21,6 +21,7 @@ function liking(habitat: Habitat | undefined, { shade, wet }: Site): number {
     case 'light':
       return 1 - smoothstep(0.1, 0.55, shade);
     case 'water':
+    case 'mire':
       return wet;
     case 'edge':
       return Math.max(0, 1 - Math.abs(shade - 0.3) * 3.2);
@@ -59,6 +60,9 @@ export class PlacementBook {
     return [...this.books.values()].map((book) => ({ ...book, items: Float32Array.from(book.items) }));
   }
 }
+
+/** Metres of water that plants of the mire stand in at most. */
+export const MIRE_DEPTH = 0.75;
 
 /** 1 inside a grove, 0 on the open ground between. */
 export const groveAt = (x: number, z: number, seed: number): number =>

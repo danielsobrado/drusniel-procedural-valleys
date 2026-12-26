@@ -30,7 +30,8 @@ export type LeafKind =
   | 'scale'
   | 'blossom'
   | 'heather'
-  | 'feather';
+  | 'feather'
+  | 'beard';
 
 /** Where a renderer should cut the leaves out. */
 export const LEAF_ALPHA_TEST = 0.45;
@@ -51,7 +52,8 @@ const OUTLINES = {
   tropical: ovate(0.22, 0.78, 0.95),
   petal: (s) => 0.42 * Math.sqrt(Math.max(0, s * (1.55 - s) * 1.8)) * smoothstep(1.02, 0.86, s),
   needle: (s) => 0.028 * smoothstep(1, 0.7, s),
-  frond: ovate(0.044, 0.6, 0.7)
+  frond: ovate(0.044, 0.6, 0.7),
+  thread: ovate(0.075, 0.6, 0.8)
 } satisfies Record<string, Outline>;
 
 interface LeafStroke {
@@ -363,6 +365,23 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
     }
   },
   feather: (canvas, random) => branched(canvas, random, { outline: ovate(0.1, 0.8, 0.7), twigs: 9, leaves: 15, length: 0.1, angle: 1.05, veins: 0 }),
+  // Threads of hanging moss, foot down like every picture: dense above, torn into uneven tails below.
+  beard: (canvas, random) => {
+    for (let thread = 0; thread < 74; thread += 1) {
+      const x = lerp(0.1, 0.9, (thread + random()) / 74);
+      const middle = 1 - Math.abs(x - 0.5) * 1.5;
+      const reach = lerp(0.18, 0.98, random() ** 1.25) * lerp(0.6, 1, middle);
+      const [sway, phase, tone] = [0.012 + random() * 0.022, random() * TAU, random()];
+      const at = (t: number): readonly [number, number] => [0.5 + (x - 0.5) * lerp(0.35, 1, Math.min(1, t * 5) ** 0.6) * lerp(1, 0.72, t) + sway * Math.sin(t * 7 + phase), t * reach];
+      const pieces = Math.ceil(reach * 26);
+      for (let piece = 0; piece < pieces; piece += 1) {
+        const [px, py] = at(piece / pieces);
+        for (const side of [-1, 1]) {
+          canvas.leaf({ x: px, y: py, angle: side * (0.25 + random() * 0.55), length: 0.075 * (1 - (piece / pieces) * 0.4), outline: OUTLINES.thread, tone, veins: 0 });
+        }
+      }
+    }
+  },
   heather: (canvas, random) => {
     for (let shoot = 0; shoot < 9; shoot += 1) {
       const angle = lerp(-0.8, 0.8, shoot / 8);

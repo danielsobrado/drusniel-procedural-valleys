@@ -86,7 +86,7 @@ const LANDSCAPES: readonly ValleyDefinition[] = [
     ],
     grass: 'jungle',
     soil: ['#2a2e17', '#272214', '#3d3324']
-  }, { light: 'canopy', leaf: { flecks: 0.3, transmission: 0.45 }, blades: { density: 35, width: 0.085, shortHeight: 0.24, tallHeight: 0.62 }, start: { x: 0, z: 52, yaw: 0, pitch: 0.1 } }),
+  }, { light: 'canopy', leaf: { flecks: 0.55, transmission: 0.6, canopy: 0.95 }, floor: { litter: 0.6, moss: 0.3 }, blades: { density: 55, width: 0.06, shortHeight: 0.34, tallHeight: 0.95, bend: 1, rootLight: 0.3 }, start: { x: 0, z: 52, yaw: 0, pitch: 0.1 } }),
   valley('acacia-plain', 'Acacia plain', 'Gold grass, flat crowns and a baobab', 'summer', {
     seed: 31,
     land: { relief: 9, floorWidth: 70, meander: 12, roughness: 0.35, stream: 0 },

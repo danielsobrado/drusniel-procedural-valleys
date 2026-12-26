@@ -1,5 +1,6 @@
 import { Color, Vector2, Vector3, Vector4 } from 'three/webgpu';
 import { dot, Fn, sin, smoothstep, step, uniform, vec2, type ShaderNode } from './tsl';
+import { PLAIN_FLOOR, PLAIN_WATER, type FloorSettings, type WaterSettings } from '../../valley/surfaceSettings';
 import { FeatureSet, type FeatureChoice } from './features';
 import { noiseNode, pictureNoiseNode } from './noise';
 
@@ -47,6 +48,8 @@ export interface LeafLightSettings {
   readonly wet: number;
   /** Sun that falls through gaps in the crowns; seen while `sunFlecks` is on. */
   readonly flecks: number;
+  /** Sky that crowns keep from plants and soil below them. */
+  readonly canopy: number;
 }
 
 export interface WindNodes {
@@ -54,6 +57,14 @@ export interface WindNodes {
   readonly force: ShaderNode;
   /** Only the gust, 0..1. */
   readonly gust: ShaderNode;
+}
+
+type Uniforms<T> = { readonly [Key in keyof T]: ShaderNode };
+const uniformsOf = <T extends object>(settings: T): Uniforms<T> => Object.fromEntries(Object.entries(settings).map(([key, value]) => [key, uniform(value)])) as Uniforms<T>;
+function assign<T extends object>(nodes: Uniforms<T>, settings: Partial<T>): void {
+  for (const [key, value] of Object.entries(settings) as [keyof T, unknown][]) {
+    nodes[key].value = value;
+  }
 }
 
 /**
@@ -83,6 +94,9 @@ export class VegetationEnvironment {
   public readonly occlusion = uniform(1);
   public readonly wet = uniform(0);
   public readonly flecks = uniform(1);
+  public readonly canopy = uniform(0.6);
+  public readonly water = uniformsOf(PLAIN_WATER);
+  public readonly floor = uniformsOf(PLAIN_FLOOR);
   /** Towards the sun; sun flecks need it. */
   public readonly sunDirection = uniform(new Vector3(0.4, 0.8, 0.45));
   /** Mean colour of the ground, for the feet of plants and the light it throws up. */
@@ -146,6 +160,15 @@ export class VegetationEnvironment {
     for (const [key, value] of Object.entries(settings) as [keyof LeafLightSettings, number][]) {
       this[key].value = value;
     }
+  }
+
+  public setWater(settings: Partial<WaterSettings>): void {
+    assign(this.water, settings);
+  }
+
+  /** Fallen leaves and moss on the soil. */
+  public setFloor(settings: Partial<FloorSettings>): void {
+    assign(this.floor, settings);
   }
 
   /** Gust fronts that travel with the wind, uneven across it, at a place in the world. */

@@ -382,7 +382,7 @@ export class OrganicMeshBuilder {
 
   /**
    * A large leaf with a pale midrib and side veins. Rows of corners follow the
-   * veins, so colour and folds need no picture.
+   * veins, so colour and folds need no picture. Their v counts the veins.
    */
   public addVeinedLeaf({ origin, yaw, pitch, bend, roll = 0, length, width, heart = 0, veins: authored, pleat = 0.035, ruffle = 0.05, sag = 0.12, colorBase, colorTip, colorVein }: VeinedLeafOptions): void {
     const veins = this.rounds(Math.round(authored * this.finer), 2);
@@ -420,11 +420,11 @@ export class OrganicMeshBuilder {
         this.flutter = 0.25 * t + 0.35 * away;
         color.copy(colorBase).lerp(colorTip, 0.15 + 0.55 * t + 0.3 * away);
         if (column === halves || (onVein && away < 0.99)) {
-          color.lerp(colorVein, column === halves ? 0.75 : 0.42 * (1 - away * 0.5));
+          color.lerp(colorVein, column === halves ? 0.22 : 0.2 * (1 - away * 0.5));
         } else {
           color.multiplyScalar(onVein ? 1 : part === 1 ? 0.84 : 0.94);
         }
-        this.vertex([origin[0] + forward * cy - level * sy, origin[1] + up + ahead * Math.sin(slope) + rise * Math.cos(slope), origin[2] + forward * sy + level * cy], color, column / (columns - 1), t);
+        this.vertex([origin[0] + forward * cy - level * sy, origin[1] + up + ahead * Math.sin(slope) + rise * Math.cos(slope), origin[2] + forward * sy + level * cy], color, column / (columns - 1), t * veins);
       }
     }
     for (let row = 0; row < rows; row += 1) {

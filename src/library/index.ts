@@ -40,6 +40,7 @@ export {
 } from '../understory/plants';
 export { generateValley, GROUND_RESOLUTION, type GeneratedValley } from '../valley/generateValley';
 export type { PathMap } from '../valley/path';
+export type { CanopyMap } from '../valley/canopyMap';
 export type { ContactMap } from '../valley/contactMap';
 export { footingAt, groundHeight, groundRange, type Footing, type GroundMap } from '../valley/GroundMap';
 export {

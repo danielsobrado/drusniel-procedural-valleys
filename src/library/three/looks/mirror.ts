@@ -4,7 +4,7 @@ import { LOOK_VALUES } from './values';
 
 /** Sky in the facets of a smooth dark surface, most where it is seen at a flat angle. */
 export function skyMirror({ skyHorizon, skyZenith }: VegetationEnvironment): ShaderNode {
-  const { straight, glancing } = LOOK_VALUES.mirror;
+  const { straight, glancing } = LOOK_VALUES.facets;
   const towards = positionWorld.sub(cameraPosition).normalize().toVar();
   const facing = towards.dot(normalWorldGeometry).toVar();
   const up = towards.y.sub(normalWorldGeometry.y.mul(facing.mul(2)));
