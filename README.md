@@ -5,6 +5,19 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 
 **[Open the Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/)** in your browser.
 
+## V0.4 deeper woods, bog and snow
+
+- **Eternal Woods:** fluted oaks with crooked boughs, fine layered leaves, thickets, and a floor of hollows, moss and curled litter.
+- **Bog Marches:** broad airy crowns with hanging moss, ribbed bark that is wet at the waterline, drifts of duckweed and small bright pads.
+- **Pine road of Frostgard:** crusted, furrowed bark, snow lying in pads on every bough, drifts round the roots, and a rutted road.
+- **Steadier trees:** trunks change their level of detail at once, so no dotted pattern shows on them.
+
+![V0.4: low sun between the oaks of the Eternal Woods](docs/images/v0-4-elenoria.jpg)
+
+![V0.4: cypresses and hanging moss in the Bog Marches](docs/images/v0-4-grukmar.jpg)
+
+![V0.4: the pine road of Frostgard in snow](docs/images/v0-4-frostgard.jpg)
+
 ## V0.3 the realms of Drusniel
 
 - **Five scenes of one world**, each with plants, light and a picture style of its own: the Eternal Woods of Elenoria, the Bog Marches of

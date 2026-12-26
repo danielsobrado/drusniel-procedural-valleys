@@ -6,7 +6,7 @@ Scores are ours vs reference, out of 10. A piece is won with 2 of 3 blind critic
 |---|---|---|---|---|
 | silver-grass | `preset silver-grass` | tsushima-pampas-field | baseline 3.5-9, 3-9, 3.5-9; round 1 5.5-8, 5.5-8, 5.5-8 | Behind, 0 of 3 |
 | jungle | `scene coastal-jungle` | windrose-jungle (left part) | baseline 4-8.5, 3.5-8.5, 4-8.5; round 1 5-7.5, 5-7.5, 5-8 | Behind, 0 of 3 |
-| Frostgard | `scene frostgard-pine-road` | tsushima-snow | round 1 4.5-7.5, 4-8.5, 5-8 | Behind, 0 of 3 |
+| Frostgard | `scene frostgard-pine-road` | tsushima-snow | round 1 4.5-7.5, 4-8.5, 5-8; round 2 5-7.5, 5-8, 5-8; round 3 5-7, 5-7, 5-7 | Behind, 0 of 3 |
 | Elenoria | `scene elenoria-eternal-woods` | enshrouded-forest (right part) | round 1 5-8, 5.5-8, 5.5-8.5; round 2 6-8, 6-8.5, 6-8.5 | Behind, 0 of 3 |
 | Grukmar | `scene grukmar-bog-marches` | photo-cypress, a photograph | round 1 5.5-9, 6-9, 6-9; round 2 5.5-9, 6-9, 5.5-9 | Behind, 0 of 3 |
 | Wyrmreach | `wyrmreach-gray-crust`, `wyrmreach-black-garden` | none | | Not judged |
@@ -16,7 +16,7 @@ Scores are ours vs reference, out of 10. A piece is won with 2 of 3 blind critic
 The critics never learn that one picture is ours, but agents started from one session see its first message, which names the project and
 the games. So they are not free of context. Read wins with that in mind.
 
-Rounds up to here were judged before the owner's rework of light, ground and stones was joined in V0.3; judge all pieces again.
+Baselines and round 1 were judged before the owner's rework of light, ground and stones was joined in V0.3. Rounds 2 and 3 came after it.
 
 ## Judging shots
 
@@ -43,6 +43,9 @@ Before the join, realm scenes as their builders counted them, triangles and call
 gray crust 216k/121, 123k/90, 55k/68; black garden 416k/152, 242k/120, 75k/81; Eternal Woods 428k/188, 235k/155, 79k/91; Bog Marches
 294k/177, 177k/117, 80k/89. Bold is over. The shadow map is drawn every second or third frame, so the same view can print different totals.
 
+V0.4 at high, triangles and calls: Eternal Woods 342k/142 upright and 269k/196 wide, Bog Marches 277k/145 and 196k/192, pine road 398k/123, coastal
+jungle 317k/166 upright. Snow pass (711k/227) and oak vale (1,171k/247) are still over. Low, by the builders: 90k, 78k and under 100k.
+
 ## Open critique
 
 **Silver grass, after round 1.**
@@ -63,13 +66,13 @@ Praised: shared wind direction, diagonal slope, warm haze with depth.
 5. Depth: one flat cyan-blue haze band with a hard step from green. Several haze steps over tree layers; olive, yellow, brown and bronze variation. The three palms are near-clones, straight and evenly spaced: lean, fuller drooping crowns. Vines are thin strings with dark blobs: leafy curtains that drape and wrap trunks.
 Praised: framing with a bright opening, plant variety, bark and ivy on the right trunk.
 
-**Frostgard pine road, after round 1** (4.5-7.5, 4-8.5, 5-8).
-1. Snow on young conifers is flat white cut-outs and pale smudges mixed at random with green: thick, soft, shaded pads on top of each drooping bough, dark needles and shadow beneath. Pale translucent blobs low at far left and right of centre look like a fault.
-2. Tall crowns are a few large hard-edged fern-like cards: fine, dense, layered needle sprays with soft outlines, dead twiggy lower boughs.
-3. Reeds are evenly scattered single stalks, like pins: dense tussocks with heavy snow-capped heads along road and trunks, bare snow between.
-4. The road is a flat brown strip with white dashes and a sharp edge: sunken, rutted slush with soft snow banks and debris.
-5. Snow is one flat sheet that trunks cut through: slopes, drifts against flared roots, wind-packed snow on one side of flaky bark.
-Praised: leaning trunks that frame a winding road, bark colour, cold mood.
+**Frostgard pine road, after round 3** (5-7, 5-7, 5-7; round 1 4.5-7.5, 4-8.5, 5-8; round 2 5-7.5, 5-8, 5-8).
+1. Near crowns, named first by all three: broad flat fern-like cards in saturated green, with hard white shards pasted on. Fine dense needle sprays in drooping layered masses, snow as thick soft loads along the upper sides that weigh the boughs down.
+2. The road is a smeared brown decal with blurry edges: sunken ruts, broken snow lips, grass and debris that cross the margin.
+3. Straw is sparse thin tufts, some blades lying on the snow: dense clumps of mixed height with full snow-capped heads and snow collars, grouped in drifts.
+4. Trunks meet a smooth snow plane abruptly: banked snow, root flare, litter, slopes and drifts. One critic finds the bark grooves coarse and stretched.
+5. Firs in the middle are similar cones of one height with gray-white speckle: varied age, height and gaps, clearer haze steps.
+Praised: deeply furrowed bark, flared leaning trunks, the avenue that leads the eye.
 
 **Elenoria eternal woods, after round 2** (6-8, 6-8.5, 6-8.5; round 1 5-8, 5.5-8, 5.5-8.5).
 1. Crowns are a thin, uniform speckle on bare straight limbs: layered overlapping leaf masses that block the sun, dark inside, bright rims, few small gaps, readable leaves.

@@ -29,14 +29,15 @@ phone: short updates, result first, and say what was not verified. Never announc
 
 ## Where things stand
 
-- V0.3 is on `main` and deployed: five scenes of Drusniel, picture styles, water, snow, paths. STATUS.md has the scores: nothing is won yet.
-- Tags `v0.2.0-beta.0` and `v0.3.0-beta.0` belong on the commits named "Release V0.2..." and "Release V0.3...". The session that made them was
+- V0.4 is on `main` and deployed: the woods, bog and pine road of Drusniel after rounds 2 and 3. STATUS.md has the scores: nothing is won yet.
+- Tags `v0.2.0-beta.0`, `v0.3.0-beta.0` and `v0.4.0-beta.0` belong on the commits named "Release V0.2...", "Release V0.3..." and "Release V0.4...". The session that made them was
   refused when pushing tags; if `git ls-remote --tags origin` lacks them, push them.
 - Scenes of Drusniel: plan and state in docs/world-scenes.md. Each realm has a file in src/valley/realms/.
 
 ## Next, in this order
 
-1. Round 2 of Elenoria, Frostgard and Grukmar (gaps in STATUS.md), then the scenes of Drusniel marked "Planned".
+1. Tree crowns: the first gap named in Elenoria, Frostgard and Grukmar alike. Work on crowns once for all three (dense layered sprays, dark inside,
+   lit rims), then the scenes of Drusniel marked "Planned".
 2. Silver grass and coastal jungle, round 2: STATUS.md lists the gaps, largest first.
 3. Green hills (reference zelda-hills), autumn grove, aspen path, bamboo grove, gold foothills, cedar slope, dusk forest.
 4. Budget: oak vale, birch water and spruce gorge draw about a million triangles at eye height; the limit is 500,000 and 200 draw calls.
