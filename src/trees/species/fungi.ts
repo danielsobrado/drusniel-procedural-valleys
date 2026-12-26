@@ -24,7 +24,7 @@ export const FUNGI: readonly TreeSpeciesRow[] = [
     leaf: 'heather',
     bark: 'fungus',
     palette: { shade: '#3b3070', light: '#6a50ff', bark: '#9a94c0' },
-    shape: { ...FUNGUS, height: 8, trunkRadius: 0.3, flare: 0.9, stems: 2, lean: 0.09, sweep: 0.8, crownBase: 0.58, crownWidth: 0.23, lopsided: 0.4, leafDroop: 0.85, vines: 44, vineLength: 0.34 }
+    shape: { ...FUNGUS, height: 8, trunkRadius: 0.3, flare: 0.9, stems: 2, lean: 0.09, sweep: 0.8, crownBase: 0.58, crownWidth: 0.23, lopsided: 0.4, leafDroop: 0.85, vines: 40, vineLength: 0.34 }
   },
   {
     id: 'ember_cup',
