@@ -112,6 +112,7 @@ labels:
     wrap: Soft shading
     occlusion: Shade inside crowns
     wet: Wet leaves and bark
+    flecks: Sun through gaps in crowns
 
 # Levels of detail, from the closest view.
 levels: [Close, Near, Middle, Far, Billboard]

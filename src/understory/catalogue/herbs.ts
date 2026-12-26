@@ -416,7 +416,7 @@ export function createRainforestNestFern(b: OrganicMeshBuilder): void {
     b.addVeinedLeaf({
       origin: around(yaw, 0.05, 0.02), yaw, pitch: lerp(0.62, 1.42, inner) + (random(2) - 0.5) * 0.16, bend: lerp(1.35, 0.75, inner) * (0.8 + 0.5 * random(3)), roll: (random(4) - 0.5) * 0.4,
       length: lerp(1.35, 1.15, inner) * (0.85 + 0.25 * random(5)), width: 0.36 * (0.85 + 0.3 * random(6)), veins: 7, pleat: 0.05, ruffle: 0.13, sag: -0.1,
-      colorBase: C('#2c5a24').multiplyScalar(light), colorTip: C('#5c9438').multiplyScalar(light), colorVein: C('#a4b862').multiplyScalar(light)
+      colorBase: C('#23501f').multiplyScalar(light), colorTip: C('#4a8030').multiplyScalar(light), colorVein: C('#8ea655').multiplyScalar(light)
     });
   }
 }

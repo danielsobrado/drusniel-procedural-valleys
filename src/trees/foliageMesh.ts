@@ -46,6 +46,8 @@ export interface FoliageDetail {
 }
 
 const MAX_CARDS = 8000;
+/** Sheets every level keeps; a palm with a few fronds would no longer be one. */
+const FEWEST = { sprays: 10, fronds: 22 } as const;
 /** How much of the area of the dropped sprays the kept ones make up for. */
 const REGROW = 0.46;
 
@@ -171,7 +173,7 @@ function rankedEvenly(cards: readonly LeafCard[], shift: number): LeafCard[] {
 
 /** Sheets for the cards a level of detail keeps, lit by how deep they sit in the crown. */
 export function buildFoliageMesh(cards: readonly LeafCard[], skeleton: TreeSkeleton, shape: TreeShape, { keep, rows: most }: FoliageDetail): PlantMesh {
-  const kept = keep >= 1 ? cards : cards.slice(0, Math.max(Math.min(cards.length, 10), Math.round(cards.length * keep)));
+  const kept = keep >= 1 || cards.length === 0 ? cards : cards.slice(0, Math.max(Math.min(cards.length, cards[0].rows > 2 ? FEWEST.fronds : FEWEST.sprays), Math.round(cards.length * keep)));
   const grown = (cards.length / Math.max(1, kept.length)) ** REGROW;
   // Light is baked for the whole crown, so levels of detail agree on it.
   const light = bakeSkyLight(cards.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), shape.leafSize);

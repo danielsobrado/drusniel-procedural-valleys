@@ -128,6 +128,7 @@ leaf:
   wrap: { min: 0, max: 1, step: 0.01, default: 0.45 }
   occlusion: { min: 0, max: 1, step: 0.01, default: 1 }
   wet: { min: 0, max: 1, step: 0.01, default: 0 }
+  flecks: { min: 0, max: 1, step: 0.01, default: 1 }
 
 # Light, crown and performance features of the world builder's vegetation. `on`
 # is what a new project starts with; the Lab switches each one. Looks that are
@@ -176,7 +177,7 @@ lights:
   overcast: { label: Overcast, sun: '#e9eef2', sunPower: 1.1, zenith: '#94a2ad', horizon: '#c8d0d3', glow: '#dfe5e8', bounce: '#666a55', fillPower: 3.46, exposure: 1.0, azimuth: 30, elevation: 52, haze: 0.7, clouds: 0.95 }
   frost: { label: Winter sun, sun: '#ffe9d2', sunPower: 2.8, zenith: '#6f97c0', horizon: '#dbe3ea', glow: '#ffe4c4', bounce: '#a9b6c4', fillPower: 2.05, exposure: 1, azimuth: 62, elevation: 20, haze: 0.35, clouds: 0.3 }
   dusk: { label: Dusk, sun: '#ff8b5c', sunPower: 1.8, zenith: '#38486e', horizon: '#c08d86', glow: '#ff7a4c', bounce: '#5a4a4c', fillPower: 1.6, exposure: 1.12, azimuth: 128, elevation: 6, haze: 0.8, clouds: 0.6 }
-  canopy: { label: Under the canopy, sun: '#ffe9bd', sunPower: 4.2, zenith: '#4c7fb6', horizon: '#a9c0cc', glow: '#ffeccb', air: '#5d8ea6', bounce: '#3d4a30', fillPower: 1.25, exposure: 1.0, azimuth: -140, elevation: 47, haze: 1.1, clouds: 0.62 }
+  canopy: { label: Under the canopy, sun: '#ffe6b4', sunPower: 2.9, zenith: '#3d74b8', horizon: '#d6d8d4', glow: '#ffeccb', air: '#558299', bounce: '#34412c', fillPower: 1.05, exposure: 1.0, azimuth: -140, elevation: 47, haze: 0.85, clouds: 0.55 }
 
 leafPalettes:
   fresh: { label: Fresh, shade: '#3f7a2c', light: '#a5c94f' }

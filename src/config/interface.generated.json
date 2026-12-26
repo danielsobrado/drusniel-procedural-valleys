@@ -139,7 +139,8 @@
       "transmission": "Sun through leaves",
       "wrap": "Soft shading",
       "occlusion": "Shade inside crowns",
-      "wet": "Wet leaves and bark"
+      "wet": "Wet leaves and bark",
+      "flecks": "Sun through gaps in crowns"
     }
   },
   "levels": [

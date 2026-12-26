@@ -218,7 +218,7 @@ const LEAF_LIGHT: ControlGroup = {
   tab: 'leaves',
   label: 'Light on leaves',
   note: 'Trees, plants and grass share this light.',
-  controls: ranges('leaf', ['transmission', 'wrap', 'occlusion', 'wet'], true)
+  controls: ranges('leaf', ['transmission', 'wrap', 'occlusion', 'wet', 'flecks'], true)
 };
 
 const COMMON: readonly ControlGroup[] = [

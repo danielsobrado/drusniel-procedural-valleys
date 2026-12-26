@@ -407,7 +407,7 @@ export class OrganicMeshBuilder {
         this.flutter = 0.25 * t + 0.35 * away;
         color.copy(colorBase).lerp(colorTip, 0.15 + 0.55 * t + 0.3 * away);
         if (column === halves || (onVein && away < 0.99)) {
-          color.lerp(colorVein, column === halves ? 0.85 : 0.5 * (1 - away * 0.6));
+          color.lerp(colorVein, column === halves ? 0.75 : 0.3 * (1 - away * 0.6));
         } else {
           color.multiplyScalar(onVein ? 1 : 0.86);
         }

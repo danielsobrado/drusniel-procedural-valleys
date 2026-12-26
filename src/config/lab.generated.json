@@ -587,6 +587,12 @@
       "max": 1,
       "step": 0.01,
       "default": 0
+    },
+    "flecks": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 1
     }
   },
   "features": {
@@ -845,19 +851,19 @@
     },
     "canopy": {
       "label": "Under the canopy",
-      "sun": "#ffe9bd",
-      "sunPower": 4.2,
-      "zenith": "#4c7fb6",
-      "horizon": "#a9c0cc",
+      "sun": "#ffe6b4",
+      "sunPower": 2.9,
+      "zenith": "#3d74b8",
+      "horizon": "#d6d8d4",
       "glow": "#ffeccb",
-      "air": "#5d8ea6",
-      "bounce": "#3d4a30",
-      "fillPower": 1.25,
+      "air": "#558299",
+      "bounce": "#34412c",
+      "fillPower": 1.05,
       "exposure": 1,
       "azimuth": -140,
       "elevation": 47,
-      "haze": 1.1,
-      "clouds": 0.62
+      "haze": 0.85,
+      "clouds": 0.55
     }
   },
   "leafPalettes": {
