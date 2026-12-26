@@ -54,3 +54,6 @@ function noisePicture(): Texture {
  * `gradientNoise`, so it is for decoration, not for places both machines share.
  */
 export const pictureNoiseNode = (point: ShaderNode): ShaderNode => texture(noisePicture(), point.div(PICTURE_CELLS)).r;
+
+/** The same at its full detail, for places that jump from pixel to pixel. */
+export const smoothNoiseNode = (point: ShaderNode): ShaderNode => texture(noisePicture(), point.div(PICTURE_CELLS)).level(0).r;

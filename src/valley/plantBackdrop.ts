@@ -39,6 +39,9 @@ export function plantBackdrop({ land, planting, seed, trees }: ValleyRecipe, ter
     if (!trunks.isFree(x, z, room)) {
       continue;
     }
+    if (terrain.drowned(x, z) > 0) {
+      continue;
+    }
     trunks.add(x, z, room);
     // The hills are drawn with coarse triangles, so trunks go a little deeper.
     book.add('tree', share.species, Math.floor(random() * TREE_VARIANTS), [x, hillHeight(terrain, x, z) - 0.35 - outside * 0.004, z, random() * TAU, size, random(), random(), 0, 0]);

@@ -111,6 +111,9 @@ labels:
     stream: Stream width (m)
     streamDepth: Stream depth (m)
     drifts: Drifts and mounds (m)
+    sea: Width of the sea (m, 0 = none)
+    shore: Place of the shore (m)
+    bluff: Height behind the shore (m)
   planting:
     treeDensity: Trees per 1000 m²
     groves: Clumping
@@ -118,6 +121,8 @@ labels:
     shrubDensity: Shrubs per tree
     understoryDensity: Understory per 100 m²
     gathered: Grass keeps to path and trunks
+    swept: Scrub leans with the wind
+    sweptTo: It leans towards (°)
     backdrop: Woods on the hills
     stoneDensity: Stones per 1000 m²
   surface:
@@ -148,6 +153,7 @@ labels:
     fill: Sky light
     glow: Glow of a low sun
     shafts: Shafts stand apart
+    aurora: Northern lights
     blur: Lens blur
   style:
     tint: Tinted shadows and lights
@@ -167,6 +173,10 @@ labels:
     woods: Mirrored trunks and crowns
     murk: Dark bog water
     duckweed: Duckweed
+    ice: Dark cracked ice
+    swell: Swell of a sea
+    foam: Crests and surf
+    spray: Driven spray and rain
   floor:
     litter: Fallen leaves
     relief: Hollows and swells

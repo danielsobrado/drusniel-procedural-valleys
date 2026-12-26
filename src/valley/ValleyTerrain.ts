@@ -7,6 +7,9 @@ import type { ValleyLand, ValleyPath } from './ValleyRecipe';
 /** Metres of the slope from a sunken path up to its banks, and the height of their lip against the depth. */
 const BANK = { width: 1.5, lip: 0.45 } as const;
 
+/** Metres of water before a mouth of the sea is as wide as it gets, those over which its bed falls, those of the beach, its depth, the metres behind the shore where a bluff has its height, and the steepest slope above a shore. */
+const SEA = { opens: 60, bed: [8, 34], bedShare: 0.1, beach: 5, depth: 2.6, climb: 24, steep: 1.05 } as const;
+
 /** The shape of a valley as a function, so nothing has to agree with a stored grid. */
 export class ValleyTerrain {
   private readonly offset: number;
@@ -23,7 +26,7 @@ export class ValleyTerrain {
 
   /** Surface of the stream; the floor lies a little above it. */
   public get water(): number | null {
-    return this.land.stream > 0 ? -0.32 : null;
+    return this.land.stream > 0 || (this.land.sea ?? 0) > 0 ? -0.32 : null;
   }
 
   /** x of the middle of the valley at a z. */
@@ -40,7 +43,39 @@ export class ValleyTerrain {
   }
 
   public height(x: number, z: number): number {
-    return this.bare(x, z) + this.blown(x, z) - this.sunken(x, z);
+    const land = this.bare(x, z) + this.blown(x, z) - this.sunken(x, z);
+    const { sea = 0, bluff = 0 } = this.land;
+    if (sea <= 0) {
+      return land;
+    }
+    const inland = -this.offshore(x, z);
+    return lerp(Math.min(land, SEA.steep * Math.max(0, inland) + 0.6) + bluff * smoothstep(0, SEA.climb, inland), -0.32 - SEA.depth, this.drowned(x, z));
+  }
+
+  /** Metres from the shore out to sea, below 0 on land. */
+  public offshore(x: number, z: number): number {
+    const { sea = 0, shore = 0 } = this.land;
+    if (sea <= 0) {
+      return -Infinity;
+    }
+    const [u, v] = [x + this.offset, z - this.offset];
+    const out = shore - z;
+    // It opens in a curve; metres count square to its bank.
+    const left = 1 - clamp(out / SEA.opens);
+    const flare = (sea * left) / SEA.opens;
+    const wide = ((sea / 2) * (1 - left * left) - Math.abs(x - this.centre(z))) / Math.sqrt(1 + flare * flare);
+    return Math.min(out, wide) + (gradientNoise(u * 0.045, v * 0.045) - 0.5) * 14 + (gradientNoise(u * 0.19, v * 0.19) - 0.5) * 5;
+  }
+
+  /** 0 at the shore of a sea, 1 where hills behind it may have their full height. */
+  public hinterland(x: number, z: number): number {
+    return smoothstep(0, 90, -this.offshore(x, z));
+  }
+
+  /** 0 on dry land, 1 where the sea has its full depth. */
+  public drowned(x: number, z: number): number {
+    const { sea = 0 } = this.land;
+    return sea <= 0 ? 0 : smoothstep(-SEA.beach, clamp(sea * SEA.bedShare, SEA.bed[0], SEA.bed[1]), this.offshore(x, z));
   }
 
   /** Mounds as the wind leaves them: long, with uneven crests. */

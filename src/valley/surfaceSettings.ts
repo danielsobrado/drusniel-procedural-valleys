@@ -11,6 +11,14 @@ export interface WaterSettings {
   readonly murk: number;
   /** Share of the surface below a skin of duckweed. */
   readonly duckweed: number;
+  /** 0 is open water, 1 a sheet of dark cracked ice with snow blown over it. */
+  readonly ice: number;
+  /** Height of the waves on a sea, against a rough day; streams have none. */
+  readonly swell: number;
+  /** White crests on the swell and surf along its shore. */
+  readonly foam: number;
+  /** Spray and rain the wind drives over a sea's shore. */
+  readonly spray: number;
 }
 
 /** What lies and grows on the soil between the plants. */
@@ -23,5 +31,5 @@ export interface FloorSettings {
   readonly relief: number;
 }
 
-export const PLAIN_WATER: WaterSettings = { margin: 0.22, ripples: 1, mirror: 1, woods: 0, murk: 0, duckweed: 0 };
+export const PLAIN_WATER: WaterSettings = { margin: 0.22, ripples: 1, mirror: 1, woods: 0, murk: 0, duckweed: 0, ice: 0, swell: 0, foam: 0, spray: 0 };
 export const PLAIN_FLOOR: FloorSettings = { litter: 0, moss: 0, relief: 0 };

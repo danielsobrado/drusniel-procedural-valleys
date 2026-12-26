@@ -13,6 +13,8 @@ import { createGroundMaterial, type GroundMaterial } from './groundMesh';
 import { createWater } from './water';
 import { GroundTiles } from './GroundTiles';
 import { createSurroundings } from './surroundings';
+import { Spray } from './Spray';
+import { ValleyTerrain } from '../../valley/ValleyTerrain';
 import type { VegetationLayer } from './VegetationLayer';
 import { ShadowTurns } from './ShadowTurns';
 import { ViewScope, type DetailSettings } from './ViewScope';
@@ -53,6 +55,7 @@ export class ValleyScene {
   private readonly land: GroundTiles;
   private readonly water: Mesh | null = null;
   private readonly hills: Mesh | null = null;
+  private readonly spray: Spray | null = null;
   private readonly view = new ViewScope();
   private readonly turns = new ShadowTurns<VegetationLayer>();
   private readonly sorted = { x: Infinity, y: 0, z: 0, dx: 0, dy: 0, dz: 0, fov: 0 };
@@ -83,9 +86,14 @@ export class ValleyScene {
       this.object.add(this.hills);
     }
     if (ground.water !== null) {
-      const { size, meander, stream } = recipe.land;
-      this.water = createWater(environment, this.ground, ground.water, ground.length, Math.min(size, meander * 2 + stream * 3 + 24));
+      const { size, meander, stream, sea = 0 } = recipe.land;
+      const coast = sea > 0 ? recipe.land : undefined;
+      this.water = createWater(environment, this.ground, ground.water, ground.length, Math.min(size, meander * 2 + stream * 3 + 24), coast);
       this.object.add(this.water);
+      if (coast !== undefined) {
+        this.spray = new Spray(environment, new ValleyTerrain(recipe.land, recipe.seed), recipe.seed);
+        this.object.add(this.spray.object);
+      }
     }
     this.blades = new BladeField(environment, {
       grass: recipe.grass,
@@ -118,6 +126,7 @@ export class ValleyScene {
     const turned = e[8] * s.dx + e[9] * s.dy + e[10] * s.dz;
     this.blades.update({ x: e[12], z: e[14] });
     this.kit.refreshBillboards();
+    this.spray?.update();
     this.turns.next()?.update(this.view);
     const shadows = this.kit.environment.shadowArea.value;
     if (moved < RESORT_METERS && turned > RESORT_COSINE && lens === s.fov && shadows.equals(this.view.shadowArea)) {
@@ -170,6 +179,7 @@ export class ValleyScene {
     this.land.dispose();
     [this.water, this.hills].forEach((mesh) => mesh?.geometry.dispose());
     this.soil.material.dispose();
+    this.spray?.dispose();
     (this.water?.material as MeshStandardNodeMaterial | undefined)?.dispose();
     this.ground.dispose();
     this.object.removeFromParent();

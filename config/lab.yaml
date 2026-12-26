@@ -110,6 +110,9 @@ land:
   stream: { min: 0, max: 80, step: 0.1, default: 5 }
   streamDepth: { min: 0.1, max: 1.5, step: 0.05, default: 0.55 }
   drifts: { min: 0, max: 1.2, step: 0.01, default: 0 }
+  sea: { min: 0, max: 1400, step: 1, default: 0 }
+  shore: { min: -80, max: 80, step: 1, default: 0 }
+  bluff: { min: 0, max: 12, step: 0.1, default: 0 }
 
 planting:
   treeDensity: { min: 0, max: 30, step: 0.1, default: 9 }
@@ -119,6 +122,8 @@ planting:
   understoryDensity: { min: 0, max: 160, step: 0.5, default: 16 }
   grassCover: { min: 0, max: 1, step: 0.01, default: 1 }
   gathered: { min: 0, max: 1, step: 0.01, default: 0 }
+  swept: { min: 0, max: 1, step: 0.01, default: 0 }
+  sweptTo: { min: 0, max: 360, step: 1, default: 0 }
   backdrop: { min: 0, max: 1, step: 0.05, default: 0.8 }
   stoneDensity: { min: 0, max: 12, step: 0.1, default: 3.5 }
 
@@ -164,6 +169,8 @@ light:
   glow: { min: 0, max: 2, step: 0.01, default: 0 }
   blur: { min: 0, max: 2, step: 0.01, default: 0 }
   clouds: { min: 0, max: 1, step: 0.01, default: 0.45 }
+  aurora: { min: 0, max: 2, step: 0.01, default: 0 }
+  stars: { min: 0, max: 2, step: 0.01, default: 0 }
   rays: { min: 0, max: 3, step: 0.05, default: 1 }
   shafts: { min: 0, max: 1, step: 0.01, default: 0 }
   exposure: { min: 0.4, max: 2, step: 0.01, default: 1 }
@@ -191,6 +198,10 @@ water:
   woods: { min: 0, max: 1, step: 0.01, default: 0 }
   murk: { min: 0, max: 1, step: 0.01, default: 0 }
   duckweed: { min: 0, max: 1, step: 0.01, default: 0 }
+  ice: { min: 0, max: 1, step: 0.01, default: 0 }
+  swell: { min: 0, max: 2, step: 0.01, default: 0 }
+  foam: { min: 0, max: 1, step: 0.01, default: 0 }
+  spray: { min: 0, max: 1, step: 0.01, default: 0 }
 
 floor:
   litter: { min: 0, max: 1, step: 0.01, default: 0 }
@@ -245,6 +256,7 @@ styles:
   painted: { label: Painted, shadow: '#54628c', light: '#a88f66', saturation: 1.22, contrast: 1.08, tint: 0.4, steps: 7, haze: 1.1 }
   storybook: { label: Storybook, shadow: '#6a6f96', light: '#a69a70', saturation: 1.35, contrast: 0.88, tint: 0.35, steps: 5, haze: 0.8 }
   deep_shade: { label: Deep shade, shadow: '#587078', light: '#8f8260', saturation: 1.08, contrast: 1.15, tint: 0.34, steps: 0, haze: 1 }
+  storm: { label: Storm gray, shadow: '#5d6f7b', light: '#8f918a', saturation: 0.7, contrast: 1.1, tint: 0.34, steps: 0, haze: 1.1 }
   grim: { label: Grim, shadow: '#67727f', light: '#8f8878', saturation: 0.6, contrast: 1.22, tint: 0.4, steps: 0, haze: 1.25 }
 
 leafPalettes:

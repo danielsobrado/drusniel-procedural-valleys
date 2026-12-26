@@ -46,7 +46,7 @@ function trunkFeet({ trees }: ValleyRecipe, placements: readonly Placements[]): 
 }
 
 function mapGround(recipe: ValleyRecipe, terrain: ValleyTerrain, crowns: SpacingGrid, feet: SpacingGrid, resolution: number): GroundMap {
-  const { size, stream, drifts = 0 } = recipe.land;
+  const { size, drifts = 0 } = recipe.land;
   const { gathered = 0 } = recipe.planting;
   const { step, rows, length } = mapGrid(recipe.land, resolution);
   const [originX, originZ] = [-size / 2, -length / 2];
@@ -88,7 +88,7 @@ function mapGround(recipe: ValleyRecipe, terrain: ValleyTerrain, crowns: Spacing
       const shade = crowns.shade(x, z);
       const patch = clamp(gradientNoise(x * 0.21, z * 0.21) + fractalNoise(x * 0.9, z * 0.9, 2) * 0.5);
       const above = water === null ? 9 : height - water;
-      const wet = stream > 0 ? 1 - smoothstep(0.1, 0.55, above) : 0;
+      const wet = water !== null ? 1 - smoothstep(0.1, 0.55, above) : 0;
       const soil = open.clone().lerp(shaded, clamp(shade * 1.2 + (patch - 0.5) * 0.7)).lerp(bank, wet).multiplyScalar(0.82 + 0.36 * patch);
       const steep = Math.hypot(slopeX, slopeZ);
       const cover =

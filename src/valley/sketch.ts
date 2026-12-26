@@ -31,6 +31,15 @@ export interface ValleyLight {
   readonly shafts?: number;
 }
 
+/** Wind of a valley that is known for it. */
+export interface ValleyWind {
+  /** Degrees it blows towards, from east round to south. */
+  readonly bearing?: number;
+  readonly strength?: number;
+  readonly gusts?: number;
+  readonly speed?: number;
+}
+
 export interface ValleyDefinition {
   readonly id: string;
   readonly label: string;
@@ -45,6 +54,8 @@ export interface ValleyDefinition {
   readonly style?: string;
   /** Changes to the snow of its season; `snowClumps` above 0 lays it in heaps. */
   readonly weather?: { readonly snow?: number; readonly snowClumps?: number };
+  /** Its own wind; whatever blows when left out. */
+  readonly wind?: ValleyWind;
   /** Changes to the light in leaves and below them. */
   readonly leaf?: { readonly transmission?: number; readonly wrap?: number; readonly flecks?: number; readonly canopy?: number };
   /** Changes to the look of its water, and to what lies on its soil. */
@@ -101,7 +112,7 @@ export const valley = (
   description: string,
   season: ValleyDefinition['season'],
   { seed, light: [preset, azimuth, elevation, glow, rays, shafts], land, planting, soil: [open, shade, bank], ...rest }: Sketch,
-  look: Pick<ValleyDefinition, 'realm' | 'style' | 'weather' | 'leaf' | 'water' | 'floor' | 'blades' | 'start'> = {}
+  look: Pick<ValleyDefinition, 'realm' | 'style' | 'weather' | 'wind' | 'leaf' | 'water' | 'floor' | 'blades' | 'start'> = {}
 ): ValleyDefinition => ({
   id,
   label,

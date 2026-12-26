@@ -119,7 +119,7 @@ export class SceneDirector {
 
   public get walkGround(): WalkGround {
     const colliders = this.land?.colliders;
-    return { heightAt: (x, z) => Math.max(this.land?.heightAt(x, z) ?? 0, -0.5), half: this.land?.half ?? [20, 20], ...(colliders && { clear: (x: number, z: number) => colliders.clear(x, z) }) };
+    return { heightAt: (x, z) => Math.max(this.land?.heightAt(x, z) ?? 0, -0.5, this.kit.environment.iceLevel), half: this.land?.half ?? [20, 20], ...(colliders && { clear: (x: number, z: number) => colliders.clear(x, z) }) };
   }
 
   /** Plants and triangles drawn at each level now. */

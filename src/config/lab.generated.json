@@ -545,6 +545,24 @@
       "max": 1.2,
       "step": 0.01,
       "default": 0
+    },
+    "sea": {
+      "min": 0,
+      "max": 1400,
+      "step": 1,
+      "default": 0
+    },
+    "shore": {
+      "min": -80,
+      "max": 80,
+      "step": 1,
+      "default": 0
+    },
+    "bluff": {
+      "min": 0,
+      "max": 12,
+      "step": 0.1,
+      "default": 0
     }
   },
   "planting": {
@@ -588,6 +606,18 @@
       "min": 0,
       "max": 1,
       "step": 0.01,
+      "default": 0
+    },
+    "swept": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "sweptTo": {
+      "min": 0,
+      "max": 360,
+      "step": 1,
       "default": 0
     },
     "backdrop": {
@@ -788,6 +818,18 @@
       "step": 0.01,
       "default": 0.45
     },
+    "aurora": {
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 0
+    },
+    "stars": {
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 0
+    },
     "rays": {
       "min": 0,
       "max": 3,
@@ -909,6 +951,30 @@
       "default": 0
     },
     "duckweed": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "ice": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "swell": {
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 0
+    },
+    "foam": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "spray": {
       "min": 0,
       "max": 1,
       "step": 0.01,
@@ -1148,6 +1214,16 @@
       "tint": 0.34,
       "steps": 0,
       "haze": 1
+    },
+    "storm": {
+      "label": "Storm gray",
+      "shadow": "#5d6f7b",
+      "light": "#8f918a",
+      "saturation": 0.7,
+      "contrast": 1.1,
+      "tint": 0.34,
+      "steps": 0,
+      "haze": 1.1
     },
     "grim": {
       "label": "Grim",

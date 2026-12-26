@@ -8,7 +8,7 @@ import { findStyle, type PictureStyle } from './air/pictureStyle';
 import { ScenePicture } from './air/ScenePicture';
 import { SunRig, type SunState } from './air/SunRig';
 import type { Press } from './BladeField';
-import { SEASONS } from './environment';
+import { SEASONS, type WindSettings } from './environment';
 import { FEATURES, type FeatureChoice } from './features';
 import { ValleyScene, type ValleySceneOptions } from './ValleyScene';
 import { VegetationKit } from './VegetationKit';
@@ -48,6 +48,8 @@ export class ValleyWorld {
   private style: PictureStyle = findStyle('realistic');
   private picture: ScenePicture | null = null;
   private asked = 0;
+  /** The wind before a valley brought its own. */
+  private calm: WindSettings | null = null;
 
   public constructor(private readonly options: ValleyWorldOptions) {
     const { renderer, scene, features, shadows } = options;
@@ -82,6 +84,9 @@ export class ValleyWorld {
     environment.setLeafLight({ transmission: 0.75, wrap: 0.45, flecks: 1, canopy: 0, ...definition.leaf });
     environment.setWater({ ...PLAIN_WATER, ...definition.water });
     environment.setFloor({ ...PLAIN_FLOOR, ...definition.floor });
+    this.calm ??= environment.wind;
+    environment.setWind({ ...this.calm, ...definition.wind });
+    this.calm = definition.wind === undefined ? null : this.calm;
     this.style = findStyle(definition.style ?? 'realistic');
     this.setLight({ ...definition.light, ...light });
     const options: ValleySceneOptions = { surroundings: true, detail: this.options.detail ?? 1, ...(definition.blades && { blades: definition.blades }) };
@@ -110,7 +115,7 @@ export class ValleyWorld {
     return this.current?.scene.heightAt(x, z) ?? 0;
   }
 
-  /** A walker's next place: out of trunks and stones, and inside the valley. */
+  /** A walker's next place: out of trunks and stones, inside the valley, and on the ice where there is any. */
   public walk(x: number, z: number, radius = 0.3): { readonly x: number; readonly y: number; readonly z: number } {
     if (this.current === null) {
       return { x, y: 0, z };
@@ -119,7 +124,7 @@ export class ValleyWorld {
     const [halfX, halfZ] = scene.half;
     const free = scene.colliders.clear(x, z, radius);
     const [inX, inZ] = [Math.min(halfX - 2, Math.max(2 - halfX, free.x)), Math.min(halfZ - 2, Math.max(2 - halfZ, free.z))];
-    return { x: inX, y: scene.heightAt(inX, inZ), z: inZ };
+    return { x: inX, y: Math.max(scene.heightAt(inX, inZ), this.kit.environment.iceLevel), z: inZ };
   }
 
   /** Call once a frame before drawing. Shadows gather round `focus`, and `feet` press the grass down. */
