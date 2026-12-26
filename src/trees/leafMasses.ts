@@ -109,7 +109,8 @@ export function massCards(masses: readonly LeafMass[], shape: TreeShape, wanted:
         half,
         phase: (phase + draw(7) * 0.25) % 1,
         rank: draw(8),
-        rows: 2,
+        // Sprays that overlap this much show no bend of their own.
+        rows: 1,
         fold: 0.16,
         lit: 1 - shape.massShade * (below ? 0.85 : 0.6 * smoothstep(0.75, -0.25, y))
       };
