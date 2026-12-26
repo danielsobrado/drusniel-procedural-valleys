@@ -5,7 +5,21 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 
 **[Open the Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/)** in your browser.
 
-![A summer valley with willows and a stream](docs/images/oak-vale.webp)
+## V0.1 light through the trees
+
+- **Sun rays** stand between the trees from any side, and streak round a low sun.
+- **Trees grow out of the ground:** feet follow the slope, and grass thins out in the shade below them.
+- **Faster:** a valley you have seen before is back in about a tenth of a second.
+
+![V0.1: evening rays in Great pass, light through oaks, a spruce gorge in the morning and a low sun over Oak vale](docs/images/v0-1-rays.jpg)
+
+**Ten valleys**, from spring blossom to deep snow, to look over or to walk through:
+
+![V0.1: Birch water in autumn, Jungle river, Blossom dell in spring and Snow pass](docs/images/v0-1-valleys.jpg)
+
+**28 species of tree, and the plants below them**, each grown from a seed and shaped with sliders:
+
+![V0.1: maple, cherry, weeping willow, acacia, an ancient oak and foxgloves](docs/images/v0-1-plants.jpg)
 
 ## What is in it
 
@@ -32,6 +46,8 @@ Every look and every saving in drawing has a switch.
 
 ## The Lab
 
+![The Lab: presets on the left, a maple on stage and its sliders on the right](docs/images/v0-1-lab.jpg)
+
 ```bash
 npm install
 npm run dev
@@ -56,6 +72,8 @@ The library on the left has presets, scenes and all species. The panel on the ri
 Light and Scene. There is undo and redo, compare, randomise with locks, saved views, a link to share, a picture and a GLB
 export. On a phone the panels become sheets, and in Walk the left thumb moves and the right one looks. The Lab lowers
 its detail and resolution by itself when frames get slow.
+
+<p align="center"><img src="docs/images/phone.jpg" alt="The Lab on a phone: a willow, its Season sheet, and a walk along Birch water" width="620"></p>
 
 `growth` in the same file sets how many workers grow plants and how many megabytes the browser keeps. `npm run dev` keeps
 nothing unless the address has `?cache`; elsewhere `?nocache` grows everything anew.
