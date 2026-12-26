@@ -10,7 +10,7 @@ export const GRUKMAR: readonly ValleyDefinition[] = [
     trees: [{ species: 'swamp_cypress', weight: 6, habitat: 'mire', shape: GIANT }, { species: 'dead', weight: 0.9, habitat: 'mire', shape: { moss: 0.7, mossLength: 0.16 } }, ...trees(['alder', 1.4])],
     shrubs: trees(['bush', 3], ['alder', 1, undefined, 0.35]),
     understory: plants(
-      ['wetland_lily_pads', 9, 'mire', 1.1], ['wetland_sedge_tussock', 8, 'water'], ['wetland_cattails', 5, 'water'], ['wetland_cypress_knees', 0.35, 'mire', 0.8], ['fern_lady', 2, 'shade'], ['floor_fallen_log', 0.3, 'water']
+      ['wetland_lily_pads', 9, 'mire', 1.1], ['wetland_sedge_tussock', 8, 'water'], ['wetland_cattails', 5, 'water'], ['fern_lady', 2, 'shade'], ['floor_fallen_log', 0.3, 'water']
     ),
     placed: [
       ...placed('tree', ['swamp_cypress', 3.1, 38.5, 1.05, 0.4, 0], ['swamp_cypress', -0.4, 29.5, 0.85, 2.2, 1], ['swamp_cypress', -7.4, 35.5, 0.95, 1, 2], ['swamp_cypress', -6.1, 33, 0.8, 4, 1], ['swamp_cypress', 2.6, 24, 0.8, 3.3, 0], ['swamp_cypress', -4.6, 18, 0.9, 5, 2], ['dead', 7.2, 28, 0.9, 1.4, 1], ['swamp_cypress', 0.8, 11, 0.9, 1.9, 1]),

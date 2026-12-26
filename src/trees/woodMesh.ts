@@ -43,6 +43,8 @@ function withFoot(limb: Limb, flare: number): Limb {
   return { ...limb, points: [...extra, ...limb.points.slice(1)], radii: [...radii, ...limb.radii.slice(1)] };
 }
 
+/** Repeats of the bark round a fluted trunk, whose skin is longer than its circle. */
+const FLUTED_BARK = 2;
 /** How far the ribs stand out of a fluted trunk, high above its flare. */
 const FLUTE_DEPTH = 0.62;
 
@@ -60,7 +62,7 @@ function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: nu
   const step = isTrunk ? Math.max(1, Math.min(skip, Math.floor(limb.points.length / TRUNK_RINGS))) : skip;
   const rows = limb.points.map((_, index) => index).filter((index) => (isTrunk && index < 4) || index % step === 0 || index === limb.points.length - 1);
   const start = writer.count;
-  const repeats = Math.max(1, Math.round((TAU * limb.radii[0]) / BARK_METRES));
+  const repeats = Math.max(1, Math.round(((TAU * limb.radii[0]) / BARK_METRES) * (isTrunk && shape.flutes > 0 ? FLUTED_BARK : 1)));
   let [side] = acrossAxes(normalize(sub(limb.points[1], limb.points[0])));
   let travelled = 0;
   let previous = limb.points[0];

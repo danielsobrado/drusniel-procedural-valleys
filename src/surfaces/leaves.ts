@@ -372,7 +372,7 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
       const middle = 1 - Math.abs(x - 0.5) * 1.5;
       const reach = lerp(0.18, 0.98, random() ** 1.25) * lerp(0.6, 1, middle);
       const [sway, phase, tone] = [0.012 + random() * 0.022, random() * TAU, random()];
-      const at = (t: number): readonly [number, number] => [lerp(x, 0.5 + (x - 0.5) * 0.72, t) + sway * Math.sin(t * 7 + phase), t * reach];
+      const at = (t: number): readonly [number, number] => [0.5 + (x - 0.5) * lerp(0.35, 1, Math.min(1, t * 5) ** 0.6) * lerp(1, 0.72, t) + sway * Math.sin(t * 7 + phase), t * reach];
       const pieces = Math.ceil(reach * 26);
       for (let piece = 0; piece < pieces; piece += 1) {
         const [px, py] = at(piece / pieces);

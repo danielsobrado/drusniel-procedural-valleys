@@ -70,14 +70,14 @@ export function createLilyPads(b: OrganicMeshBuilder): void {
     const [x, , z] = around(pad * GOLDEN_ANGLE + random(1) * 0.7, 0.72 * Math.sqrt((pad + 0.2) / pads));
     const radius = lerp(0.075, 0.17, random(2));
     const [turn, lift] = [random(3) * TAU, random(4) > 0.72 ? 0.035 : 0.004];
-    const tone = mixed([C('#56702c'), C('#b0b858')], random(5), 0.8 + 0.4 * random(6));
+    const tone = mixed([C('#7c9444'), C('#d8dc84')], random(5), 0.8 + 0.4 * random(6));
     const rim = random(7) > 0.75 ? C('#8a6434') : tone.clone().multiplyScalar(1.2);
     b.addSurface({
       rows: 3,
-      sides: 13,
+      sides: 20,
       at: (round, v) => {
         // The first and the last side meet in the notch.
-        const open = Math.min(round, 1 - round) * 13;
+        const open = Math.min(round, 1 - round) * 20;
         const reach = radius * v * (open < 0.5 ? 0.12 : 1) * (1 + 0.04 * Math.sin(round * 40 + pad));
         const angle = turn - round * TAU;
         return { place: [x + Math.cos(angle) * reach, 0.014 + lift * v ** 4 * (0.5 + 0.5 * Math.sin(angle * 2)), z + Math.sin(angle) * reach], color: tone.clone().lerp(rim, v ** 5 * 0.7) };
