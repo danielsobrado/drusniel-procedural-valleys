@@ -183,6 +183,7 @@ export class SunShafts {
         If(to.greaterThan(from), () => {
           const stride = to.sub(from).div(steps).toVar();
           const way = from.add(stride.mul(interleavedGradientNoise(screenCoordinate.xy))).toVar();
+          const air = float(0).toVar();
           Loop(steps, () => {
             const place = this.eye.add(along.mul(way)).toVar();
             const spot = this.shadowMatrix.mul(vec4(place, 1)).toVar();
@@ -194,13 +195,14 @@ export class SunShafts {
             // Evenly lit air is haze, which the picture has; what stands out from it is a shaft or the shade between two.
             const lit = mix(float(even), map.sample(at.xy).compare(at.z).r, inside.mul(edge));
             wood.addAssign(lit.sub(even).mul(thin).mul(stride));
+            air.addAssign(thin.mul(stride));
             way.addAssign(stride);
           });
           const towards = dot(along, sunDirection).toVar();
           // Air throws most light onward: rays are bright against the sun and faint beside it.
           const phase = pow(towards.mul(0.5).add(0.5), forward).add(sideways);
           // A way that is lit all along is plain haze; shafts need shade beside them.
-          const open = wood.div(to.sub(from).mul(1 - even)).clamp(0, 1);
+          const open = wood.div(air.mul(1 - even).max(1e-4)).clamp(0, 1);
           const gain = wood.mul(this.power.x).mul(oneMinus(smoothstep(0.35, 0.95, open).mul(0.88)));
           // The sky has its own haze already.
           wood.assign(gain.div(gain.abs().add(1)).mul(phase).mul(mix(float(1), float(0.3), step(3900, distance))));

@@ -21,7 +21,14 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 - **Seasons and weather:** spring, summer, autumn, winter, snow, drought and wind are live settings on shared uniforms,
   so changing one rebuilds nothing.
 - **Light and crowns:** 16 features from drusniel-world-builder, such as light through leaf thickness, moving sun flecks
-  and normals that turn from leaf to crown with distance, and 6 that save time. Each has a switch.
+  and normals that turn from leaf to crown with distance.
+- **Sun rays:** shafts of light between the trees from any side, and rays round a low sun.
+- **Contact with the ground:** feet of trees follow the slope, soil climbs their bark, and the ground below them is
+  shaded and littered.
+- **Speed:** 10 savings in drawing, up to four workers that grow a valley together, and a cache in the browser that
+  brings it back in about a tenth of a second.
+
+Every look and every saving in drawing has a switch.
 
 ## The Lab
 
@@ -41,7 +48,7 @@ npm run dev
 The Lab mode counts plants and triangles for each level, can tint each level in its own colour, and has sliders for where
 billboards begin, how sharp they are and how levels fade.
 
-The features of light and crowns are switches under Light, those that save time under Scene. `features` in
+The features of light, rays and ground contact are switches under Light, those that save time under Scene. `features` in
 `config/lab.yaml` says which of them a new project starts with. The gauge button turns each one over in the view on
 stage and lists what it adds to a frame or saves; that takes about a minute.
 
@@ -49,6 +56,9 @@ The library on the left has presets, scenes and all species. The panel on the ri
 Light and Scene. There is undo and redo, compare, randomise with locks, saved views, a link to share, a picture and a GLB
 export. On a phone the panels become sheets, and in Walk the left thumb moves and the right one looks. The Lab lowers
 its detail and resolution by itself when frames get slow.
+
+`growth` in the same file sets how many workers grow plants and how many megabytes the browser keeps. `npm run dev` keeps
+nothing unless the address has `?cache`; elsewhere `?nocache` grows everything anew.
 
 It runs on WebGPU and falls back to WebGL 2. Add `?webgl` to the address to force the fallback.
 

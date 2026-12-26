@@ -136,7 +136,7 @@ receiveCrownShadows(sun);                             // lets this light draw th
 valley.setDetail({ crownShadows: true, screenHeight: renderer.domElement.clientHeight, hazeReach: 640 });
 ```
 
-Without a call the looks are off. A look is part of the shader: when it is off it is not compiled in, and switching it
+Without a call the looks are off, and the savings that do not change the picture are on. A look is part of the shader: when it is off it is not compiled in, and switching it
 makes the shaders again. Strengths are in `LOOK_VALUES`, from the world builder's own settings.
 
 | Look | Does |
@@ -157,6 +157,12 @@ makes the shaders again. Strengths are in `LOOK_VALUES`, from the world builder'
 | `leafSheen` | Highlights on needles, and on every leaf with the Wet slider in Leaves |
 | `barkGrade` | Deeper furrows, less colour, and damp streaks when wet |
 | `barkRelief` | Furrows have depth within 14 m |
+| `footSlope` | Trunks, roots and low plants close to the ground on a hillside while their tops stay upright |
+| `footShade` | Dark patches with uneven edges below trunks and bushes, where grass thins out |
+| `footSoil` | The soil a tree stands in climbs its trunk |
+
+`ValleyScene` tells plants about their ground by itself. For layers of your own pass
+`setPlacements(items, (x, z) => ({ slope, color }))`, and give your `GroundNodes` a `contact(place)` for `footShade`.
 
 The savings belong to the view, so they are fields of `setDetail` and `ViewScope` and need no new shader. In the Lab they
 have these names:
@@ -169,27 +175,63 @@ have these names:
 | `shadowRest` | your light's `shadow.autoUpdate` | Frames share a shadow map, as many as the quality says |
 | `screenDetail` | `screenHeight`, 0 for off | Levels follow lens and picture height, not distance alone |
 | `hazeCulling` | `hazeReach`, 0 for off | Trees that haze has hidden completely are not drawn |
+| `drawOrder` | `nearFirst` | Near plants are drawn first, so that what they hide costs less |
+
+Three more are set with `setFeatures`: `noisePicture` reads noise from a small repeating picture, `grassField` keeps what
+grass needs to know of the ground in a map round the viewer, and `grassCulling` skips patches of grass by their true
+height. The first two are part of the shader, as looks are.
 
 Measured in the Lab on an integrated Intel GPU, 3,000 birches at 1280 × 800: all 16 looks together add about 5 ms to a
 frame of 17 ms, most of it colour patches (1.1), sun flecks (0.7) and warm tops (0.7). Skipping plants out of view saves
 about 2 ms and levels by size on screen about 0.7; the other savings were below what this scene can show.
 
+The newer parts were measured later in the valley view, last version against this one in turn: a frame of Oak vale went
+from about 33 to 25 ms and one of Great pass from about 35 to 28, with rays and ground contact on. Those add 0 to 1 ms
+each.
+
 Not taken over, because they need the world builder's canopy map or its other systems: sky light coloured by the canopy,
 wind shelter in woods (both off there too), far cards hidden behind forest, and motion history.
+
+## Sun rays
+
+`SunShafts` works on a finished picture, so it is a pass of your own renderer. It draws nothing of the scene again:
+
+```ts
+import { SunShafts, withShafts } from '@drusniel/procedural-valleys/three';
+
+const target = new RenderTarget(width, height, { type: HalfFloatType, samples: 4, depthTexture: new DepthTexture(width, height) });
+const shafts = new SunShafts(kit.environment, { picture: target.texture, depth: target.depthTexture, sun });
+const output = new RenderPipeline(renderer, withShafts(target.texture, shafts));
+kit.environment.setFeatures({ woodRays: true, sunRays: true });
+
+// Every frame
+renderer.setRenderTarget(target);
+renderer.render(scene, camera);
+renderer.setRenderTarget(null);
+shafts.update(renderer, camera, width, height);
+output.render();
+```
+
+`woodRays` walks the sun's shadow map and needs `environment.setShadowArea`, `sunDirection` and `haze`. `sunRays` streaks
+out from a low sun in the picture. `shafts.strength` scales both; switching them needs no new shader.
 
 ## Off the main thread
 
 ```ts
 import { VegetationBuilder } from '@drusniel/procedural-valleys';
 
-const builder = new VegetationBuilder(
-  new Worker(new URL('@drusniel/procedural-valleys/worker', import.meta.url), { type: 'module' })
-);
+const hire = () => new Worker(new URL('@drusniel/procedural-valleys/worker', import.meta.url), { type: 'module' });
+const builder = new VegetationBuilder([hire(), hire(), hire(), hire()], { cacheBytes: 256 * 1024 * 1024 });
 const meshes = await builder.build('valley', { recipe });
 const tree = await builder.build('tree', { recipe: { species: 'oak', seed: 3 }, levels: [0, 1, 2, 3] });
 ```
 
-A valley takes roughly 2 to 6 seconds to grow with its meshes, long ones the most, so do that in the worker.
+One worker will do as well; several share the plants of a valley. Growing took 2.0 to 2.9 s with one worker and 1.3 to
+2.5 s with four: the land comes first and is not shared.
+
+With `cacheBytes` the workers keep results in the browser's IndexedDB, and the same valley is back in about 0.1 s. What was
+used longest ago goes first when the space is full, and a new version of the growing code never reads what an older one
+made. Without storage everything is simply grown again. The default is 0, which keeps nothing.
 
 ## Your own renderer
 
