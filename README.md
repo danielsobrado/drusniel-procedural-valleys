@@ -5,6 +5,17 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 
 **[Open the Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/)** in your browser.
 
+## V0.3 the realms of Drusniel
+
+- **Five scenes of one world**, each with plants, light and a picture style of its own: the Eternal Woods of Elenoria, the Bog Marches of
+  Grukmar, a pine road in Frostgard, and the gray crust and the black garden of Wyrmreach.
+- **Picture styles:** realistic, painted, storybook and grim, for any scene, in the Lab and in the library.
+- **Living ground and water:** mirrored trunks, wet banks, duckweed, fallen leaves, moss, trodden roads, cracked crust, and snow that lies in heaps.
+
+![V0.3: low sun in the Eternal Woods of Elenoria](docs/images/v0-3-elenoria.jpg)
+
+![V0.3: the Bog Marches, the pine road of Frostgard, the black garden and the gray crust of Wyrmreach](docs/images/v0-3-realms.jpg)
+
 ## V0.2 silver grass and a coastal jungle
 
 - **Silver grass** with feathery plumes that lean and roll in the wind, on a slope before a low sun.
@@ -40,7 +51,7 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
   desert and fen.
 - **Grass:** eleven stands, from grazed turf to plumed silver grass. They grow in tufts and gaps, bend in the wind and under feet,
   and thin out with distance without popping.
-- **Valleys:** eleven scenes, most with a stream, banks, groves and clearings. Plants stand where they would grow. Two are long
+- **Scenes:** eleven landscapes and five realms of the world of Drusniel, most with a stream, banks, groves and clearings. Plants stand where they would grow. Two are long
   maps, of 1.2 and 1.6 km.
 - **Seasons and weather:** spring, summer, autumn, winter, snow, drought and wind are live settings on shared uniforms,
   so changing one rebuilds nothing.
