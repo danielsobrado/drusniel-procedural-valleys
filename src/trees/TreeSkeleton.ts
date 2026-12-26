@@ -172,11 +172,17 @@ function growLeaders(draw: Draw, shape: TreeShape, trunk: Limb): Limb[] {
 
 /** Jitter of a bough within its storey. */
 const STOREY_SPREAD = 0.3;
+/** Share of the crown's height below the first storey. */
+const FIRST_STOREY = 0.22;
 
-/** Share of the crown's height where a bough starts, drawn towards its storey. */
+/** Share of the crown's height where a bough starts, drawn towards its storey. The last storey closes the top. */
 function storeyShare(share: number, tiers: number, chance: number): number {
   const count = Math.round(tiers);
-  return count < 1 ? share : (Math.min(count - 1, Math.floor(share * count)) + 0.5 + (chance - 0.5) * STOREY_SPREAD) / count;
+  if (count < 1) {
+    return share;
+  }
+  const storey = Math.min(count - 1, Math.floor(share * count));
+  return clamp(lerp(FIRST_STOREY, 1, storey / Math.max(1, count - 1)) + ((chance - 0.5) * STOREY_SPREAD) / count);
 }
 
 /** Point the outer end of a limb is allowed to reach. */
