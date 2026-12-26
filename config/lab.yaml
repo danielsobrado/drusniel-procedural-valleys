@@ -56,6 +56,8 @@ grass:
   lean: { min: 0, max: 1, step: 0.01, default: 0.37 }
   mounds: { min: 0, max: 1, step: 0.01, default: 0.42 }
   gaps: { min: 0, max: 1, step: 0.01, default: 0.75 }
+  islands: { min: 0, max: 0.95, step: 0.01, default: 0 }
+  reach: { min: 0.2, max: 1, step: 0.01, default: 1 }
   seedHeads: { min: 0, max: 0.8, step: 0.01, default: 0.12 }
   seedHeight: { min: 0.5, max: 2, step: 0.01, default: 1.3 }
   variety: { min: 0, max: 1, step: 0.01, default: 0.34 }

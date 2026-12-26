@@ -219,7 +219,7 @@ export function createBladeMaterial(
       // Between the tufts of short grass the ground shows through.
       const gap = smoothstep(TUFT_FIELD.gap[0], TUFT_FIELD.gap[1], tuft.occupancy);
       const short = oneMinus(smoothstep(0.3, 0.75, grown));
-      const missing = oneMinus(gap).mul(short).mul(s.gaps).greaterThan(curveSeed).or(variation.greaterThan(cover.mul(1.6)));
+      const missing = oneMinus(gap).mul(short).mul(s.gaps).greaterThan(curveSeed).or(variation.greaterThan(cover.mul(1.6))).or(field.swell.add(curveSeed.sub(0.5).mul(0.2)).lessThan(s.islands).and(s.islands.greaterThan(0)));
 
       If(missing.not(), () => {
         const detail = oneMinus(smoothstep(7, 16, distance)).toVar();

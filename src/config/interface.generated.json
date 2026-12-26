@@ -80,6 +80,8 @@
       "lean": "Tufts lean together",
       "mounds": "Mounded tufts",
       "gaps": "Gaps between tufts",
+      "islands": "Only islands of tall grass",
+      "reach": "Share of the drawing distance",
       "seedHeads": "Seed heads",
       "seedHeight": "Seed head height",
       "variety": "Blade variety",

@@ -234,7 +234,7 @@ const LEAF_LIGHT: ControlGroup = {
 
 const COMMON: readonly ControlGroup[] = [
   { id: 'grass-kind', tab: 'grass', label: 'Kind', controls: [GRASS] },
-  { id: 'stand', tab: 'grass', label: 'Stand', controls: ranges('grass', ['shortHeight', 'tallHeight', 'density', 'patchMeters', 'dryPatches']) },
+  { id: 'stand', tab: 'grass', label: 'Stand', controls: ranges('grass', ['shortHeight', 'tallHeight', 'density', 'patchMeters', 'islands', 'dryPatches', 'reach']) },
   { id: 'blade', tab: 'grass', label: 'Blade', controls: ranges('grass', ['width', 'bend', 'twist', 'joints', 'roll', 'gloss', 'variety', 'rootLight']) },
   { id: 'tufts', tab: 'grass', label: 'Tufts and seed heads', controls: ranges('grass', ['tufts', 'lean', 'splay', 'mounds', 'gaps', 'seedHeads', 'seedHeight']) },
   { id: 'plumes', tab: 'grass', label: 'Plumes', controls: ranges('grass', ['plumes', 'plumeLength', 'plumeWidth', 'plumeDroop', 'plumeSoftness', 'plumeTone']) },

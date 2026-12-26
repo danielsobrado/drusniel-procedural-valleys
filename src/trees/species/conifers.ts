@@ -131,7 +131,7 @@ export const CONIFERS: readonly TreeSpeciesRow[] = [
       branchAngle: 88,
       topAngle: 40,
       rise: -0.22,
-      twigs: 6,
+      twigs: 5,
       twigLength: 0.44,
       weep: 0,
       deadwood: 14,
