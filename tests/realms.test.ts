@@ -3,6 +3,7 @@ import { normalizeProject, projectFrom, styleState } from '../src/app/ProjectSta
 import { sceneRecipe } from '../src/app/sceneRecipes';
 import { findSpecies, findValley, generateTree, generateValley, groundHeight, PLAIN_FLOOR, PLAIN_WATER, PLACEMENT_STRIDE, VALLEYS, type GeneratedValley, type ValleyRecipe } from '../src/library';
 import { isPlainStyle, PICTURE_STYLES } from '../src/library/three';
+import { createLeafPixels, LEAF_ALPHA_TEST, leafPictureSize } from '../src/surfaces/leaves';
 import { createLitterPixels } from '../src/surfaces/litter';
 import { MOSS_PICTURE } from '../src/trees/foliageMesh';
 import { growSkeleton } from '../src/trees/TreeSkeleton';
@@ -170,4 +171,23 @@ it('lets a scene bring its water, its floor and its snow', () => {
   expect(projectFrom({ kind: 'scene', id: 'frostgard-pine-road' }).season).toMatchObject({ name: 'winter', snow: 0.85, snowClumps: 0.6 });
   expect(projectFrom({ kind: 'scene', id: 'snow-pass' }).season.snowClumps).toBe(0);
   expect(projectFrom({ kind: 'scene', id: 'oak-vale' })).toMatchObject({ water: { ...PLAIN_WATER }, floor: { ...PLAIN_FLOOR } });
+});
+
+it('bends the boughs of a crooked tree and leaves the others as they were', () => {
+  const oak = findSpecies('oak');
+  const grown = (crook: number) => growSkeleton(oak, { ...oak.shape, crook }, 3);
+  expect(grown(0)).toEqual(growSkeleton(oak, oak.shape, 3));
+  const bough = (crook: number) => grown(crook).limbs.find(({ order }) => order === 1);
+  expect(bough(1)?.points).not.toEqual(bough(0)?.points);
+});
+
+it('draws small leaves at twice the pixels, with gaps that far levels keep', () => {
+  expect(leafPictureSize('spray', 256)).toBe(512);
+  expect(leafPictureSize('oak', 256)).toBe(256);
+  const covered = (data: Uint8Array): number => data.filter((value, at) => at % 4 === 3 && value > LEAF_ALPHA_TEST * 255).length / (data.length / 4);
+  for (const kind of ['spray', 'lace', 'beard'] as const) {
+    const { levels } = createLeafPixels(kind, 128);
+    expect(covered(levels[0])).toBeLessThan(0.45);
+    expect(covered(levels[2])).toBeCloseTo(covered(levels[0]), 1);
+  }
 });
