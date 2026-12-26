@@ -127,7 +127,7 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
   material.maskNode = isStem.or(opacity.greaterThan(0.04));
   material.normalNode = transformNormalToView(normalOut).normalize();
   environment.features.shade(material, () => {
-    const soft = isStem.select(float(0.25), float(1));
+    const soft = isStem.select(float(0.8), float(1));
     material.leafLight = {
       wrap: environment.wrap.mul(1.3),
       transmission: environment.transmission.mul(soft).mul(vec3(1.2, 1.12, 0.95)),

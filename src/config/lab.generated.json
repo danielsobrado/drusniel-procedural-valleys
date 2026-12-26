@@ -856,8 +856,8 @@
     },
     "gleam": {
       "label": "Low bright sun",
-      "sun": "#ffe6c6",
-      "sunPower": 4,
+      "sun": "#ffe2bc",
+      "sunPower": 3.4,
       "zenith": "#5590cc",
       "horizon": "#cfdfe8",
       "glow": "#ffb65c",
