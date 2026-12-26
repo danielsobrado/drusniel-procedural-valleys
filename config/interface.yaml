@@ -155,7 +155,7 @@ understory:
   - { label: Meadow and wayside, starts: [grassland, road, farm] }
   - { label: Water's edge, starts: [wetland, coastal] }
   - { label: Cold lands, starts: [taiga, tundra, glacier] }
-  - { label: Dry lands, starts: [savanna, desert, steppe, badlands] }
+  - { label: Dry lands, starts: [savanna, desert, steppe, badlands, wyrmreach] }
 
 help:
   - title: Touch

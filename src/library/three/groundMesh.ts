@@ -75,11 +75,11 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const land = mix(bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone))));
     const path = ground.path?.(place).toVar();
     // Its edge is trodden unevenly, and what is left of the snow lies in its hollows.
-    const trodden = path === undefined ? float(0) : smoothstep(0.24, 0.62, path.w.add(fine.sub(0.5).mul(0.7)).add(noise(place.mul(vec2(11, 3.1))).sub(0.5).mul(0.6)).add(coarse.sub(0.5).mul(0.4))).mul(smoothstep(0, 0.1, path.w)).toVar();
+    const trodden = path === undefined ? float(0) : smoothstep(0.24, 0.62, path.w.add(fine.sub(0.5).mul(0.7)).add(noise(place.mul(vec2(3.4, 12))).sub(0.5).mul(0.6)).add(coarse.sub(0.5).mul(0.4))).mul(smoothstep(0, 0.1, path.w)).toVar();
     const shaded = feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)));
     const covered = shaded.mul(oneMinus(shade.mul(cover)));
     const broken = plates === null ? covered : covered.mul(plates.z);
-    const walked = path === undefined ? broken : mix(broken, path.xyz.mul(fine.mul(0.5).add(noise(place.mul(vec2(13, 4))).mul(0.6)).add(0.45)), trodden);
+    const walked = path === undefined ? broken : mix(broken, path.xyz.mul(fine.mul(0.5).add(noise(place.mul(vec2(4, 15))).mul(0.6)).add(0.45)), trodden);
     material.colorNode = vec4(mix(walked, environment.snowColor, white.mul(oneMinus(trodden))), 1);
     applyShadowLooks(material, environment, false);
   });

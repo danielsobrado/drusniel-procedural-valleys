@@ -1,3 +1,51 @@
-import type { ValleyDefinition } from '../sketch';
+import { hashUnit } from '../../core/random';
+import type { PlacedPlant } from '../ValleyRecipe';
+import { placed, plants, trees, valley, type ValleyDefinition } from '../sketch';
 
-export const WYRMREACH: readonly ValleyDefinition[] = [];
+const GRAY = { height: 8, trunkRadius: 0.62, stems: 7, crownWidth: 0.2, forkHeight: 0.66 } as const;
+const BLACK = { height: 3.4, trunkRadius: 0.3, stems: 5, crownWidth: 0.26, forkHeight: 0.6, sweep: 0.6 } as const;
+
+/** Crystals in rows that run up the valley, a little out of step, with a lane between two of them. */
+function rows(lanes: readonly number[], from: number, to: number, step: number): PlacedPlant[] {
+  return lanes.flatMap((lane, row) =>
+    Array.from({ length: Math.floor((from - to) / step) }, (_, index): PlacedPlant => {
+      const chance = (key: number): number => hashUnit(row, index, key);
+      return {
+        kind: 'tree', id: 'split_crystal', x: lane + (chance(1) - 0.5) * 1.1, z: from - (index + (row % 2) / 2 + (chance(2) - 0.5) * 0.4) * step,
+        size: 0.6 + 0.75 * chance(3), turn: chance(4) * Math.PI * 2, variant: Math.floor(chance(5) * 3)
+      };
+    })
+  );
+}
+
+export const WYRMREACH: readonly ValleyDefinition[] = [
+  valley('wyrmreach-gray-crust', 'Gray crust', 'Broken bone-gray plain with cloven crystals and dead trees', 'summer', {
+    seed: 8,
+    land: { relief: 13, floorWidth: 60, meander: 18, roughness: 0.9, stream: 0 },
+    planting: { treeDensity: 1.5, groves: 0.6, clearing: 10, shrubDensity: 0.5, understoryDensity: 5, grassCover: 0.6, backdrop: 0.5 },
+    trees: [{ species: 'split_crystal', weight: 4, shape: GRAY }, ...trees(['dead', 2])],
+    shrubs: [],
+    understory: plants(['wyrmreach_crust_heave', 3]),
+    placed: [
+      ...placed('tree', ['split_crystal', -5.6, 33, 1.15, 0.6, 0], ['split_crystal', 9.5, 24, 1.35, 2.2, 1], ['split_crystal', -13, 14, 1.5, 4, 2], ['split_crystal', 3.4, 2, 1.3, 1, 0], ['dead', 5.2, 36.5, 0.95, 1.2, 0], ['dead', -10.5, 27, 0.8, 3.4, 1]),
+      ...placed('plant', ['wyrmreach_crust_heave', 2.6, 40.5, 1.1, 0.5], ['wyrmreach_crust_heave', -3.2, 38, 1.3, 2.2], ['wyrmreach_crust_heave', 1.2, 33, 1.4, 4], ['wyrmreach_crust_heave', -7.6, 40, 1, 1.4], ['wyrmreach_crust_heave', 7.5, 31, 1.5, 5.2])
+    ],
+    crust: { amount: 1, plate: 1.6 },
+    grass: 'ash_grass',
+    soil: ['#8d8880', '#6f6a64', '#7c766d']
+  }, { realm: 'wyrmreach', light: 'pale', style: 'grim', start: { x: 0, z: 46, yaw: 0, pitch: 0.08 } }),
+  valley('wyrmreach-black-garden', 'Black garden', 'Rows of black crystal in violet, wind-bent grass', 'summer', {
+    seed: 19,
+    land: { relief: 11, floorWidth: 50, meander: 6, roughness: 0.4, stream: 0 },
+    planting: { treeDensity: 1.6, groves: 0.4, clearing: 16, shrubDensity: 0, understoryDensity: 0, grassCover: 1, backdrop: 0.5 },
+    trees: [{ species: 'black_snag', weight: 4 }, { species: 'split_crystal', weight: 1, shape: BLACK }],
+    shrubs: [],
+    understory: [],
+    placed: [
+      ...placed('tree', ['black_snag', -5.4, 35, 1.05, 0.6, 0], ['black_snag', 10.5, 27, 1, 2.6, 1], ['black_snag', -13, 16, 1.15, 4.2, 2], ['black_snag', 4.5, 6, 1.1, 1.2, 0]),
+      ...rows([-9, -3.2, 2.9, 7.4], 43, -20, 4.6)
+    ],
+    grass: 'violet_grass',
+    soil: ['#2a1c30', '#1c1424', '#241a2a']
+  }, { realm: 'wyrmreach', light: 'ember', style: 'painted', start: { x: 0, z: 48, yaw: 0, pitch: 0.12 } })
+];

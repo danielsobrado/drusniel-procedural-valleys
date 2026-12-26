@@ -97,6 +97,16 @@ export interface BellOptions {
   readonly color: (share: number, lip: boolean) => Rgb;
 }
 
+export interface SlabOptions {
+  readonly center: Point;
+  readonly size: number;
+  readonly thickness: number;
+  readonly tilt: Point;
+  readonly outline: readonly (readonly [number, number])[];
+  readonly color: Rgb;
+  readonly edge: Rgb;
+}
+
 export interface PrismOptions {
   readonly base?: Point;
   readonly height?: number;
@@ -585,6 +595,29 @@ export class OrganicMeshBuilder {
       this.tri(south, south + 1 + side, south + 1 + next);
       this.tri(north, last + next, last + side);
     }
+  }
+
+  /** A flat slab with sharp edges; `outline` gives its corners round the middle as shares of `size`. */
+  public addSlab({ center, size, thickness, tilt, outline, color, edge }: SlabOptions): void {
+    const place = (x: number, y: number, z: number): Vec3 => {
+      const [tx, ty, tz] = rotateEuler([x, y, z], tilt);
+      return [center[0] + tx, center[1] + ty, center[2] + tz];
+    };
+    const ring = (y: number, share: number): Vec3[] => outline.map(([x, z]) => place(x * size * share, y, z * size * share));
+    const [upper, rim, lower] = [ring(thickness, 0.94), ring(thickness * 0.8, 1), ring(0, 0.9)];
+    const facet = (corners: readonly Vec3[], tone: Rgb): void => {
+      const start = this.vertexCount;
+      corners.forEach((corner, index) => this.vertex(corner, tone, index / corners.length, 0.5));
+      for (let index = 2; index < corners.length; index += 1) {
+        this.tri(start, start + index, start + index - 1);
+      }
+    };
+    facet(upper, color);
+    outline.forEach((_, side) => {
+      const next = (side + 1) % outline.length;
+      facet([upper[side], upper[next], rim[next], rim[side]], color);
+      facet([rim[side], rim[next], lower[next], lower[side]], edge);
+    });
   }
 
   /** A crystal, cactus paddle or shard of ice along an upright taper. */

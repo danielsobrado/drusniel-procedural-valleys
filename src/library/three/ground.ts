@@ -109,7 +109,7 @@ export function mappedGround(map: GroundMap, contacts: ContactMap | null = null,
       const slope = at(form, p).zw;
       return vec3(slope.x, 1, slope.y).normalize();
     },
-    cover: (p) => (worn === null ? surfaceAt(p).w : surfaceAt(p).w.mul(oneMinus(wear(p)))),
+    cover: (p) => (worn === null ? surfaceAt(p).w : surfaceAt(p).w.mul(oneMinus(wear(p).mul(1.7).min(1)))),
     color: (p) => surfaceAt(p).xyz,
     update(next) {
       if (next.resolution !== map.resolution || next.rows !== map.rows) {
