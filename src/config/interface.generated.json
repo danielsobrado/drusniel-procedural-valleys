@@ -192,6 +192,7 @@
     },
     "floor": {
       "litter": "Fallen leaves",
+      "relief": "Hollows and swells",
       "moss": "Moss on soil and roots"
     }
   },

@@ -159,6 +159,7 @@ labels:
     duckweed: Duckweed
   floor:
     litter: Fallen leaves
+    relief: Hollows and swells
     moss: Moss on soil and roots
 
 # Levels of detail, from the closest view.

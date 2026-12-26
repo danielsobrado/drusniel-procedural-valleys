@@ -202,7 +202,7 @@ export const SHRUBS: readonly TreeSpeciesRow[] = [
       weep: 0,
       plates: 0.4,
       leafDensity: 5,
-      leafSize: 0.4,
+      leafSize: 0.48,
       leafTurn: 0.6,
       leafDroop: 0.2
     }

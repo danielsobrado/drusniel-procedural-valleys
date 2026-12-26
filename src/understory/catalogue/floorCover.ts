@@ -62,6 +62,31 @@ export function createLeafDrift(b: OrganicMeshBuilder): void {
   }
 }
 
+/** Roots of a large tree that break the surface, wander, fork and go under again. */
+export function createSurfaceRoots(b: OrganicMeshBuilder): void {
+  const bark: Tones = [C('#3a2e22'), C('#7a6a52')];
+  const roots = 5;
+  for (let root = 0; root < roots; root += 1) {
+    const own = (...keys: readonly number[]): number => hashUnit(148, root, ...keys);
+    const wander = (from: Vec3, start: number, reach: number, radius: number, key: number): readonly Vec3[] => {
+      const joints = 8;
+      const points: Vec3[] = [from];
+      let yaw = start;
+      for (let joint = 1; joint <= joints; joint += 1) {
+        const [x, , z] = points[joint - 1];
+        yaw += (own(key, joint) - 0.5) * 1.1;
+        const rise = joint === joints ? -radius * 1.6 : radius * lerp(0.35, -0.5, joint / joints) + (own(key, joint, 2) - 0.5) * radius * 0.9;
+        points.push([x + (Math.cos(yaw) * reach) / joints, rise, z + (Math.sin(yaw) * reach) / joints]);
+      }
+      b.addTube(points, points.map((_, joint) => radius * lerp(1, 0.28, joint / joints)), 7, { colorBase: bark[0].clone().lerp(bark[1], own(key, 3)), colorTip: bark[1], fluteCount: 3, fluteDepth: 0.16 });
+      return points;
+    };
+    const yaw = (root / roots) * 1.9 - 0.95 + (own(1) - 0.5) * 0.4;
+    const along = wander([-0.7, 0.02, (root - 2) * 0.16], yaw, lerp(1.2, 2.2, own(2)), lerp(0.045, 0.085, own(3)), 10);
+    wander(along[3], yaw + (own(4) > 0.5 ? 0.9 : -0.9), 0.8, 0.034, 20);
+  }
+}
+
 /** Round pads with a notch, flat on the water, some with a rim that lifts, and one white flower. */
 export function createLilyPads(b: OrganicMeshBuilder): void {
   const pads = 11;

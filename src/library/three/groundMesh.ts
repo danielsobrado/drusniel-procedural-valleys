@@ -127,6 +127,8 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const rock = outcrop(environment, { place, fine, coarse });
     const land = mix(mix(strewn?.over(bare) ?? bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone)))), rock.color, rock.share);
     const shaded = (feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)))).mul(oneMinus(shade.mul(cover)));
+    // Where no shadow map reaches, crowns still keep the sun from what lies below them.
+    const dim = oneMinus(canopy.mul(environment.canopy).mul(environment.beyondShadows(positionWorld)).mul(LOOK_VALUES.canopyShade.far));
     const broken = plates === null ? shaded : shaded.mul(plates.z);
     const paved = path === undefined ? broken : mix(broken, trackColour(environment, path.xyz, place, fine), walked);
     const level = bumps(environment, place, 0.05).mul(near);
@@ -135,7 +137,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));
     // Crowns hide the sky, not the sun, whose shadows are drawn apart.
     material.aoNode = oneMinus(canopy.mul(environment.canopy).mul(LOOK_VALUES.canopyShade.sky));
-    material.colorNode = vec4(mix(paved, environment.snowColor, lying), 1);
+    material.colorNode = vec4(mix(paved, environment.snowColor, lying).mul(dim), 1);
     applyShadowLooks(material, environment, false);
   });
   return {
