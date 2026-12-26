@@ -143,11 +143,11 @@ export function projectFrom(origin: ProjectOrigin): ProjectState {
   const state = baseProject();
   state.origin = { ...origin };
   if (origin.kind === 'scene') {
-    const { season, recipe, light, leaf } = findValley(origin.id);
+    const { season, recipe, light, leaf, blades } = findValley(origin.id);
     Object.assign(state, valleyParts(origin.id), { mode: 'valley', season: seasonState(season), light: lightState((light as LightId | undefined) ?? SCENE_LIGHTS[season]) });
     Object.assign(state.leaf, leaf);
     setSubject(state, recipe.trees[0].species);
-    state.grass = grassState(recipe.grass);
+    state.grass = { ...grassState(recipe.grass), ...blades };
     return state;
   }
   if (origin.kind === 'species') {

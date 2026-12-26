@@ -29,6 +29,9 @@ export interface LeafOptions {
   readonly colorTip?: Rgb;
 }
 
+/** Rows of corners between one side vein and the next, as shares of the way. Close to the vein, so that it stays thin. */
+const VEIN_ROWS = [0, 0.2, 0.6] as const;
+
 export interface VeinedLeafOptions {
   readonly origin: Point;
   readonly yaw: number;
@@ -373,31 +376,31 @@ export class OrganicMeshBuilder {
    */
   public addVeinedLeaf({ origin, yaw, pitch, bend, roll = 0, length, width, heart = 0, veins: authored, pleat = 0.035, ruffle = 0.05, sag = 0.12, colorBase, colorTip, colorVein }: VeinedLeafOptions): void {
     const veins = this.rounds(Math.round(authored * this.finer), 2);
-    const rows = veins * 2;
+    const rows = veins * VEIN_ROWS.length;
     const halves = this.detail.rings < 0.5 ? 1 : this.detail.portrait ? 4 : this.detail.rings < 1 ? 2 : 3;
     const columns = halves * 2 + 1;
     const first = this.vertexCount;
     const [cy, sy, cr, sr] = [Math.cos(yaw), Math.sin(yaw), Math.cos(roll), Math.sin(roll)];
     this.phase = fract(yaw * 0.731 + origin[1] * 2.3 + first * GOLDEN_SHARE);
     const color = new Rgb();
-    let [out, up] = [0, 0];
+    let [out, up, before] = [0, 0, 0];
     for (let row = 0; row <= rows; row += 1) {
-      const t = row / rows;
+      const part = row % VEIN_ROWS.length;
+      const t = (Math.floor(row / VEIN_ROWS.length) + VEIN_ROWS[part]) / veins;
       const slope = pitch - bend * t ** 1.3;
-      if (row > 0) {
-        out += (Math.cos(slope) * length) / rows;
-        up += (Math.sin(slope) * length) / rows;
-      }
+      out += Math.cos(slope) * length * (t - before);
+      up += Math.sin(slope) * length * (t - before);
+      before = t;
       const lance = Math.sin(Math.PI * Math.min(1, t * 0.94 + 0.03)) ** 0.8;
       const heartShape = Math.sqrt(Math.max(0, 1 - t ** 1.7)) * (0.82 + 0.18 * Math.sin(Math.PI * Math.min(1, t * 1.8)));
       const half = Math.max(0.004, (lance + (heartShape - lance) * heart) * width * 0.5);
-      const onVein = row % 2 === 0;
+      const onVein = part === 0;
       for (let column = 0; column < columns; column += 1) {
         const s = column / halves - 1;
         const away = Math.abs(s);
         // Lobes of a heart reach back past the stalk; veins run forward to the tip.
         const ahead = half * away * (0.55 - heart * 1.25 * (1 - t) ** 2);
-        const fold = (onVein ? 1 : -1) * pleat * width * Math.min(1, away * 2.2) * (1 - t * 0.6);
+        const fold = (onVein ? -1 : part === 1 ? 0.2 : 1) * pleat * width * Math.min(1, away * 2.2) * (1 - t * 0.6);
         const wave = Math.sin(t * veins * 2.1 + Math.sign(s) * 1.3 + yaw * 3) * ruffle * width * away ** 2.5;
         const lift = fold + wave - sag * half * 2 * away ** 1.7 + (column === halves ? -0.02 * width : 0);
         const across = s * half;
@@ -407,9 +410,9 @@ export class OrganicMeshBuilder {
         this.flutter = 0.25 * t + 0.35 * away;
         color.copy(colorBase).lerp(colorTip, 0.15 + 0.55 * t + 0.3 * away);
         if (column === halves || (onVein && away < 0.99)) {
-          color.lerp(colorVein, column === halves ? 0.75 : 0.3 * (1 - away * 0.6));
+          color.lerp(colorVein, column === halves ? 0.75 : 0.42 * (1 - away * 0.5));
         } else {
-          color.multiplyScalar(onVein ? 1 : 0.86);
+          color.multiplyScalar(onVein ? 1 : part === 1 ? 0.84 : 0.94);
         }
         this.vertex([origin[0] + forward * cy - level * sy, origin[1] + up + ahead * Math.sin(slope) + rise * Math.cos(slope), origin[2] + forward * sy + level * cy], color, column / (columns - 1), t);
       }

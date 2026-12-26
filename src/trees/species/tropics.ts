@@ -25,7 +25,7 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
       lopsided: 0.1,
       branches: 28,
       branchAngle: 78,
-      topAngle: 14,
+      topAngle: 26,
       rise: 0.1,
       twigs: 0,
       twigLength: 0.3,
@@ -33,7 +33,7 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
       leafDensity: 1,
       leafSize: 0.6,
       leafTurn: 0.5,
-      leafDroop: 0.85
+      leafDroop: 1
     }
   },
   {
@@ -121,8 +121,8 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
     group: 'tropical',
     form: 'umbrella',
     leaf: 'tropical',
-    bark: 'beech',
-    palette: { shade: '#1c4420', light: '#5f8f38', bark: '#c2c0b4' },
+    bark: 'karst_gnarl',
+    palette: { shade: '#1a3f28', light: '#527f3c', bark: '#b4b3a6' },
     shape: {
       height: 14,
       trunkRadius: 0.27,

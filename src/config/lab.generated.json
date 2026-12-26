@@ -852,18 +852,18 @@
     "canopy": {
       "label": "Under the canopy",
       "sun": "#ffe6b4",
-      "sunPower": 2.9,
-      "zenith": "#3d74b8",
-      "horizon": "#d6d8d4",
+      "sunPower": 2.7,
+      "zenith": "#356cb4",
+      "horizon": "#c6d3da",
       "glow": "#ffeccb",
-      "air": "#558299",
+      "air": "#4f7f9c",
       "bounce": "#34412c",
-      "fillPower": 1.05,
+      "fillPower": 0.78,
       "exposure": 1,
       "azimuth": -140,
       "elevation": 47,
-      "haze": 0.85,
-      "clouds": 0.55
+      "haze": 1,
+      "clouds": 0.42
     }
   },
   "leafPalettes": {

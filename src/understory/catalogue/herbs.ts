@@ -399,8 +399,8 @@ export function createRainforestElephantEar(b: OrganicMeshBuilder): void {
     b.addTube([around(yaw, 0.03, -0.03), around(yaw, run * 0.25, rise * 0.6), around(yaw, run * 0.65, rise * 0.95), tip], [0.03, 0.021, 0.015, 0.011], 6, { colorBase: C('#3f5a2c'), colorTip: C('#7d9a52') });
     const light = 0.8 + 0.35 * inner;
     b.addVeinedLeaf({
-      origin: tip, yaw, pitch: lerp(-0.1, 0.35, inner), bend: lerp(0.95, 1.25, random(4)), roll: (random(5) - 0.5) * 0.5, length: size, width: size * 0.86, heart: 0.85, veins: 6, pleat: 0.03, ruffle: 0.07, sag: 0.1,
-      colorBase: C('#1f4a1e').multiplyScalar(light), colorTip: C('#3f7a30').multiplyScalar(light), colorVein: C('#8fb465').multiplyScalar(light)
+      origin: tip, yaw, pitch: lerp(-0.1, 0.35, inner), bend: lerp(0.95, 1.25, random(4)), roll: (random(5) - 0.5) * 0.5, length: size, width: size * 0.86, heart: 0.85, veins: 6, pleat: 0.022, ruffle: 0.07, sag: 0.1,
+      colorBase: C('#1f4a1e').multiplyScalar(light), colorTip: C('#356c33').multiplyScalar(light), colorVein: C('#7ba064').multiplyScalar(light)
     });
   }
 }
@@ -415,8 +415,8 @@ export function createRainforestNestFern(b: OrganicMeshBuilder): void {
     const light = 0.78 + 0.35 * inner;
     b.addVeinedLeaf({
       origin: around(yaw, 0.05, 0.02), yaw, pitch: lerp(0.62, 1.42, inner) + (random(2) - 0.5) * 0.16, bend: lerp(1.35, 0.75, inner) * (0.8 + 0.5 * random(3)), roll: (random(4) - 0.5) * 0.4,
-      length: lerp(1.35, 1.15, inner) * (0.85 + 0.25 * random(5)), width: 0.36 * (0.85 + 0.3 * random(6)), veins: 7, pleat: 0.05, ruffle: 0.13, sag: -0.1,
-      colorBase: C('#23501f').multiplyScalar(light), colorTip: C('#4a8030').multiplyScalar(light), colorVein: C('#8ea655').multiplyScalar(light)
+      length: lerp(1.35, 1.15, inner) * (0.85 + 0.25 * random(5)), width: 0.36 * (0.85 + 0.3 * random(6)), veins: 9, pleat: 0.035, ruffle: 0.13, sag: -0.1,
+      colorBase: C('#1d4a22').multiplyScalar(light), colorTip: C('#3a7033').multiplyScalar(light), colorVein: C('#789c58').multiplyScalar(light)
     });
   }
 }
@@ -427,7 +427,7 @@ export function createRainforestSwordLily(b: OrganicMeshBuilder): void {
     const random = (key: number): number => hashUnit(118, index, key);
     const inner = index / 16;
     const yaw = index * GOLDEN_ANGLE;
-    b.addSculptedLeaf({ origin: around(yaw, 0.05 * (1 - inner), -0.02), yaw, pitch: lerp(0.75, 1.5, inner) + (random(1) - 0.5) * 0.2, roll: random(2) - 0.5, length: lerp(0.8, 1.2, random(3)), width: 0.075, arch: lerp(0.22, 0.03, inner), cup: 0.02, segments: 6, colorBase: C('#24481f'), colorTip: C('#7f9a48') });
+    b.addSculptedLeaf({ origin: around(yaw, 0.05 * (1 - inner), -0.02), yaw, pitch: lerp(0.75, 1.5, inner) + (random(1) - 0.5) * 0.2, roll: random(2) - 0.5, length: lerp(0.8, 1.2, random(3)), width: 0.075, arch: lerp(0.22, 0.03, inner), cup: 0.02, segments: 6, colorBase: C('#24481f'), colorTip: C('#a3ae5c') });
   }
 }
 
