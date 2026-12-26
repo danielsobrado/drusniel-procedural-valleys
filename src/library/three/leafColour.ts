@@ -76,7 +76,7 @@ export function gradeLeaf(environment: VegetationEnvironment, color: ShaderNode,
     graded = crownTone(graded, height, skyLight);
   }
   if (features.has('colourPatches')) {
-    graded = colourPatches(graded);
+    graded = colourPatches(environment, graded);
   }
   return features.has('leafSheen') ? wetLeaf(environment, graded) : graded;
 }

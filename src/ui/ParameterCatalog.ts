@@ -2,7 +2,7 @@ import { BILLBOARD_TEXELS, BILLBOARD_VIEWS, grassState, lightState, seasonState,
 import { GRASSES } from '../blades/grasses';
 import { INTERFACE_CONFIG, settingLabel, type InspectorTab } from '../config/interfaceConfig';
 import { featureDefaults, FEATURE_TEXTS, LAB_CONFIG, rangeOf, type ControlRange, type LeafPaletteId, type LightId, type RangeSection } from '../config/labConfig';
-import { LOOK_FEATURES, SAVING_FEATURES, type FeatureId } from '../library/three/features';
+import { AIR_FEATURES, LOOK_FEATURES, SAVING_FEATURES, type FeatureId } from '../library/three/features';
 import type { SeasonName } from '../library/three/environment';
 
 export type ControlValue = number | string | boolean;
@@ -229,7 +229,7 @@ const COMMON: readonly ControlGroup[] = [
   { id: 'wind', tab: 'season', label: 'Wind', controls: ranges('wind', ['strength', 'gusts', 'speed', 'bearing']) },
   { id: 'sky', tab: 'light', label: 'Time of day', controls: [LIGHT] },
   { id: 'sun', tab: 'light', label: 'Sun', controls: ranges('light', ['azimuth', 'elevation', 'intensity']) },
-  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'haze', 'exposure']) }
+  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'haze', 'rays', 'exposure']) }
 ];
 
 const GROVE: ControlGroup = {
@@ -298,12 +298,14 @@ const featureSet = (id: string, ids: readonly FeatureId[]): ChoiceControl => ({
   }
 });
 
+const LIGHT_FEATURES: readonly FeatureId[] = [...AIR_FEATURES, ...LOOK_FEATURES];
+
 const LOOKS: ControlGroup = {
   id: 'looks',
   tab: 'light',
   label: 'Light and crown features',
   note: 'From the world builder. One that is off is not compiled in, so its cost goes too.',
-  controls: [featureSet('looks', LOOK_FEATURES), ...LOOK_FEATURES.map(featureToggle)]
+  controls: [featureSet('looks', LIGHT_FEATURES), ...LIGHT_FEATURES.map(featureToggle)]
 };
 
 const SAVINGS: ControlGroup = {

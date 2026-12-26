@@ -6,12 +6,12 @@ import { ValleyScene } from '../library/three/ValleyScene';
 import { BILLBOARD_REACH, type VegetationKit } from '../library/three/VegetationKit';
 import type { LevelLoad } from '../library/three/VegetationLayer';
 import { ViewScope, type DetailSettings } from '../library/three/ViewScope';
-import { VegetationBuilder } from '../library/VegetationBuilder';
 import type { ValleyMeshes } from '../library/buildValley';
 import { findSpecies } from '../trees/species';
 import { ValleyTerrain } from '../valley/ValleyTerrain';
 import type { CameraView, ProjectState } from './ProjectState';
 import { GROVE_SIZE, sceneRecipe } from './sceneRecipes';
+import { createBuilder } from './createBuilder';
 import { createStand, standKey, type Stand } from './stands';
 
 /** Builds what a project describes and keeps it in step, doing only the work a change needs. */
@@ -22,7 +22,7 @@ export class SceneDirector {
   /** Signs over the plants on stage have changed. */
   public onStand: ((stand: Stand | null) => void) | null = null;
 
-  private readonly builder = new VegetationBuilder(new Worker(new URL('../library/worker.ts', import.meta.url), { type: 'module' }));
+  private readonly builder = createBuilder();
   private readonly view = new ViewScope();
   private land: ValleyScene | null = null;
   private stand: Stand | null = null;
@@ -232,6 +232,7 @@ export class SceneDirector {
       viewCulling: features.viewCulling,
       shadowSkip: features.shadowSkip,
       crownShadows: features.crownShadows,
+      nearFirst: features.drawOrder,
       screenHeight: features.screenDetail ? this.stage.height : 0,
       hazeReach: features.hazeCulling ? this.stage.sun.hazeReach : 0
     };
@@ -239,6 +240,7 @@ export class SceneDirector {
 
   private applyDetail(state: ProjectState): void {
     const settings = this.detailOf(state);
+    this.stage.sun.sky.mesh.renderOrder = state.features.drawOrder ? 2 : -10;
     this.stage.shadowRest = state.features.shadowRest;
     this.land?.setDetail(settings);
     Object.assign(this.view, settings);

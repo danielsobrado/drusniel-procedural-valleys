@@ -9,8 +9,8 @@ const DISTANCE = 160;
 
 /** Sun, sky light, haze and the shadows that follow what is looked at. */
 export class SunRig {
-  public readonly sky = new SkyDome();
-  private readonly sun = new DirectionalLight();
+  public readonly sky: SkyDome;
+  public readonly sun = new DirectionalLight();
   private readonly fill = new HemisphereLight();
   private readonly fog = new FogExp2('#ffffff', 0.004);
   private readonly direction = new Vector3(0, 1, 0);
@@ -20,6 +20,7 @@ export class SunRig {
   private every = 1;
 
   public constructor(scene: Scene, private readonly environment: VegetationEnvironment) {
+    this.sky = new SkyDome(environment);
     this.sun.castShadow = true;
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.05;
@@ -57,6 +58,7 @@ export class SunRig {
     this.fill.intensity = tone.fillPower * fill;
     this.fog.color.set(tone.horizon);
     this.fog.density = haze * 0.012;
+    this.environment.haze.value = haze;
     this.sky.configure(tone, this.direction, clouds);
     this.environment.skyHorizon.value.set(tone.horizon);
     this.environment.skyZenith.value.set(tone.zenith);

@@ -1,7 +1,7 @@
 import { INSTANCE_SEED } from '../plantMotion';
 import type { VegetationEnvironment } from '../environment';
-import { noiseNode } from '../noise';
 import { attribute, cameraPosition, dot, max, mix, oneMinus, positionWorld, smoothstep, vec3, type ShaderNode } from '../tsl';
+import { soilOf } from './feet';
 import { LOOK_VALUES } from './values';
 
 const LUMA = vec3(0.3, 0.59, 0.11);
@@ -15,12 +15,12 @@ export function crownTone(color: ShaderNode, height: ShaderNode, skyLight: Shade
 }
 
 /** Trees differ in warmth, crowns in patches and near sprays in strokes, so a wood is not one green. */
-export function colourPatches(color: ShaderNode): ShaderNode {
+export function colourPatches({ noise }: VegetationEnvironment, color: ShaderNode): ShaderNode {
   const { tree, crown, spray, near, far } = LOOK_VALUES.colourPatches;
   const own = attribute(INSTANCE_SEED, 'vec4').y.sub(0.5).mul(2);
   const place = positionWorld.xz.add(positionWorld.y.mul(0.63));
-  const macro = noiseNode(place.mul(0.42)).sub(0.5).mul(2);
-  const strokes = noiseNode(place.mul(2.7).add(11.3)).sub(0.5).mul(2).mul(oneMinus(smoothstep(near, far, viewDistance())));
+  const macro = noise(place.mul(0.42)).sub(0.5).mul(2);
+  const strokes = noise(place.mul(2.7).add(11.3)).sub(0.5).mul(2).mul(oneMinus(smoothstep(near, far, viewDistance())));
   const warmth = own.mul(tree).add(macro.mul(crown * 0.5));
   return color.mul(vec3(warmth.add(1), 1, oneMinus(warmth))).mul(macro.mul(crown).add(strokes.mul(spray)).add(1));
 }
@@ -28,7 +28,7 @@ export function colourPatches(color: ShaderNode): ShaderNode {
 /** The foot of a plant takes some of the colour of the ground it stands in. */
 export function groundTint(environment: VegetationEnvironment, color: ShaderNode, metres: ShaderNode): ShaderNode {
   const { metres: reach, share } = LOOK_VALUES.groundTint;
-  return mix(color, environment.groundTone, oneMinus(smoothstep(0, reach, metres)).mul(share));
+  return mix(color, soilOf(environment), oneMinus(smoothstep(0, reach, metres)).mul(share));
 }
 
 /** Light the air between puts in front of far woods. */

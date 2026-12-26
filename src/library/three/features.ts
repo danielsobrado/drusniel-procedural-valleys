@@ -16,26 +16,50 @@ export const LOOK_FEATURES = [
   'crownEdges',
   'airLight',
   'leafSheen',
+  'footSlope',
+  'footShade',
+  'footSoil',
   'barkGrade',
   'barkRelief'
 ] as const;
 
-/** Savings decide what is drawn, and when. They change at once, without new shaders. */
-export const SAVING_FEATURES = ['crownShadows', 'viewCulling', 'shadowSkip', 'shadowRest', 'screenDetail', 'hazeCulling'] as const;
+/** Rays laid over the finished picture. They change at once, without new shaders. */
+export const AIR_FEATURES = ['woodRays', 'sunRays'] as const;
+
+/** Savings decide what is drawn, and when. */
+export const SAVING_FEATURES = [
+  'crownShadows',
+  'viewCulling',
+  'shadowSkip',
+  'shadowRest',
+  'screenDetail',
+  'hazeCulling',
+  'noisePicture',
+  'grassField',
+  'grassCulling',
+  'drawOrder'
+] as const;
+/** Features that are part of shaders; the others change at once. */
+const COMPILED: readonly FeatureId[] = [...LOOK_FEATURES, 'noisePicture', 'grassField'];
 
 export type LookFeature = (typeof LOOK_FEATURES)[number];
+export type AirFeature = (typeof AIR_FEATURES)[number];
 export type SavingFeature = (typeof SAVING_FEATURES)[number];
-export type FeatureId = LookFeature | SavingFeature;
+export type FeatureId = LookFeature | AirFeature | SavingFeature;
 export type FeatureChoice = Readonly<Record<FeatureId, boolean>>;
 
-export const FEATURES: readonly FeatureId[] = [...LOOK_FEATURES, ...SAVING_FEATURES];
+export const FEATURES: readonly FeatureId[] = [...LOOK_FEATURES, ...AIR_FEATURES, ...SAVING_FEATURES];
 
 /** Nothing of the world builder's light, and every saving that does not change the picture. */
 export const PLAIN_FEATURES: FeatureChoice = {
   ...(Object.fromEntries(FEATURES.map((id) => [id, false])) as Record<FeatureId, boolean>),
   viewCulling: true,
   shadowSkip: true,
-  shadowRest: true
+  shadowRest: true,
+  noisePicture: true,
+  grassField: true,
+  grassCulling: true,
+  drawOrder: true
 };
 
 /** Which features are on, and what has to be built again when that changes. */
@@ -47,9 +71,9 @@ export class FeatureSet {
     return this.choice[id];
   }
 
-  /** Looks that are on, as a key for shaders. */
+  /** Compiled features that are on, as a key for shaders. */
   public get key(): string {
-    return LOOK_FEATURES.filter((id) => this.choice[id]).join('+');
+    return COMPILED.filter((id) => this.choice[id]).join('+');
   }
 
   /** Returns whether shaders have to be made again. */
@@ -63,7 +87,7 @@ export class FeatureSet {
     return true;
   }
 
-  /** Run `build` now and whenever a look changes, until `owner` is disposed. */
+  /** Run `build` now and whenever a compiled feature changes, until `owner` is disposed. */
   public follow(owner: EventDispatcher<{ dispose: unknown }>, build: () => void): void {
     const stop = (): void => {
       this.followers.delete(build);

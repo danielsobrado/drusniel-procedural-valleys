@@ -2,6 +2,7 @@ import { hexColor } from '../core/color';
 import { clamp, lerp, smoothstep } from '../core/math';
 import { fractalNoise, gradientNoise } from '../core/noise';
 import type { GroundMap } from './GroundMap';
+import { mapContacts, type ContactMap } from './contactMap';
 import { mapGrid } from './mapGrid';
 import { plantValley } from './plantValley';
 import type { SpacingGrid } from './SpacingGrid';
@@ -12,6 +13,8 @@ export interface GeneratedValley {
   readonly recipe: ValleyRecipe;
   readonly ground: GroundMap;
   readonly placements: readonly Placements[];
+  /** Shade and litter where plants meet the ground. */
+  readonly contacts: ContactMap;
 }
 
 /** Points across the ground map. */
@@ -72,5 +75,6 @@ export function generateValley(wanted: ValleyRecipe, resolution = GROUND_RESOLUT
   const recipe: ValleyRecipe = { ...wanted, land: { ...wanted.land, length } };
   const terrain = new ValleyTerrain(recipe.land, recipe.seed);
   const { placements, crowns } = plantValley(recipe, terrain);
-  return { recipe, placements, ground: mapGround(recipe, terrain, crowns, resolution) };
+  const ground = mapGround(recipe, terrain, crowns, resolution);
+  return { recipe, placements, ground, contacts: mapContacts(recipe, placements, ground) };
 }

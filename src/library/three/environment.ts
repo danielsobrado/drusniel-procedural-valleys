@@ -1,7 +1,7 @@
 import { Color, Vector2, Vector3, Vector4 } from 'three/webgpu';
-import { dot, sin, smoothstep, step, uniform, vec2, type ShaderNode } from './tsl';
+import { dot, Fn, sin, smoothstep, step, uniform, vec2, type ShaderNode } from './tsl';
 import { FeatureSet, type FeatureChoice } from './features';
-import { noiseNode } from './noise';
+import { noiseNode, pictureNoiseNode } from './noise';
 
 export type SeasonName = 'spring' | 'summer' | 'autumn' | 'winter';
 
@@ -81,11 +81,19 @@ export class VegetationEnvironment {
   public readonly sunDirection = uniform(new Vector3(0.4, 0.8, 0.45));
   /** Mean colour of the ground, for the feet of plants and the light it throws up. */
   public readonly groundTone = uniform(new Color('#4d4a30'));
+  /** Haze in the air, 0 on a clear day; sun rays show more of themselves in it. */
+  public readonly haze = uniform(0.3);
   /** Colours trees and plants by the level of detail they are drawn at, 0..1. */
   public readonly levelTint = uniform(0);
 
   /** Middle of the shadow map in the world, and how far it reaches; 0 when there is none to tell of. */
   public readonly shadowArea = uniform(new Vector4(0, 0, 0, 0));
+
+  /**
+   * Noise for decoration, 0..1: from a picture, or worked out when that is switched
+   * off. Which of them is decided each time a shader is made.
+   */
+  public readonly noise = Fn(([point]: ShaderNode[]) => (this.features.has('noisePicture') ? pictureNoiseNode(point) : noiseNode(point))) as (point: ShaderNode) => ShaderNode;
 
   /**
    * Tell where the sun's shadow map lies. Crowns beyond it then get an estimate
@@ -141,7 +149,7 @@ export class VegetationEnvironment {
     const travelled = time.mul(speed);
     const downwind = dot(place, direction);
     const sidewind = dot(place, across);
-    const patch = noiseNode(vec2(downwind.mul(0.045).sub(travelled.mul(0.32)), sidewind.mul(0.075)));
+    const patch = this.noise(vec2(downwind.mul(0.045).sub(travelled.mul(0.32)), sidewind.mul(0.075)));
     const front = sin(downwind.mul(0.33).sub(travelled.mul(1.45)).add(patch.mul(5)));
     const gust = smoothstep(-0.15, 0.95, front).mul(smoothstep(0.32, 0.68, patch));
     return { gust, force: this.windStrength.mul(gust.mul(this.windGusts).mul(1.3).add(0.42)) };

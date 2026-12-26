@@ -16,6 +16,8 @@ export interface DetailSettings {
   shadowSkip: boolean;
   /** Trees throw the shadow of one simple body instead of every leaf. */
   crownShadows: boolean;
+  /** Draw what is near first and the ground and sky last, so hidden pixels are not shaded. */
+  nearFirst: boolean;
   /**
    * Height of the picture in pixels, to choose levels by their size on screen: a
    * wide lens or a small screen then needs less. 0 goes by distance alone.
@@ -39,6 +41,7 @@ export class ViewScope implements DetailSettings {
   public viewCulling = true;
   public shadowSkip = true;
   public crownShadows = false;
+  public nearFirst = true;
   public screenHeight = 0;
   public hazeReach = 0;
   /** `detail` for the lens and the screen. */

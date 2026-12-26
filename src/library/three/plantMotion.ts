@@ -1,4 +1,5 @@
 import type { VegetationEnvironment } from './environment';
+import { followSlope } from './looks/feet';
 import { attribute, float, modelWorldMatrix, positionLocal, sin, vec3, vec4, type ShaderNode } from './tsl';
 
 const TAU = Math.PI * 2;
@@ -29,7 +30,9 @@ export interface MotionScale {
  * Where a vertex stands in the wind. It starts from `positionLocal`, which already
  * includes the instance's own place, and reads the mesh's `motion` attribute.
  */
-export function swayingPosition(environment: VegetationEnvironment, { bend, swing, flutter }: MotionScale): ShaderNode {
+export const swayingPosition = (environment: VegetationEnvironment, scale: MotionScale): ShaderNode => followSlope(environment, inWind(environment, scale));
+
+function inWind(environment: VegetationEnvironment, { bend, swing, flutter }: MotionScale): ShaderNode {
   const motion = attribute('motion', 'vec4');
   const own = instanceSeed().x;
   const { time, windDirection: direction } = environment;

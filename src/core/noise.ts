@@ -44,3 +44,36 @@ export function fractalNoise(x: number, z: number, octaves: number): number {
   }
   return sum;
 }
+
+/**
+ * A square of gradient noise that repeats after `cells`, with `texels` numbers
+ * along each cell. A number lies in the middle of its texel.
+ */
+export function periodicNoise(cells: number, texels: number): Float32Array {
+  const side = cells * texels;
+  const slopes = new Float32Array(cells * cells * 2);
+  for (let index = 0; index < cells * cells; index += 1) {
+    const angle = latticeTurn(index % cells, Math.floor(index / cells)) * TAU;
+    slopes.set([Math.cos(angle), Math.sin(angle)], index * 2);
+  }
+  const along = Float32Array.from({ length: texels }, (_, texel) => (texel + 0.5) / texels);
+  const fades = along.map((t) => t * t * (3 - 2 * t));
+  const values = new Float32Array(side * side);
+  for (let row = 0; row < side; row += 1) {
+    const z = Math.floor(row / texels);
+    const v = along[row % texels];
+    const low = z * cells;
+    const high = ((z + 1) % cells) * cells;
+    for (let x = 0; x < cells; x += 1) {
+      const next = (x + 1) % cells;
+      const [a, b, c, d] = [(low + x) * 2, (low + next) * 2, (high + x) * 2, (high + next) * 2];
+      for (let texel = 0; texel < texels; texel += 1) {
+        const u = along[texel];
+        const near = lerp(slopes[a] * u + slopes[a + 1] * v, slopes[b] * (u - 1) + slopes[b + 1] * v, fades[texel]);
+        const far = lerp(slopes[c] * u + slopes[c + 1] * (v - 1), slopes[d] * (u - 1) + slopes[d + 1] * (v - 1), fades[texel]);
+        values[row * side + x * texels + texel] = lerp(near, far, fades[row % texels]) + 0.5;
+      }
+    }
+  }
+  return values;
+}

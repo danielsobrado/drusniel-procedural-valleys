@@ -520,6 +520,12 @@
       "step": 0.01,
       "default": 0.45
     },
+    "rays": {
+      "min": 0,
+      "max": 3,
+      "step": 0.05,
+      "default": 1
+    },
     "exposure": {
       "min": 0.4,
       "max": 2,
@@ -625,6 +631,21 @@
         "label": "Wet leaves and needles",
         "note": "Highlights on needles, and on every leaf with the Wet slider in Leaves"
       },
+      "footSlope": {
+        "on": true,
+        "label": "Feet that follow the slope",
+        "note": "Trunks, roots and low plants close to the ground on a hillside while their tops stay upright"
+      },
+      "footShade": {
+        "on": true,
+        "label": "Shade and litter at the foot",
+        "note": "Soft dark patches with uneven edges below trunks and bushes, where grass thins out; they do not move with the sun"
+      },
+      "footSoil": {
+        "on": true,
+        "label": "Soil on trunks",
+        "note": "The soil a tree stands in climbs its trunk with an uneven edge"
+      },
       "barkGrade": {
         "on": true,
         "label": "Bark contrast",
@@ -634,6 +655,18 @@
         "on": true,
         "label": "Bark relief",
         "note": "Furrows have depth within 14 m"
+      }
+    },
+    "air": {
+      "woodRays": {
+        "on": true,
+        "label": "Shafts through the wood",
+        "note": "Sunlight stands in the air between trees, cut out of the shadow map; seen from any side"
+      },
+      "sunRays": {
+        "on": true,
+        "label": "Rays round the sun",
+        "note": "Rays streak out where crowns, hills and clouds cover a low sun in the picture"
       }
     },
     "savings": {
@@ -666,6 +699,26 @@
         "on": true,
         "label": "Skip plants lost in haze",
         "note": "Trees that haze has hidden completely are not drawn"
+      },
+      "noisePicture": {
+        "on": true,
+        "label": "Noise from a picture",
+        "note": "Decorative noise is read from one picture instead of being worked out for every pixel and blade"
+      },
+      "grassField": {
+        "on": true,
+        "label": "Map of the grass",
+        "note": "Tufts and patches are drawn into a map round the viewer once, not worked out at every corner of every blade"
+      },
+      "grassCulling": {
+        "on": true,
+        "label": "Skip grass out of view closely",
+        "note": "Each tile of grass knows the ground under it, so more of them are found to be outside the picture"
+      },
+      "drawOrder": {
+        "on": true,
+        "label": "Near things first",
+        "note": "Near plants are drawn before far ones, ground and sky last, so what they hide is not shaded"
       }
     }
   },
@@ -856,5 +909,9 @@
   "costTrial": {
     "frames": 10,
     "rounds": 3
+  },
+  "growth": {
+    "workers": 4,
+    "cacheMegabytes": 256
   }
 }

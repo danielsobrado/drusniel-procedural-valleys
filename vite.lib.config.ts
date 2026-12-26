@@ -1,10 +1,13 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+// @ts-expect-error A plain script without types.
+import { growthVersion } from './scripts/growth-version.mjs';
 
 const entry = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig({
   publicDir: false,
+  define: { __GROWTH_VERSION__: JSON.stringify(growthVersion()) },
   build: {
     target: 'es2022',
     outDir: 'package-dist',

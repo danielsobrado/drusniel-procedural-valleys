@@ -38,7 +38,8 @@ export {
   type PlantMotion
 } from '../understory/plants';
 export { generateValley, GROUND_RESOLUTION, type GeneratedValley } from '../valley/generateValley';
-export { groundHeight, type GroundMap } from '../valley/GroundMap';
+export type { ContactMap } from '../valley/contactMap';
+export { footingAt, groundHeight, groundRange, type Footing, type GroundMap } from '../valley/GroundMap';
 export {
   PLACEMENT_STRIDE,
   type Habitat,
@@ -51,5 +52,5 @@ export {
 } from '../valley/ValleyRecipe';
 export { findValley, VALLEYS, type ValleyDefinition } from '../valley/valleys';
 export { buildValley, type ValleyLayer, type ValleyMeshes } from './buildValley';
-export { VegetationBuilder } from './VegetationBuilder';
+export { VegetationBuilder, type BuilderJobs, type BuilderOptions, type BuilderResults } from './VegetationBuilder';
 export type { VegetationReply, VegetationRequest, VegetationResults } from './vegetationMessages';

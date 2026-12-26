@@ -19,11 +19,26 @@ export const LOOK_VALUES = {
   leafShadows: { through: 0.15 },
   /** Share of the sun a crown gap lets through, and where in the noise gaps begin. */
   sunFlecks: { through: 0.85, metres: 1.5, threshold: 0.56, swayMetres: 0.22, branchHz: 0.23 },
+  /** Metres a foot moves at most to follow the slope, and that it goes deeper. */
+  footSlope: { most: 1.6, bury: 0.05 },
+  /** How much darker the ground is at a foot, how much of the grass goes, and the tone of the litter. */
+  footShade: { ground: 0.5, blades: 0.4, thinned: 0.8, litter: [0.72, 0.62, 0.5] },
+  /** Soil on the foot of a trunk: metres it climbs, how unevenly, its share, and the shade above it. */
+  footSoil: { metres: 0.36, uneven: 0.3, share: 0.68, shade: 0.3, shadeMetres: 0.55 },
   /** `share` is of the reach of the shadow map, and limits the metres. */
   shadowEdge: { metres: 0.3, breakup: 3.4, share: 0.012 },
   crownEdges: { outer: 0.28, sideways: 0.34, near: 26, far: 62 },
   airLight: { near: 38, far: 260, strength: 0.26 },
   leafSheen: { needle: 0.06, wet: 0.55, darken: 0.28 },
   barkGrade: { contrast: 0.5, pivot: 0.2, saturation: 0.82, strength: 0.8 },
+  rays: {
+    /**
+     * Light walked for `reach` metres; `height` is how fast air thins above the ground, `clearAir` its haze on a
+     * clear day, and `even` the share of lit air that looks like plain haze.
+     */
+    wood: { strength: 0.009, clearAir: 0.35, steps: 14, reach: 110, height: 26, forward: 5, sideways: 0.06, even: 0.3 },
+    /** Rays round the sun: how far it shines, their fall, and the angles where a high sun ends them. */
+    round: { strength: 0.34, radius: 0.45, decay: 0.8, margin: 0.35, facing: 0.12, lowSun: 35, highSun: 55 }
+  },
   barkRelief: { depth: 0.025, near: 4, far: 14 }
 } as const;

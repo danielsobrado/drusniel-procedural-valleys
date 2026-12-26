@@ -1,6 +1,7 @@
-import { Color, DataTexture, HalfFloatType, LinearFilter, RGBAFormat, DataUtils, Vector2, Vector4 } from 'three/webgpu';
+import { Color, DataTexture, HalfFloatType, LinearFilter, RGBAFormat, RGFormat, UnsignedByteType, DataUtils, Vector2, Vector4 } from 'three/webgpu';
+import type { ContactMap } from '../../valley/contactMap';
 import type { GroundMap } from '../../valley/GroundMap';
-import { float, max, mix, smoothstep, texture, uniform, vec3, type ShaderNode } from './tsl';
+import { float, max, mix, smoothstep, step, texture, uniform, vec2, vec3, type ShaderNode } from './tsl';
 
 /**
  * The ground as the grass sees it. A game with its own terrain implements this
@@ -13,6 +14,8 @@ export interface GroundNodes {
   cover(place: ShaderNode): ShaderNode;
   /** Colour the roots fade into. */
   color(place: ShaderNode): ShaderNode;
+  /** Shade (x) and litter (y) where plants meet the ground, 0..1; leave it out if there is none to tell of. */
+  contact?(place: ShaderNode): ShaderNode;
 }
 
 /** Level ground at one height. */
@@ -35,14 +38,27 @@ function halfFloatMap(resolution: number, rows: number, values: Float32Array): D
   return map;
 }
 
+function contactTexture({ columns, rows, values }: ContactMap): DataTexture {
+  const map = new DataTexture(values as Uint8Array<ArrayBuffer>, columns, rows, RGFormat, UnsignedByteType);
+  Object.assign(map, { name: 'valley-contacts', magFilter: LinearFilter, minFilter: LinearFilter, unpackAlignment: 1, needsUpdate: true });
+  return map;
+}
+
 /** Ground read from a height map, such as the one a generated valley carries. */
-export function mappedGround(map: GroundMap): MappedGround {
+export function mappedGround(map: GroundMap, contacts: ContactMap | null = null): MappedGround {
   const frame = uniform(new Vector4());
   const form = halfFloatMap(map.resolution, map.rows, map.form);
   const surface = halfFloatMap(map.resolution, map.rows, map.surface);
   const mean = uniform(new Vector4());
   const border = uniform(new Vector2(0.06, 0.06));
-  const at = (source: DataTexture, place: ShaderNode): ShaderNode => texture(source, place.sub(frame.xy).mul(frame.zw));
+  // One look-up for all that is asked about a place.
+  const read = new Map([form, surface].map((source) => [source, new WeakMap<object, ShaderNode>()]));
+  const at = (source: DataTexture, place: ShaderNode): ShaderNode => {
+    const known = read.get(source);
+    const sample = known?.get(place) ?? texture(source, place.sub(frame.xy).mul(frame.zw));
+    known?.set(place, sample);
+    return sample;
+  };
   const place = ({ size, resolution, rows, originX, originZ }: GroundMap): void => {
     // Heights sit on texel centres, so the outermost ones lie on the border.
     const step = size / (resolution - 1);
@@ -62,7 +78,15 @@ export function mappedGround(map: GroundMap): MappedGround {
   };
   place(map);
   average(map);
+  const feet = contacts === null ? null : contactTexture(contacts);
+  const land = new Vector4(map.originX, map.originZ, 1 / map.size, 1 / map.length);
+  const contactAt = (p: ShaderNode): ShaderNode => {
+    const spot = p.sub(vec2(land.x, land.y)).mul(vec2(land.z, land.w));
+    const outside = spot.sub(0.5).abs();
+    return texture(feet, spot).xy.mul(step(max(outside.x, outside.y), 0.5));
+  };
   return {
+    ...(feet !== null && { contact: contactAt }),
     // Whole metres and the rest apart: one half float is too coarse for a hillside.
     height: (p) => {
       const sample = at(form, p);
@@ -88,6 +112,7 @@ export function mappedGround(map: GroundMap): MappedGround {
     dispose() {
       form.dispose();
       surface.dispose();
+      feet?.dispose();
     }
   };
 }

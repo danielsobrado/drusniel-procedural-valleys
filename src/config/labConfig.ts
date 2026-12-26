@@ -1,6 +1,6 @@
 import type { SkyColors } from '../engine/SkyDome';
 import type { GovernorSettings } from '../engine/FrameGovernor';
-import type { FeatureChoice, FeatureId, LookFeature, SavingFeature } from '../library/three/features';
+import type { AirFeature, FeatureChoice, FeatureId, LookFeature, SavingFeature } from '../library/three/features';
 import data from './lab.generated.json';
 
 export interface ControlRange {
@@ -59,13 +59,14 @@ interface LabConfig extends Record<RangeSection, Readonly<Record<string, Control
   readonly quality: Readonly<Record<QualityId, QualityLevel>>;
   readonly leafPalettes: Data['leafPalettes'];
   readonly governor: GovernorSettings;
+  readonly growth: { readonly workers: number; readonly cacheMegabytes: number };
   readonly costTrial: { readonly frames: number; readonly rounds: number };
-  readonly features: { readonly looks: Readonly<Record<LookFeature, FeatureText>>; readonly savings: Readonly<Record<SavingFeature, FeatureText>> };
+  readonly features: { readonly looks: Readonly<Record<LookFeature, FeatureText>>; readonly air: Readonly<Record<AirFeature, FeatureText>>; readonly savings: Readonly<Record<SavingFeature, FeatureText>> };
 }
 
 export const LAB_CONFIG: LabConfig = data;
 
-export const FEATURE_TEXTS: Readonly<Record<FeatureId, FeatureText>> = { ...LAB_CONFIG.features.looks, ...LAB_CONFIG.features.savings };
+export const FEATURE_TEXTS: Readonly<Record<FeatureId, FeatureText>> = { ...LAB_CONFIG.features.looks, ...LAB_CONFIG.features.air, ...LAB_CONFIG.features.savings };
 
 /** What `config/lab.yaml` switches on. */
 export const featureDefaults = (): FeatureChoice => Object.fromEntries(Object.entries(FEATURE_TEXTS).map(([id, { on }]) => [id, on])) as unknown as FeatureChoice;

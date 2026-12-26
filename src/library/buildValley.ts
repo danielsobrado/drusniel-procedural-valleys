@@ -4,6 +4,7 @@ import { generateTree, type GeneratedTree } from '../trees/generateTree';
 import { generatePlant } from '../understory/plants';
 import { generateValley, type GeneratedValley } from '../valley/generateValley';
 import type { Placements, ValleyRecipe } from '../valley/ValleyRecipe';
+import type { VegetationJobs } from './vegetationMessages';
 
 export interface ValleyLayer {
   readonly placements: Placements;
@@ -27,19 +28,26 @@ const PLANT_SCENE_LEVELS = [1, 2, 3];
 /** Ages of the shapes grown of each tree: one younger, one in its prime, one older. */
 const AGES = [1, 0.82, 1.25];
 
-function buildLayer(placements: Placements, { seed, trees, shrubs }: ValleyRecipe): ValleyLayer {
-  const { kind, id, variant } = placements;
+/** What has to be grown for one kind of plant in a valley. */
+export type LayerJob = { readonly kind: 'tree'; readonly job: VegetationJobs['tree'] } | { readonly kind: 'plant'; readonly job: VegetationJobs['plant'] };
+
+export function layerJob({ kind, id, variant }: Placements, { seed, trees, shrubs }: ValleyRecipe): LayerJob {
   if (kind === 'plant') {
-    return { placements, levels: PLANT_SCENE_LEVELS, plant: PLANT_SCENE_LEVELS.map((level) => generatePlant(id, level)) };
+    return { kind: 'plant', job: { id, levels: PLANT_SCENE_LEVELS } };
   }
-  const levels = kind === 'tree' ? TREE_SCENE_LEVELS : SHRUB_SCENE_LEVELS;
   const own = Math.floor(hashUnit(seedFrom(id, seed), variant) * 1e6);
   const share = (kind === 'tree' ? trees : shrubs).find(({ species }) => species === id);
   const recipe = { species: id, seed: own, age: (share?.age ?? 1) * AGES[variant % AGES.length], ...(share?.shape && { shape: share.shape }) };
-  return { placements, levels, tree: generateTree(recipe, levels) };
+  return { kind: 'tree', job: { recipe, levels: kind === 'tree' ? TREE_SCENE_LEVELS : SHRUB_SCENE_LEVELS } };
 }
 
-/** Everything a valley needs to be drawn, without a renderer. Takes a second or two: use a worker. */
+function buildLayer(placements: Placements, recipe: ValleyRecipe): ValleyLayer {
+  const { kind, job } = layerJob(placements, recipe);
+  const { levels } = job;
+  return kind === 'tree' ? { placements, levels, tree: generateTree(job.recipe, levels) } : { placements, levels, plant: levels.map((level) => generatePlant(job.id, level)) };
+}
+
+/** Everything a valley needs to be drawn, without a renderer. Takes some seconds: `VegetationBuilder` does it in workers. */
 export function buildValley(recipe: ValleyRecipe): ValleyMeshes {
   const valley = generateValley(recipe);
   return { valley, layers: valley.placements.map((placements) => buildLayer(placements, recipe)) };

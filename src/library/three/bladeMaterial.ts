@@ -7,7 +7,9 @@ import type { VegetationEnvironment } from './environment';
 import { FoliageMaterial } from './FoliageMaterial';
 import { lightExtras } from './leafColour';
 import { applyShadowLooks } from './looks/shadows';
+import { LOOK_VALUES } from './looks/values';
 import type { GroundNodes } from './ground';
+import type { GrassFieldMap } from './GrassFieldMap';
 import { noiseNode } from './noise';
 import {
   attribute,
@@ -16,6 +18,7 @@ import {
   float,
   Fn,
   fract,
+  If,
   max,
   min,
   mix,
@@ -83,15 +86,35 @@ function silhouetteNode(outline: ShaderNode, r: ShaderNode, variation: ShaderNod
   return is(0).select(slender, is(1).select(reed, is(2).select(broad, is(3).select(lance, is(4).select(strap, seedHead)))));
 }
 
-/** The tuft field of `blades/stand.ts`. */
-function tuftNodes(place: ShaderNode): { occupancy: ShaderNode; crown: ShaderNode; shoulder: ShaderNode; lean: ShaderNode } {
-  const { core, cluster, lean, coreWeight, occupancy: range, crown, shoulderRise, shoulderFall } = TUFT_FIELD;
+/** What the ground says about the grass at a place, each 0..1. */
+export interface GrassField {
+  /** 0 between plants, 1 in the heart of a tuft. */
+  readonly occupancy: ShaderNode;
+  /** Which way a tuft leans, before it is turned into an angle. */
+  readonly lean: ShaderNode;
+  /** Where the stand is tall. */
+  readonly swell: ShaderNode;
+  /** Warm and cool patches. */
+  readonly patch: ShaderNode;
+}
+
+/** The tuft field of `blades/stand.ts`, worked out. */
+export function grassField(place: ShaderNode, patchMeters: ShaderNode): GrassField {
+  const { core, cluster, lean, coreWeight, occupancy, tall } = TUFT_FIELD;
   const near = noiseNode(place.div(core.meters).add(offset(core.offset)));
   const wide = noiseNode(place.div(cluster.meters).add(offset(cluster.offset)));
-  const occupancy = smoothstep(range[0], range[1], mix(wide, near, coreWeight)).toVar();
-  const angle = noiseNode(place.div(lean.meters).add(offset(lean.offset))).mul(Math.PI * 2 * lean.turns);
   return {
-    occupancy,
+    occupancy: smoothstep(occupancy[0], occupancy[1], mix(wide, near, coreWeight)),
+    lean: noiseNode(place.div(lean.meters).add(offset(lean.offset))),
+    swell: smoothstep(tall[0], tall[1], noiseNode(place.div(patchMeters))),
+    patch: noiseNode(place.mul(0.07)).mul(0.65).add(noiseNode(place.mul(0.19).add(19.3)).mul(0.35))
+  };
+}
+
+function tuftNodes({ occupancy, lean }: GrassField): { crown: ShaderNode; shoulder: ShaderNode; lean: ShaderNode } {
+  const { crown, shoulderRise, shoulderFall, lean: leaning } = TUFT_FIELD;
+  const angle = lean.mul(Math.PI * 2 * leaning.turns);
+  return {
     crown: smoothstep(crown[0], crown[1], occupancy),
     shoulder: smoothstep(shoulderRise[0], shoulderRise[1], occupancy).mul(oneMinus(smoothstep(shoulderFall[0], shoulderFall[1], occupancy))),
     lean: vec2(cos(angle), sin(angle))
@@ -130,7 +153,8 @@ function createUniforms(settings: BladeSettings, palette: BladePalette, shape: B
 export function createBladeMaterial(
   environment: VegetationEnvironment,
   ground: GroundNodes,
-  { settings, palette, shape, reach }: { settings: BladeSettings; palette: BladePalette; shape: BladeShape; reach: BladeReach }
+  { settings, palette, shape, reach }: { settings: BladeSettings; palette: BladePalette; shape: BladeShape; reach: BladeReach },
+  map: GrassFieldMap | null = null
 ): BladeMaterial {
   const { pressNodes, ...uniforms } = createUniforms(settings, palette, shape, reach);
   const s = uniforms.settings;
@@ -160,98 +184,105 @@ export function createBladeMaterial(
     const kept = min(float(1), pow(uniforms.near.div(distance.max(0.01)), THINNING)).toVar();
     const edge = oneMinus(smoothstep(uniforms.far.mul(0.8), uniforms.far, distance));
     const coverage = smoothstep(rank, rank.add(0.1), kept.mul(1.1)).mul(edge).toVar();
-    const detail = oneMinus(smoothstep(7, 16, distance)).toVar();
+    // Out of sight until the stem turns out to be drawn; most of the work is behind these tests.
+    const result = vec3(stem.x, HIDDEN, stem.y).toVar();
+    If(coverage.greaterThan(0.002), () => {
+      const feet = environment.features.has('footShade') ? ground.contact?.(place).toVar() : undefined;
+      const cover = (feet === undefined ? ground.cover(place) : ground.cover(place).mul(oneMinus(feet.y.mul(LOOK_VALUES.footShade.thinned)))).toVar();
+      const footShade = feet === undefined ? float(1) : oneMinus(feet.x.mul(LOOK_VALUES.footShade.blades));
+      const field = map !== null && environment.features.has('grassField') ? map.at(place) : grassField(place, s.patchMeters);
+      const { swell, patch } = field;
+      const tuft = { ...tuftNodes(field), occupancy: field.occupancy };
+      const weight = s.tufts.mul(oneMinus(swell.mul(TUFT_FIELD.tallRelief)));
+      const base = swell.mul(oneMinus(weight)).add(tuft.occupancy.mul(weight)).clamp();
+      const grown = base.add(oneMinus(base).mul(tuft.crown).mul(s.mounds)).clamp().toVar();
+      const isSeed = fract(rank.mul(977.13).add(own)).lessThan(s.seedHeads).and(grown.greaterThan(0.12)).toVar();
+      const height = mix(s.shortHeight.mul(0.85), s.tallHeight, grown)
+        .mul(mix(float(0.55), 1, cover))
+        .mul(oneMinus(variation.mul(0.24)))
+        .mul(isSeed.select(s.seedHeight, float(1)))
+        .toVar();
+      // Between the tufts of short grass the ground shows through.
+      const gap = smoothstep(TUFT_FIELD.gap[0], TUFT_FIELD.gap[1], tuft.occupancy);
+      const short = oneMinus(smoothstep(0.3, 0.75, grown));
+      const missing = oneMinus(gap).mul(short).mul(s.gaps).greaterThan(curveSeed).or(variation.greaterThan(cover.mul(1.6)));
 
-    const tuft = tuftNodes(place);
-    const swell = smoothstep(TUFT_FIELD.tall[0], TUFT_FIELD.tall[1], noiseNode(place.div(s.patchMeters)));
-    const weight = s.tufts.mul(oneMinus(swell.mul(TUFT_FIELD.tallRelief)));
-    const base = swell.mul(oneMinus(weight)).add(tuft.occupancy.mul(weight)).clamp();
-    const grown = base.add(oneMinus(base).mul(tuft.crown).mul(s.mounds)).clamp().toVar();
-    const cover = ground.cover(place).toVar();
-    const isSeed = fract(rank.mul(977.13).add(own)).lessThan(s.seedHeads).and(grown.greaterThan(0.12)).toVar();
-    const height = mix(s.shortHeight.mul(0.85), s.tallHeight, grown)
-      .mul(mix(float(0.55), 1, cover))
-      .mul(oneMinus(variation.mul(0.24)))
-      .mul(isSeed.select(s.seedHeight, float(1)))
-      .toVar();
-    // Between the tufts of short grass the ground shows through.
-    const gap = smoothstep(TUFT_FIELD.gap[0], TUFT_FIELD.gap[1], tuft.occupancy);
-    const short = oneMinus(smoothstep(0.3, 0.75, grown));
-    const missing = oneMinus(gap).mul(short).mul(s.gaps).greaterThan(curveSeed).or(variation.greaterThan(cover.mul(1.6)));
+      If(missing.not(), () => {
+        const detail = oneMinus(smoothstep(7, 16, distance)).toVar();
+        const stature = height.div(s.tallHeight.max(0.01)).clamp().toVar();
+        const outline = isSeed.select(float(OUTLINE_CODES.seedHead), uniforms.outline);
+        const widened = min(float(5), pow(kept, -0.52));
+        const width = s.width
+          .mul(max(float(0.4), pow(stature, 0.6)))
+          .mul(mix(0.85, 1.15, variation))
+          .mul(widened)
+          .mul(coverage)
+          .mul(silhouetteNode(outline, r, curveSeed))
+          .mul(0.62);
 
-    const stature = height.div(s.tallHeight.max(0.01)).clamp().toVar();
-    const outline = isSeed.select(float(OUTLINE_CODES.seedHead), uniforms.outline);
-    const widened = min(float(5), pow(kept, -0.52));
-    const width = s.width
-      .mul(max(float(0.4), pow(stature, 0.6)))
-      .mul(mix(0.85, 1.15, variation))
-      .mul(widened)
-      .mul(coverage)
-      .mul(silhouetteNode(outline, r, curveSeed))
-      .mul(0.62);
+        const turn = variation.mul(2).sub(1).mul(s.twist).mul(detail).mul(r.mul(r));
+        const turned = normalize(vec2(facing.x.add(facing.y.mul(turn)), facing.y.sub(facing.x.mul(turn)))).toVar();
+        const forward = vec2(facing.x.negate(), facing.y);
+        const splayed = mix(forward, tuft.lean, s.lean.add(tuft.shoulder.mul(0.32)).clamp());
+        const rest = normalize(splayed.add(vec2(1e-4, 0)))
+          .mul(s.bend)
+          .mul(mix(float(0.55), 1.35, curveSeed))
+          .mul(mix(float(1.5), 0.85, tuft.occupancy))
+          .mul(tuft.shoulder.mul(s.splay).add(1))
+          .mul(isSeed.select(float(0.4), float(1)));
+        const { force, gust } = environment.windAt(place);
+        const { windDirection: direction, time } = environment;
+        const phase = variation.mul(2.2).add(place.dot(direction).mul(1.3)).sub(time.mul(2.6));
+        const push = force.mul(sin(phase).mul(0.2).add(0.8)).mul(mix(float(0.6), 1, stature)).mul(oneMinus(variation.mul(0.3))).mul(0.62);
+        const bend = rest.add(direction.mul(push));
+        const local = bladeArc(bend, pow(r, 1.25), height.mul(r)).toVar();
+        const tremble = sin(time.mul(9).add(rank.mul(1900)).add(curveSeed.mul(6.28)))
+          .mul(gust.mul(0.7).add(0.3)).mul(force).mul(height).mul(r.mul(r)).mul(0.035).mul(detail);
+        local.x.subAssign(direction.y.mul(tremble));
+        local.z.addAssign(direction.x.mul(tremble));
 
-    const turn = variation.mul(2).sub(1).mul(s.twist).mul(detail).mul(r.mul(r));
-    const turned = normalize(vec2(facing.x.add(facing.y.mul(turn)), facing.y.sub(facing.x.mul(turn)))).toVar();
-    const forward = vec2(facing.x.negate(), facing.y);
-    const splayed = mix(forward, tuft.lean, s.lean.add(tuft.shoulder.mul(0.32)).clamp());
-    const rest = normalize(splayed.add(vec2(1e-4, 0)))
-      .mul(s.bend)
-      .mul(mix(float(0.55), 1.35, curveSeed))
-      .mul(mix(float(1.5), 0.85, tuft.occupancy))
-      .mul(tuft.shoulder.mul(s.splay).add(1))
-      .mul(isSeed.select(float(0.4), float(1)));
-    const { force, gust } = environment.windAt(place);
-    const { windDirection: direction, time } = environment;
-    const phase = variation.mul(2.2).add(place.dot(direction).mul(1.3)).sub(time.mul(2.6));
-    const push = force.mul(sin(phase).mul(0.2).add(0.8)).mul(mix(float(0.6), 1, stature)).mul(oneMinus(variation.mul(0.3))).mul(0.62);
-    const bend = rest.add(direction.mul(push));
-    const local = bladeArc(bend, pow(r, 1.25), height.mul(r)).toVar();
-    const tremble = sin(time.mul(9).add(rank.mul(1900)).add(curveSeed.mul(6.28)))
-      .mul(gust.mul(0.7).add(0.3)).mul(force).mul(height).mul(r.mul(r)).mul(0.035).mul(detail);
-    local.x.subAssign(direction.y.mul(tremble));
-    local.z.addAssign(direction.x.mul(tremble));
+        const y = ground.height(place).toVar();
+        for (let index = 0; index < MAX_PRESSES; index += 1) {
+          const press = pressNodes.element(index);
+          const away = place.sub(press.xz);
+          const reachOut = away.length();
+          const weightDown = oneMinus(smoothstep(press.w.mul(0.45), press.w.max(0.001), reachOut))
+            .mul(oneMinus(smoothstep(0.2, 0.9, press.y.sub(y).abs())));
+          const flat = away.div(reachOut.max(0.05)).mul(height).mul(r).mul(0.85);
+          local.assign(mix(local, vec3(flat.x, height.mul(r).mul(0.16), flat.y), weightDown));
+        }
 
-    const y = ground.height(place).toVar();
-    for (let index = 0; index < MAX_PRESSES; index += 1) {
-      const press = pressNodes.element(index);
-      const away = place.sub(press.xz);
-      const reachOut = away.length();
-      const weightDown = oneMinus(smoothstep(press.w.mul(0.45), press.w.max(0.001), reachOut))
-        .mul(oneMinus(smoothstep(0.2, 0.9, press.y.sub(y).abs())));
-      const flat = away.div(reachOut.max(0.05)).mul(height).mul(r).mul(0.85);
-      local.assign(mix(local, vec3(flat.x, height.mul(r).mul(0.16), flat.y), weightDown));
-    }
+        const slope = ground.normal(place).toVar();
+        // A rounded ribbon, tilted by the bend of the blade it lies on.
+        const widthAxis = vec3(turned.y, 0, turned.x);
+        const forwardAxis = vec3(turned.x.negate(), 0, turned.y);
+        const tipward = smoothstep(0.15, 1, r);
+        const ribbon = normalize(vec3(0, 1, 0).add(widthAxis.mul(side).mul(mix(float(0.6), 0.25, tipward))).add(forwardAxis.mul(tipward).mul(0.45)));
+        const lean = local.xz.div(local.y.max(height.mul(0.12)).max(1e-3));
+        const bounded = lean.mul(float(1.2).div(lean.length().max(1.2))).mul(smoothstep(0.02, 0.35, r)).mul(0.75);
+        normalOut.assign(normalize(mix(slope, ribbon, smoothstep(0, 0.28, r)).sub(vec3(bounded.x, 0, bounded.y))));
 
-    const slope = ground.normal(place).toVar();
-    // A rounded ribbon, tilted by the bend of the blade it lies on.
-    const widthAxis = vec3(turned.y, 0, turned.x);
-    const forwardAxis = vec3(turned.x.negate(), 0, turned.y);
-    const tipward = smoothstep(0.15, 1, r);
-    const ribbon = normalize(vec3(0, 1, 0).add(widthAxis.mul(side).mul(mix(float(0.6), 0.25, tipward))).add(forwardAxis.mul(tipward).mul(0.45)));
-    const lean = local.xz.div(local.y.max(height.mul(0.12)).max(1e-3));
-    const bounded = lean.mul(float(1.2).div(lean.length().max(1.2))).mul(smoothstep(0.02, 0.35, r)).mul(0.75);
-    normalOut.assign(normalize(mix(slope, ribbon, smoothstep(0, 0.28, r)).sub(vec3(bounded.x, 0, bounded.y))));
+        // Pigment belongs to the stem: worked out here, not again for every pixel.
+        const warmth = mix(vec3(0.88, 0.97, 0.92), vec3(1.08, 1.03, 0.84), smoothstep(0.3, 0.7, patch));
+        const parched = smoothstep(0.46, 0.7, environment.noise(place.mul(0.045).add(53.7))).mul(s.dryPatches).add(environment.dry.mul(0.75)).clamp().toVar();
+        const jitter = fract(rank.mul(618.034).add(own)).sub(0.5).mul(s.variety).mul(detail.mul(0.7).add(0.3)).add(1);
+        const straw = uniforms.dry as ShaderNode;
+        const seedColor = vec3(0.62, 0.5, 0.28);
+        const fresh = mix(vec3(1), vec3(1.02, 1.14, 0.72), environment.spring);
+        const root = mix((uniforms.base as ShaderNode).mul(warmth).mul(fresh), straw.mul(0.72), parched.mul(0.8));
+        const tip = mix((uniforms.tip as ShaderNode).mul(warmth).mul(fresh), straw.mul(1.35), parched.mul(0.75));
+        const tuftTone = tuft.occupancy.sub(0.5).mul(0.2).add(1).mul(footShade);
+        rootOut.assign(vec4(root.mul(tuftTone).mul(jitter), r));
+        tipOut.assign(vec4(isSeed.select(mix(tip, seedColor, 0.7), tip).mul(tuftTone).mul(jitter), side));
+        soilOut.assign(vec4(ground.color(place).mul(footShade), detail));
+        const flower = fract(rank.mul(324.7)).lessThan(environment.spring.mul(0.05)).select(float(1), float(0));
+        shadeOut.assign(vec4(mix(s.rootLight, float(0.92), short.mul(0.6)), gust.mul(force.min(1)), flower, stature));
 
-    // Pigment belongs to the stem: worked out here, not again for every pixel.
-    const patch = noiseNode(place.mul(0.07)).mul(0.65).add(noiseNode(place.mul(0.19).add(19.3)).mul(0.35));
-    const warmth = mix(vec3(0.88, 0.97, 0.92), vec3(1.08, 1.03, 0.84), smoothstep(0.3, 0.7, patch));
-    const parched = smoothstep(0.46, 0.7, noiseNode(place.mul(0.045).add(53.7))).mul(s.dryPatches).add(environment.dry.mul(0.75)).clamp().toVar();
-    const jitter = fract(rank.mul(618.034).add(own)).sub(0.5).mul(s.variety).mul(detail.mul(0.7).add(0.3)).add(1);
-    const straw = uniforms.dry as ShaderNode;
-    const seedColor = vec3(0.62, 0.5, 0.28);
-    const fresh = mix(vec3(1), vec3(1.02, 1.14, 0.72), environment.spring);
-    const root = mix((uniforms.base as ShaderNode).mul(warmth).mul(fresh), straw.mul(0.72), parched.mul(0.8));
-    const tip = mix((uniforms.tip as ShaderNode).mul(warmth).mul(fresh), straw.mul(1.35), parched.mul(0.75));
-    const tuftTone = tuft.occupancy.sub(0.5).mul(0.2).add(1);
-    rootOut.assign(vec4(root.mul(tuftTone).mul(jitter), r));
-    tipOut.assign(vec4(isSeed.select(mix(tip, seedColor, 0.7), tip).mul(tuftTone).mul(jitter), side));
-    soilOut.assign(vec4(ground.color(place), detail));
-    const flower = fract(rank.mul(324.7)).lessThan(environment.spring.mul(0.05)).select(float(1), float(0));
-    shadeOut.assign(vec4(mix(s.rootLight, float(0.92), short.mul(0.6)), gust.mul(force.min(1)), flower, stature));
-
-    local.addAssign(widthAxis.mul(side).mul(width));
-    const shown = coverage.greaterThan(0.002).and(missing.not());
-    return shown.select(vec3(stem.x, y.sub(0.02), stem.y).add(local), vec3(stem.x, HIDDEN, stem.y));
+        local.addAssign(widthAxis.mul(side).mul(width));
+        result.assign(vec3(stem.x, y.sub(0.02), stem.y).add(local));
+      });
+    });
+    return result;
   })();
 
   const r = rootOut.w;

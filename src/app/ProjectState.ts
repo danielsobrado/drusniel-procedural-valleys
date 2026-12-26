@@ -32,6 +32,7 @@ export interface LightState {
   fill: number;
   haze: number;
   clouds: number;
+  rays: number;
   exposure: number;
 }
 

@@ -5,6 +5,7 @@ import type { VegetationEnvironment } from './environment';
 import { FoliageMaterial } from './FoliageMaterial';
 import { crownLight, glossOf, gradeLeaf, leafColour, leafHolds, leafKindOf, leafPalette, leafSnow, lightExtras, MOSS, snowCover, TWIG_TONE, type LeafPalette } from './leafColour';
 import { leafEdge } from './looks/edges';
+import { soiledFoot } from './looks/feet';
 import { reliefPlace } from './looks/relief';
 import { applyShadowLooks } from './looks/shadows';
 import { airLight, barkGrade, groundTint } from './looks/tone';
@@ -15,6 +16,7 @@ import {
   attribute,
   bool,
   float,
+  Fn,
   max,
   mix,
   normalMap,
@@ -56,7 +58,7 @@ export function createTreeMaterials(
 ): TreeMaterials {
   // Shares of the tree's height, which its mesh already carries.
   const motion = { bend: float(species.group === 'shrub' ? TREE_BEND.shrub : TREE_BEND.tree), swing: float(0.012), flutter: float(0.0035) };
-  const position = swayingPosition(environment, motion);
+  const position = Fn(() => swayingPosition(environment, motion))();
   const palette = leafPalette(species);
   const wood = createWoodMaterial(species, palette.bark, textures, environment);
   wood.positionNode = position;
@@ -134,7 +136,8 @@ function paintWood(material: MeshStandardNodeMaterial, species: TreeSpecies, map
   const cover = snowCover(environment, normalWorldGeometry.y, surface.a, 0.2);
   const seed = instanceSeed();
   const graded = features.has('barkGrade') ? barkGrade(environment, mossy, surface.a) : mossy;
-  material.colorNode = tintLevel(environment, mix(graded, environment.snowColor, cover).mul(baked.x), seed.w);
+  const footed = features.has('footSoil') ? soiledFoot(environment, graded) : graded;
+  material.colorNode = tintLevel(environment, mix(footed, environment.snowColor, cover).mul(baked.x), seed.w);
   material.maskNode = isDrawn(seed.z);
   material.roughnessNode = features.has('barkGrade') ? surface.b.mul(oneMinus(environment.wet.mul(0.55))) : surface.b;
   material.normalNode = normalMap(vec3(surface.xy, 1), float(0.9));
@@ -159,7 +162,7 @@ export function createPlantMaterial(environment: VegetationEnvironment, ice = fa
   const greenness = smoothstep(0.02, 0.1, base.y.sub(max(base.x, base.z)));
   const aged = mix(base, straw, environment.autumn.mul(0.6).mul(greenness).mul(leafy));
   material.normalNode = normalViewGeometry;
-  material.positionNode = swayingPosition(environment, { bend: float(0.3), swing: float(0.05), flutter: float(0.035) });
+  material.positionNode = Fn(() => swayingPosition(environment, { bend: float(0.3), swing: float(0.05), flutter: float(0.035) }))();
   const metres = positionGeometry.y;
   environment.features.shade(material, () => {
     const { features } = environment;

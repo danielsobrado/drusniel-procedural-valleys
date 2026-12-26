@@ -2,7 +2,7 @@ import { Group, Mesh, type Camera, type MeshStandardNodeMaterial } from 'three/w
 import { findGrass } from '../../blades/grasses';
 import type { BladePalette, BladeSettings } from '../../blades/BladeSettings';
 import type { BladeReach } from '../../blades/stems';
-import { groundHeight } from '../../valley/GroundMap';
+import { footingAt, groundHeight, groundRange, type Footing } from '../../valley/GroundMap';
 import type { ValleyMeshes } from '../buildValley';
 import { BladeField, type Press } from './BladeField';
 import { mappedGround, type MappedGround } from './ground';
@@ -60,7 +60,7 @@ export class ValleyScene {
     const grass = findGrass(recipe.grass);
     this.object.name = 'valley';
     this.view.detail = detail;
-    this.ground = mappedGround(ground);
+    this.ground = mappedGround(ground, valley.contacts);
     this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64);
     kit.environment.groundTone.value.setRGB(...meanSurface(ground.surface));
     this.land = new GroundTiles(ground, this.soil.material);
@@ -78,16 +78,19 @@ export class ValleyScene {
       grass: recipe.grass,
       ground: this.ground,
       heights: [ground.lowest, ground.highest],
+      heightsNear: (x, z, reachOut) => groundRange(ground, x, z, reachOut),
+      renderer: kit.renderer,
       extent: [ground.size / 2, ground.length / 2],
       ...(blades && { settings: blades }),
       ...(palette && { palette }),
       ...(reach && { reach })
     });
     this.object.add(this.blades.object);
+    const footing = (x: number, z: number): Footing => footingAt(ground, x, z);
     this.layers = meshes.layers.map(({ placements, tree, plant, levels }) =>
       tree !== undefined
-        ? kit.treeLayer(tree, levels, placements.items)
-        : kit.plantLayer(placements.id, plant ?? [], levels, placements.items)
+        ? kit.treeLayer(tree, levels, placements.items, footing)
+        : kit.plantLayer(placements.id, plant ?? [], levels, placements.items, footing)
     );
     this.layers.forEach((layer) => this.object.add(layer.object));
   }
@@ -130,6 +133,8 @@ export class ValleyScene {
   /** Change how far details reach, and where and how billboards take over. */
   public setDetail(settings: Partial<DetailSettings>): void {
     Object.assign(this.view, settings);
+    // The ground is dear to shade and mostly under grass, so it waits until that is drawn.
+    [...this.land.object.children, ...(this.hills === null ? [] : [this.hills])].forEach((mesh) => (mesh.renderOrder = this.view.nearFirst ? 1 : 0));
     this.sorted.x = Infinity;
   }
 

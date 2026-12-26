@@ -25,6 +25,9 @@ function lookAt(distance: number): ViewScope {
   return new ViewScope().read(camera);
 }
 
+/** Savings that change shaders, and are on from the start. */
+const COMPILED_SAVINGS = 'noisePicture+grassField';
+
 describe('features', () => {
   it('has a text and a switch for each, and nothing else', () => {
     expect(Object.keys(FEATURE_TEXTS).sort()).toEqual([...FEATURES].sort());
@@ -43,17 +46,17 @@ describe('features', () => {
     const { foliage } = createTreeMaterials(findSpecies('oak'), new SurfaceTextures(128), environment);
     const looks = (): string | undefined => foliage.customProgramCacheKey().split('|')[1];
     const { version } = foliage;
-    expect(looks()).toBe('');
+    expect(looks()).toBe(COMPILED_SAVINGS);
     expect(environment.setFeatures({ crownShadows: true })).toBe(false);
     expect(foliage.version).toBe(version);
     for (const id of LOOK_FEATURES) {
       expect(environment.setFeatures({ [id]: true })).toBe(true);
     }
     expect(foliage.version).toBe(version + LOOK_FEATURES.length);
-    expect(looks()).toBe(LOOK_FEATURES.join('+'));
+    expect(looks()).toBe([...LOOK_FEATURES, COMPILED_SAVINGS].join('+'));
     expect(foliage.leafLight.extra?.rim).toBeDefined();
     environment.setFeatures(Object.fromEntries(LOOK_FEATURES.map((id) => [id, false])));
-    expect(looks()).toBe('');
+    expect(looks()).toBe(COMPILED_SAVINGS);
     expect(foliage.leafLight.extra).toEqual({});
     const last = foliage.version;
     foliage.dispose();

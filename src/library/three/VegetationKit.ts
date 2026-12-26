@@ -2,6 +2,7 @@ import { generateTree, type GeneratedTree, type TreeRecipe } from '../../trees/g
 import type { TreeSpecies } from '../../trees/TreeShape';
 import { findPlant, generatePlant } from '../../understory/plants';
 import type { PlantMesh } from '../../core/mesh';
+import type { Footing } from '../../valley/GroundMap';
 import { PLACEMENT_STRIDE } from '../../valley/ValleyRecipe';
 import { Box3, type BufferGeometry, type Material, type WebGPURenderer } from 'three/webgpu';
 import { BillboardBaker, type BillboardAtlas, type BillboardOptions, type BillboardSource } from './billboards/BillboardBaker';
@@ -49,6 +50,7 @@ export class VegetationKit {
   private readonly shadows = new Map<boolean, Material>();
   private readonly atlases = new Set<BillboardAtlas>();
   private baker: BillboardBaker | null = null;
+  private drawer: WebGPURenderer | null = null;
 
   public constructor(
     public readonly environment = new VegetationEnvironment(),
@@ -62,8 +64,14 @@ export class VegetationKit {
    * trees are made; those that stand already keep what they have.
    */
   public useBillboards(renderer: WebGPURenderer, options: BillboardOptions = {}): void {
+    this.drawer = renderer;
     this.baker?.dispose();
     this.baker = new BillboardBaker(renderer, this.environment, this.textures, options);
+  }
+
+  /** What draws pictures for the kit, once `useBillboards` has told. */
+  public get renderer(): WebGPURenderer | null {
+    return this.drawer;
   }
 
   /** Bytes of all billboard pictures. */
@@ -96,7 +104,8 @@ export class VegetationKit {
   public treeLayer(
     tree: GeneratedTree,
     levels: readonly number[] = [0, 1, 2, 3],
-    placements = singlePlacement()
+    placements = singlePlacement(),
+    ground?: (x: number, z: number) => Footing
   ): VegetationLayer {
     const { species, shape } = tree;
     const { wood, foliage, setCrown } = this.treeMaterials(species);
@@ -119,13 +128,14 @@ export class VegetationKit {
       name: species.id,
       far: 4000,
       fades: true,
+      foot: 0.4 + shape.height * 0.06,
       levels: picture === null ? meshes : [...meshes, picture.level],
       ...(crown !== null && {
         crownShadow: { geometry: crownShadowGeometry(crown, species.id), material: this.shadowMaterial(species.palette.autumn !== undefined), castShadow: true }
       }),
       ...(picture !== null && { onDispose: picture.dispose })
     });
-    layer.setPlacements(placements);
+    layer.setPlacements(placements, ground);
     return layer;
   }
 
@@ -135,19 +145,20 @@ export class VegetationKit {
     return this.plantLayer(id, levels.map((level) => generatePlant(id, level)), levels, placements);
   }
 
-  public plantLayer(id: string, meshes: readonly PlantMesh[], levels: readonly number[], placements = singlePlacement()): VegetationLayer {
+  public plantLayer(id: string, meshes: readonly PlantMesh[], levels: readonly number[], placements = singlePlacement(), ground?: (x: number, z: number) => Footing): VegetationLayer {
     const { height, ice } = findPlant(id);
     const material = this.plantMaterial(ice === true);
     const layer = new VegetationLayer({
       name: id,
       far: 24 + height * 30,
+      foot: Math.max(0.12, height * 0.55),
       levels: meshes.map((mesh, index) => ({
         parts: [{ geometry: toGeometry(mesh, `${id}-${levels[index]}`, height), material, castShadow: levels[index] < 2 }],
         detail: levels[index],
         from: index === 0 ? 0 : PLANT_REACH[levels[index]] * Math.max(0.7, Math.sqrt(height))
       }))
     });
-    layer.setPlacements(placements);
+    layer.setPlacements(placements, ground);
     return layer;
   }
 

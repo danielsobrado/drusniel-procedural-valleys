@@ -1,6 +1,5 @@
 import type { MeshStandardNodeMaterial } from 'three/webgpu';
 import type { VegetationEnvironment } from '../environment';
-import { noiseNode } from '../noise';
 import { dot, float, mix, normalWorld, positionWorld, select, sin, smoothstep, vec2, vec3, type ShaderNode } from '../tsl';
 import { LOOK_VALUES } from './values';
 
@@ -11,11 +10,11 @@ import { LOOK_VALUES } from './values';
  */
 export function sunFlecks(environment: VegetationEnvironment): ShaderNode {
   const { metres, threshold, swayMetres, branchHz } = LOOK_VALUES.sunFlecks;
-  const { sunDirection: sun, windDirection: wind, time, windStrength } = environment;
+  const { sunDirection: sun, windDirection: wind, time, windStrength, noise } = environment;
   const floor = positionWorld.xz.sub(sun.xz.mul(positionWorld.y.div(sun.y.max(0.25))));
   const sway = sin(time.mul(branchHz * Math.PI * 2).sub(dot(floor, wind).mul(0.35))).mul(swayMetres).mul(windStrength.min(1.5));
   const place = floor.add(wind.mul(sway));
-  const gaps = noiseNode(place.div(metres)).mul(0.62).add(noiseNode(place.div(metres * 0.37).add(5.1)).mul(0.38));
+  const gaps = noise(place.div(metres)).mul(0.62).add(noise(place.div(metres * 0.37).add(5.1)).mul(0.38));
   return smoothstep(threshold, threshold + 0.09, gaps);
 }
 
@@ -36,12 +35,12 @@ export function applyShadowLooks(material: MeshStandardNodeMaterial, environment
 }
 
 /** The place whose shadow is read, moved along the surface so that round edges break up into leaves. */
-function brokenEdge({ shadowArea }: VegetationEnvironment): ShaderNode {
+function brokenEdge({ shadowArea, noise }: VegetationEnvironment): ShaderNode {
   const { metres, breakup, share } = LOOK_VALUES.shadowEdge;
   // A map drawn for one fern must not have its shadow torn by a shift made for trees.
   const reach = select(shadowArea.w.greaterThan(0), shadowArea.w.mul(share).min(metres), float(metres));
   const place = positionWorld.xz.mul(breakup);
-  const shift = vec2(noiseNode(place), noiseNode(place.add(37.7))).sub(0.5).mul(2).mul(reach);
+  const shift = vec2(noise(place), noise(place.add(37.7))).sub(0.5).mul(2).mul(reach);
   const offset = vec3(shift.x, 0, shift.y);
   return positionWorld.add(offset.sub(normalWorld.mul(dot(offset, normalWorld))));
 }

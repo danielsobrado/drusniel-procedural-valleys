@@ -5,6 +5,7 @@ import { LAB_CONFIG, type QualityLevel } from '../config/labConfig';
 import type { VegetationEnvironment } from '../library/three/environment';
 import { CameraRig } from './CameraRig';
 import { FrameGovernor } from './FrameGovernor';
+import { ScenePicture } from './ScenePicture';
 import { SunRig } from './SunRig';
 import { WalkMode } from './WalkMode';
 
@@ -50,6 +51,7 @@ export class Stage {
   public shadowRest = true;
 
   private readonly renderer: WebGPURenderer;
+  private readonly picture: ScenePicture;
   private readonly controls: OrbitControls;
   private readonly governor = new FrameGovernor(LAB_CONFIG.governor);
   private quality: QualityLevel = LAB_CONFIG.quality.high;
@@ -76,6 +78,9 @@ export class Stage {
     this.rig = new CameraRig(this.camera, this.controls);
     this.walk = new WalkMode(this.camera, domElement, knob);
     this.sun = new SunRig(this.scene, environment);
+    this.picture = new ScenePicture(this.renderer, environment, this.sun.sun);
+    // A frame is several drawings; its counts are kept until the next one begins.
+    this.renderer.info.autoReset = false;
     new ResizeObserver(() => this.resize()).observe(host);
     window.addEventListener('keydown', (event) => (this.shift = event.shiftKey));
     window.addEventListener('keyup', (event) => (this.shift = event.shiftKey));
@@ -107,6 +112,7 @@ export class Stage {
 
   public setLight(light: LightState): void {
     this.sun.configure(light);
+    this.picture.shafts.strength = light.rays;
     this.renderer.toneMappingExposure = LAB_CONFIG.lights[light.preset].exposure * light.exposure;
   }
 
@@ -144,7 +150,7 @@ export class Stage {
       this.renderer.setPixelRatio(ratio);
       this.renderer.setSize(clientWidth, clientHeight, false);
       this.onFrame?.(this.camera, 0);
-      this.renderer.render(this.scene, this.camera);
+      this.picture.draw(this.scene, this.camera);
       return await new Promise((resolve, reject) =>
         this.renderer.domElement.toBlob((blob) => (blob === null ? reject(new Error('The picture could not be made.')) : resolve(blob)), 'image/png')
       );
@@ -157,7 +163,7 @@ export class Stage {
 
   /** Build shaders of new objects before they are first drawn. */
   public async compile(object: Object3D): Promise<void> {
-    await this.renderer.compileAsync(object, this.camera, this.scene);
+    await this.picture.compile(object, this.camera, this.scene);
   }
 
   private get scale(): number {
@@ -216,7 +222,7 @@ export class Stage {
   public async renewShaders(): Promise<void> {
     this.held += 1;
     try {
-      await this.renderer.compileAsync(this.scene, this.camera);
+      await this.picture.compile(this.scene, this.camera, this.scene);
     } finally {
       this.held -= 1;
       this.resume();
@@ -267,8 +273,9 @@ export class Stage {
     const focus = this.walk.active ? this.walk.feet : this.controls.target;
     this.sun.setQuality(this.quality.shadowTexels, this.shadowRest ? this.quality.shadowEvery : 1);
     this.sun.follow(focus, this.shadowReach, this.camera, seconds);
+    this.renderer.info.reset();
     this.onFrame?.(this.camera, seconds);
-    this.renderer.render(this.scene, this.camera);
+    this.picture.draw(this.scene, this.camera);
     this.onDrawn?.(this.camera);
   }
 

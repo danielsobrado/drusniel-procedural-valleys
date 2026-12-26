@@ -1,11 +1,13 @@
-import { BufferAttribute, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, Sphere, Vector3 } from 'three/webgpu';
+import { BufferAttribute, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, Sphere, type WebGPURenderer } from 'three/webgpu';
 import type { BladePalette, BladeSettings, BladeShape } from '../../blades/BladeSettings';
 import { findGrass } from '../../blades/grasses';
 import { OUTLINE_CODES } from '../../blades/silhouette';
 import { createBladeTemplate, createStems, drawnStems, TILE_SIZE, type BladeReach } from '../../blades/stems';
-import { createBladeMaterial, MAX_PRESSES, type BladeMaterial } from './bladeMaterial';
+import { createBladeMaterial, grassField, MAX_PRESSES, type BladeMaterial } from './bladeMaterial';
 import type { VegetationEnvironment } from './environment';
+import { GrassFieldMap } from './GrassFieldMap';
 import { flatGround, type GroundNodes } from './ground';
+import { uniform } from './tsl';
 
 export interface BladeFieldOptions {
   /** A grass of the library; `settings`, `palette` and `shape` change it. */
@@ -16,6 +18,10 @@ export interface BladeFieldOptions {
   readonly ground?: GroundNodes;
   /** Lowest and highest ground, so hidden tiles can be skipped. */
   readonly heights?: readonly [number, number];
+  /** Lowest and highest ground within `reach` metres of a place, to skip tiles more closely. */
+  readonly heightsNear?: (x: number, z: number, reach: number) => readonly [number, number];
+  /** Lets the field keep a map of its tufts, which saves most of the work on a blade. */
+  readonly renderer?: WebGPURenderer | null;
   readonly reach?: Partial<BladeReach>;
   /** Limits the field to a rectangle round the origin: metres from its middle along x and z. */
   readonly extent?: readonly [number, number];
@@ -38,6 +44,8 @@ const DETAILS = [
 interface Tile {
   readonly mesh: Mesh<InstancedBufferGeometry>;
   readonly detail: number;
+  /** Whether its bounds follow the ground below it. */
+  tight: boolean | null;
 }
 
 const DEFAULT_REACH: BladeReach = { near: 8, far: 66 };
@@ -55,24 +63,31 @@ export class BladeField {
   private readonly shown = new Map<string, Tile>();
   private readonly extent: readonly [number, number];
   private readonly heights: readonly [number, number];
+  private readonly heightsNear: BladeFieldOptions['heightsNear'];
+  private readonly map: GrassFieldMap | null;
+  private readonly patches: { value: number };
   private stems: { stem: InstancedBufferAttribute; facing: InstancedBufferAttribute; count: number };
   private templates: readonly { position: BufferAttribute; index: BufferAttribute }[];
   private settings: BladeSettings;
   private reach: BladeReach;
 
-  public constructor(environment: VegetationEnvironment, options: BladeFieldOptions = {}) {
+  public constructor(private readonly environment: VegetationEnvironment, options: BladeFieldOptions = {}) {
     const grass = findGrass(options.grass ?? 'meadow');
     this.settings = { ...grass.settings, ...options.settings };
     this.reach = { ...DEFAULT_REACH, ...options.reach };
     this.extent = options.extent ?? [Infinity, Infinity];
     this.heights = options.heights ?? [0, 0];
+    this.heightsNear = options.heightsNear;
     this.object.name = 'blade-field';
+    const patches = uniform(this.settings.patchMeters);
+    this.map = options.renderer == null ? null : new GrassFieldMap(options.renderer, (place) => grassField(place, patches));
+    this.patches = patches;
     this.blades = createBladeMaterial(environment, options.ground ?? flatGround(), {
       settings: this.settings,
       palette: options.palette ?? grass.palette,
       shape: options.shape ?? grass.shape,
       reach: this.reach
-    });
+    }, this.map);
     this.templates = DETAILS.map(({ segments }) => {
       const { positions, indices } = createBladeTemplate(segments);
       return { position: new BufferAttribute(positions, 3), index: new BufferAttribute(indices, 1) };
@@ -129,6 +144,10 @@ export class BladeField {
   public update({ x, z }: { readonly x: number; readonly z: number }): void {
     const { far } = this.reach;
     this.blades.uniforms.focus.value.set(x, z);
+    if (this.environment.features.has('grassField')) {
+      this.patches.value = this.settings.patchMeters;
+      this.map?.update(x, z, far, String(this.settings.patchMeters));
+    }
     const wanted = new Set<string>();
     const [column, row] = [Math.round(x / TILE_SIZE), Math.round(z / TILE_SIZE)];
     const rings = Math.ceil(far / TILE_SIZE) + 1;
@@ -157,6 +176,7 @@ export class BladeField {
   public dispose(): void {
     this.clearTiles();
     this.blades.material.dispose();
+    this.map?.dispose();
     this.object.removeFromParent();
   }
 
@@ -178,9 +198,24 @@ export class BladeField {
       tile.mesh.position.set(i * TILE_SIZE, 0, j * TILE_SIZE);
       tile.mesh.updateMatrix();
       tile.mesh.visible = true;
+      tile.tight = null;
       this.shown.set(key, tile);
     }
+    this.bound(tile, i * TILE_SIZE, j * TILE_SIZE);
     tile.mesh.geometry.instanceCount = drawnStems(this.stems.count, distance, this.reach);
+  }
+
+  /** Bounds round the ground of one tile, or of the whole field while the tiles need not be told apart. */
+  private bound(tile: Tile, x: number, z: number): void {
+    const tight = this.heightsNear !== undefined && this.environment.features.has('grassCulling');
+    if (tile.tight === tight) {
+      return;
+    }
+    tile.tight = tight;
+    const [low, high] = tight && this.heightsNear !== undefined ? this.heightsNear(x, z, TILE_SIZE / 2) : this.heights;
+    const sphere = (tile.mesh.geometry.boundingSphere ??= new Sphere());
+    sphere.center.set(0, (low + high) / 2, 0);
+    sphere.radius = Math.hypot(TILE_SIZE * 0.75, (high - low) / 2 + 1.5);
   }
 
   private release(key: string, tile: Tile): void {
@@ -196,15 +231,12 @@ export class BladeField {
     geometry.setIndex(index);
     geometry.setAttribute('stem', this.stems.stem);
     geometry.setAttribute('facing', this.stems.facing);
-    const [low, high] = this.heights;
-    const middle = new Vector3(0, (low + high) / 2, 0);
-    geometry.boundingSphere = new Sphere(middle, Math.hypot(TILE_SIZE * 0.75, (high - low) / 2 + 1.5));
     const mesh = new Mesh(geometry, this.blades.material);
     mesh.name = 'blade-tile';
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
     this.object.add(mesh);
-    return { mesh, detail };
+    return { mesh, detail, tight: null };
   }
 
   private clearTiles(): void {

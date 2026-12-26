@@ -1,6 +1,8 @@
 import {
   Group,
   InstancedBufferAttribute,
+  InstancedInterleavedBuffer,
+  InterleavedBufferAttribute,
   InstancedMesh,
   Matrix4,
   Quaternion,
@@ -12,7 +14,9 @@ import {
 import { PLACEMENT_STRIDE } from '../../valley/ValleyRecipe';
 import { BILLBOARD_PLACE } from './billboards/billboardMaterial';
 import { CrownCasters } from './CrownCasters';
-import { sortIntoCells, type SortedPlacements } from './placementCells';
+import { sortIntoCells, type PlacementCell, type SortedPlacements } from './placementCells';
+import type { Footing } from '../../valley/GroundMap';
+import { INSTANCE_FOOTING, INSTANCE_SOIL } from './looks/feet';
 import { INSTANCE_SEED } from './plantMotion';
 import type { ViewScope } from './ViewScope';
 
@@ -42,6 +46,8 @@ export interface LayerOptions {
   readonly far: number;
   /** Fade between levels; the material must follow `isDrawn`. */
   readonly fades?: boolean;
+  /** Metres of a plant of size 1 that follow the slope below it. */
+  readonly foot?: number;
   /** One simple body that throws the shadow of a whole crown, whatever its level. */
   readonly crownShadow?: LayerPart;
   /** Called when the layer is disposed, for what only it uses. */
@@ -61,6 +67,8 @@ interface LevelMeshes {
   readonly matrices: InstancedBufferAttribute;
   readonly seeds: InstancedBufferAttribute;
   readonly places: InstancedBufferAttribute | null;
+  /** What `looks/feet.ts` reads; pictures have none. */
+  readonly footings: InstancedInterleavedBuffer | null;
 }
 
 interface Step {
@@ -73,6 +81,8 @@ const HYSTERESIS = 0.07;
 /** Share of the last distance over which plants shrink into the ground. */
 const SHRINK = 0.15;
 const NONE = 255;
+/** Numbers of a plant about its ground. */
+const FOOTING_STRIDE = 8;
 const UP = new Vector3(0, 1, 0);
 const EMPTY: SortedPlacements = { items: new Float32Array(0), order: new Uint32Array(0), cells: [] };
 
@@ -91,7 +101,10 @@ export class VegetationLayer {
   private meshes: LevelMeshes[] = [];
   private casters: CrownCasters | null = null;
   private placed = EMPTY;
+  /** Cells in the order they are drawn. */
+  private walk: { readonly cell: PlacementCell; distance: number }[] = [];
   private matrices = new Float32Array(0);
+  private footings = new Float32Array(0);
   private chosen = new Uint8Array(0);
   private filled: number[] = [];
   /** Levels with a plant near enough to the shadow map to be drawn into it. */
@@ -131,12 +144,14 @@ export class VegetationLayer {
     }));
   }
 
-  /** Replace every plant; `items` holds `PLACEMENT_STRIDE` numbers for each. */
-  public setPlacements(source: Float32Array): void {
+  /** Replace every plant; `items` holds `PLACEMENT_STRIDE` numbers for each. `ground` tells what they stand on. */
+  public setPlacements(source: Float32Array, ground?: (x: number, z: number) => Footing): void {
     this.placed = sortIntoCells(source, this.bounds);
+    this.walk = this.placed.cells.map((cell) => ({ cell, distance: 0 }));
     const { count } = this;
     const { items } = this.placed;
     this.matrices = new Float32Array(count * 16);
+    this.footings = new Float32Array(count * FOOTING_STRIDE);
     this.chosen = new Uint8Array(count).fill(NONE);
     const matrix = new Matrix4();
     const turn = new Quaternion();
@@ -150,6 +165,10 @@ export class VegetationLayer {
       lean.setFromUnitVectors(UP, up).multiply(turn.setFromAxisAngle(UP, items[at + 3]));
       matrix.compose(place.fromArray(items, at), lean, size.setScalar(items[at + 4]));
       matrix.toArray(this.matrices, index * 16);
+      const footing = ground?.(place.x, place.z);
+      // Plants that lie along the slope already do not follow it a second time.
+      const [slopeX, slopeZ] = footing === undefined || items[at + 7] !== 0 || items[at + 8] !== 0 ? [0, 0] : footing.slope;
+      this.footings.set([slopeX, slopeZ, slopeX * place.x + slopeZ * place.z, this.options.foot ?? 0.3, ...(footing?.color ?? [-1, 0, 0])], index * FOOTING_STRIDE);
     }
     this.createMeshes(count);
   }
@@ -161,9 +180,13 @@ export class VegetationLayer {
     const casters = view.crownShadows ? this.casters : null;
     this.casters?.begin();
     const steps = this.stepsFor(view);
-    for (const { start, end, sphere, largest } of this.placed.cells) {
+    this.walk.forEach((entry) => (entry.distance = entry.cell.sphere.center.distanceTo(view.place)));
+    if (view.nearFirst) {
+      this.walk.sort((a, b) => a.distance - b.distance);
+    }
+    for (const { cell: { start, end, sphere, largest }, distance } of this.walk) {
       if (this.fixedLevel === null) {
-        const nearest = sphere.center.distanceTo(view.place) - sphere.radius;
+        const nearest = distance - sphere.radius;
         this.sphere.copy(sphere).radius += view.shadowMargin;
         if (nearest > this.reachOf(view, largest) || (view.viewCulling && !view.frustum.intersectsSphere(this.sphere))) {
           continue;
@@ -174,7 +197,7 @@ export class VegetationLayer {
       }
     }
     this.casters?.end();
-    this.meshes.forEach(({ meshes, matrices, seeds, places }, level) => {
+    this.meshes.forEach(({ meshes, matrices, seeds, places, footings }, level) => {
       const count = this.filled[level];
       meshes.forEach((mesh, part) => {
         mesh.count = count;
@@ -188,6 +211,11 @@ export class VegetationLayer {
             attribute.addUpdateRange(0, count * attribute.itemSize);
             attribute.needsUpdate = true;
           }
+        }
+        if (footings !== null) {
+          footings.clearUpdateRanges();
+          footings.addUpdateRange(0, count * FOOTING_STRIDE);
+          footings.needsUpdate = true;
         }
       }
     });
@@ -284,7 +312,7 @@ export class VegetationLayer {
   }
 
   private write(index: number, level: number, fade: number, scale: number, shades: boolean): void {
-    const { matrices, seeds, places } = this.meshes[level];
+    const { matrices, seeds, places, footings } = this.meshes[level];
     const { items } = this.placed;
     const slot = this.filled[level];
     this.filled[level] += 1;
@@ -296,6 +324,7 @@ export class VegetationLayer {
         target[slot * 16 + entry] *= scale;
       }
     }
+    (footings?.array as Float32Array | undefined)?.set(this.footings.subarray(index * FOOTING_STRIDE, (index + 1) * FOOTING_STRIDE), slot * FOOTING_STRIDE);
     const at = index * PLACEMENT_STRIDE;
     seeds.setXYZW(slot, items[at + 5], items[at + 6], fade, places === null ? this.levels[level].detail : items[at + 3]);
     places?.setXYZW(slot, items[at], items[at + 1], items[at + 2], items[at + 4] * scale);
@@ -315,10 +344,15 @@ export class VegetationLayer {
       const matrices = new InstancedBufferAttribute(new Float32Array(count * 16), 16);
       const seeds = new InstancedBufferAttribute(new Float32Array(count * 4), 4);
       const places = billboard === true ? new InstancedBufferAttribute(new Float32Array(count * 4), 4) : null;
+      const footings = billboard === true ? null : new InstancedInterleavedBuffer(new Float32Array(count * FOOTING_STRIDE), FOOTING_STRIDE);
       const meshes = parts.map(({ geometry, material, castShadow }) => {
         geometry.setAttribute(INSTANCE_SEED, seeds);
         if (places !== null) {
           geometry.setAttribute(BILLBOARD_PLACE, places);
+        }
+        if (footings !== null) {
+          geometry.setAttribute(INSTANCE_FOOTING, new InterleavedBufferAttribute(footings, 4, 0));
+          geometry.setAttribute(INSTANCE_SOIL, new InterleavedBufferAttribute(footings, 3, 4));
         }
         const mesh = new InstancedMesh(geometry, material, 0);
         mesh.instanceMatrix = matrices;
@@ -331,7 +365,7 @@ export class VegetationLayer {
         return mesh;
       });
       this.object.add(...meshes);
-      return { meshes, matrices, seeds, places };
+      return { meshes, matrices, seeds, places, footings };
     });
   }
 

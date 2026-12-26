@@ -40,3 +40,38 @@ export function groundHeight({ size, resolution, rows, originX, originZ, form }:
     (at(column, row + 1) * (1 - a) + at(column + 1, row + 1) * a) * b
   );
 }
+
+/** Lowest and highest ground in a square that reaches `reach` metres from a place. */
+export function groundRange({ size, resolution, rows, originX, originZ, form }: GroundMap, x: number, z: number, reach: number): readonly [number, number] {
+  const step = size / (resolution - 1);
+  const clampTo = (value: number, last: number): number => Math.min(last, Math.max(0, value));
+  let [low, high] = [Infinity, -Infinity];
+  const lastRow = clampTo(Math.ceil((z + reach - originZ) / step), rows - 1);
+  const lastColumn = clampTo(Math.ceil((x + reach - originX) / step), resolution - 1);
+  for (let row = clampTo(Math.floor((z - reach - originZ) / step), rows - 1); row <= lastRow; row += 1) {
+    for (let column = clampTo(Math.floor((x - reach - originX) / step), resolution - 1); column <= lastColumn; column += 1) {
+      const at = (row * resolution + column) * 4;
+      const height = form[at] + form[at + 1];
+      low = Math.min(low, height);
+      high = Math.max(high, height);
+    }
+  }
+  return [low, high];
+}
+
+/** What a plant has to know of the ground it stands on. */
+export interface Footing {
+  /** Metres the ground rises for each metre along x and z. */
+  readonly slope: readonly [number, number];
+  /** Linear colour of the soil. */
+  readonly color: readonly [number, number, number];
+}
+
+/** The nearest point of the map, which is close enough for one plant. */
+export function footingAt({ size, resolution, rows, originX, originZ, form, surface }: GroundMap, x: number, z: number): Footing {
+  const step = size / (resolution - 1);
+  const column = Math.min(resolution - 1, Math.max(0, Math.round((x - originX) / step)));
+  const row = Math.min(rows - 1, Math.max(0, Math.round((z - originZ) / step)));
+  const at = (row * resolution + column) * 4;
+  return { slope: [-form[at + 2], -form[at + 3]], color: [surface[at], surface[at + 1], surface[at + 2]] };
+}

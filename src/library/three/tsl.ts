@@ -63,7 +63,11 @@ import {
   dFdy as $dFdy,
   normalWorld as $normalWorld,
   parallaxDirection as $parallaxDirection,
-  frontFacing as $frontFacing
+  frontFacing as $frontFacing,
+  getViewPosition as $getViewPosition,
+  interleavedGradientNoise as $interleavedGradientNoise,
+  Loop as $Loop,
+  screenUV as $screenUV
 } from 'three/tsl';
 
 /**
@@ -140,3 +144,7 @@ export const parallaxDirection: ShaderNode = $parallaxDirection;
 export const dFdx: NodeFunction = $dFdx;
 export const dFdy: NodeFunction = $dFdy;
 export const sign: NodeFunction = $sign;
+export const getViewPosition: NodeFunction = $getViewPosition;
+export const interleavedGradientNoise: NodeFunction = $interleavedGradientNoise as NodeFunction;
+export const Loop: NodeFunction = $Loop;
+export const screenUV: ShaderNode = $screenUV;
