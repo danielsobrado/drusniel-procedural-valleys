@@ -72,7 +72,7 @@ export const trodden = ({ noise }: VegetationEnvironment, wear: ShaderNode, { pl
 /** Snow trodden to brown slush: how much of it is left as snow (x), and how much of the mud below shows (y). */
 export function slush({ noise }: VegetationEnvironment, wear: ShaderNode, place: ShaderNode, coarse: ShaderNode): ShaderNode {
   const churned = noise(place.mul(vec2(1.7, 2.6))).mul(0.4).add(noise(place.mul(vec2(6, 9))).mul(0.3)).add(noise(place.mul(vec2(23, 31))).mul(0.2)).add(coarse.mul(0.1)).sub(0.5);
-  const worn = wear.add(churned.mul(0.85)).toVar();
+  const worn = wear.add(churned.mul(1.25)).sub(0.05).toVar();
   return vec2(oneMinus(smoothstep(0.1, 0.42, worn)), smoothstep(0.45, 0.95, worn)).toVar();
 }
 

@@ -132,7 +132,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const shaded = (feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)))).mul(oneMinus(shade.mul(cover)));
     const broken = plates === null ? shaded : shaded.mul(plates.z);
     const track = path === undefined ? null : trackColour(environment, path.xyz, place, fine);
-    const mire = track === null || churned === null ? null : mix(track, mix(environment.snowColor.mul(vec3(...LOOK_VALUES.slush.wet)), track.mul(LOOK_VALUES.slush.mud), churned.y), snowy);
+    const mire = track === null || churned === null ? null : mix(track, mix(environment.snowColor.mul(vec3(...LOOK_VALUES.slush.wet)), track.mul(noise(place.mul(vec2(41, 53))).mul(1.1).add(0.45)).mul(LOOK_VALUES.slush.mud), churned.y), snowy);
     const paved = mire === null ? broken : mix(broken, mire, walked);
     // Ruts and prints that light picks out.
     const sunk = (p: ShaderNode): ShaderNode => (ground.path?.(p).w ?? float(0)).mul(0.55).add(noise(p.mul(vec2(3.1, 5.7))).mul(0.5));

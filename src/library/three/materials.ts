@@ -1,4 +1,4 @@
-import { Color, DoubleSide, MeshStandardNodeMaterial, Vector2 } from 'three/webgpu';
+import { Color, CustomBlending, DoubleSide, MeshStandardNodeMaterial, OneFactor, Vector2, ZeroFactor } from 'three/webgpu';
 import { LEAF_ALPHA_TEST } from '../../surfaces/leaves';
 import { MOSS_PICTURE } from '../../trees/foliageMesh';
 import type { TreeSpecies } from '../../trees/TreeShape';
@@ -43,6 +43,9 @@ import {
 /** How far tops lean in a fresh breeze, as a share of their height. */
 export const TREE_BEND = { tree: 0.022, shrub: 0.07 } as const;
 
+/** Fine needles blur a little early, which the samples at their edges make good. */
+const NEEDLE_BIAS = -0.4;
+
 /** Gray moss in linear light, from its shaded to its lit threads. */
 const HANGING_MOSS = [[0.2, 0.2, 0.155], [0.6, 0.59, 0.49]] as const;
 
@@ -79,7 +82,13 @@ export function createTreeMaterials(
 
   const foliage = new FoliageMaterial({ side: DoubleSide, roughness: 0.8 });
   foliage.name = `${species.id}-leaves`;
-  const spray = texture(textures.leaves(species.leaf), uv()).bias(-0.7);
+  const isNeedle = leafKindOf(species) === 'needle';
+  if (isNeedle) {
+    // Edges of fine needles go to the samples of a pixel; a hard cut would break them up into dots.
+    foliage.alphaToCoverage = true;
+    Object.assign(foliage, { blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor });
+  }
+  const spray = texture(textures.leaves(species.leaf), uv()).bias(isNeedle ? NEEDLE_BIAS : -0.7);
   const baked = attribute('color', 'vec3');
   const seed = instanceSeed();
   const leafTone = spray.g;
@@ -109,7 +118,11 @@ export function createTreeMaterials(
     const stays = mossy ? holds.or(isMoss) : holds;
     foliage.colorNode = vec4(tintLevel(environment, graded, seed.w), 1);
     const shown = (edge: ShaderNode): ShaderNode => alpha.greaterThan(edge).and(stays).and(isDrawn(seed.z, baked.y));
-    const whole = alpha.greaterThan(features.has('crownEdges') ? leafEdge(LEAF_ALPHA_TEST, skyLight) : float(LEAF_ALPHA_TEST));
+    const edge = features.has('crownEdges') ? leafEdge(LEAF_ALPHA_TEST, skyLight) : float(LEAF_ALPHA_TEST);
+    const whole = isNeedle ? alpha.greaterThan(edge.mul(0.5)) : alpha.greaterThan(edge);
+    if (isNeedle) {
+      foliage.opacityNode = smoothstep(edge.mul(0.5), edge.mul(1.5).min(0.98), alpha);
+    }
     foliage.maskNode = whole.and(stays).and(isDrawn(seed.z, baked.y));
     // The sun sees whole leaves, whatever the viewer does.
     foliage.maskShadowNode = features.has('crownEdges') ? shown(float(LEAF_ALPHA_TEST)) : null;

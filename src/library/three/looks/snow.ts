@@ -94,7 +94,7 @@ export const padColour = ({ snowColor }: VegetationEnvironment, skyLight: Shader
 
 /** Rime on needles that lie open to the sky, where pads carry the snow itself. */
 export const frost = ({ snow }: VegetationEnvironment, seen: ShaderNode, skyLight: ShaderNode, tone: ShaderNode, bright: ShaderNode): ShaderNode =>
-  smoothstep(0.62, 1.15, seen.mul(0.45).add(skyLight.mul(0.4)).add(tone.mul(0.25)).add(bright.sub(0.5).mul(0.8))).mul(snow).mul(LOOK_VALUES.snowPads.frost);
+  smoothstep(0.5, 1.05, seen.mul(0.45).add(skyLight.mul(0.4)).add(tone.mul(0.25)).add(bright.sub(0.5).mul(0.8))).mul(snow).mul(LOOK_VALUES.snowPads.frost);
 
 /** Snow on wood: on what faces up; in heaps it is blown on in streaks to the foot of a trunk too. `height` is that of the bark's ridges. */
 export const barkSnow = (environment: VegetationEnvironment, normal: ShaderNode, height: ShaderNode): ShaderNode =>

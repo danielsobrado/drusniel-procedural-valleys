@@ -23,7 +23,7 @@ const SPINE = 7;
 /** Rows along and columns across a pad at each level of detail. */
 const PIECES = [[6, 6], [4, 5], [2, 3], [2, 2]] as const;
 /** Shares of a bough: where its load begins, its half width, and its height against that. */
-const PAD = { from: [0.12, 0.42], past: 0.1, half: 0.4, thickness: 0.36, hang: 0.3 } as const;
+const PAD = { from: [0.04, 0.3], past: 0.04, half: 0.48, thickness: 0.34, hang: 0.3 } as const;
 
 /** Pads for every main bough; `snowLoad` is how much of them lies under snow. */
 export function growSnowPads({ bearers }: TreeSkeleton, shape: TreeShape, seed: number): SnowPad[] {
