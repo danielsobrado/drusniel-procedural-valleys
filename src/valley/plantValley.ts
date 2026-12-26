@@ -3,6 +3,7 @@ import { gradientNoise } from '../core/noise';
 import { createRandom, seedFrom } from '../core/random';
 import { resolveTreeShape } from '../trees/generateTree';
 import { findPlant } from '../understory/plants';
+import { pathShare } from './path';
 import { plantBackdrop } from './plantBackdrop';
 import { choose, groveAt, PlacementBook, SHRUB_VARIANTS, TREE_VARIANTS } from './planting';
 import { SpacingGrid } from './SpacingGrid';
@@ -30,6 +31,8 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
   const water = land.stream / 2 + 1;
   const wetness = (x: number, z: number): number =>
     land.stream <= 0 ? 0 : 1 - smoothstep(water * 0.85, water + 4.5, Math.abs(terrain.fromCentre(x, z)));
+  /** Whether something `room` metres wide would stand on the path. */
+  const onPath = (x: number, z: number, room: number): boolean => pathShare(recipe, terrain, x, z, room) > 0;
   const isDry = (x: number, z: number): boolean => terrain.water === null || terrain.height(x, z) > terrain.water + 0.12;
 
   const plantTrees = (kind: 'tree' | 'shrub', mix: readonly TreeShare[], wanted: number, variants: number): void => {
@@ -48,7 +51,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
       const open = smoothstep(planting.clearing * 0.5, planting.clearing * 0.5 + 9, Math.abs(terrain.fromCentre(x, z)));
       const chance = (1 - planting.groves * (1 - grove)) * (share?.habitat === 'water' ? 1 : open);
       const steep = Math.hypot(...terrain.slope(x, z));
-      if (share === undefined || random() > chance || steep > 0.95 || !isDry(x, z)) {
+      if (share === undefined || random() > chance || steep > 0.95 || !isDry(x, z) || onPath(x, z, isTree ? 1 : 0.4)) {
         continue;
       }
       const shape = resolveTreeShape(share);
@@ -102,7 +105,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
     const plant = findPlant(share.id);
     const size = (share.scale ?? 1) * (0.72 + 0.56 * random());
     const radius = plantRoom(share.id) * size;
-    if (!isDry(x, z) || !plants.isFree(x, z, radius) || !trunks.isFree(x, z, radius, 0.35)) {
+    if (!isDry(x, z) || onPath(x, z, 0) || !plants.isFree(x, z, radius) || !trunks.isFree(x, z, radius, 0.35)) {
       continue;
     }
     plants.add(x, z, radius);

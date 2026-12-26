@@ -43,7 +43,7 @@ export interface QualityLevel {
   readonly billboardTexels: number;
 }
 
-export const RANGE_SECTIONS = ['subject', 'shape', 'grass', 'plot', 'grove', 'valley', 'land', 'planting', 'detail', 'trial', 'season', 'wind', 'light', 'style', 'leaf'] as const;
+export const RANGE_SECTIONS = ['subject', 'shape', 'grass', 'plot', 'grove', 'valley', 'land', 'planting', 'surface', 'detail', 'trial', 'season', 'wind', 'light', 'style', 'leaf'] as const;
 export type RangeSection = (typeof RANGE_SECTIONS)[number];
 
 type Data = typeof data;

@@ -16,13 +16,15 @@ export interface SeasonSettings {
   readonly dry: number;
   /** Snow lying on what faces up. */
   readonly snow: number;
+  /** 0 spreads snow evenly over leaves, 1 heaps it in patches with bare boughs between. */
+  readonly snowClumps: number;
 }
 
 export const SEASONS: Readonly<Record<SeasonName, SeasonSettings>> = {
-  spring: { autumn: 0, bare: 0.12, spring: 1, dry: 0, snow: 0 },
-  summer: { autumn: 0, bare: 0, spring: 0, dry: 0.12, snow: 0 },
-  autumn: { autumn: 0.85, bare: 0.22, spring: 0, dry: 0.5, snow: 0 },
-  winter: { autumn: 1, bare: 0.94, spring: 0, dry: 0.55, snow: 0.85 }
+  spring: { autumn: 0, bare: 0.12, spring: 1, dry: 0, snow: 0, snowClumps: 0.6 },
+  summer: { autumn: 0, bare: 0, spring: 0, dry: 0.12, snow: 0, snowClumps: 0.6 },
+  autumn: { autumn: 0.85, bare: 0.22, spring: 0, dry: 0.5, snow: 0, snowClumps: 0.6 },
+  winter: { autumn: 1, bare: 0.94, spring: 0, dry: 0.55, snow: 0.85, snowClumps: 0.6 }
 };
 
 export interface WindSettings {
@@ -71,6 +73,7 @@ export class VegetationEnvironment {
   public readonly spring = uniform(0);
   public readonly dry = uniform(0.12);
   public readonly snow = uniform(0);
+  public readonly snowClumps = uniform(0.6);
   public readonly snowColor = uniform(new Color('#e6edf5'));
   /** Sky mirrored by water; set them to the colours of your own. */
   public readonly skyHorizon = uniform(new Color('#b9cbd6'));

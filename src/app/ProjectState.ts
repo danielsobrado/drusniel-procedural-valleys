@@ -74,6 +74,8 @@ export interface ProjectState {
   valley: { id: string; seed: number };
   land: Mutable<Required<Omit<ValleyLand, 'size'>>>;
   planting: Mutable<Required<ValleyPlanting>>;
+  /** Path and crust of the ground. */
+  surface: { pathWidth: number; pathWear: number; crust: number; crustPlate: number };
   detail: {
     reach: number;
     billboards: boolean;
@@ -111,10 +113,17 @@ export const styleState = (id: StyleId): StyleState => {
 const grassState = (id: string): ProjectState['grass'] => ({ id, ...findGrass(id).settings });
 const seasonState = (name: SeasonName): ProjectState['season'] => ({ name, ...SEASONS[name] });
 
-function valleyParts(id: string): Pick<ProjectState, 'valley' | 'land' | 'planting'> {
+function valleyParts(id: string): Pick<ProjectState, 'valley' | 'land' | 'planting' | 'surface'> {
   const { recipe } = findValley(id);
   const { size, length = size, ...land } = recipe.land;
-  return { valley: { id, seed: recipe.seed }, land: { ...land, length }, planting: { backdrop: 0, ...recipe.planting } };
+  const surface = defaults('surface') as unknown as ProjectState['surface'];
+  if (recipe.path !== undefined) {
+    Object.assign(surface, { pathWidth: recipe.path.width, pathWear: recipe.path.wear });
+  }
+  if (recipe.crust !== undefined) {
+    Object.assign(surface, { crust: recipe.crust.amount, crustPlate: recipe.crust.plate });
+  }
+  return { valley: { id, seed: recipe.seed }, land: { ...land, length }, planting: { backdrop: 0, ...recipe.planting }, surface };
 }
 
 function subjectKind(id: string): ProjectState['subject']['kind'] | null {
@@ -302,6 +311,7 @@ export function normalizeProject(raw: unknown): ProjectState {
     valley: numbers('valley', source.valley, project.valley),
     land: numbers('land', source.land, project.land),
     planting: numbers('planting', source.planting, project.planting),
+    surface: numbers('surface', source.surface, project.surface),
     detail: {
       ...numbers('detail', detail, project.detail),
       billboards: detail.billboards !== false,

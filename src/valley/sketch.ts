@@ -1,5 +1,5 @@
 import type { BladeSettings } from '../blades/BladeSettings';
-import type { Habitat, PlacedPlant, PlantShare, TreeShare, ValleyLand, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
+import type { CrackedCrust, Habitat, PlacedPlant, PlantShare, TreeShare, ValleyLand, ValleyPath, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
 
 /** Realms of the world of Drusniel, in the order the Lab shows them. */
 export const REALMS = {
@@ -65,6 +65,8 @@ interface Sketch {
   readonly shrubs: TreeShare[];
   readonly understory: PlantShare[];
   readonly placed?: PlacedPlant[];
+  readonly path?: ValleyPath;
+  readonly crust?: CrackedCrust;
   readonly grass: string;
   readonly soil: readonly [string, string, string];
 }

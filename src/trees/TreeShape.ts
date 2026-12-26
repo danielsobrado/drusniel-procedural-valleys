@@ -12,6 +12,8 @@ export interface TreeShape {
   readonly flare: number;
   /** Trunks from one stool. */
   readonly stems: number;
+  /** How far the top stands beside the foot, as a share of the height. */
+  readonly lean: number;
   /** Slow curve of the trunk. */
   readonly sweep: number;
   /** Knees and kinks in the wood. */
@@ -46,6 +48,8 @@ export interface TreeShape {
   readonly tiers: number;
   /** 0 lets twigs grow all round a bough, 1 lays them out flat. */
   readonly plates: number;
+  /** Bare dead boughs left on the trunk below the crown. */
+  readonly deadwood: number;
   /** Leafy climbers on the trunk: 0 none, 1 hides most of the bark. */
   readonly climbers: number;
   /** Thin vines that hang from the boughs, and the length of the longest as a share of the height. */
@@ -54,7 +58,7 @@ export interface TreeShape {
 }
 
 /** Parts most trees do without. A species names only those it has. */
-export const PLAIN_SHAPE = { tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3 } as const satisfies Partial<TreeShape>;
+export const PLAIN_SHAPE = { lean: 0, deadwood: 0, tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3 } as const satisfies Partial<TreeShape>;
 
 export type NumericShapeKey = keyof TreeShape;
 
@@ -68,7 +72,7 @@ export interface TreePalette {
   readonly bark: string;
 }
 
-export type SpeciesGroup = 'broadleaf' | 'conifer' | 'tropical' | 'dry' | 'shrub';
+export type SpeciesGroup = 'broadleaf' | 'conifer' | 'tropical' | 'dry' | 'shrub' | 'crystal';
 
 export interface TreeSpecies {
   readonly id: string;

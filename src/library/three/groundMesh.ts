@@ -1,5 +1,7 @@
 import { Color, Mesh, MeshStandardNodeMaterial, PlaneGeometry } from 'three/webgpu';
 import type { BladePalette } from '../../blades/BladeSettings';
+import type { CrackedCrust } from '../../valley/ValleyRecipe';
+import { crackedCrust } from './looks/crust';
 import type { VegetationEnvironment } from './environment';
 import type { GroundNodes } from './ground';
 import { applyShadowLooks } from './looks/shadows';
@@ -38,7 +40,7 @@ export interface GroundMaterial {
 }
 
 /** Soil near by; far off it takes the colour of the grass that has thinned away. */
-export function createGroundMaterial(environment: VegetationEnvironment, ground: GroundNodes, palette: BladePalette, grassReach: number): GroundMaterial {
+export function createGroundMaterial(environment: VegetationEnvironment, ground: GroundNodes, palette: BladePalette, grassReach: number, crust?: CrackedCrust): GroundMaterial {
   const material = new MeshStandardNodeMaterial({ roughness: 0.96, metalness: 0 });
   material.name = 'valley-ground';
   const { noise } = environment;
@@ -62,15 +64,23 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   const grown = cover.mul(mix(float(0.35), float(0.95), thinned));
   const white = smoothstep(oneMinus(environment.snow), oneMinus(environment.snow).add(0.3), normalWorldGeometry.y.mul(0.72).add(coarse.mul(0.4)))
     .mul(smoothstep(0, 0.08, environment.snow));
-  const slope = bumps(environment, place, 0.05).mul(near).mul(oneMinus(white.mul(0.75)));
+  const plates = crust === undefined ? null : crackedCrust(place, distance, crust);
+  const uneven = bumps(environment, place, 0.05).mul(near).mul(oneMinus(white.mul(0.75)));
+  const slope = plates === null ? uneven : uneven.add(plates.xy);
   material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));
   environment.features.shade(material, () => {
     const { ground: darker, thinned: gone, litter } = LOOK_VALUES.footShade;
     const feet = environment.features.has('footShade') ? ground.contact?.(place) : undefined;
     const bare = feet === undefined ? soil : mix(soil, soil.mul(vec3(...litter)), feet.y);
     const land = mix(bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone))));
+    const path = ground.path?.(place).toVar();
+    // Its edge is trodden unevenly, and what is left of the snow lies in its hollows.
+    const trodden = path === undefined ? float(0) : smoothstep(0.24, 0.62, path.w.add(fine.sub(0.5).mul(0.55)).add(coarse.sub(0.5).mul(0.3))).mul(smoothstep(0, 0.1, path.w)).toVar();
     const shaded = feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)));
-    material.colorNode = vec4(mix(shaded.mul(oneMinus(shade.mul(cover))), environment.snowColor, white), 1);
+    const covered = shaded.mul(oneMinus(shade.mul(cover)));
+    const broken = plates === null ? covered : covered.mul(plates.z);
+    const walked = path === undefined ? broken : mix(broken, path.xyz.mul(fine.mul(0.8).add(0.55)), trodden);
+    material.colorNode = vec4(mix(walked, environment.snowColor, white.mul(oneMinus(trodden))), 1);
     applyShadowLooks(material, environment, false);
   });
   return {

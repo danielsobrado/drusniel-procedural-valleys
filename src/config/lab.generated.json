@@ -44,6 +44,12 @@
       "step": 1,
       "default": 1
     },
+    "lean": {
+      "min": 0,
+      "max": 0.3,
+      "step": 0.005,
+      "default": 0
+    },
     "sweep": {
       "min": 0,
       "max": 1.5,
@@ -126,6 +132,12 @@
       "min": 0,
       "max": 0.8,
       "step": 0.01,
+      "default": 0
+    },
+    "deadwood": {
+      "min": 0,
+      "max": 40,
+      "step": 1,
       "default": 0
     },
     "leafDensity": {
@@ -495,6 +507,32 @@
       "default": 0.8
     }
   },
+  "surface": {
+    "pathWidth": {
+      "min": 0,
+      "max": 8,
+      "step": 0.1,
+      "default": 0
+    },
+    "pathWear": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.9
+    },
+    "crust": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "crustPlate": {
+      "min": 0.3,
+      "max": 6,
+      "step": 0.05,
+      "default": 1.4
+    }
+  },
   "detail": {
     "reach": {
       "min": 0.3,
@@ -559,6 +597,12 @@
       "max": 1,
       "step": 0.01,
       "default": 0
+    },
+    "snowClumps": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.6
     }
   },
   "wind": {
@@ -997,6 +1041,21 @@
       "elevation": 47,
       "haze": 1,
       "clouds": 0.56
+    },
+    "snowfall": {
+      "label": "Snow clouds",
+      "sun": "#f3e9e2",
+      "sunPower": 0.9,
+      "zenith": "#8b8688",
+      "horizon": "#a8a2a3",
+      "glow": "#c4bbb8",
+      "bounce": "#8f8a8c",
+      "fillPower": 2.7,
+      "exposure": 0.95,
+      "azimuth": -60,
+      "elevation": 48,
+      "haze": 0.75,
+      "clouds": 0.7
     }
   },
   "styles": {

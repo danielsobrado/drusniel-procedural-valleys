@@ -3,10 +3,12 @@ import { LEAF_ALPHA_TEST } from '../../surfaces/leaves';
 import type { TreeSpecies } from '../../trees/TreeShape';
 import type { VegetationEnvironment } from './environment';
 import { FoliageMaterial } from './FoliageMaterial';
-import { crownLight, glossOf, gradeLeaf, leafColour, leafHolds, leafKindOf, leafPalette, leafSnow, lightExtras, MOSS, snowCover, TWIG_TONE, type LeafPalette } from './leafColour';
+import { crownLight, glossOf, gradeLeaf, leafColour, leafHolds, leafKindOf, leafPalette, lightExtras, MOSS, TWIG_TONE, type LeafPalette } from './leafColour';
 import { leafEdge } from './looks/edges';
 import { soiledFoot } from './looks/feet';
 import { reliefPlace } from './looks/relief';
+import { skyMirror } from './looks/mirror';
+import { barkSnow, leafSnow, plantSnow, seenUp, snowPad } from './looks/snow';
 import { applyShadowLooks } from './looks/shadows';
 import { airLight, barkGrade, groundTint } from './looks/tone';
 import { isDrawn, tintLevel } from './levels';
@@ -74,7 +76,7 @@ export function createTreeMaterials(
   let leaf = leafColour(palette, environment, { skyLight, leafTone, age: baked.y, own: seed.y }).mul(spray.r.mul(2));
   leaf = mix(leaf, palette.bark.mul(TWIG_TONE), spray.b);
   const height = positionGeometry.y.sub(crown.x).div(crown.y.sub(crown.x).max(0.01)).clamp();
-  const cover = leafSnow(environment, normalWorldGeometry.y, leafTone, skyLight);
+  const cover = leafSnow(environment, seenUp(), skyLight, leafTone);
   // A mask, because shadows are drawn without looking at a material's opacity.
   const holds = palette.autumn === null ? bool(true) : leafHolds(environment, baked.y);
   foliage.normalNode = normalViewGeometry;
@@ -84,7 +86,8 @@ export function createTreeMaterials(
     const graded = mix(gradeLeaf(environment, leaf, height, skyLight), environment.snowColor, cover);
     foliage.colorNode = vec4(tintLevel(environment, graded, seed.w), 1);
     const shown = (edge: ShaderNode): ShaderNode => spray.a.greaterThan(edge).and(holds).and(isDrawn(seed.z));
-    foliage.maskNode = shown(features.has('crownEdges') ? leafEdge(LEAF_ALPHA_TEST, skyLight) : float(LEAF_ALPHA_TEST));
+    const whole = spray.a.greaterThan(features.has('crownEdges') ? leafEdge(LEAF_ALPHA_TEST, skyLight) : float(LEAF_ALPHA_TEST));
+    foliage.maskNode = whole.or(snowPad(environment, cover)).and(holds).and(isDrawn(seed.z));
     // The sun sees whole leaves, whatever the viewer does.
     foliage.maskShadowNode = features.has('crownEdges') ? shown(float(LEAF_ALPHA_TEST)) : null;
     foliage.emissiveNode = features.has('airLight') ? airLight(environment) : null;
@@ -132,8 +135,8 @@ function paintWood(material: MeshStandardNodeMaterial, species: TreeSpecies, map
   // The picture is stored as a square root, and holds mid-dark wood; the tint sets the species.
   const bark = albedo.rgb.mul(albedo.rgb).mul(tone).mul(3.1).mul(baked.y.mul(0.24).add(0.88));
   const moss = smoothstep(0.32, 0.75, baked.z.mul(0.9).add(surface.a.mul(0.25))).mul(0.55);
-  const mossy = species.group === 'dry' ? bark : mix(bark, MOSS.mul(surface.a.mul(0.5).add(0.6)), moss);
-  const cover = snowCover(environment, normalWorldGeometry.y, surface.a, 0.2);
+  const mossy = species.group === 'dry' || species.group === 'crystal' ? bark : mix(bark, MOSS.mul(surface.a.mul(0.5).add(0.6)), moss);
+  const cover = barkSnow(environment, normalWorldGeometry, surface.a);
   const seed = instanceSeed();
   const graded = features.has('barkGrade') ? barkGrade(environment, mossy, surface.a) : mossy;
   const footed = features.has('footSoil') ? soiledFoot(environment, graded) : graded;
@@ -141,7 +144,9 @@ function paintWood(material: MeshStandardNodeMaterial, species: TreeSpecies, map
   material.maskNode = isDrawn(seed.z);
   material.roughnessNode = features.has('barkGrade') ? surface.b.mul(oneMinus(environment.wet.mul(0.55))) : surface.b;
   material.normalNode = normalMap(vec3(surface.xy, 1), float(0.9));
-  material.emissiveNode = features.has('airLight') ? airLight(environment) : null;
+  const air = features.has('airLight') ? airLight(environment) : null;
+  const mirrored = species.group === 'crystal' ? skyMirror(environment) : null;
+  material.emissiveNode = mirrored !== null && air !== null ? mirrored.add(air) : (mirrored ?? air);
   applyShadowLooks(material, environment, false);
 }
 
@@ -157,7 +162,7 @@ export function createPlantMaterial(environment: VegetationEnvironment, ice = fa
   const base = attribute('color', 'vec3').mul(mix(vec3(0.86, 0.93, 0.95), vec3(1.12, 1.07, 0.9), own));
   // Only leaves flutter, so the same number tells them from wood and stone.
   const leafy = smoothstep(0.0005, 0.02, attribute('motion', 'vec4').w);
-  const cover = snowCover(environment, normalWorldGeometry.y, own.mul(0.5).add(0.25), 0.4, 0.95);
+  const cover = plantSnow(environment, own);
   const straw = base.dot(vec3(0.3, 0.59, 0.11)).mul(vec3(1.75, 1.2, 0.5));
   const greenness = smoothstep(0.02, 0.1, base.y.sub(max(base.x, base.z)));
   const aged = mix(base, straw, environment.autumn.mul(0.6).mul(greenness).mul(leafy));

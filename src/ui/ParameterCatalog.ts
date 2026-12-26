@@ -216,9 +216,9 @@ const seedOf = (section: RangeSection): RangeControl => range(section, 'seed', {
 
 const TREE_GROUPS: readonly ControlGroup[] = [
   { id: 'individual', tab: 'plant', label: 'This tree', controls: [seedOf('subject'), range('subject', 'age')] },
-  { id: 'trunk', tab: 'plant', label: 'Trunk', controls: ranges('shape', ['height', 'trunkRadius', 'flare', 'stems', 'sweep', 'gnarl', 'forks', 'forkHeight']) },
+  { id: 'trunk', tab: 'plant', label: 'Trunk', controls: ranges('shape', ['height', 'trunkRadius', 'flare', 'stems', 'lean', 'sweep', 'gnarl', 'forks', 'forkHeight']) },
   { id: 'crown', tab: 'plant', label: 'Crown', controls: ranges('shape', ['crownBase', 'crownWidth', 'lopsided', 'tiers', 'plates']) },
-  { id: 'branches', tab: 'plant', label: 'Branches', controls: ranges('shape', ['branches', 'branchAngle', 'topAngle', 'rise', 'twigs', 'twigLength', 'weep']) },
+  { id: 'branches', tab: 'plant', label: 'Branches', controls: ranges('shape', ['branches', 'branchAngle', 'topAngle', 'rise', 'twigs', 'twigLength', 'weep', 'deadwood']) },
   { id: 'climbers', tab: 'plant', label: 'Climbers', controls: ranges('shape', ['climbers', 'vines', 'vineLength']) },
   { id: 'sprays', tab: 'leaves', label: 'Leaf sprays', controls: ranges('shape', ['leafDensity', 'leafSize', 'leafTurn', 'leafDroop']) },
   { id: 'colour', tab: 'leaves', label: 'Leaf colour', controls: [LEAF_PALETTE] }
@@ -238,7 +238,7 @@ const COMMON: readonly ControlGroup[] = [
   { id: 'blade', tab: 'grass', label: 'Blade', controls: ranges('grass', ['width', 'bend', 'twist', 'joints', 'roll', 'gloss', 'variety', 'rootLight']) },
   { id: 'tufts', tab: 'grass', label: 'Tufts and seed heads', controls: ranges('grass', ['tufts', 'lean', 'splay', 'mounds', 'gaps', 'seedHeads', 'seedHeight']) },
   { id: 'plumes', tab: 'grass', label: 'Plumes', controls: ranges('grass', ['plumes', 'plumeLength', 'plumeWidth', 'plumeDroop', 'plumeSoftness', 'plumeTone']) },
-  { id: 'season', tab: 'season', label: 'Season', controls: [SEASON, ...ranges('season', ['autumn', 'bare', 'spring', 'dry', 'snow'])] },
+  { id: 'season', tab: 'season', label: 'Season', controls: [SEASON, ...ranges('season', ['autumn', 'bare', 'spring', 'dry', 'snow', 'snowClumps'])] },
   { id: 'wind', tab: 'season', label: 'Wind', controls: ranges('wind', ['strength', 'gusts', 'speed', 'bearing']) },
   { id: 'sky', tab: 'light', label: 'Time of day', controls: [LIGHT] },
   { id: 'sun', tab: 'light', label: 'Sun', controls: ranges('light', ['azimuth', 'elevation', 'intensity']) },
@@ -257,7 +257,8 @@ const PLOT: ControlGroup = { id: 'plot', tab: 'scene', label: 'Ground', controls
 
 const VALLEY: readonly ControlGroup[] = [
   { id: 'land', tab: 'scene', label: 'Land', controls: [seedOf('valley'), range('land', 'length', { fixed: true }), ...ranges('land', ['relief', 'floorWidth', 'meander', 'roughness', 'stream', 'streamDepth'])] },
-  { id: 'planting', tab: 'scene', label: 'Planting', controls: ranges('planting', ['treeDensity', 'groves', 'clearing', 'shrubDensity', 'understoryDensity', 'grassCover', 'backdrop']) }
+  { id: 'planting', tab: 'scene', label: 'Planting', controls: ranges('planting', ['treeDensity', 'groves', 'clearing', 'shrubDensity', 'understoryDensity', 'grassCover', 'backdrop']) },
+  { id: 'surface', tab: 'scene', label: 'Path and crust', controls: ranges('surface', ['pathWidth', 'pathWear', 'crust', 'crustPlate']) }
 ];
 
 const VIEW: ControlGroup = {

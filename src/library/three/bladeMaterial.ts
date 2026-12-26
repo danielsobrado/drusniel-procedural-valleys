@@ -325,7 +325,10 @@ export function createBladeMaterial(
   color = mix(color, soilOut.xyz, oneMinus(smoothstep(0, 0.2, r)).mul(0.6));
   // The back of a blade shows as the wind lays it over: the shimmer of a gust.
   color = mix(color, color.mul(1.35).add(0.015), shadeOut.y.mul(r.mul(r)).mul(0.45));
-  const snowy = smoothstep(float(1.1).sub(environment.snow), float(1.5).sub(environment.snow), r).mul(smoothstep(0, 0.1, environment.snow));
+  // Stems stand in the snow, and only their tips carry some.
+  const { snow } = environment;
+  const sunk = oneMinus(smoothstep(0, 0.3, r)).mul(smoothstep(0.3, 0.7, snow)).mul(0.8);
+  const snowy = max(sunk, smoothstep(float(1.55).sub(snow), float(2).sub(snow), r)).mul(smoothstep(0, 0.1, snow));
   material.colorNode = vec4(mix(color, environment.snowColor, snowy), 1);
   material.normalNode = transformNormalToView(normalOut).normalize();
   const shade = mix(shadeOut.x, float(1), smoothstep(0, 0.7, r));

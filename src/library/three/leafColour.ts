@@ -59,15 +59,6 @@ export function leafColour({ shade, light, autumn }: LeafPalette, environment: V
 export const leafHolds = (environment: VegetationEnvironment, age: ShaderNode): ShaderNode =>
   fract(age.mul(7.13)).mul(0.96).add(0.03).greaterThan(environment.bare);
 
-/** Snow on what faces the sky, breaking up at its edge. */
-export function snowCover(environment: VegetationEnvironment, up: ShaderNode, detail: ShaderNode, softness = 0.35, reach = 1.25): ShaderNode {
-  const line = oneMinus(environment.snow.mul(reach));
-  return smoothstep(line, line.add(softness), up.mul(0.5).add(0.5).mul(0.8).add(detail.mul(0.3))).mul(smoothstep(0, 0.08, environment.snow));
-}
-
-export const leafSnow = (environment: VegetationEnvironment, up: ShaderNode, leafTone: ShaderNode, skyLight: ShaderNode): ShaderNode =>
-  snowCover(environment, up, leafTone, 0.45, 0.72).mul(smoothstep(0.3, 0.8, skyLight.add(leafTone.mul(0.3)))).mul(0.82);
-
 /** Colour that features lay over a leaf; `height` is its share of the crown. */
 export function gradeLeaf(environment: VegetationEnvironment, color: ShaderNode, height: ShaderNode, skyLight: ShaderNode): ShaderNode {
   const { features } = environment;

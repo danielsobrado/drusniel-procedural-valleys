@@ -234,8 +234,8 @@ export class SceneDirector {
     this.stage.setLight(state.light, state.style);
   }
 
-  private seasonOf({ season: { autumn, bare, spring, dry, snow } }: ProjectState): Parameters<typeof this.kit.environment.setSeason>[0] {
-    return { autumn, bare, spring, dry, snow };
+  private seasonOf({ season: { autumn, bare, spring, dry, snow, snowClumps } }: ProjectState): Parameters<typeof this.kit.environment.setSeason>[0] {
+    return { autumn, bare, spring, dry, snow, snowClumps };
   }
 
   private detailOf({ detail, features }: ProjectState): DetailSettings {

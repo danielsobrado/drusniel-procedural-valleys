@@ -27,6 +27,7 @@ labels:
     trunkRadius: Trunk radius (m)
     flare: Root flare
     stems: Stems from one stool
+    lean: Leaning trunk
     sweep: Trunk curve
     gnarl: Crooked wood
     forks: Leaders
@@ -40,6 +41,7 @@ labels:
     twigs: Twigs per branch
     twigLength: Twig length
     weep: Hanging shoots
+    deadwood: Dead boughs below the crown
     leafDensity: Sprays per metre
     leafSize: Spray size (m)
     leafTurn: Sprays turn every way
@@ -102,6 +104,11 @@ labels:
     shrubDensity: Shrubs per tree
     understoryDensity: Understory per 100 m²
     backdrop: Woods on the hills
+  surface:
+    pathWidth: Width of the path (m, 0 = none)
+    pathWear: How far it is worn
+    crust: Cracked crust
+    crustPlate: Size of a plate (m)
   detail:
     reach: Reach of details
     billboardFrom: Billboards from (tree heights)
@@ -114,6 +121,7 @@ labels:
     bare: Fallen leaves
     spring: Spring growth
     dry: Dry grass
+    snowClumps: Snow in heaps
   wind: { bearing: Blows towards (°) }
   light:
     azimuth: Sun bearing (°)
@@ -136,7 +144,7 @@ labels:
 # Levels of detail, from the closest view.
 levels: [Close, Near, Middle, Far, Billboard]
 seasons: { spring: Spring, summer: Summer, autumn: Autumn, winter: Winter }
-groups: { broadleaf: Broadleaf trees, conifer: Conifers, tropical: Tropical trees, dry: Dryland trees, shrub: Shrubs }
+groups: { broadleaf: Broadleaf trees, conifer: Conifers, tropical: Tropical trees, dry: Dryland trees, shrub: Shrubs, crystal: Crystals }
 
 # Shelves of the understory catalogue, by the start of a plant's id.
 understory:
