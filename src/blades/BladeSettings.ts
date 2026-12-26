@@ -64,7 +64,7 @@ export interface BladePalette {
 }
 
 /** Colours of stems and plumes for a grass that names none. */
-export const PLUME_COLORS = { stem: '#94803a', plume: '#c4c2a0', plumeAged: '#c99a56' } as const;
+export const PLUME_COLORS = { stem: '#b8963e', plume: '#bfc1a4', plumeAged: '#c99a56' } as const;
 
 /** One kind of grassland. */
 export interface GrassDefinition {

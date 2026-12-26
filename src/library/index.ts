@@ -1,7 +1,8 @@
 export { BLADE_SHAPES, type BladePalette, type BladeSettings, type BladeShape, type GrassDefinition } from '../blades/BladeSettings';
 export { findGrass, GRASSES, isGrassId, MEADOW } from '../blades/grasses';
 export { bladeSilhouette, OUTLINE_CODES, SILHOUETTE, type Outline } from '../blades/silhouette';
-export { standHeight, TUFT_FIELD, tuftOccupancy } from '../blades/stand';
+export { createPlumePixels, createPlumeTemplate, PLUME, PLUME_DETAILS, simplerPlume, type PlumeDetail, type PlumePixels, type PlumeTemplate } from '../blades/plume';
+export { soilShade, standHeight, TUFT_FIELD, tuftOccupancy } from '../blades/stand';
 export {
   createBladeTemplate,
   createStems,

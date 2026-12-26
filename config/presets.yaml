@@ -33,8 +33,8 @@ presets:
     set:
       plot: { relief: 4, floorWidth: 4, roughness: 0.8 }
       wind: { strength: 1.6, bearing: 318 }
-      light: { azimuth: -131, elevation: 20, glow: 0.8, blur: 0.8 }
-    view: { position: [1.6, 1.8, 6.4], target: [-2.4, 1.2, 2.4] }
+      light: { azimuth: -131, elevation: 19, glow: 1.4, blur: 0.8 }
+    view: { position: [1.5, 1.8, 6.3], target: [-2.5, 1.32, 2.3] }
   - { id: oak-levels, label: "Oak, level by level", note: Every level of one oak side by side, tags: [Lab], subject: oak, seed: 3, mode: lab, layout: levels, light: morning, season: summer, grass: lawn, haze: 0.05 }
   - { id: beech-distance, label: Beech by distance, note: Full mesh on the left and what is drawn on the right, tags: [Lab], subject: beech, seed: 4, mode: lab, layout: distance, light: morning, season: summer, grass: lawn, haze: 0.05 }
   - { id: birch-thousands, label: Three thousand birches, note: A whole forest to measure, tags: [Lab], subject: birch, seed: 5, mode: lab, layout: forest, light: golden, season: autumn, grass: hay, haze: 0.12 }
