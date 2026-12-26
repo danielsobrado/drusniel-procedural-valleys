@@ -69,7 +69,7 @@ export function createPlumeMaterial(environment: VegetationEnvironment, ground: 
         const size = min(float(PLUME.largest), pow(kept, -PLUME.growth)).mul(coverage).mul(clear).toVar();
         const height = s.tallHeight.mul(s.seedHeight).mul(mix(float(0.7), 1, grown)).mul(mix(0.74, 1.14, variation)).mul(clear).toVar();
         const sway = sin(time.mul(1.9).add(variation.mul(6.28)).sub(place.dot(wind).mul(0.9))).mul(0.06).mul(force.min(1.5));
-        const bow = s.bend.mul(0.35).add(force.mul(0.42)).add(gust.mul(0.1)).mul(mix(0.7, 1.25, second)).add(sway).min(1.5).toVar();
+        const bow = s.bend.mul(0.2).add(force.mul(0.42)).add(gust.mul(0.1)).mul(mix(0.7, 1.25, second)).add(sway).min(1.5).toVar();
         const isStem = part.lessThan(0.5);
         const tip = arc(float(0), bow, height).toVar();
         const upward = arc(float(0), bow.mul(along), height.mul(along));

@@ -282,9 +282,13 @@ export function createBladeMaterial(
         const bounded = lean.mul(float(1.2).div(lean.length().max(1.2))).mul(smoothstep(0.02, 0.35, r)).mul(0.75);
         const upright = normalize(mix(slope, ribbon, smoothstep(0, 0.28, r)).sub(vec3(bounded.x, 0, bounded.y)));
         // The true face of a blade that lies over, a little rounded across.
-        const face = cross(widthAxis, local.add(vec3(lying.x, 0, lying.y).mul(height).mul(r).mul(0.25)).add(vec3(0, 1e-3, 0))).toVar();
+        const chord = normalize(local.add(vec3(0, 1e-4, 0))).toVar();
+        const along = chord.mul(chord.y.mul(2)).sub(vec3(0, 1, 0)).toVar();
+        const face = cross(widthAxis, along).toVar();
         const facedUp = normalize(face.mul(face.y.greaterThanEqual(0).select(float(1), float(-1))).add(vec3(0, 1e-4, 0)));
-        normalOut.assign(normalize(mix(upright, facedUp.add(widthAxis.mul(side).mul(0.4)), rolled)));
+        // A blade is a shallow channel: some part of it faces up wherever it lies level, and shines along its length.
+        const crest = normalize(vec3(0, 1.0001, 0).sub(along.mul(along.y)));
+        normalOut.assign(normalize(mix(upright, mix(facedUp, crest, mix(float(0.35), 0.95, variation)).add(widthAxis.mul(side).mul(0.4)), rolled)));
 
         // Pigment belongs to the stem: worked out here, not again for every pixel.
         const warmth = mix(vec3(0.88, 0.97, 0.92), vec3(1.08, 1.03, 0.84), smoothstep(0.3, 0.7, patch));

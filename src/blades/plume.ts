@@ -17,7 +17,7 @@ export const PLUME = {
   /** Metres from the eye over which plumes appear, so none hangs before the picture. */
   clear: [0.8, 1.5],
   /** Far plumes stand for those left out: fall of their number, and how much each may grow. */
-  thinning: 1.15,
+  thinning: 0.95,
   nearShare: 1.5,
   growth: 0.5,
   largest: 2.4

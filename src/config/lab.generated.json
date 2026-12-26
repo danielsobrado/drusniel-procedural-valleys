@@ -156,13 +156,13 @@
   "grass": {
     "shortHeight": {
       "min": 0.02,
-      "max": 1,
+      "max": 2,
       "step": 0.01,
       "default": 0.24
     },
     "tallHeight": {
       "min": 0.05,
-      "max": 1.8,
+      "max": 2.5,
       "step": 0.01,
       "default": 0.82
     },
@@ -186,7 +186,7 @@
     },
     "bend": {
       "min": 0,
-      "max": 1.4,
+      "max": 2,
       "step": 0.01,
       "default": 0.42
     },
@@ -858,8 +858,8 @@
       "label": "Low bright sun",
       "sun": "#ffe6c6",
       "sunPower": 4,
-      "zenith": "#5f90cc",
-      "horizon": "#cddbe9",
+      "zenith": "#5590cc",
+      "horizon": "#cfdfe8",
       "glow": "#ffb65c",
       "bounce": "#6d6440",
       "fillPower": 1.5,

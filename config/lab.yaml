@@ -37,12 +37,12 @@ shape:
   leafDroop: { min: -0.5, max: 1.2, step: 0.01, default: 0.2 }
 
 grass:
-  shortHeight: { min: 0.02, max: 1, step: 0.01, default: 0.24 }
-  tallHeight: { min: 0.05, max: 1.8, step: 0.01, default: 0.82 }
+  shortHeight: { min: 0.02, max: 2, step: 0.01, default: 0.24 }
+  tallHeight: { min: 0.05, max: 2.5, step: 0.01, default: 0.82 }
   width: { min: 0.008, max: 0.12, step: 0.001, default: 0.045 }
   density: { min: 20, max: 400, step: 5, default: 230 }
   patchMeters: { min: 2, max: 40, step: 0.5, default: 17 }
-  bend: { min: 0, max: 1.4, step: 0.01, default: 0.42 }
+  bend: { min: 0, max: 2, step: 0.01, default: 0.42 }
   splay: { min: 0, max: 2, step: 0.01, default: 0.6 }
   twist: { min: 0, max: 2, step: 0.01, default: 0.85 }
   tufts: { min: 0, max: 1, step: 0.01, default: 0.32 }
@@ -185,7 +185,7 @@ lights:
   morning: { label: Morning, sun: '#ffe2b8', sunPower: 3.3, zenith: '#5d8fc4', horizon: '#cfdce0', glow: '#ffd9a0', bounce: '#6d6a48', fillPower: 1.92, exposure: 1.0, azimuth: 58, elevation: 26, haze: 0.45, clouds: 0.35 }
   noon: { label: Noon, sun: '#fff3dd', sunPower: 3.8, zenith: '#3f79bd', horizon: '#bcd3e2', glow: '#fff0cf', bounce: '#75724c', fillPower: 1.98, exposure: 0.95, azimuth: 36, elevation: 56, haze: 0.25, clouds: 0.5 }
   golden: { label: Golden hour, sun: '#ffc68a', sunPower: 3.9, zenith: '#5c7fab', horizon: '#ecd6b8', glow: '#ff9d4a', bounce: '#7a5f3a', fillPower: 1.6, exposure: 1.0, azimuth: 118, elevation: 13, haze: 0.6, clouds: 0.5 }
-  gleam: { label: Low bright sun, sun: '#ffe6c6', sunPower: 4, zenith: '#5f90cc', horizon: '#cddbe9', glow: '#ffb65c', bounce: '#6d6440', fillPower: 1.5, exposure: 0.95, azimuth: -140, elevation: 15, haze: 0.45, clouds: 0.35 }
+  gleam: { label: Low bright sun, sun: '#ffe6c6', sunPower: 4, zenith: '#5590cc', horizon: '#cfdfe8', glow: '#ffb65c', bounce: '#6d6440', fillPower: 1.5, exposure: 0.95, azimuth: -140, elevation: 15, haze: 0.45, clouds: 0.35 }
   overcast: { label: Overcast, sun: '#e9eef2', sunPower: 1.1, zenith: '#94a2ad', horizon: '#c8d0d3', glow: '#dfe5e8', bounce: '#666a55', fillPower: 3.46, exposure: 1.0, azimuth: 30, elevation: 52, haze: 0.7, clouds: 0.95 }
   frost: { label: Winter sun, sun: '#ffe9d2', sunPower: 2.8, zenith: '#6f97c0', horizon: '#dbe3ea', glow: '#ffe4c4', bounce: '#a9b6c4', fillPower: 2.05, exposure: 1, azimuth: 62, elevation: 20, haze: 0.35, clouds: 0.3 }
   dusk: { label: Dusk, sun: '#ff8b5c', sunPower: 1.8, zenith: '#38486e', horizon: '#c08d86', glow: '#ff7a4c', bounce: '#5a4a4c', fillPower: 1.6, exposure: 1.12, azimuth: 128, elevation: 6, haze: 0.8, clouds: 0.6 }
