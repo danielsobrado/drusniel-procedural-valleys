@@ -13,5 +13,5 @@ export function leafEdge(plain: number, skyLight: ShaderNode): ShaderNode {
   const flat = oneMinus(smoothstep(0.06, 0.3, face.dot(normalize(seen)).abs()));
   const close = oneMinus(smoothstep(near, far, seen.length())).toVar();
   const raised = float(plain).add(smoothstep(0.62, 1, skyLight).mul(outer * 0.6)).add(flat.mul(sideways));
-  return mix(float(plain * 0.62), raised, close).min(0.92);
+  return mix(float(plain * 0.85), raised, close).min(0.92);
 }

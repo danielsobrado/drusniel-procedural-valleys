@@ -104,7 +104,8 @@
       "clearing": "Open middle (m)",
       "shrubDensity": "Shrubs per tree",
       "understoryDensity": "Understory per 100 m²",
-      "backdrop": "Woods on the hills"
+      "backdrop": "Woods on the hills",
+      "stoneDensity": "Stones per 1000 m²"
     },
     "detail": {
       "reach": "Reach of details",
@@ -164,6 +165,12 @@
         "floor",
         "fern",
         "deciduous"
+      ]
+    },
+    {
+      "label": "Stones",
+      "starts": [
+        "stone"
       ]
     },
     {

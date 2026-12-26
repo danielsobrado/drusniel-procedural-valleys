@@ -4,6 +4,7 @@ import { createRandom, seedFrom } from '../core/random';
 import { resolveTreeShape } from '../trees/generateTree';
 import { findPlant } from '../understory/plants';
 import { plantBackdrop } from './plantBackdrop';
+import { plantStones } from './plantStones';
 import { choose, groveAt, PlacementBook, SHRUB_VARIANTS, TREE_VARIANTS } from './planting';
 import { SpacingGrid } from './SpacingGrid';
 import type { Placements, TreeShare, ValleyRecipe } from './ValleyRecipe';
@@ -49,7 +50,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
         continue;
       }
       const shape = resolveTreeShape(share);
-      const size = (share.scale ?? 1) * (0.72 + 0.5 * random() ** 1.3);
+      const size = (share.scale ?? 1) * (isTree ? 0.58 + 0.78 * random() ** 1.5 : 0.62 + 0.7 * random());
       const crown = shape.crownWidth * shape.height * size;
       const room = isTree ? crown * 0.62 : crown * 0.55;
       if (!trunks.isFree(x, z, room)) {
@@ -59,7 +60,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
       crowns.add(x, z, crown);
       left -= 1;
       book.add(kind, share.species, Math.floor(random() * variants), [
-        x, terrain.height(x, z) - 0.04 * size, z, random() * TAU, size, random(), random(), 0, 0
+        x, terrain.height(x, z) - 0.04 * size, z, random() * TAU, size, random(), random(), (random() - 0.5) * (isTree ? 0.12 : 0.2), (random() - 0.5) * (isTree ? 0.12 : 0.2)
       ]);
     }
   };
@@ -68,6 +69,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
   plantTrees('tree', recipe.trees, trees, TREE_VARIANTS);
   plantTrees('shrub', recipe.shrubs, trees * planting.shrubDensity, SHRUB_VARIANTS);
 
+  plantStones(recipe, terrain, book, trunks);
   plantBackdrop(recipe, terrain, book);
 
   const random = createRandom(seedFrom('understory', seed));

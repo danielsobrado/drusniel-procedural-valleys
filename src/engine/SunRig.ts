@@ -1,8 +1,10 @@
-import { Color, DirectionalLight, FogExp2, HemisphereLight, Vector3, type Camera, type Scene } from 'three/webgpu';
+import { Color, DirectionalLight, HemisphereLight, Vector3, type Camera, type Scene } from 'three/webgpu';
 import type { LightState } from '../app/ProjectState';
 import { LAB_CONFIG } from '../config/labConfig';
+import { valleyHaze } from '../library/three/air/valleyHaze';
 import { receiveCrownShadows } from '../library/three/crownShadow';
 import type { VegetationEnvironment } from '../library/three/environment';
+import { uniform } from '../library/three/tsl';
 import { SkyDome } from './SkyDome';
 
 const DISTANCE = 160;
@@ -12,7 +14,7 @@ export class SunRig {
   public readonly sky: SkyDome;
   public readonly sun = new DirectionalLight();
   private readonly fill = new HemisphereLight();
-  private readonly fog = new FogExp2('#ffffff', 0.004);
+  private readonly fog = { density: uniform(0.004), warm: uniform(new Color()) };
   private readonly direction = new Vector3(0, 1, 0);
   private readonly centre = new Vector3(Infinity, 0, 0);
   private reach = 0;
@@ -27,13 +29,13 @@ export class SunRig {
     this.sun.shadow.radius = 2.2;
     this.sun.shadow.autoUpdate = false;
     receiveCrownShadows(this.sun);
-    scene.fog = this.fog;
+    scene.fogNode = valleyHaze(environment, this.fog);
     scene.add(this.sky.mesh, this.sun, this.sun.target, this.fill);
   }
 
   /** Metres beyond which less than half a percent of anything shows through the haze. */
   public get hazeReach(): number {
-    return this.fog.density > 0 ? Math.sqrt(-Math.log(0.005)) / this.fog.density : 0;
+    return this.fog.density.value > 0 ? Math.sqrt(-Math.log(0.005)) / this.fog.density.value : 0;
   }
 
   /** Shadow detail: texels of the map, and how many frames share one. */
@@ -53,11 +55,11 @@ export class SunRig {
     this.environment.sunDirection.value.copy(this.direction);
     this.sun.color.set(tone.sun);
     this.sun.intensity = tone.sunPower * intensity;
-    this.fill.color.set(tone.zenith).lerp(new Color(tone.horizon), 0.55);
+    this.fill.color.set(tone.zenith).lerp(new Color(tone.horizon), 0.3);
     this.fill.groundColor.set(tone.bounce);
     this.fill.intensity = tone.fillPower * fill;
-    this.fog.color.set(tone.horizon);
-    this.fog.density = haze * 0.012;
+    this.fog.warm.value.set(tone.horizon).lerp(new Color(tone.glow), 0.18);
+    this.fog.density.value = haze * 0.012;
     this.environment.haze.value = haze;
     this.sky.configure(tone, this.direction, clouds);
     this.environment.skyHorizon.value.set(tone.horizon);

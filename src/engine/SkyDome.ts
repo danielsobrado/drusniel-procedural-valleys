@@ -27,12 +27,18 @@ export class SkyDome {
     const halo = pow(towards, 6).mul(0.28).add(pow(towards, 90).mul(0.55));
     const disc = smoothstep(0.99955, 0.99975, towards).mul(9);
     const plane = direction.xz.div(up.max(0.03).add(0.12)).mul(1.15).add(vec2(this.drift, this.drift.mul(0.35))).toVar();
-    const shape = noise(plane).mul(0.52).add(noise(plane.mul(2.3).add(5.1)).mul(0.28)).add(noise(plane.mul(5.2).add(9.7)).mul(0.14)).add(noise(plane.mul(11)).mul(0.06)).toVar();
-    const cover = smoothstep(oneMinus(this.clouds).mul(0.62).add(0.12), oneMinus(this.clouds).mul(0.62).add(0.4), shape).mul(smoothstep(0.02, 0.2, up));
-    const cloud = mix(this.horizon.mul(1.12), vec3(1), 0.55).mul(oneMinus(shape.mul(0.34))).add(this.glow.mul(pow(towards, 5)).mul(0.5));
+    const heap = (at: ShaderNode): ShaderNode => noise(at).mul(0.52).add(noise(at.mul(2.3).add(5.1)).mul(0.27));
+    const large = heap(plane).toVar();
+    const shape = large.add(noise(plane.mul(5.2).add(9.7)).mul(0.14)).add(noise(plane.mul(11.7).add(2.3)).mul(0.07)).toVar();
+    const edge = oneMinus(this.clouds).mul(0.4).add(0.34).toVar();
+    const cover = smoothstep(edge, edge.add(0.11), shape).mul(smoothstep(0.01, 0.12, up));
+    // How much cloud stands between here and the sun: thin edges shine, thick undersides are grey.
+    const sunward = this.sun.xz.div(this.sun.xz.length().max(0.05)).mul(0.16);
+    const lit = smoothstep(-0.09, 0.1, large.sub(heap(plane.add(sunward)))).mul(oneMinus(smoothstep(edge.add(0.08), edge.add(0.3), shape).mul(0.45)));
+    const cloud = mix(mix(this.horizon, this.zenith, 0.38).mul(0.78), mix(this.horizon, vec3(1), 0.6).mul(1.12), lit).add(this.glow.mul(pow(towards, 5)).mul(0.5));
     const clear = base.add(this.glow.mul(halo.add(disc)));
     const material = new MeshBasicNodeMaterial({ side: BackSide, depthWrite: false, fog: false });
-    material.colorNode = mix(clear, cloud, cover.mul(0.88));
+    material.colorNode = mix(clear, cloud, cover.mul(0.94));
     features.shade(material, () => undefined);
     this.mesh = new Mesh(new SphereGeometry(900, 48, 24), material);
     this.mesh.name = 'sky';

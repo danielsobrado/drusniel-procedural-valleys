@@ -10,7 +10,7 @@ export const TROPICS: readonly TreeSpecies[] = [
     leaf: 'palm',
     bark: 'palm',
     palm: true,
-    palette: { shade: '#3b6a26', light: '#9db44a', bark: '#b0a48e' },
+    palette: { shade: '#40572a', light: '#8b964f', bark: '#b0a48e' },
     shape: {
       height: 9,
       trunkRadius: 0.17,
@@ -44,7 +44,7 @@ export const TROPICS: readonly TreeSpecies[] = [
     form: 'umbrella',
     leaf: 'tropical',
     bark: 'beech',
-    palette: { shade: '#1f4c20', light: '#66963a', bark: '#8d8674' },
+    palette: { shade: '#263f21', light: '#677c3f', bark: '#8d8674' },
     shape: {
       height: 24,
       trunkRadius: 0.6,
@@ -78,7 +78,7 @@ export const TROPICS: readonly TreeSpecies[] = [
     form: 'round',
     leaf: 'tropical',
     bark: 'beech',
-    palette: { shade: '#27561f', light: '#78a43c', bark: '#83796a' },
+    palette: { shade: '#2e4722', light: '#768742', bark: '#83796a' },
     shape: {
       height: 11,
       trunkRadius: 0.28,
@@ -112,7 +112,7 @@ export const TROPICS: readonly TreeSpecies[] = [
     form: 'oval',
     leaf: 'feather',
     bark: 'swamp',
-    palette: { shade: '#486232', light: '#92a55a', autumn: ['#98541e', '#c07c36'], bark: '#8a7c68' },
+    palette: { shade: '#475333', light: '#848c5a', autumn: ['#98541e', '#c07c36'], bark: '#8a7c68' },
     shape: {
       height: 14,
       trunkRadius: 0.42,

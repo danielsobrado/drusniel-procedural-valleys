@@ -1,27 +1,12 @@
-import { Color, Mesh, MeshStandardNodeMaterial, PlaneGeometry } from 'three/webgpu';
+import { Color, MeshStandardNodeMaterial, type Texture } from 'three/webgpu';
+import { GROUND_PICTURE_METERS } from '../../surfaces/ground';
 import type { BladePalette } from '../../blades/BladeSettings';
 import type { VegetationEnvironment } from './environment';
 import type { GroundNodes } from './ground';
+import { meadowPatches } from './looks/meadow';
 import { applyShadowLooks } from './looks/shadows';
 import { LOOK_VALUES } from './looks/values';
-import {
-  cameraPosition,
-  float,
-  max,
-  mix,
-  normalize,
-  normalWorldGeometry,
-  oneMinus,
-  positionWorld,
-  pow,
-  smoothstep,
-  transformNormalToView,
-  uniform,
-  vec2,
-  vec3,
-  vec4,
-  type ShaderNode
-} from './tsl';
+import { cameraPosition, float, max, mix, normalize, normalWorldGeometry, oneMinus, positionWorld, smoothstep, texture, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
 
 /** Bumps of the ground in the world, as a slope along x and z. */
 function bumps({ noise }: VegetationEnvironment, place: ShaderNode, strength: number): ShaderNode {
@@ -36,8 +21,59 @@ export interface GroundMaterial {
   setGrass(palette: BladePalette): void;
 }
 
+export interface GroundLook {
+  /** Litter and pebbles, from `SurfaceTextures.ground()`; without it the soil is bare. */
+  readonly picture?: Texture;
+  /** Height of the water, whose banks are wet and stony. */
+  readonly water?: number | null;
+}
+
+const LITTER = [new Color('#33241a'), new Color('#8c6c42')] as const;
+const PEBBLES = [new Color('#3b3731'), new Color('#96907f')] as const;
+
+interface Layers {
+  readonly place: ShaderNode;
+  readonly soil: ShaderNode;
+  readonly fine: ShaderNode;
+  readonly coarse: ShaderNode;
+  /** Share of fallen leaves, 0..1. */
+  readonly litter: ShaderNode;
+}
+
+/** Leaves, pebbles and wet earth over bare soil; each lies where its own height in the picture reaches above the rest. */
+function dressed({ noise, autumn }: VegetationEnvironment, { picture, water = null }: GroundLook, { place, soil, fine, coarse, litter }: Layers): ShaderNode {
+  if (picture === undefined) {
+    return soil;
+  }
+  const found = texture(picture, place.div(GROUND_PICTURE_METERS)).toVar();
+  const above = positionWorld.y.sub(water ?? -1e3);
+  const patch = noise(place.mul(0.34).add(5.3)).toVar();
+  const bank = oneMinus(smoothstep(0.02, 0.5, above.add(patch.sub(0.5).mul(0.7))));
+  const steep = smoothstep(0.24, 0.42, oneMinus(normalWorldGeometry.y).add(patch.sub(0.5).mul(0.4)));
+  const stony = max(bank.mul(0.95), max(steep.mul(0.75), smoothstep(0.62, 0.8, patch).mul(0.45)));
+  const fallen = max(litter, smoothstep(0.42, 0.7, coarse.mul(0.6).add(patch.mul(0.4))).mul(autumn.mul(0.4).add(0.5))).mul(oneMinus(bank));
+  const leaves = mix(vec3(...LITTER[0].toArray()), vec3(...LITTER[1].toArray()), found.x.mul(1.25).sub(0.12).clamp()).mul(coarse.mul(0.6).add(0.62));
+  const stones = mix(vec3(...PEBBLES[0].toArray()), vec3(...PEBBLES[1].toArray()), found.z).mul(fine.mul(0.4).add(0.8));
+  const earth = soil.mul(found.y.mul(0.35).add(0.75));
+  const strewn = mix(earth, leaves, smoothstep(oneMinus(fallen), oneMinus(fallen).add(0.12), found.y).mul(smoothstep(0, 0.1, fallen)));
+  const gravel = mix(strewn, stones, smoothstep(oneMinus(stony), oneMinus(stony).add(0.12), found.w).mul(smoothstep(0, 0.1, stony)));
+  return water === null ? gravel : gravel.mul(mix(float(0.42), float(1), smoothstep(0.02, 0.24, above.add(patch.sub(0.5).mul(0.16)))));
+}
+
+const ROCK = [new Color('#38342e'), new Color('#7f776a')] as const;
+
+/** Bare rock in tilted layers where ground is too steep to hold soil: its colour, and its share. */
+function outcrop({ noise }: VegetationEnvironment, { place, fine, coarse }: Pick<Layers, 'place' | 'fine' | 'coarse'>): { readonly color: ShaderNode; readonly share: ShaderNode } {
+  const along = place.x.add(place.y);
+  const layer = noise(vec2(positionWorld.y.mul(0.9).add(along.mul(0.12)).add(coarse), along.mul(0.07))).mul(0.6)
+    .add(noise(vec2(positionWorld.y.mul(3.7).add(along.mul(0.5)), along.mul(0.31))).mul(0.4));
+  const color = mix(vec3(...ROCK[0].toArray()), vec3(...ROCK[1].toArray()), smoothstep(0.32, 0.68, layer)).mul(fine.mul(0.5).add(0.75));
+  const share = smoothstep(0.19, 0.29, oneMinus(normalWorldGeometry.y).add(coarse.sub(0.5).mul(0.16)).add(layer.sub(0.5).mul(0.12)));
+  return { color, share: share.mul(0.92) };
+}
+
 /** Soil near by; far off it takes the colour of the grass that has thinned away. */
-export function createGroundMaterial(environment: VegetationEnvironment, ground: GroundNodes, palette: BladePalette, grassReach: number): GroundMaterial {
+export function createGroundMaterial(environment: VegetationEnvironment, ground: GroundNodes, palette: BladePalette, grassReach: number, look: GroundLook = {}): GroundMaterial {
   const material = new MeshStandardNodeMaterial({ roughness: 0.96, metalness: 0 });
   material.name = 'valley-ground';
   const { noise } = environment;
@@ -55,18 +91,23 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   const parched = smoothstep(0.46, 0.7, noise(place.mul(0.045).add(53.7))).mul(0.34).add(environment.dry.mul(0.75)).clamp();
   const green = mix(base, tip, noise(place.mul(1.4)).mul(0.35).add(0.32))
     .mul(mix(vec3(0.88, 0.97, 0.92), vec3(1.08, 1.03, 0.84), smoothstep(0.3, 0.7, patch)));
-  const turf = mix(green, dry.mul(1.05), parched.mul(0.75)).mul(fine.mul(0.3).add(0.8));
+  const turf = mix(green, dry.mul(1.05), parched.mul(0.75)).mul(fine.mul(0.3).add(0.8)).mul(meadowPatches(environment, place));
   const thinned = smoothstep(grassReach * 0.12, grassReach * 0.75, distance);
   const grown = cover.mul(mix(float(0.35), float(0.95), thinned));
   const white = smoothstep(oneMinus(environment.snow), oneMinus(environment.snow).add(0.3), normalWorldGeometry.y.mul(0.72).add(coarse.mul(0.4)))
     .mul(smoothstep(0, 0.08, environment.snow));
-  const slope = bumps(environment, place, 0.05).mul(near).mul(oneMinus(white.mul(0.75)));
+  // Wind lays snow in long drifts with ripples across them.
+  const drift = (p: ShaderNode): ShaderNode => noise(vec2(p.x.mul(0.16).add(p.y.mul(0.07)), p.y.mul(0.42))).mul(0.85).add(noise(vec2(p.x.mul(0.9), p.y.mul(2.4).add(p.x.mul(0.5)))).mul(0.09));
+  const lies = drift(place).toVar();
+  const drifts = vec2(lies.sub(drift(place.add(vec2(0.2, 0)))), lies.sub(drift(place.add(vec2(0, 0.2))))).mul(0.62 / 0.2).mul(white);
+  const slope = bumps(environment, place, 0.05).mul(near).mul(oneMinus(white.mul(0.75))).add(drifts);
   material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));
   environment.features.shade(material, () => {
-    const { ground: darker, thinned: gone, litter } = LOOK_VALUES.footShade;
+    const { ground: darker, thinned: gone } = LOOK_VALUES.footShade;
     const feet = environment.features.has('footShade') ? ground.contact?.(place) : undefined;
-    const bare = feet === undefined ? soil : mix(soil, soil.mul(vec3(...litter)), feet.y);
-    const land = mix(bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone))));
+    const bare = dressed(environment, look, { place, soil, fine, coarse, litter: feet === undefined ? float(0) : feet.y.mul(1.5).clamp() });
+    const rock = outcrop(environment, { place, fine, coarse });
+    const land = mix(mix(bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone)))), rock.color, rock.share);
     const shaded = feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)));
     material.colorNode = vec4(mix(shaded, environment.snowColor, white), 1);
     applyShadowLooks(material, environment, false);
@@ -79,45 +120,4 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
       dry.value.set(next.dry);
     }
   };
-}
-
-/** A sheet of still-flowing water. Depth comes from the ground map, so no scene copy is made. */
-export function createWater(environment: VegetationEnvironment, ground: GroundNodes, level: number, length: number, width: number): Mesh {
-  const material = new MeshStandardNodeMaterial({ roughness: 0.08, metalness: 0, transparent: true, depthWrite: false });
-  material.name = 'valley-water';
-  const { noise } = environment;
-  const place = positionWorld.xz;
-  const depth = float(level).sub(ground.height(place)).toVar();
-  const flow = environment.time.mul(0.42);
-  const near = oneMinus(smoothstep(10, 60, place.sub(cameraPosition.xz).length()));
-  const wave = (p: ShaderNode): ShaderNode =>
-    noise(vec2(p.x.mul(1.7), p.y.mul(0.9).sub(flow))).add(noise(vec2(p.x.mul(4.2).add(7), p.y.mul(2.6).sub(flow.mul(1.7)))).mul(0.45));
-  const here = wave(place).toVar();
-  const step = 0.09;
-  const slope = vec2(here.sub(wave(place.add(vec2(step, 0)))), here.sub(wave(place.add(vec2(0, step))))).mul(0.045 / step).mul(near.mul(0.8).add(0.2));
-  const shallow = uniform(new Color('#5c6a48'));
-  const deep = uniform(new Color('#16302f'));
-  const body = mix(shallow, deep, smoothstep(0.04, 0.55, depth));
-  const froth = smoothstep(0.62, 0.8, noise(vec2(place.x.mul(3.1), place.y.mul(1.3).sub(flow.mul(1.2)))).add(oneMinus(smoothstep(0, 0.12, depth)).mul(0.24)))
-    .mul(oneMinus(smoothstep(0.05, 0.26, depth)));
-  const ice = smoothstep(0.55, 0.9, environment.snow);
-  const surface = mix(body, vec3(0.75), froth.mul(0.5));
-  material.colorNode = mix(surface, vec3(0.5, 0.62, 0.7).mul(here.mul(0.2).add(0.8)), ice.mul(0.85));
-  const normal = normalize(vec3(slope.x, 1, slope.y)).toVar();
-  const towards = positionWorld.sub(cameraPosition).normalize().toVar();
-  const mirrored = towards.sub(normal.mul(towards.dot(normal).mul(2))).toVar();
-  const rim = pow(oneMinus(towards.y.negate().clamp()), 4).mul(0.8).add(0.06).toVar();
-  const sky = mix(environment.skyHorizon, environment.skyZenith, pow(mirrored.y.clamp(), 0.55));
-  material.emissiveNode = sky.mul(rim).mul(oneMinus(max(froth, ice.mul(0.8))));
-  material.opacityNode = smoothstep(0, 0.05, depth).mul(mix(smoothstep(0, 0.5, depth).mul(0.42).add(0.48).add(rim), float(0.95), ice)).clamp();
-  material.roughnessNode = mix(float(0.09), float(0.4), max(froth, ice));
-  material.normalNode = transformNormalToView(normal);
-  environment.features.shade(material, () => undefined);
-  const geometry = new PlaneGeometry(width, length).rotateX(-Math.PI / 2);
-  const mesh = new Mesh(geometry, material);
-  mesh.name = 'valley-water';
-  mesh.position.y = level;
-  mesh.receiveShadow = true;
-  mesh.renderOrder = 2;
-  return mesh;
 }

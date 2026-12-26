@@ -51,7 +51,9 @@ export class ValleyTerrain {
       return ground;
     }
     const half = stream * (0.38 + 0.3 * gradientNoise(u * 0.06, v * 0.06));
-    const bed = 1 - smoothstep(half * 0.45, half + 1.6, away);
+    // The edge wanders by a metre or so, as banks fall in here and grow out there.
+    const ragged = away + fractalNoise(u * 0.24, v * 0.24, 2) * Math.min(3.2, stream * 0.5);
+    const bed = 1 - smoothstep(half * 0.45, half + 1.6, ragged);
     return lerp(Math.max(ground, 0.02 + bumps * 0.3), -0.32 - streamDepth * (0.75 + bumps * 0.4), bed);
   }
 

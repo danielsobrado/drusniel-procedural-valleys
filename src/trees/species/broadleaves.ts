@@ -9,7 +9,7 @@ export const BROADLEAVES: readonly TreeSpecies[] = [
     form: 'round',
     leaf: 'oak',
     bark: 'karst_gnarl',
-    palette: { shade: '#3a5c22', light: '#8ea845', autumn: ['#8a4a1c', '#c98a2e'], bark: '#8d7a66' },
+    palette: { shade: '#3c4c25', light: '#818c4a', autumn: ['#8a4a1c', '#c98a2e'], bark: '#8d7a66' },
     shape: {
       height: 11,
       trunkRadius: 0.42,
@@ -43,7 +43,7 @@ export const BROADLEAVES: readonly TreeSpecies[] = [
     form: 'oval',
     leaf: 'beech',
     bark: 'beech',
-    palette: { shade: '#34601f', light: '#8fb544', autumn: ['#9c4f1a', '#d79a35'], bark: '#a5a49a' },
+    palette: { shade: '#394f24', light: '#88964a', autumn: ['#9c4f1a', '#d79a35'], bark: '#a5a49a' },
     shape: {
       height: 14,
       trunkRadius: 0.36,
@@ -77,7 +77,7 @@ export const BROADLEAVES: readonly TreeSpecies[] = [
     form: 'oval',
     leaf: 'birch',
     bark: 'birch',
-    palette: { shade: '#4a7a2c', light: '#a9c653', autumn: ['#c08a1c', '#ecc53e'], bark: '#f2efe6' },
+    palette: { shade: '#4e6531', light: '#9ead4f', autumn: ['#c08a1c', '#ecc53e'], bark: '#c9c4b8' },
     shape: {
       height: 11,
       trunkRadius: 0.15,
@@ -111,7 +111,7 @@ export const BROADLEAVES: readonly TreeSpecies[] = [
     form: 'round',
     leaf: 'maple',
     bark: 'spruce',
-    palette: { shade: '#3f6a24', light: '#93b545', autumn: ['#a02a16', '#e2702a'], bark: '#9a8c7c' },
+    palette: { shade: '#435729', light: '#89964b', autumn: ['#a02a16', '#e2702a'], bark: '#9a8c7c' },
     shape: {
       height: 10,
       trunkRadius: 0.28,
@@ -145,7 +145,7 @@ export const BROADLEAVES: readonly TreeSpecies[] = [
     form: 'vase',
     leaf: 'ash',
     bark: 'spruce',
-    palette: { shade: '#46702a', light: '#9ab850', autumn: ['#a88a24', '#d8c24c'], bark: '#a8a08f' },
+    palette: { shade: '#495d2e', light: '#8f9c52', autumn: ['#a88a24', '#d8c24c'], bark: '#a8a08f' },
     shape: {
       height: 14,
       trunkRadius: 0.3,
@@ -179,7 +179,7 @@ export const BROADLEAVES: readonly TreeSpecies[] = [
     form: 'column',
     leaf: 'birch',
     bark: 'snag',
-    palette: { shade: '#406a26', light: '#93b44a', autumn: ['#b98a1e', '#e6c646'], bark: '#97907f' },
+    palette: { shade: '#43572a', light: '#89964f', autumn: ['#b98a1e', '#e6c646'], bark: '#97907f' },
     shape: {
       height: 17,
       trunkRadius: 0.28,
@@ -213,7 +213,7 @@ export const BROADLEAVES: readonly TreeSpecies[] = [
     form: 'dome',
     leaf: 'willow',
     bark: 'karst_gnarl',
-    palette: { shade: '#58782e', light: '#adc05a', autumn: ['#b59a2a', '#dccb58'], bark: '#8c7c62' },
+    palette: { shade: '#576332', light: '#9da955', autumn: ['#b59a2a', '#dccb58'], bark: '#8c7c62' },
     shape: {
       height: 9.5,
       trunkRadius: 0.42,
@@ -247,7 +247,7 @@ export const BROADLEAVES: readonly TreeSpecies[] = [
     form: 'oval',
     leaf: 'beech',
     bark: 'swamp',
-    palette: { shade: '#2f5422', light: '#7ba044', autumn: ['#6d6a26', '#a39a3c'], bark: '#8b8474' },
+    palette: { shade: '#334624', light: '#778548', autumn: ['#6d6a26', '#a39a3c'], bark: '#8b8474' },
     shape: {
       height: 9,
       trunkRadius: 0.16,
@@ -315,7 +315,7 @@ export const BROADLEAVES: readonly TreeSpecies[] = [
     form: 'dome',
     leaf: 'oak',
     bark: 'karst_gnarl',
-    palette: { shade: '#3c5722', light: '#8a9c42', autumn: ['#7e451c', '#b87a2c'], bark: '#80705c' },
+    palette: { shade: '#3c4825', light: '#798246', autumn: ['#7e451c', '#b87a2c'], bark: '#80705c' },
     shape: {
       height: 10,
       trunkRadius: 0.95,

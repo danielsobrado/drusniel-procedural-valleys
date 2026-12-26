@@ -6,7 +6,8 @@ import { footingAt, groundHeight, groundRange, type Footing } from '../../valley
 import type { ValleyMeshes } from '../buildValley';
 import { BladeField, type Press } from './BladeField';
 import { mappedGround, type MappedGround } from './ground';
-import { createGroundMaterial, createWater, type GroundMaterial } from './groundMesh';
+import { createGroundMaterial, type GroundMaterial } from './groundMesh';
+import { createWater } from './water';
 import { GroundTiles } from './GroundTiles';
 import { createSurroundings } from './surroundings';
 import type { VegetationLayer } from './VegetationLayer';
@@ -64,7 +65,7 @@ export class ValleyScene {
     this.view.detail = detail;
     this.view.turns = this.turns;
     this.ground = mappedGround(ground, valley.contacts);
-    this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64);
+    this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64, { picture: kit.textures.ground(), water: ground.water });
     kit.environment.groundTone.value.setRGB(...meanSurface(ground.surface));
     this.land = new GroundTiles(ground, this.soil.material);
     this.object.add(this.land.object);

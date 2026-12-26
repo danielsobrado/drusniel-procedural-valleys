@@ -1,16 +1,25 @@
 import type { Habitat, PlantShare, TreeShare, ValleyLand, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
 
+/** Sun and sky a valley was composed for. */
+export interface ValleyLight {
+  readonly preset: 'morning' | 'noon' | 'golden' | 'overcast' | 'frost' | 'dusk';
+  /** Degrees round from +z, and above the horizon. */
+  readonly azimuth: number;
+  readonly elevation: number;
+}
+
 export interface ValleyDefinition {
   readonly id: string;
   readonly label: string;
   readonly description: string;
   /** Season and light the valley looks its best in. */
   readonly season: 'spring' | 'summer' | 'autumn' | 'winter';
+  readonly light: ValleyLight;
   readonly recipe: ValleyRecipe;
 }
 
 const LAND: ValleyLand = { size: 180, relief: 26, floorWidth: 34, meander: 16, roughness: 0.5, stream: 5, streamDepth: 0.55 };
-const PLANTING: ValleyPlanting = { treeDensity: 9, groves: 0.75, clearing: 26, shrubDensity: 0.8, understoryDensity: 16, grassCover: 1, backdrop: 0.8 };
+const PLANTING: ValleyPlanting = { treeDensity: 9, groves: 0.75, clearing: 26, shrubDensity: 1.7, understoryDensity: 24, grassCover: 1, backdrop: 0.8, stoneDensity: 3.5 };
 
 type Row<T extends string> = readonly [T, number, Habitat?, number?];
 const trees = (...rows: Row<string>[]): TreeShare[] =>
@@ -20,11 +29,13 @@ const plants = (...rows: Row<string>[]): PlantShare[] =>
 
 interface Sketch {
   readonly seed: number;
+  readonly light: readonly [ValleyLight['preset'], number, number];
   readonly land?: Partial<ValleyLand>;
   readonly planting?: Partial<ValleyPlanting>;
   readonly trees: TreeShare[];
   readonly shrubs: TreeShare[];
   readonly understory: PlantShare[];
+  readonly stones?: PlantShare[];
   readonly grass: string;
   readonly soil: readonly [string, string, string];
 }
@@ -34,23 +45,27 @@ const valley = (
   label: string,
   description: string,
   season: ValleyDefinition['season'],
-  { seed, land, planting, soil: [open, shade, bank], ...rest }: Sketch
+  { seed, light: [preset, azimuth, elevation], land, planting, soil: [open, shade, bank], ...rest }: Sketch
 ): ValleyDefinition => ({
   id,
   label,
   description,
   season,
-  recipe: { seed, land: { ...LAND, ...land }, planting: { ...PLANTING, ...planting }, soil: { open, shade, bank }, ...rest }
+  light: { preset, azimuth, elevation },
+  recipe: { stones: STONES, seed, land: { ...LAND, ...land }, planting: { ...PLANTING, ...planting }, soil: { open, shade, bank }, ...rest }
 });
+
+const STONES = plants(['stone_boulder', 4], ['stone_slab', 2.5], ['stone_crag', 0.8], ['stone_cobbles', 3]);
 
 export const VALLEYS: readonly ValleyDefinition[] = [
   valley('oak-vale', 'Oak vale', 'Old oaks over a flowering meadow', 'summer', {
     seed: 7,
+    light: ['morning', 118, 24],
     trees: trees(['oak', 4], ['beech', 2], ['ash', 1.5], ['ancient_oak', 0.35], ['willow', 2, 'water'], ['alder', 2, 'water']),
     shrubs: trees(['hazel', 3, 'edge'], ['bush', 3], ['bramble_bush', 2, 'edge']),
     understory: plants(
       ['fern_lady', 5, 'shade'], ['fern_bracken', 4, 'edge'], ['deciduous_bluebells', 4, 'shade'], ['deciduous_foxglove_spire', 2, 'edge'],
-      ['grassland_yarrow_clump', 3, 'light'], ['grassland_poppy_tuft', 3, 'light'], ['wetland_cattails', 6, 'water'],
+      ['grassland_yarrow_clump', 3, 'light'], ['grassland_poppy_tuft', 3, 'light'], ['wetland_cattails', 6, 'water', 0.75],
       ['floor_fallen_log', 0.5, 'shade'], ['floor_mossy_stump', 0.5, 'shade'], ['floor_leaf_litter', 3, 'shade'], ['floor_toadstools', 1.5, 'shade']
     ),
     grass: 'meadow',
@@ -58,20 +73,22 @@ export const VALLEYS: readonly ValleyDefinition[] = [
   }),
   valley('birch-water', 'Birch water', 'White stems and gold leaf along a stream', 'autumn', {
     seed: 21,
-    planting: { treeDensity: 13, groves: 0.6, clearing: 20, understoryDensity: 18 },
+    light: ['golden', 132, 17],
+    planting: { treeDensity: 13, groves: 0.6, clearing: 20, shrubDensity: 1.1, understoryDensity: 26 },
     trees: trees(['birch', 6], ['maple', 1.4], ['spruce', 0.8, undefined, 0.8], ['alder', 2, 'water']),
     shrubs: trees(['dwarf_birch', 3, 'edge', 1.4], ['heath', 4, 'light'], ['juniper', 0.6, 'light', 0.6]),
     understory: plants(
       ['fern_bracken', 6, 'edge'], ['floor_leaf_litter', 5, 'shade'], ['floor_toadstools', 2.5, 'shade'], ['taiga_lingonberry_tussock', 3, 'shade'],
-      ['wetland_cattails', 5, 'water'], ['floor_moss_cushions', 3, 'shade'], ['floor_fallen_log', 0.7, 'shade']
+      ['wetland_cattails', 5, 'water', 0.75], ['floor_moss_cushions', 3, 'shade'], ['floor_fallen_log', 0.7, 'shade']
     ),
     grass: 'hay',
     soil: ['#6b5a34', '#5a4026', '#57493a']
   }),
   valley('spruce-gorge', 'Spruce gorge', 'Steep dark forest over fern and moss', 'summer', {
     seed: 5,
+    light: ['morning', -118, 34],
     land: { relief: 44, floorWidth: 18, meander: 20, roughness: 0.7, stream: 4.2, streamDepth: 0.7 },
-    planting: { treeDensity: 18, groves: 0.35, clearing: 13, shrubDensity: 0.35, understoryDensity: 24, grassCover: 0.8 },
+    planting: { treeDensity: 18, groves: 0.35, clearing: 13, shrubDensity: 0.9, understoryDensity: 40, grassCover: 0.8, stoneDensity: 7 },
     trees: trees(['spruce', 6], ['fir', 3], ['larch', 1], ['birch', 0.6], ['dead', 0.4]),
     shrubs: trees(['spruce', 3, undefined, 0.22], ['fir', 2, undefined, 0.16], ['heath', 2, 'light']),
     understory: plants(
@@ -83,21 +100,23 @@ export const VALLEYS: readonly ValleyDefinition[] = [
   }),
   valley('blossom-dell', 'Blossom dell', 'Cherries in flower above new grass', 'spring', {
     seed: 14,
+    light: ['morning', 128, 22],
     land: { relief: 16, floorWidth: 40, meander: 18, roughness: 0.4, stream: 4 },
-    planting: { treeDensity: 9, groves: 0.65, clearing: 22, understoryDensity: 20 },
+    planting: { treeDensity: 9, groves: 0.65, clearing: 22, shrubDensity: 1.1, understoryDensity: 26 },
     trees: trees(['cherry', 5], ['birch', 1.4], ['maple', 0.8], ['willow', 2.4, 'water']),
     shrubs: trees(['bush', 3, 'light'], ['hazel', 1.4, 'edge']),
     understory: plants(
       ['deciduous_wood_anemone_patch', 5, 'shade'], ['deciduous_bluebells', 5, 'shade'], ['grassland_poppy_tuft', 3, 'light'], ['farm_clover_hay_patch', 4, 'light'],
-      ['road_chicory_stalk', 2, 'light'], ['fern_lady', 2, 'shade'], ['wetland_cattails', 4, 'water']
+      ['road_chicory_stalk', 2, 'light'], ['fern_lady', 2, 'shade'], ['wetland_cattails', 4, 'water', 0.75]
     ),
     grass: 'meadow',
     soil: ['#5c5e36', '#54452f', '#5e5341']
   }),
   valley('jungle-river', 'Jungle river', 'Giants, palms and broad leaves in the wet', 'summer', {
     seed: 9,
+    light: ['noon', -132, 40],
     land: { relief: 24, floorWidth: 26, meander: 22, stream: 8, streamDepth: 0.9 },
-    planting: { treeDensity: 15, groves: 0.3, clearing: 14, shrubDensity: 0.4, understoryDensity: 32, grassCover: 0.75 },
+    planting: { treeDensity: 15, groves: 0.3, clearing: 14, shrubDensity: 1.8, understoryDensity: 50, grassCover: 0.95, stoneDensity: 2.4 },
     trees: trees(['rainforest', 2], ['kapok', 5], ['palm', 3, 'water']),
     shrubs: trees(['kapok', 3, 'shade', 0.3], ['bush', 2]),
     understory: plants(
@@ -109,8 +128,9 @@ export const VALLEYS: readonly ValleyDefinition[] = [
   }),
   valley('acacia-plain', 'Acacia plain', 'Gold grass, flat crowns and a baobab', 'summer', {
     seed: 31,
+    light: ['golden', 146, 14],
     land: { relief: 9, floorWidth: 70, meander: 12, roughness: 0.35, stream: 0 },
-    planting: { treeDensity: 2.6, groves: 0.4, clearing: 6, shrubDensity: 1.4, understoryDensity: 8 },
+    planting: { treeDensity: 3.4, groves: 0.85, clearing: 6, shrubDensity: 2, understoryDensity: 9, stoneDensity: 2 },
     trees: trees(['acacia', 6], ['baobab', 0.6], ['dead', 0.5]),
     shrubs: trees(['bush', 2, 'light', 1.1], ['juniper', 0.7, 'light', 0.5]),
     understory: plants(
@@ -122,8 +142,9 @@ export const VALLEYS: readonly ValleyDefinition[] = [
   }),
   valley('snow-pass', 'Snow pass', 'Laden conifers and bare birch', 'winter', {
     seed: 17,
+    light: ['frost', 112, 17],
     land: { relief: 38, floorWidth: 26, roughness: 0.6, stream: 3.6 },
-    planting: { treeDensity: 12, groves: 0.7, clearing: 18, shrubDensity: 0.4, understoryDensity: 10, grassCover: 0.55 },
+    planting: { treeDensity: 12, groves: 0.7, clearing: 18, shrubDensity: 1, understoryDensity: 9, grassCover: 0.55, stoneDensity: 2.6 },
     trees: trees(['spruce', 5], ['pine', 2], ['birch', 2], ['larch', 1]),
     shrubs: trees(['spruce', 3, undefined, 0.2], ['dwarf_birch', 2, 'light', 1.3]),
     understory: plants(
@@ -135,12 +156,13 @@ export const VALLEYS: readonly ValleyDefinition[] = [
   }),
   valley('cypress-fen', 'Cypress fen', 'Swollen trunks in still, dark water', 'summer', {
     seed: 25,
+    light: ['morning', -122, 24],
     land: { relief: 7, floorWidth: 60, meander: 20, roughness: 0.45, stream: 16, streamDepth: 0.4 },
-    planting: { treeDensity: 9, groves: 0.4, clearing: 16, shrubDensity: 0.6, understoryDensity: 22, grassCover: 0.9 },
+    planting: { treeDensity: 9, groves: 0.4, clearing: 16, shrubDensity: 0.6, understoryDensity: 22, grassCover: 0.9, stoneDensity: 0.5 },
     trees: trees(['swamp_cypress', 6, 'water'], ['willow', 1, 'water'], ['alder', 2]),
     shrubs: trees(['bush', 3], ['hazel', 1]),
     understory: plants(
-      ['wetland_cattails', 8, 'water'], ['wetland_skunk_cabbage_rosette', 4, 'water'], ['wetland_cypress_knees', 3, 'water'], ['wetland_pitcher_plant_cluster', 3, 'edge'],
+      ['wetland_cattails', 8, 'water', 0.8], ['wetland_skunk_cabbage_rosette', 4, 'water'], ['wetland_cypress_knees', 3, 'water'], ['wetland_pitcher_plant_cluster', 3, 'edge'],
       ['wetland_bog_myrtle_clump', 3, 'edge'], ['wetland_sundew_sphagnum_pad', 3, 'light'], ['fern_lady', 4, 'shade']
     ),
     grass: 'reedbed',
@@ -148,23 +170,25 @@ export const VALLEYS: readonly ValleyDefinition[] = [
   }),
   valley('long-vale', 'Long vale', 'Over a kilometre of oak, beech and open meadow', 'summer', {
     seed: 11,
+    light: ['morning', 118, 26],
     land: { size: 220, length: 1200, relief: 30, floorWidth: 48, meander: 34, stream: 6 },
     planting: { treeDensity: 7, groves: 0.8, clearing: 34, shrubDensity: 0.6, understoryDensity: 9 },
     trees: trees(['oak', 4], ['beech', 3], ['ash', 2], ['birch', 1], ['willow', 2, 'water'], ['alder', 2, 'water']),
     shrubs: trees(['hazel', 3, 'edge'], ['bush', 3], ['bramble_bush', 1.5, 'edge']),
     understory: plants(
       ['fern_bracken', 5, 'edge'], ['fern_lady', 4, 'shade'], ['deciduous_foxglove_spire', 2, 'edge'], ['grassland_yarrow_clump', 3, 'light'],
-      ['grassland_poppy_tuft', 3, 'light'], ['wetland_cattails', 5, 'water'], ['floor_fallen_log', 0.5, 'shade']
+      ['grassland_poppy_tuft', 3, 'light'], ['wetland_cattails', 5, 'water', 0.75], ['floor_fallen_log', 0.5, 'shade']
     ),
     grass: 'meadow',
     soil: ['#5a5a34', '#4a3d28', '#5d5140']
   }),
   valley('great-pass', 'Great pass', 'A mile of larch and spruce between high walls', 'autumn', {
     seed: 23,
+    light: ['golden', 140, 18],
     land: { size: 260, length: 1600, relief: 62, floorWidth: 44, meander: 38, roughness: 0.6, stream: 7, streamDepth: 0.7 },
-    planting: { treeDensity: 9, groves: 0.7, clearing: 28, shrubDensity: 0.3, understoryDensity: 7, grassCover: 0.9 },
+    planting: { treeDensity: 9, groves: 0.7, clearing: 28, shrubDensity: 1.4, understoryDensity: 16, grassCover: 0.95, stoneDensity: 5 },
     trees: trees(['larch', 4], ['spruce', 4], ['pine', 1.5], ['birch', 1.5]),
-    shrubs: trees(['spruce', 2, undefined, 0.2], ['heath', 3, 'light'], ['dwarf_birch', 2, 'edge', 1.3]),
+    shrubs: trees(['spruce', 2, undefined, 0.24], ['larch', 1.5, undefined, 0.3], ['heath', 4, 'light'], ['dwarf_birch', 3, 'edge', 1.4]),
     understory: plants(
       ['fern_bracken', 4, 'edge'], ['taiga_lingonberry_tussock', 4, 'shade'], ['floor_moss_cushions', 3, 'shade'], ['floor_mossy_stump', 0.8, 'shade'],
       ['taiga_horsetail_reed_patch', 3, 'water'], ['floor_fallen_log', 0.8, 'shade']

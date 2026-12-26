@@ -6,6 +6,7 @@ import { THINNING, type BladeReach } from '../../blades/stems';
 import type { VegetationEnvironment } from './environment';
 import { FoliageMaterial } from './FoliageMaterial';
 import { lightExtras } from './leafColour';
+import { meadowHeight, meadowPatches } from './looks/meadow';
 import { applyShadowLooks } from './looks/shadows';
 import { LOOK_VALUES } from './looks/values';
 import type { GroundNodes } from './ground';
@@ -189,6 +190,8 @@ export function createBladeMaterial(
     If(coverage.greaterThan(0.002), () => {
       const feet = environment.features.has('footShade') ? ground.contact?.(place).toVar() : undefined;
       const cover = (feet === undefined ? ground.cover(place) : ground.cover(place).mul(oneMinus(feet.y.mul(LOOK_VALUES.footShade.thinned)))).toVar();
+      // Snow buries all but the tall tufts, which stand together.
+      const buried = smoothstep(0.35, 0.7, environment.snow).mul(oneMinus(smoothstep(0.6, 0.68, environment.noise(place.mul(0.31).add(7.7))))).toVar();
       const footShade = feet === undefined ? float(1) : oneMinus(feet.x.mul(LOOK_VALUES.footShade.blades));
       const field = map !== null && environment.features.has('grassField') ? map.at(place) : grassField(place, s.patchMeters);
       const { swell, patch } = field;
@@ -199,13 +202,14 @@ export function createBladeMaterial(
       const isSeed = fract(rank.mul(977.13).add(own)).lessThan(s.seedHeads).and(grown.greaterThan(0.12)).toVar();
       const height = mix(s.shortHeight.mul(0.85), s.tallHeight, grown)
         .mul(mix(float(0.55), 1, cover))
-        .mul(oneMinus(variation.mul(0.24)))
+        .mul(oneMinus(variation.mul(0.34)))
+        .mul(meadowHeight(environment, place))
         .mul(isSeed.select(s.seedHeight, float(1)))
         .toVar();
       // Between the tufts of short grass the ground shows through.
       const gap = smoothstep(TUFT_FIELD.gap[0], TUFT_FIELD.gap[1], tuft.occupancy);
       const short = oneMinus(smoothstep(0.3, 0.75, grown));
-      const missing = oneMinus(gap).mul(short).mul(s.gaps).greaterThan(curveSeed).or(variation.greaterThan(cover.mul(1.6)));
+      const missing = oneMinus(gap).mul(short).mul(s.gaps).greaterThan(curveSeed).or(variation.greaterThan(cover.mul(1.6))).or(curveSeed.lessThan(buried));
 
       If(missing.not(), () => {
         const detail = oneMinus(smoothstep(7, 16, distance)).toVar();
@@ -271,7 +275,7 @@ export function createBladeMaterial(
         const fresh = mix(vec3(1), vec3(1.02, 1.14, 0.72), environment.spring);
         const root = mix((uniforms.base as ShaderNode).mul(warmth).mul(fresh), straw.mul(0.72), parched.mul(0.8));
         const tip = mix((uniforms.tip as ShaderNode).mul(warmth).mul(fresh), straw.mul(1.35), parched.mul(0.75));
-        const tuftTone = tuft.occupancy.sub(0.5).mul(0.2).add(1).mul(footShade);
+        const tuftTone = tuft.occupancy.sub(0.5).mul(0.2).add(1).mul(footShade).mul(meadowPatches(environment, place)).toVar();
         rootOut.assign(vec4(root.mul(tuftTone).mul(jitter), r));
         tipOut.assign(vec4(isSeed.select(mix(tip, seedColor, 0.7), tip).mul(tuftTone).mul(jitter), side));
         soilOut.assign(vec4(ground.color(place).mul(footShade), detail));
@@ -297,7 +301,8 @@ export function createBladeMaterial(
   color = mix(color, soilOut.xyz, oneMinus(smoothstep(0, 0.2, r)).mul(0.6));
   // The back of a blade shows as the wind lays it over: the shimmer of a gust.
   color = mix(color, color.mul(1.35).add(0.015), shadeOut.y.mul(r.mul(r)).mul(0.45));
-  const snowy = smoothstep(float(1.1).sub(environment.snow), float(1.5).sub(environment.snow), r).mul(smoothstep(0, 0.1, environment.snow));
+  // Snow lies round the feet, and straw stands out of it.
+  const snowy = oneMinus(smoothstep(environment.snow.mul(0.12), environment.snow.mul(0.5).add(0.01), r)).mul(smoothstep(0, 0.1, environment.snow));
   material.colorNode = vec4(mix(color, environment.snowColor, snowy), 1);
   material.normalNode = transformNormalToView(normalOut).normalize();
   const shade = mix(shadeOut.x, float(1), smoothstep(0, 0.7, r));

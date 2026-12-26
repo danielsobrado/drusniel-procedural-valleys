@@ -9,6 +9,7 @@ import {
   type Texture
 } from 'three/webgpu';
 import { createProceduralBarkPixels } from '../../surfaces/bark';
+import { createGroundPixels } from '../../surfaces/ground';
 import { createLeafPixels, type LeafKind } from '../../surfaces/leaves';
 
 function pixels(data: Uint8Array, size: number, name: string): DataTexture {
@@ -55,6 +56,16 @@ export class SurfaceTextures {
       albedo: this.keep(`bark-${profile}`, make('albedoHeight')),
       normal: this.keep(`bark-${profile}-normal`, make('normalRoughness'))
     };
+  }
+
+  /** Litter and pebbles; see `GroundPixels`. */
+  public ground(): Texture {
+    return this.keep('ground', (name) => {
+      const { data, size } = createGroundPixels();
+      const texture = pixels(data, size, name);
+      Object.assign(texture, { wrapS: RepeatWrapping, wrapT: RepeatWrapping, generateMipmaps: true });
+      return texture;
+    });
   }
 
   public dispose(): void {

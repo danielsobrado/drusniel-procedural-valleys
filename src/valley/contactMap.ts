@@ -39,13 +39,13 @@ function outlineOf(seed: number): (angle: number) => number {
 
 function footprintOf({ kind, id }: Placements, { trees, shrubs }: ValleyRecipe): Footprint | null {
   if (kind === 'plant') {
-    const { height } = findPlant(id);
-    return height < 0.3 ? null : { radius: Math.min(1.3, 0.28 + height * 0.34), shade: 0.6, litter: 0.15 };
+    const { height, kind: sort } = findPlant(id);
+    return sort === 'stone' ? { radius: 1.5, shade: 0.85, litter: 0.7 } : height < 0.3 ? null : { radius: Math.min(1.3, 0.28 + height * 0.34), shade: 0.6, litter: 0.15 };
   }
   const share = (kind === 'tree' ? trees : shrubs).find(({ species }) => species === id);
   const { trunkRadius, height, crownWidth, flare } = resolveTreeShape(share ?? { species: id });
   return kind === 'tree'
-    ? { radius: 0.7 + trunkRadius * (4 + flare), shade: 1, litter: 0.95 }
+    ? { radius: 1.1 + trunkRadius * (6 + flare), shade: 1, litter: 0.95 }
     : { radius: Math.max(0.5, height * crownWidth * 0.8), shade: 0.9, litter: 0.45 };
 }
 

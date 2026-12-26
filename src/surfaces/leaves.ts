@@ -272,47 +272,44 @@ const MAPLE_LOBE = ovate(0.3, 1.15, 0.8);
 type Drawing = (canvas: LeafCanvas, random: () => number) => void;
 
 const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
-  oak: (canvas, random) => branched(canvas, random, { outline: OUTLINES.oak, twigs: 6, leaves: 6, length: 0.185, angle: 1.2 }),
-  beech: (canvas, random) => branched(canvas, random, { outline: OUTLINES.beech, twigs: 7, leaves: 7, length: 0.15, angle: 1.15 }),
-  birch: (canvas, random) => branched(canvas, random, { outline: OUTLINES.birch, twigs: 7, leaves: 7, length: 0.115, angle: 1.3 }),
+  oak: (canvas, random) => branched(canvas, random, { outline: OUTLINES.oak, twigs: 9, leaves: 7, length: 0.125, angle: 1.2 }),
+  beech: (canvas, random) => branched(canvas, random, { outline: OUTLINES.beech, twigs: 9, leaves: 8, length: 0.105, angle: 1.15 }),
+  birch: (canvas, random) => branched(canvas, random, { outline: OUTLINES.birch, twigs: 9, leaves: 8, length: 0.084, angle: 1.3 }),
   maple: (canvas, random) => {
     const at = bend(0.03, 0.76);
     canvas.twig([0, 0.5, 1].map(at), 0.01, 0.005);
-    for (let leaf = 0; leaf < 13; leaf += 1) {
-      const t = lerp(0.14, 1, leaf / 12);
-      const angle = leaf === 12 ? 0 : (leaf % 2 === 0 ? 1 : -1) * lerp(1.35, 0.6, t) + (random() - 0.5) * 0.3;
-      const stalk = lerp(leaf % 4 < 2 ? 0.27 : 0.12, 0.05, t);
+    for (let leaf = 0; leaf < 25; leaf += 1) {
+      const t = lerp(0.1, 1, leaf / 24);
+      const angle = leaf === 24 ? 0 : (leaf % 2 === 0 ? 1 : -1) * lerp(1.35, 0.6, t) + (random() - 0.5) * 0.3;
+      const stalk = lerp([0.38, 0.3, 0.2, 0.09][leaf % 8 >> 1], 0.05, t);
       const [x, y] = at(t);
       const [hx, hy] = [x + Math.sin(angle) * stalk, y + Math.cos(angle) * stalk];
       canvas.twig([[x, y], [hx, hy]], 0.004, 0.0025);
       const tone = random();
       const size = 0.85 + random() * 0.3;
-      for (const [turn, length] of [[-1.75, 0.085], [1.75, 0.085], [-0.9, 0.13], [0.9, 0.13], [0, 0.165]]) {
+      for (const [turn, length] of [[-1.75, 0.052], [1.75, 0.052], [-0.9, 0.08], [0.9, 0.08], [0, 0.102]]) {
         canvas.leaf({ x: hx, y: hy, angle: angle + turn, length: length * size, outline: MAPLE_LOBE, tone, veins: 0.7 });
       }
     }
   },
-  willow: (canvas, random) => alternate(canvas, random, { outline: OUTLINES.willow, leaves: 34, length: 0.25, angle: 0.8, top: 0.8, from: 0.04, veins: 0 }),
+  willow: (canvas, random) => alternate(canvas, random, { outline: OUTLINES.willow, leaves: 52, length: 0.17, angle: 0.75, top: 0.86, from: 0.04, veins: 0 }),
   ash: (canvas, random) => {
-    pinnate(canvas, random, 0.5, 0.02, -0.62, 0.62, 5, 0.23, OUTLINES.ash);
-    pinnate(canvas, random, 0.5, 0.02, 0.62, 0.62, 5, 0.23, OUTLINES.ash);
-    pinnate(canvas, random, 0.5, 0.02, 0, 0.8, 6, 0.24, OUTLINES.ash);
+    pinnate(canvas, random, 0.5, 0.02, -0.62, 0.62, 7, 0.17, OUTLINES.ash);
+    pinnate(canvas, random, 0.5, 0.02, 0.62, 0.62, 7, 0.17, OUTLINES.ash);
+    pinnate(canvas, random, 0.5, 0.02, 0, 0.8, 9, 0.17, OUTLINES.ash);
   },
   acacia: (canvas, random) => {
-    for (const [angle, size] of [[-1.05, 0.5], [1.05, 0.5], [-0.52, 0.68], [0.52, 0.68], [0, 0.82]]) {
-      pinnate(canvas, random, 0.5, 0.04, angle, size, 13, 0.095, OUTLINES.acacia, 0);
+    // Many small feathers along a zigzag twig, so the spray reads as haze and not as one large hand.
+    const at = bend(0.05, 0.78);
+    canvas.twig([0, 0.25, 0.5, 0.75, 1].map(at), 0.009, 0.004);
+    for (let feather = 0; feather < 17; feather += 1) {
+      const t = feather / 16;
+      const [x, y] = at(lerp(0.06, 1, t));
+      const angle = feather === 16 ? 0 : (feather % 2 === 0 ? 1 : -1) * lerp(1.5, 0.5, t) + (random() - 0.5) * 0.5;
+      pinnate(canvas, random, x, y, angle, lerp(0.42, 0.24, t) * (0.7 + 0.5 * random()), 9, 0.055, OUTLINES.acacia, 0);
     }
   },
-  tropical: (canvas, random) => {
-    const at = bend(0.03, 0.62);
-    canvas.twig([0, 0.5, 1].map(at), 0.012, 0.006);
-    for (let leaf = 0; leaf < 15; leaf += 1) {
-      const t = leaf / 14;
-      const [x, y] = at(lerp(0.08, 1, t));
-      const angle = leaf === 14 ? 0 : (leaf % 2 === 0 ? 1 : -1) * lerp(1.45, 0.45, t) + (random() - 0.5) * 0.25;
-      canvas.leaf({ x, y, angle, length: lerp(0.42, 0.35, t) * (0.85 + random() * 0.25), outline: OUTLINES.tropical, tone: random(), veins: 0.8 });
-    }
-  },
+  tropical: (canvas, random) => branched(canvas, random, { outline: OUTLINES.tropical, twigs: 8, leaves: 6, length: 0.2, angle: 1.1, veins: 0.8 }),
   palm: (canvas, random) => {
     canvas.twig([[0.5, 0], [0.5, 1]], 0.016, 0.006);
     for (let leaflet = 0; leaflet < 60; leaflet += 1) {
@@ -371,7 +368,7 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
       }
     }
   },
-  feather: (canvas, random) => branched(canvas, random, { outline: ovate(0.1, 0.8, 0.7), twigs: 9, leaves: 15, length: 0.1, angle: 1.05, veins: 0 }),
+  feather: (canvas, random) => branched(canvas, random, { outline: ovate(0.1, 0.8, 0.7), twigs: 11, leaves: 17, length: 0.085, angle: 1.05, veins: 0 }),
   heather: (canvas, random) => {
     for (let shoot = 0; shoot < 9; shoot += 1) {
       const angle = lerp(-0.8, 0.8, shoot / 8);

@@ -9,13 +9,16 @@ export {
   type WindSettings
 } from './environment';
 export { SunShafts, withShafts, type ShaftSource } from './air/SunShafts';
+export { valleyHaze, type HazeSource } from './air/valleyHaze';
 export { AIR_FEATURES, FEATURES, FeatureSet, LOOK_FEATURES, PLAIN_FEATURES, SAVING_FEATURES, type FeatureChoice, type FeatureId } from './features';
 export { CROWN_SHADOW_LAYER, crownShadowGeometry, crownShadowMaterial, receiveCrownShadows } from './crownShadow';
 export { LOOK_VALUES } from './looks/values';
 export { FoliageMaterial, type LeafLightExtras, type LeafLightNodes } from './FoliageMaterial';
 export { toGeometry } from './geometry';
 export { flatGround, mappedGround, type GroundNodes, type MappedGround } from './ground';
-export { createGroundMaterial, createWater, type GroundMaterial } from './groundMesh';
+export { createGroundMaterial, type GroundLook, type GroundMaterial } from './groundMesh';
+export { createStoneMaterial } from './stoneMaterial';
+export { createWater } from './water';
 export { createPlantMaterial, createTreeMaterials, type TreeMaterials } from './materials';
 export { noiseNode } from './noise';
 export { INSTANCE_SEED, swayingPosition, type MotionScale } from './plantMotion';

@@ -3,7 +3,7 @@ import type { OrganicMeshBuilder } from '../OrganicMeshBuilder';
 /** How a plant answers the wind. */
 export type PlantMotion = 'rigid' | 'woody-shrub' | 'flexible-stem' | 'grass-tuft' | 'broadleaf' | 'fern-frond';
 
-export type PlantKind = 'trunk' | 'understory' | 'smallPlant' | 'blossom' | 'broadleaf' | 'ice' | 'floor';
+export type PlantKind = 'trunk' | 'understory' | 'smallPlant' | 'blossom' | 'broadleaf' | 'ice' | 'floor' | 'stone';
 
 /** One row of the plant catalogue. */
 export interface PlantDefinition {

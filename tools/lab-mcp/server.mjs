@@ -8,11 +8,14 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { holdWind, joinPictures, listNames, measureFrame, readSettings, readStage, setStage } from './inPage.mjs';
 import { LabSession } from './LabSession.mjs';
+import { makeLineup, readViews, sheetOf, takeTour } from './tour.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, '../..');
 const session = new LabSession(root);
 /** Pictures kept by name, with what they show, to compare with later code. */
 const kept = new Map();
+const keptTours = new Map();
 
 const point = z.array(z.number()).length(3);
 const settings = z.record(z.string(), z.union([z.number(), z.string(), z.boolean()]));
@@ -36,7 +39,7 @@ const notes = (problems) => (problems.length === 0 ? [] : [text(`The page report
 /** One picture with the wind held still, once shaders and levels have settled. */
 async function shoot(tab) {
   await tab.evaluate(holdWind, true);
-  await tab.waitForTimeout(900);
+  await tab.waitForTimeout(600);
   const picture = (await tab.screenshot({ type: 'jpeg', quality: 88 })).toString('base64');
   await tab.evaluate(holdWind, false);
   return picture;
@@ -149,6 +152,51 @@ server.registerTool(
     const line = (name, times) => `${name}: ${times.map((time) => time.toFixed(1)).join(', ')} ms`;
     const lines = input.change === undefined ? [line('Frame', result.before)] : [line('Without', result.before), line('With', result.after)];
     return { content: [text([...lines, JSON.stringify(result.facts)].join('\n')), ...notes(problems)] };
+  }
+);
+
+const names = z.array(z.string()).min(1).optional().describe('Names from tools/lab-mcp/views.json; all of them when left out');
+const tourSize = { width: 1000, height: 562 };
+
+server.registerTool(
+  'lab_tour',
+  {
+    description: 'The quickest way to judge a change: many views at player height, in one picture. `keep` remembers the tour; `against` shows a remembered one beside the code of now, view by view, with what changed and what it costs.',
+    inputSchema: { views: names, settings: settings.optional().describe('Laid over the settings of every view'), measure: z.boolean().default(false).describe('Also time a frame of each view'), keep: z.string().optional(), against: z.string().optional(), file },
+    annotations: { readOnlyHint: false, openWorldHint: false }
+  },
+  async (input) => {
+    const before = input.against === undefined ? undefined : keptTours.get(input.against);
+    if (input.against !== undefined && before === undefined) {
+      throw new Error(`No tour is kept as "${input.against}". Kept: ${[...keptTours.keys()].join(', ') || 'none'}.`);
+    }
+    const views = await readViews(here, input.views);
+    const shots = new Map();
+    const { result, problems } = await session.use(async (tab) => {
+      const tour = await takeTour(tab, views, { ...input, size: tourSize, show, shots });
+      return { tour, ...(await sheetOf(tab, tour, before)) };
+    });
+    if (input.keep !== undefined) {
+      keptTours.set(input.keep, result.tour);
+    }
+    return { content: [image(result.data), text(result.lines.join('\n')), ...(await save(input.file, result.data)), ...notes(problems)] };
+  }
+);
+
+server.registerTool(
+  'lab_lineup',
+  {
+    description: 'Prepare a blind critique: views of the Lab shuffled among pictures from a folder, cut to one size and without names. The answers are written beside the new folder; do not show them to the critics.',
+    inputSchema: { views: names, references: z.string().describe('Full path of a folder with pictures to stand among'), take: z.number().int().min(1).max(30).default(10).describe('How many of them'), out: z.string().describe('Full path of the folder to make') }
+  },
+  async ({ views, references, take, out }) => {
+    if (!isAbsolute(references) || !isAbsolute(out)) {
+      throw new Error('`references` and `out` have to be full paths.');
+    }
+    const wanted = await readViews(here, views);
+    const shots = new Map();
+    const { result, problems } = await session.use(async (tab) => makeLineup(tab, await takeTour(tab, wanted, { size: tourSize, show, shots }), references, out, take));
+    return { content: [text(`${result.count} pictures in ${out}. Answers: ${result.key}`), ...notes(problems)] };
   }
 );
 

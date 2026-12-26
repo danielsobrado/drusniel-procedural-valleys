@@ -10,7 +10,7 @@ export const CONIFERS: readonly TreeSpecies[] = [
     leaf: 'spruce',
     bark: 'spruce',
     whorl: 5,
-    palette: { shade: '#1f3d24', light: '#5d8247', bark: '#7d6754' },
+    palette: { shade: '#1f3323', light: '#5c6e47', bark: '#7d6754' },
     shape: {
       height: 16,
       trunkRadius: 0.28,
@@ -45,7 +45,7 @@ export const CONIFERS: readonly TreeSpecies[] = [
     leaf: 'spruce',
     bark: 'beech',
     whorl: 6,
-    palette: { shade: '#24463a', light: '#6f9a80', bark: '#94908a' },
+    palette: { shade: '#243b33', light: '#688774', bark: '#94908a' },
     shape: {
       height: 18,
       trunkRadius: 0.3,
@@ -79,7 +79,7 @@ export const CONIFERS: readonly TreeSpecies[] = [
     form: 'umbrella',
     leaf: 'pine',
     bark: 'pine',
-    palette: { shade: '#2c4b2a', light: '#7a9550', bark: '#c08a62' },
+    palette: { shade: '#2f402a', light: '#747e50', bark: '#94755e' },
     shape: {
       height: 14,
       trunkRadius: 0.28,
@@ -114,7 +114,7 @@ export const CONIFERS: readonly TreeSpecies[] = [
     leaf: 'feather',
     bark: 'pine',
     whorl: 4,
-    palette: { shade: '#4d7a34', light: '#9fbd58', autumn: ['#b9861c', '#e8bf46'], bark: '#9a7a62' },
+    palette: { shade: '#506637', light: '#97a555', autumn: ['#b9861c', '#e8bf46'], bark: '#9a7a62' },
     shape: {
       height: 15,
       trunkRadius: 0.24,
@@ -148,7 +148,7 @@ export const CONIFERS: readonly TreeSpecies[] = [
     form: 'column',
     leaf: 'scale',
     bark: 'snag',
-    palette: { shade: '#203a20', light: '#56733a', bark: '#8b7a68' },
+    palette: { shade: '#233120', light: '#54613b', bark: '#8b7a68' },
     shape: {
       height: 12,
       trunkRadius: 0.22,
@@ -182,7 +182,7 @@ export const CONIFERS: readonly TreeSpecies[] = [
     form: 'round',
     leaf: 'scale',
     bark: 'snag',
-    palette: { shade: '#34492f', light: '#7f9168', bark: '#94816c' },
+    palette: { shade: '#343f2d', light: '#767e62', bark: '#94816c' },
     shape: {
       height: 4,
       trunkRadius: 0.24,

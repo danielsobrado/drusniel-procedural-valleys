@@ -309,7 +309,8 @@ export class OrganicMeshBuilder {
     this.phase = fract(yaw * 0.731 + origin[1] * 2.3 + this.leafCount * GOLDEN_SHARE);
     if (!this.keepsSmall) {
       // A speck of colour: one diamond.
-      const [reach, half] = [length * grown, width * grown * 0.5];
+      // Slender leaves stay so: grown wide, a reed would turn into an agave.
+      const [reach, half] = [length * Math.min(grown, 1.15), width * (width < length * 0.08 ? 0.8 : grown) * 0.5];
       const middle = color.copy(colorBase).lerp(colorTip, 0.5).clone();
       this.flutter = 0.5;
       this.vertex(place(0, 0, 0), colorBase, 0.5, 0);

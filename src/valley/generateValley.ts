@@ -60,7 +60,7 @@ function mapGround(recipe: ValleyRecipe, terrain: ValleyTerrain, crowns: Spacing
       const cover =
         recipe.planting.grassCover *
         lerp(1, 0.42, smoothstep(0.25, 0.9, shade)) *
-        smoothstep(0.04, 0.3, above) *
+        smoothstep(0, 0.16, above) *
         (1 - smoothstep(0.8, 1.3, steep)) *
         lerp(1, smoothstep(0.22, 0.5, patch), 0.35 + shade * 0.4);
       surface.set([soil.r, soil.g, soil.b, clamp(cover)], index * 4);

@@ -241,7 +241,7 @@ const GROVE: ControlGroup = {
 
 const VALLEY: readonly ControlGroup[] = [
   { id: 'land', tab: 'scene', label: 'Land', controls: [seedOf('valley'), range('land', 'length', { fixed: true }), ...ranges('land', ['relief', 'floorWidth', 'meander', 'roughness', 'stream', 'streamDepth'])] },
-  { id: 'planting', tab: 'scene', label: 'Planting', controls: ranges('planting', ['treeDensity', 'groves', 'clearing', 'shrubDensity', 'understoryDensity', 'grassCover', 'backdrop']) }
+  { id: 'planting', tab: 'scene', label: 'Planting', controls: ranges('planting', ['treeDensity', 'groves', 'clearing', 'shrubDensity', 'understoryDensity', 'grassCover', 'backdrop', 'stoneDensity']) }
 ];
 
 const VIEW: ControlGroup = {

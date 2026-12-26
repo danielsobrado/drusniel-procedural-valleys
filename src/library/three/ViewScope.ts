@@ -39,7 +39,7 @@ export class ViewScope implements DetailSettings {
   public detail = 1;
   public billboards = true;
   public billboardReach = 1;
-  public blend = 0.12;
+  public blend = 0.06;
   public viewCulling = true;
   public shadowSkip = true;
   public crownShadows = false;

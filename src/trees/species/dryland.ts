@@ -9,7 +9,7 @@ export const DRYLAND: readonly TreeSpecies[] = [
     form: 'umbrella',
     leaf: 'acacia',
     bark: 'karst_gnarl',
-    palette: { shade: '#4f6428', light: '#a0a84c', bark: '#8c7760' },
+    palette: { shade: '#4b532b', light: '#878c4f', bark: '#8c7760' },
     shape: {
       height: 7.5,
       trunkRadius: 0.22,
@@ -43,7 +43,7 @@ export const DRYLAND: readonly TreeSpecies[] = [
     form: 'umbrella',
     leaf: 'ash',
     bark: 'beech',
-    palette: { shade: '#566c2c', light: '#a2ac54', autumn: ['#8c7030', '#b59a4c'], bark: '#a08a76' },
+    palette: { shade: '#525a2f', light: '#8a9156', autumn: ['#8c7030', '#b59a4c'], bark: '#a08a76' },
     shape: {
       height: 11,
       trunkRadius: 1.35,

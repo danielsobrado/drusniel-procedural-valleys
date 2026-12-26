@@ -90,7 +90,7 @@ const seasonState = (name: SeasonName): ProjectState['season'] => ({ name, ...SE
 function valleyParts(id: string): Pick<ProjectState, 'valley' | 'land' | 'planting'> {
   const { recipe } = findValley(id);
   const { size, length = size, ...land } = recipe.land;
-  return { valley: { id, seed: recipe.seed }, land: { ...land, length }, planting: { backdrop: 0, ...recipe.planting } };
+  return { valley: { id, seed: recipe.seed }, land: { ...land, length }, planting: { backdrop: 0, stoneDensity: 0, ...recipe.planting } };
 }
 
 function subjectKind(id: string): ProjectState['subject']['kind'] | null {
@@ -136,15 +136,13 @@ function baseProject(): ProjectState {
   };
 }
 
-const SCENE_LIGHTS: Readonly<Record<SeasonName, LightId>> = { spring: 'morning', summer: 'noon', autumn: 'golden', winter: 'frost' };
-
 /** The untouched project of a preset, a scene or a single species. */
 export function projectFrom(origin: ProjectOrigin): ProjectState {
   const state = baseProject();
   state.origin = { ...origin };
   if (origin.kind === 'scene') {
-    const { season, recipe } = findValley(origin.id);
-    Object.assign(state, valleyParts(origin.id), { mode: 'valley', season: seasonState(season), light: lightState(SCENE_LIGHTS[season]) });
+    const { season, recipe, light: { preset, azimuth, elevation } } = findValley(origin.id);
+    Object.assign(state, valleyParts(origin.id), { mode: 'valley', season: seasonState(season), light: { ...lightState(preset), azimuth, elevation } });
     setSubject(state, recipe.trees[0].species);
     state.grass = grassState(recipe.grass);
     return state;

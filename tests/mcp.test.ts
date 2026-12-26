@@ -8,9 +8,9 @@ describe('the MCP server of the Lab', () => {
   beforeAll(() => client.connect(new StdioClientTransport({ command: 'node', args: ['tools/lab-mcp/server.mjs'] })));
   afterAll(() => client.close());
 
-  it('offers its four tools', async () => {
+  it('offers its tools', async () => {
     const { tools } = await client.listTools();
-    expect(tools.map(({ name }) => name).sort()).toEqual(['lab_compare', 'lab_list', 'lab_measure', 'lab_picture']);
+    expect(tools.map(({ name }) => name).sort()).toEqual(['lab_compare', 'lab_lineup', 'lab_list', 'lab_measure', 'lab_picture', 'lab_tour']);
   });
 
   it('says what a comparison lacks', async () => {

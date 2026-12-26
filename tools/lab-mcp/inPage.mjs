@@ -6,7 +6,10 @@ export async function setStage({ show, mode, settings, camera, again }) {
   const { controlGroups } = await import('/src/ui/ParameterCatalog.ts');
   const { stage, director, state } = lab;
   Object.defineProperty(stage, 'steady', { get: () => true, set() {}, configurable: true });
-  if (!again) {
+  // Growing a scene is most of the wait, so one that stands with the same settings stays.
+  const standing = JSON.stringify([show, mode, settings]);
+  if (!again && window.standing !== standing) {
+    window.standing = '';
     if (state.state.quality !== 'high') {
       state.update((draft) => (draft.quality = 'high'));
     }
@@ -35,6 +38,7 @@ export async function setStage({ show, mode, settings, camera, again }) {
     throw new Error(problems.join(' '));
   }
   await lab.render();
+  window.standing = again ? '' : standing;
   if (camera !== undefined) {
     if (state.state.mode === 'walk') {
       throw new Error('In walk the camera belongs to the walker; use mode "valley" to place it.');
@@ -129,4 +133,35 @@ export async function readSettings(ids) {
   const { state } = window.valleyLab.state;
   const controls = controlGroups(state).flatMap((group) => group.controls);
   return Object.fromEntries(ids.map((id) => [id, controls.find((control) => control.id === id)?.read(state)]).filter(([, value]) => value !== undefined));
+}
+
+/** Pictures in rows, each with its name. */
+export async function layOut({ cells, columns, width }) {
+  const pictures = await Promise.all(cells.map(async ({ data }) => createImageBitmap(await (await fetch(`data:image/jpeg;base64,${data}`)).blob())));
+  const height = Math.round((width * pictures[0].height) / pictures[0].width);
+  const canvas = Object.assign(document.createElement('canvas'), { width: columns * width, height: Math.ceil(cells.length / columns) * height });
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.font = 'bold 15px sans-serif';
+  cells.forEach(({ label }, index) => {
+    const [x, y] = [(index % columns) * width, Math.floor(index / columns) * height];
+    context.drawImage(pictures[index], x, y, width, height);
+    context.fillStyle = '#000a';
+    context.fillRect(x, y, context.measureText(label).width + 10, 21);
+    context.fillStyle = '#fff';
+    context.fillText(label, x + 5, y + 16);
+  });
+  return canvas.toDataURL('image/jpeg', 0.84).split(',')[1];
+}
+
+/** The middle of a picture at a set size, with nothing left of the file it came from. */
+export async function cutPicture({ data, type, width, height }) {
+  const picture = await createImageBitmap(await (await fetch(`data:image/${type};base64,${data}`)).blob());
+  const scale = Math.max(width / picture.width, height / picture.height);
+  const [w, h] = [picture.width * scale, picture.height * scale];
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(picture, (width - w) / 2, (height - h) / 2, w, h);
+  return canvas.toDataURL('image/jpeg', 0.88).split(',')[1];
 }

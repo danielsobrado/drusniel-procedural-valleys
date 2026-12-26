@@ -14,6 +14,7 @@ export {
 } from '../blades/stems';
 export { measureMesh, meshBuffers, type MeshMetrics, type PlantMesh } from '../core/mesh';
 export { BARK_PROFILES, createProceduralBarkPixels } from '../surfaces/bark';
+export { createGroundPixels, GROUND_PICTURE_METERS, type GroundPixels } from '../surfaces/ground';
 export { createLeafPixels, LEAF_ALPHA_TEST, LEAF_KINDS, type LeafKind } from '../surfaces/leaves';
 export {
   generateTree,
@@ -50,7 +51,7 @@ export {
   type ValleyPlanting,
   type ValleyRecipe
 } from '../valley/ValleyRecipe';
-export { findValley, VALLEYS, type ValleyDefinition } from '../valley/valleys';
+export { findValley, VALLEYS, type ValleyDefinition, type ValleyLight } from '../valley/valleys';
 export { buildValley, type ValleyLayer, type ValleyMeshes } from './buildValley';
 export { VegetationBuilder, type BuilderJobs, type BuilderOptions, type BuilderResults } from './VegetationBuilder';
 export type { VegetationReply, VegetationRequest, VegetationResults } from './vegetationMessages';

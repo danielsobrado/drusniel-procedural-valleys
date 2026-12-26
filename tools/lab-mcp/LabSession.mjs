@@ -1,11 +1,15 @@
 import { execFile } from 'node:child_process';
-import { resolve } from 'node:path';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve, sep } from 'node:path';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
 /** Minutes without a call after which the browser and the server are closed. */
 const IDLE_MINUTES = 5;
+/** Folders whose code grows plants and land; what the browser keeps of them is only good for one version. */
+const GROWING = ['core', 'trees', 'understory', 'valley'];
 const HIDE_PANELS = '.app-shell > :not(.viewport), .viewport > :not(canvas) { display: none !important } .viewport { position: fixed !important; inset: 0 }';
 
 /**
@@ -20,6 +24,7 @@ export class LabSession {
   #idle = null;
   #stale = false;
   #configStale = false;
+  #growthStale = false;
 
   constructor(root) {
     this.#root = root;
@@ -30,10 +35,20 @@ export class LabSession {
     const turn = this.#queue.then(async () => {
       clearTimeout(this.#idle);
       try {
-        const page = await this.#page();
-        page.problems.length = 0;
-        const result = await work(page.tab);
-        return { result, problems: [...new Set(page.problems)] };
+        const once = async () => {
+          const page = await this.#page();
+          page.problems.length = 0;
+          const result = await work(page.tab);
+          return { result, problems: [...new Set(page.problems)] };
+        };
+        return await once().catch(async (error) => {
+          // A computer short of memory ends the page, and Vite loads it anew when it finds a package late; a new one can go on.
+          if (!/crashed|has been closed|context was destroyed/.test(error.message)) {
+            throw error;
+          }
+          await this.close();
+          return once();
+        });
       } finally {
         this.#idle = setTimeout(() => void this.close(), IDLE_MINUTES * 60_000);
       }
@@ -48,13 +63,17 @@ export class LabSession {
     this.#open = null;
     await open?.browser.close().catch(() => undefined);
     await open?.server.close().catch(() => undefined);
+    if (open?.profile) {
+      await rm(open.profile, { recursive: true, force: true, maxRetries: 3 }).catch(() => undefined);
+    }
   }
 
   async #page() {
-    if (this.#open !== null && (this.#open.tab.isClosed() || this.#open.crashed || !this.#open.browser.isConnected())) {
+    if (this.#open !== null && (this.#open.tab.isClosed() || this.#open.crashed || !this.#open.browser.browser()?.isConnected() || this.#growthStale)) {
       await this.close();
     }
     if (this.#open === null) {
+      this.#growthStale = false;
       this.#open = await this.#start();
       this.#stale = true;
     }
@@ -74,7 +93,12 @@ export class LabSession {
         }
         await open.tab.evaluate(() => window.valleyLab.ready);
         await open.tab.addStyleTag({ content: HIDE_PANELS });
-        await open.tab.evaluate(() => window.valleyLab.stage.setInsets({ top: 0, right: 0, bottom: 0, left: 0 }));
+        await open.tab.evaluate(() => {
+          const { stage } = window.valleyLab;
+          stage.setInsets({ top: 0, right: 0, bottom: 0, left: 0 });
+          // Shaders are made in small steps to keep a page alive. Nobody waits at this one, and all at once is three times as fast.
+          stage.picture.compile = async () => undefined;
+        });
       } catch (error) {
         this.#stale = true;
         throw new Error(`The Lab could not be opened: ${error.message}\n${open.problems.join('\n')}`);
@@ -93,14 +117,16 @@ export class LabSession {
       if (path.startsWith(config) || (path.startsWith(folder) && path !== generated)) {
         this.#stale = true;
         this.#configStale ||= path.startsWith(config);
+        this.#growthStale ||= GROWING.some((name) => path.startsWith(join(folder, name) + sep));
       }
     });
     let browser;
+    const profile = await mkdtemp(join(tmpdir(), 'valley-lab-'));
     try {
-      browser = await chromium.launch({ channel: process.env.LAB_BROWSER ?? 'msedge', args: ['--enable-unsafe-webgpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
-      const tab = await browser.newPage({ viewport: { width: 1100, height: 700 } });
+      browser = await chromium.launchPersistentContext(profile, { viewport: { width: 1100, height: 700 }, channel: process.env.LAB_BROWSER ?? 'msedge', args: ['--enable-unsafe-webgpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+      const tab = browser.pages()[0] ?? (await browser.newPage());
       tab.setDefaultTimeout(60_000);
-      const open = { server, browser, tab, url: server.resolvedUrls.local[0], problems: [], crashed: false };
+      const open = { server, browser, tab, profile, url: `${server.resolvedUrls.local[0]}?cache`, problems: [], crashed: false };
       tab.on('crash', () => (open.crashed = true));
       tab.on('pageerror', ({ message }) => open.problems.push(message.slice(0, 600)));
       tab.on('console', (message) => message.type() === 'error' && open.problems.push(message.text().slice(0, 600)));

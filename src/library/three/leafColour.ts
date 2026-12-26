@@ -38,7 +38,7 @@ export function leafPalette({ palette: { shade, light, bark, autumn } }: TreeSpe
 
 export const leafKindOf = ({ group }: TreeSpecies): LeafKind => (group === 'conifer' ? 'needle' : 'leaf');
 
-export const glossOf = ({ leaf }: TreeSpecies): number => (leaf === 'tropical' ? 0.5 : 0.16);
+export const glossOf = ({ leaf }: TreeSpecies): number => (leaf === 'tropical' ? 0.2 : 0.12);
 
 /** Leaf colour for the season, before the leaf's own light and dark. */
 export function leafColour({ shade, light, autumn }: LeafPalette, environment: VegetationEnvironment, { skyLight, leafTone, age, own }: LeafTraits): ShaderNode {
@@ -66,7 +66,7 @@ export function snowCover(environment: VegetationEnvironment, up: ShaderNode, de
 }
 
 export const leafSnow = (environment: VegetationEnvironment, up: ShaderNode, leafTone: ShaderNode, skyLight: ShaderNode): ShaderNode =>
-  snowCover(environment, up, leafTone, 0.45, 0.72).mul(smoothstep(0.3, 0.8, skyLight.add(leafTone.mul(0.3)))).mul(0.82);
+  snowCover(environment, up, leafTone, 0.4, 0.6).mul(smoothstep(0.3, 0.8, skyLight.add(leafTone.mul(0.3)))).mul(0.82);
 
 /** Colour that features lay over a leaf; `height` is its share of the crown. */
 export function gradeLeaf(environment: VegetationEnvironment, color: ShaderNode, height: ShaderNode, skyLight: ShaderNode): ShaderNode {

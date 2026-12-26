@@ -9,7 +9,7 @@ export const SHRUBS: readonly TreeSpecies[] = [
     form: 'vase',
     leaf: 'beech',
     bark: 'beech',
-    palette: { shade: '#41692a', light: '#96b34c', autumn: ['#a8822a', '#d6b848'], bark: '#93806a' },
+    palette: { shade: '#44572d', light: '#899550', autumn: ['#a8822a', '#d6b848'], bark: '#93806a' },
     shape: {
       height: 3.2,
       trunkRadius: 0.04,
@@ -43,7 +43,7 @@ export const SHRUBS: readonly TreeSpecies[] = [
     form: 'dome',
     leaf: 'birch',
     bark: 'snag',
-    palette: { shade: '#3d6526', light: '#8fae46', autumn: ['#9a5a20', '#c99434'], bark: '#8c7a64' },
+    palette: { shade: '#40542a', light: '#84904b', autumn: ['#9a5a20', '#c99434'], bark: '#8c7a64' },
     shape: {
       height: 1.5,
       trunkRadius: 0.035,
@@ -77,7 +77,7 @@ export const SHRUBS: readonly TreeSpecies[] = [
     form: 'umbrella',
     leaf: 'beech',
     bark: 'snag',
-    palette: { shade: '#375a27', light: '#82a044', autumn: ['#8c4a24', '#b8783a'], bark: '#7f6a58' },
+    palette: { shade: '#3a4b29', light: '#7a8548', autumn: ['#8c4a24', '#b8783a'], bark: '#7f6a58' },
     shape: {
       height: 1.1,
       trunkRadius: 0.03,
@@ -145,7 +145,7 @@ export const SHRUBS: readonly TreeSpecies[] = [
     form: 'umbrella',
     leaf: 'birch',
     bark: 'beech',
-    palette: { shade: '#53722f', light: '#a0ab4e', autumn: ['#a3341a', '#d9702c'], bark: '#7e6a5a' },
+    palette: { shade: '#525f32', light: '#888f51', autumn: ['#a3341a', '#d9702c'], bark: '#7e6a5a' },
     shape: {
       height: 0.9,
       trunkRadius: 0.022,

@@ -55,6 +55,8 @@ export interface ValleyPlanting {
   readonly grassCover: number;
   /** Woods on the hills round the valley, against those in it; none by default. */
   readonly backdrop?: number;
+  /** Groups of stones on 1000 square metres; none by default. */
+  readonly stoneDensity?: number;
 }
 
 export interface ValleyRecipe {
@@ -64,6 +66,8 @@ export interface ValleyRecipe {
   readonly trees: readonly TreeShare[];
   readonly shrubs: readonly TreeShare[];
   readonly understory: readonly PlantShare[];
+  /** Stones, by their ids in the plant catalogue. */
+  readonly stones?: readonly PlantShare[];
   readonly grass: string;
   /** Soil in the open and in the shade, and the colour of wet banks. */
   readonly soil: { readonly open: string; readonly shade: string; readonly bank: string };

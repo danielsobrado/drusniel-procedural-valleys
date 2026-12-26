@@ -31,6 +31,7 @@ import {
   oneMinus as $oneMinus,
   positionGeometry as $positionGeometry,
   positionLocal as $positionLocal,
+  positionView as $positionView,
   positionViewDirection as $positionViewDirection,
   positionWorld as $positionWorld,
   positionWorldDirection as $positionWorldDirection,
@@ -109,6 +110,7 @@ export const normalize: NodeFunction = $normalize;
 export const oneMinus: NodeFunction = $oneMinus;
 export const positionGeometry: ShaderNode = $positionGeometry;
 export const positionLocal: ShaderNode = $positionLocal;
+export const positionView: ShaderNode = $positionView;
 export const positionViewDirection: ShaderNode = $positionViewDirection;
 export const positionWorld: ShaderNode = $positionWorld;
 export const positionWorldDirection: ShaderNode = $positionWorldDirection;

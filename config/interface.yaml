@@ -84,6 +84,7 @@ labels:
     shrubDensity: Shrubs per tree
     understoryDensity: Understory per 100 m²
     backdrop: Woods on the hills
+    stoneDensity: Stones per 1000 m²
   detail:
     reach: Reach of details
     billboardFrom: Billboards from (tree heights)
@@ -116,6 +117,7 @@ groups: { broadleaf: Broadleaf trees, conifer: Conifers, tropical: Tropical tree
 # Shelves of the understory catalogue, by the start of a plant's id.
 understory:
   - { label: Forest floor, starts: [floor, fern, deciduous] }
+  - { label: Stones, starts: [stone] }
   - { label: Rainforest, starts: [rainforest, temperate_rain, seasonal] }
   - { label: Meadow and wayside, starts: [grassland, road, farm] }
   - { label: Water's edge, starts: [wetland, coastal] }

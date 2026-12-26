@@ -52,7 +52,7 @@ const BASE_BARK_PROFILES = {
     normalStrength: 2.6,
   },
   pine: {
-    plates: [7, 9],
+    plates: [9, 13],
     warp: 0.35,
     fissureWidth: 0.42,
     fissureDepth: 1,

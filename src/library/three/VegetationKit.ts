@@ -4,15 +4,15 @@ import { findPlant, generatePlant } from '../../understory/plants';
 import type { PlantMesh } from '../../core/mesh';
 import type { Footing } from '../../valley/GroundMap';
 import { PLACEMENT_STRIDE } from '../../valley/ValleyRecipe';
-import { Box3, type BufferGeometry, type Material, type WebGPURenderer } from 'three/webgpu';
+import { Box3, type BufferGeometry, type Material, type MeshStandardNodeMaterial, type WebGPURenderer } from 'three/webgpu';
 import { BillboardBaker, type BillboardAtlas, type BillboardOptions, type BillboardSource } from './billboards/BillboardBaker';
 import { billboardGeometry, createBillboardMaterial } from './billboards/billboardMaterial';
 import { VegetationEnvironment } from './environment';
-import type { FoliageMaterial } from './FoliageMaterial';
 import { toGeometry } from './geometry';
 import { crownShadowGeometry, crownShadowMaterial } from './crownShadow';
 import { followCrownNormals } from './looks/crownNormals';
 import { createPlantMaterial, createTreeMaterials, TREE_BEND, type TreeMaterials } from './materials';
+import { createStoneMaterial } from './stoneMaterial';
 import { SurfaceTextures } from './textures';
 import { VegetationLayer, type LayerLevel, type LayerPart } from './VegetationLayer';
 
@@ -33,6 +33,8 @@ export const BILLBOARD_REACH = 15;
 const BILLBOARD_LEAST = 60;
 export const BILLBOARD_DETAIL = 4;
 
+type PlantSkin = 'plant' | 'ice' | 'stone';
+
 export interface LayerChoice {
   /** Levels of detail to hold, from the closest view; all four by default. */
   readonly levels?: readonly number[];
@@ -45,7 +47,7 @@ export interface LayerChoice {
 export class VegetationKit {
   public readonly textures: SurfaceTextures;
   private readonly trees = new Map<string, TreeMaterials>();
-  private readonly plants = new Map<boolean, FoliageMaterial>();
+  private readonly plants = new Map<PlantSkin, MeshStandardNodeMaterial>();
   /** Shadow bodies of trees that keep their leaves, and of those that shed them. */
   private readonly shadows = new Map<boolean, Material>();
   private readonly atlases = new Set<BillboardAtlas>();
@@ -146,8 +148,8 @@ export class VegetationKit {
   }
 
   public plantLayer(id: string, meshes: readonly PlantMesh[], levels: readonly number[], placements = singlePlacement(), ground?: (x: number, z: number) => Footing): VegetationLayer {
-    const { height, ice } = findPlant(id);
-    const material = this.plantMaterial(ice === true);
+    const { height, kind } = findPlant(id);
+    const material = this.plantMaterial(kind === 'ice' || kind === 'stone' ? kind : 'plant');
     const layer = new VegetationLayer({
       name: id,
       far: 24 + height * 30,
@@ -227,9 +229,9 @@ export class VegetationKit {
     return known;
   }
 
-  private plantMaterial(ice: boolean): FoliageMaterial {
-    const known = this.plants.get(ice) ?? createPlantMaterial(this.environment, ice);
-    this.plants.set(ice, known);
+  private plantMaterial(skin: PlantSkin): MeshStandardNodeMaterial {
+    const known = this.plants.get(skin) ?? (skin === 'stone' ? createStoneMaterial(this.environment) : createPlantMaterial(this.environment, skin === 'ice'));
+    this.plants.set(skin, known);
     return known;
   }
 }

@@ -4,8 +4,8 @@ import type { BladeSettings, GrassDefinition } from './BladeSettings';
 export const MEADOW: BladeSettings = {
   shortHeight: 0.24,
   tallHeight: 0.82,
-  width: 0.045,
-  density: 230,
+  width: 0.03,
+  density: 260,
   patchMeters: 17,
   bend: 0.42,
   splay: 0.6,
@@ -13,12 +13,12 @@ export const MEADOW: BladeSettings = {
   tufts: 0.3,
   lean: 0.37,
   mounds: 0.42,
-  gaps: 0.5,
-  seedHeads: 0.12,
+  gaps: 0.32,
+  seedHeads: 0.1,
   seedHeight: 1.3,
   variety: 0.34,
-  rootLight: 0.5,
-  dryPatches: 0.34
+  rootLight: 0.4,
+  dryPatches: 0.5
 };
 
 const grass = (
@@ -30,19 +30,19 @@ const grass = (
   changes: Partial<BladeSettings>
 ): GrassDefinition => ({ id, label, biome, shape, palette: { base, tip, dry }, settings: { ...MEADOW, ...changes } });
 
-const STRAW = '#8b8450';
+const STRAW = '#93865a';
 
 export const GRASSES: readonly GrassDefinition[] = [
-  grass('meadow', 'Meadow', 4, 'slender', ['#4b7430', '#a9bf66', STRAW], {}),
-  grass('hay', 'Hay meadow', 4, 'slender', ['#6d7434', '#cdbd72', '#a4924e'], { shortHeight: 0.4, tallHeight: 1.05, seedHeads: 0.42, seedHeight: 1.22, dryPatches: 0.7, patchMeters: 11 }),
-  grass('lawn', 'Grazed turf', 4, 'slender', ['#4a7a2f', '#94b757', STRAW], { shortHeight: 0.07, tallHeight: 0.15, width: 0.02, density: 230, seedHeads: 0.02, gaps: 0.2, mounds: 0.2, patchMeters: 9 }),
-  grass('woodland', 'Woodland floor', 6, 'broadleaf', ['#41602c', '#93b06a', '#7a7040'], { shortHeight: 0.14, tallHeight: 0.42, width: 0.044, density: 90, patchMeters: 12, seedHeads: 0.03, gaps: 0.95, bend: 0.6, rootLight: 0.62 }),
-  grass('jungle', 'Rainforest floor', 7, 'broadleaf', ['#2f6028', '#76a356', '#6b7440'], { shortHeight: 0.18, tallHeight: 0.58, width: 0.074, density: 70, patchMeters: 9, seedHeads: 0, bend: 0.72, dryPatches: 0.08 }),
-  grass('taiga', 'Taiga', 9, 'slender', ['#35573a', '#7a9560', '#7c7650'], { shortHeight: 0.12, tallHeight: 0.34, width: 0.032, density: 110, patchMeters: 10, seedHeads: 0.05 }),
+  grass('meadow', 'Meadow', 4, 'slender', ['#3b4c23', '#88904f', STRAW], {}),
+  grass('hay', 'Hay meadow', 4, 'slender', ['#565a2e', '#b3a268', '#94834e'], { shortHeight: 0.4, tallHeight: 1.05, seedHeads: 0.42, seedHeight: 1.22, dryPatches: 0.7, patchMeters: 11 }),
+  grass('lawn', 'Grazed turf', 4, 'slender', ['#3d5426', '#7c8c48', STRAW], { shortHeight: 0.07, tallHeight: 0.15, width: 0.02, density: 230, seedHeads: 0.02, gaps: 0.2, mounds: 0.2, patchMeters: 9 }),
+  grass('woodland', 'Woodland floor', 6, 'broadleaf', ['#37472a', '#7d8a55', '#7a7040'], { shortHeight: 0.14, tallHeight: 0.42, width: 0.044, density: 90, patchMeters: 12, seedHeads: 0.03, gaps: 0.95, bend: 0.6, rootLight: 0.45 }),
+  grass('jungle', 'Rainforest floor', 7, 'broadleaf', ['#2b4526', '#5f7c48', '#6b7440'], { shortHeight: 0.18, tallHeight: 0.58, width: 0.042, density: 150, patchMeters: 9, seedHeads: 0, bend: 0.72, dryPatches: 0.08 }),
+  grass('taiga', 'Taiga', 9, 'slender', ['#35452c', '#75814f', '#7c7650'], { shortHeight: 0.12, tallHeight: 0.34, width: 0.024, density: 210, patchMeters: 10, seedHeads: 0.05 }),
   grass('tundra', 'Tundra', 10, 'slender', ['#5c5f3a', '#a3a07a', '#94794a'], { shortHeight: 0.06, tallHeight: 0.17, width: 0.02, density: 130, patchMeters: 7, seedHeads: 0.08, seedHeight: 1.6, gaps: 1, dryPatches: 0.6 }),
-  grass('savanna', 'Savanna', 3, 'slender', ['#7a5f36', '#d4b87c', '#9a7f4a'], { shortHeight: 0.3, tallHeight: 1, width: 0.04, density: 120, patchMeters: 8, seedHeads: 0.32, seedHeight: 1.18, tufts: 0.55, gaps: 1, bend: 0.5, dryPatches: 0.5 }),
+  grass('savanna', 'Savanna', 3, 'slender', ['#6a5532', '#c0a670', '#9a7f4a'], { shortHeight: 0.3, tallHeight: 1, width: 0.04, density: 120, patchMeters: 8, seedHeads: 0.32, seedHeight: 1.18, tufts: 0.55, gaps: 1, bend: 0.5, dryPatches: 0.5 }),
   grass('steppe', 'Cold steppe', 2, 'slender', ['#66613c', '#b9ae80', '#a08c5a'], { shortHeight: 0.16, tallHeight: 0.46, width: 0.026, density: 120, patchMeters: 9, seedHeads: 0.18, tufts: 0.7, gaps: 1, dryPatches: 0.6 }),
-  grass('reedbed', 'Reed bed', 12, 'reed', ['#3b5532', '#8b9a56', '#8e7e48'], { shortHeight: 0.4, tallHeight: 1.15, width: 0.034, density: 110, patchMeters: 5, seedHeads: 0.14, bend: 0.22, splay: 1.1, gaps: 0.6 })
+  grass('reedbed', 'Reed bed', 12, 'reed', ['#36462a', '#828750', '#8e7e48'], { shortHeight: 0.4, tallHeight: 1.15, width: 0.034, density: 110, patchMeters: 5, seedHeads: 0.14, bend: 0.22, splay: 1.1, gaps: 0.6 })
 ];
 
 const BY_ID = new Map(GRASSES.map((entry) => [entry.id, entry]));
