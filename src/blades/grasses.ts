@@ -55,7 +55,7 @@ export const GRASSES: readonly GrassDefinition[] = [
   grass('steppe', 'Cold steppe', 2, 'slender', ['#66613c', '#b9ae80', '#a08c5a'], { shortHeight: 0.16, tallHeight: 0.46, width: 0.026, density: 120, patchMeters: 9, seedHeads: 0.18, tufts: 0.7, gaps: 1, dryPatches: 0.6 }),
   grass('reedbed', 'Reed bed', 12, 'reed', ['#3b5532', '#8b9a56', '#8e7e48'], { shortHeight: 0.4, tallHeight: 1.15, width: 0.034, density: 110, patchMeters: 5, seedHeads: 0.14, bend: 0.22, splay: 1.1, gaps: 0.6 }),
   grass('straw_reed', 'Straw reeds', 9, 'reed', ['#63553c', '#a08c66', '#97845c'], {
-    shortHeight: 0.02, tallHeight: 0.4, width: 0.03, density: 50, joints: 3, patchMeters: 4, islands: 0.5, reach: 0.5, bend: 0.4, splay: 1, tufts: 0.85, gaps: 1, seedHeads: 0.05, dryPatches: 0.6,
+    shortHeight: 0.02, tallHeight: 0.4, width: 0.03, density: 50, joints: 3, patchMeters: 4.5, islands: 0.38, reach: 0.5, bend: 0.4, splay: 1, tufts: 0.85, gaps: 1, seedHeads: 0.05, dryPatches: 0.6,
     plumes: 0.14, plumeLength: 0.27, plumeWidth: 1.6, plumeDroop: 2.3, plumeSoftness: 1, plumeTone: 0
   }),
   grass('ash_grass', 'Ash grass', 1, 'slender', ['#77736a', '#c4bfb2', '#a39c8c'], {
