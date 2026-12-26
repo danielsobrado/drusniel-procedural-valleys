@@ -84,13 +84,22 @@ export const LOOK_VALUES = {
   /** Drops the wind drives past the eye: how many, the metres they fill, their length and width and pace; clouds of spray over the surf: how many, their metres across and how long one lasts. */
   spray: { drops: 2200, box: [24, 10, 24], streak: [0.34, 0.006], pace: 7, clouds: 60, cloud: [9, 21], seconds: 6 },
   /** Gusts in tall grain: the gust at which its tone stays as it is, and how far crest and trough differ. */
-  gustWaves: { rest: 0.3, depth: 0.62 },
+  gustWaves: { rest: 0.3, depth: 0.95 },
   /** Fields on far hills: their turn, width of a hedge between two, colours of pasture, stubble, ploughed earth and hedge, where in chance each begins, and metres over which they set in. */
   fields: { turn: 0.42, hedge: 3.2, pasture: [0.16, 0.24, 0.07], stubble: [0.62, 0.5, 0.26], plough: [0.2, 0.125, 0.075], line: [0.05, 0.085, 0.03], shares: [0.42, 0.7, 0.86], sets: 14 },
+  /**
+   * Light of fungi: cells of its map across the land, how many cap radii it reaches, its strength, the height above
+   * which it fades and over how many metres; brightness of gills, of spots on a cap and of its skin, and of the air round it.
+   */
+  glow: { cells: 128, reach: 6, strength: 0.85, below: 8, fades: 9, pale: 0.3, gills: 1.5, spots: 0.7, skin: 0.03, halo: 0.12, mirror: 1 },
+  /** Motes: how many, the metres they fill, their size and pace. */
+  spores: { count: 520, box: [26, 9, 26], size: 0.035, pace: 0.35 },
+  /** Lights of small fungi on a cavern's roof: clusters, lights in one, metres a cluster spreads and the size of a light. */
+  roofLights: { clusters: 34, each: 13, spread: 5, size: [0.1, 0.32] },
   /** Shadows of clouds: metres of a cloud, their pace against the wind, and where in the noise one begins and is whole. */
-  cloudShade: { metres: 85, pace: 5, edge: [0.48, 0.6] },
+  cloudShade: { metres: 60, pace: 5, edge: [0.5, 0.6] },
   /** Heaped clouds: rows by height of their base, their greatest height and how many stand round the sky; how ragged they are, and the tones of base and top. */
-  cumulus: { rows: [[0.27, 0.34, 1.9, 0.5], [0.12, 0.17, 3.7, 0.48], [0.05, 0.075, 7.5, 0.46]], base: 0.58, top: 1.25 },
+  cumulus: { rows: [[0.27, 0.34, 1.9, 0.5], [0.12, 0.17, 3.7, 0.48], [0.05, 0.075, 7.5, 0.46]], base: 0.7, top: 1.9 },
   /** Share of the sky in a crystal seen from the front, and what a flat angle adds. */
   facets: { straight: 0.07, glancing: 0.6 },
   barkRelief: { depth: 0.025, near: 4, far: 14 }

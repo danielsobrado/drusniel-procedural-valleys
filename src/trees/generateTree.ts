@@ -2,6 +2,7 @@ import { hashUnit, seedFrom } from '../core/random';
 import { measureMesh, MeshWriter, type MeshMetrics, type PlantMesh } from '../core/mesh';
 import { buildFoliageMesh, growCards, type FoliageDetail } from './foliageMesh';
 import { buildCrystalMesh } from './crystalMesh';
+import { buildFungusMesh, isFungus } from './fungusMesh';
 import { growClimbers } from './climbers';
 import { growSnowPads } from './snowPads';
 import { findSpecies } from './species';
@@ -103,6 +104,9 @@ export function generateTree(recipe: TreeRecipe, levels: readonly number[] = [0,
     levels: built,
     metrics: built.map(({ wood, foliage }) => ({ wood: measureMesh(wood), foliage: measureMesh(foliage) }))
   });
+  if (isFungus(species)) {
+    return finish(levels.map((level) => ({ wood: buildFungusMesh(shape, seed, level), foliage: new MeshWriter().finish() })));
+  }
   if (species.group === 'crystal') {
     return finish(levels.map((level) => ({ wood: buildCrystalMesh(shape, seed, level), foliage: new MeshWriter().finish() })));
   }

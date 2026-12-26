@@ -552,6 +552,12 @@
       "step": 0.01,
       "default": 0
     },
+    "roof": {
+      "min": 0,
+      "max": 80,
+      "step": 0.5,
+      "default": 0
+    },
     "sea": {
       "min": 0,
       "max": 1400,
@@ -842,6 +848,12 @@
       "step": 0.01,
       "default": 0
     },
+    "spores": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
     "cumulus": {
       "min": 0,
       "max": 1,
@@ -941,6 +953,12 @@
       "max": 1,
       "step": 0.01,
       "default": 0
+    },
+    "glow": {
+      "min": 0,
+      "max": 3,
+      "step": 0.01,
+      "default": 1
     }
   },
   "water": {

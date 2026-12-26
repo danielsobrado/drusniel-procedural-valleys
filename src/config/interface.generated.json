@@ -133,6 +133,7 @@
       "stream": "Stream width (m)",
       "streamDepth": "Stream depth (m)",
       "drifts": "Drifts and mounds (m)",
+      "roof": "Rock roof of a cavern (m, 0 = none)",
       "sea": "Width of the sea (m, 0 = none)",
       "shore": "Place of the shore (m)",
       "bluff": "Height behind the shore (m)"
@@ -187,6 +188,7 @@
       "aurora": "Northern lights",
       "cumulus": "Heaped clouds",
       "cloudShade": "Shadows of clouds",
+      "spores": "Drifting spores",
       "blur": "Lens blur"
     },
     "style": {
@@ -200,7 +202,8 @@
       "occlusion": "Shade inside crowns",
       "wet": "Wet leaves and bark",
       "flecks": "Sun through gaps in crowns",
-      "canopy": "Shade below crowns"
+      "canopy": "Shade below crowns",
+      "glow": "Glow of fungi"
     },
     "water": {
       "margin": "Wet bank (m)",
@@ -239,7 +242,7 @@
     "tropical": "Tropical trees",
     "dry": "Dryland trees",
     "shrub": "Shrubs",
-    "crystal": "Crystals"
+    "crystal": "Crystals and fungi"
   },
   "understory": [
     {

@@ -159,6 +159,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const bright = environment.snowColor.mul(feet === undefined ? float(1) : oneMinus(feet.x.mul(hollow)));
     const settled = mix(bright, vec3(...specks.color), dropped.mul(specks.share));
     material.colorNode = vec4(mix(paved, settled, lying).mul(dim), 1);
+    material.emissiveNode = environment.glowOn(mix(paved, settled, lying));
     applyShadowLooks(material, environment, false);
   });
   return {

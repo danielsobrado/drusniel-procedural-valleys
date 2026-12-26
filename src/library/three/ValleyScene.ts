@@ -13,6 +13,8 @@ import { createGroundMaterial, type GroundMaterial } from './groundMesh';
 import { createWater } from './water';
 import { GroundTiles } from './GroundTiles';
 import { createSurroundings } from './surroundings';
+import { createRoof } from './cavern';
+import { GlowSprites } from './GlowSprites';
 import { Spray } from './Spray';
 import { ValleyTerrain } from '../../valley/ValleyTerrain';
 import type { VegetationLayer } from './VegetationLayer';
@@ -56,6 +58,8 @@ export class ValleyScene {
   private readonly water: Mesh | null = null;
   private readonly hills: Mesh | null = null;
   private readonly spray: Spray | null = null;
+  private readonly roof: Mesh | null = null;
+  private readonly lights: GlowSprites;
   private readonly view = new ViewScope();
   private readonly turns = new ShadowTurns<VegetationLayer>();
   private readonly sorted = { x: Infinity, y: 0, z: 0, dx: 0, dy: 0, dz: 0, fov: 0 };
@@ -85,6 +89,12 @@ export class ValleyScene {
       this.hills = createSurroundings(recipe, this.soil.material);
       this.object.add(this.hills);
     }
+    if ((recipe.land.roof ?? 0) > 0) {
+      this.roof = createRoof(recipe, this.soil.material);
+      this.object.add(this.roof);
+    }
+    this.lights = new GlowSprites(environment, recipe, environment.glowMap.set(valley));
+    this.object.add(this.lights.object);
     if (ground.water !== null) {
       const { size, meander, stream, sea = 0 } = recipe.land;
       const coast = sea > 0 ? recipe.land : undefined;
@@ -127,6 +137,7 @@ export class ValleyScene {
     this.blades.update({ x: e[12], z: e[14] });
     this.kit.refreshBillboards();
     this.spray?.update();
+    this.lights.update();
     if (this.hills !== null) {
       // Shadows of clouds go on over the hills.
       this.hills.receiveShadow = this.kit.environment.cloudShade.value > 0;
@@ -163,7 +174,7 @@ export class ValleyScene {
     Object.assign(this.view, settings);
     this.turns.forget();
     // The ground is dear to shade and mostly under grass, so it waits until that is drawn.
-    [...this.land.object.children, ...(this.hills === null ? [] : [this.hills])].forEach((mesh) => (mesh.renderOrder = this.view.nearFirst ? 1 : 0));
+    [...this.land.object.children, ...(this.hills === null ? [] : [this.hills]), ...(this.roof === null ? [] : [this.roof])].forEach((mesh) => (mesh.renderOrder = this.view.nearFirst ? 1 : 0));
     this.sorted.x = Infinity;
   }
 
@@ -181,9 +192,10 @@ export class ValleyScene {
     this.layers.forEach((layer) => layer.dispose());
     this.blades.dispose();
     this.land.dispose();
-    [this.water, this.hills].forEach((mesh) => mesh?.geometry.dispose());
+    [this.water, this.hills, this.roof].forEach((mesh) => mesh?.geometry.dispose());
     this.soil.material.dispose();
     this.spray?.dispose();
+    this.lights.dispose();
     (this.water?.material as MeshStandardNodeMaterial | undefined)?.dispose();
     this.ground.dispose();
     this.object.removeFromParent();

@@ -347,6 +347,7 @@ export function createBladeMaterial(
       gloss: s.gloss.mul(detail),
       extra: lightExtras(environment, 'plant', smoothstep(0.3, 1, r), float(1))
     };
+    material.emissiveNode = environment.glowOn(color).mul(shade);
     applyShadowLooks(material, environment, false);
   });
   return { material, uniforms };

@@ -57,7 +57,7 @@ export interface ValleyDefinition {
   /** Its own wind; whatever blows when left out. */
   readonly wind?: ValleyWind;
   /** Changes to the light in leaves and below them. */
-  readonly leaf?: { readonly transmission?: number; readonly wrap?: number; readonly flecks?: number; readonly canopy?: number };
+  readonly leaf?: { readonly transmission?: number; readonly wrap?: number; readonly flecks?: number; readonly canopy?: number; readonly glow?: number };
   /** Changes to the look of its water, and to what lies on its soil. */
   readonly water?: Partial<WaterSettings>;
   readonly floor?: Partial<FloorSettings>;

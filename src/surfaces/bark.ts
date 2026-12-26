@@ -206,6 +206,8 @@ const BASE_BARK_PROFILES = {
 
 export const BARK_PROFILES: Readonly<Record<string, BarkProfile>> = {
   ...BASE_BARK_PROFILES,
+  // Smooth flesh with fine lines along it.
+  fungus: { ...BASE_BARK_PROFILES.beech, plates: [9, 1], fissureDepth: 0.25, normalStrength: 0.7, roughness: 0.55 },
   // Rings left by old fronds.
   palm: {
     ...BASE_BARK_PROFILES.beech,

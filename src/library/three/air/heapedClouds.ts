@@ -38,10 +38,10 @@ export function heapedClouds({ noise }: VegetationEnvironment, direction: Shader
           return heap(2.1, 1.7).mul(0.55).add(heap(5.3, 5.9).mul(0.3)).add(heap(12, 2.1).mul(0.15));
         };
         const lump = puffs(here).toVar();
-        const thick = dome.mul(lump.mul(0.42).add(0.6)).sub(rise.max(0)).toVar();
+        const thick = dome.mul(lump.mul(0.68).add(0.42)).sub(rise.max(0)).toVar();
         const cover = smoothstep(0.01, 0.06, thick).mul(smoothstep(-0.03, 0.03, rise.add(lump.sub(0.6).mul(0.1)))).toVar();
         // Heaps that bulge towards the sun shine, their undersides are gray.
-        const lit = smoothstep(-0.1, 0.75, lump.sub(puffs(here.add(sunward.mul(0.16)))).mul(0.9).add(rise.div(dome.max(0.25)).mul(0.8))).toVar();
+        const lit = smoothstep(-0.15, 0.6, lump.sub(puffs(here.add(sunward.mul(0.16)))).mul(0.9).add(rise.div(dome.max(0.25)).mul(0.8))).toVar();
         const gray = mix(horizon, zenith, 0.35).mul(shaded).add(vec3(0.16));
         const tone = mix(gray, light.mul(top), lit);
         // Far rows stand in more air.

@@ -41,6 +41,8 @@ export interface ValleyLand {
   readonly streamDepth: number;
   /** Metres that snow or sand is blown up into long mounds, and against trunks; none by default. */
   readonly drifts?: number;
+  /** Height of the rock over a cavern, 0 for the open sky. */
+  readonly roof?: number;
   /** Width of the sea at the far end of the valley, 0 for none: tens of metres make an inlet, more than the land is wide an open coast. */
   readonly sea?: number;
   /** z of its shore. */

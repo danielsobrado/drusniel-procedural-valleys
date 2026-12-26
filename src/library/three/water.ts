@@ -46,11 +46,12 @@ function mirrored(environment: VegetationEnvironment, towards: ShaderNode, open:
 }
 
 /**
- * What a mirrored ray meets of banks and woods: how much of the sky they hide (x), and how
- * much of that lies far off in the haze (y). The ray walks over the maps of the ground and its
+ * What a mirrored ray meets of banks and woods: the light of fungi there (xyz), how much of the sky they hide (w of
+ * the first), and how much of that lies far off in the haze. The ray walks over the maps of the ground and its
  * crowns, so nothing is drawn a second time. Low rays pass below crowns, between the trunks.
  */
-function standingWoods({ noise }: VegetationEnvironment, ground: GroundNodes, place: ShaderNode, level: number, ray: ShaderNode): ShaderNode {
+function standingWoods(environment: VegetationEnvironment, ground: GroundNodes, place: ShaderNode, level: number, ray: ShaderNode): { readonly glow: ShaderNode; readonly hidden: ShaderNode; readonly far: ShaderNode } {
+  const { noise } = environment;
   const { steps, first, growth, crownFrom, trunks, haze } = LOOK_VALUES.mirror;
   const flat = length(ray.xz).max(0.05);
   const way = ray.xz.div(flat).toVar();
@@ -60,6 +61,7 @@ function standingWoods({ noise }: VegetationEnvironment, ground: GroundNodes, pl
   const trunk = smoothstep(0.54, 0.64, noise(way.mul(trunks))).toVar();
   let open: ShaderNode = float(1);
   let far: ShaderNode = float(0);
+  let glow: ShaderNode = vec3(0);
   for (let step = 0, reach = first; step < steps; step += 1, reach *= growth) {
     const spot = place.add(way.mul(reach)).toVar();
     const crown = ground.canopy?.(spot) ?? vec2(0, 0);
@@ -69,9 +71,10 @@ function standingWoods({ noise }: VegetationEnvironment, ground: GroundNodes, pl
       .mul(mix(trunk, float(0.92), smoothstep(crownFrom * 0.6, crownFrom, height.div(crown.y.max(0.5)))));
     const met = max(wood, smoothstep(0, 0.3, bank.sub(height))).mul(open).toVar();
     far = far.add(met.mul(1 - Math.exp(-reach / haze)));
+    glow = glow.add(environment.glowAt(vec3(spot.x, 0, spot.y)).mul(wood.mul(open)).mul(Math.exp(-reach / (haze * 2))));
     open = open.mul(oneMinus(met.div(open.max(1e-3)))).toVar();
   }
-  return vec2(oneMinus(open), far);
+  return { glow, hidden: oneMinus(open), far };
 }
 
 /** Sky with the trunks, crowns and banks of the maps before it. */
@@ -79,8 +82,9 @@ function mirroredWoods(environment: VegetationEnvironment, ground: GroundNodes, 
   const { skyHorizon, groundTone } = environment;
   const sky = skyIn(environment, ray);
   const land = groundTone.mul(0.4).add(vec3(...LOOK_VALUES.mirror.tone).mul(0.22)).mul(skyHorizon.add(0.25));
-  const met = standingWoods(environment, ground, place, level, ray).toVar();
-  return sky.mul(oneMinus(met.x)).add(land.mul(met.x.sub(met.y))).add(skyHorizon.mul(met.y).mul(0.75));
+  const met = standingWoods(environment, ground, place, level, ray);
+  const [hidden, far] = [met.hidden.toVar(), met.far.toVar()];
+  return sky.mul(oneMinus(hidden)).add(land.mul(hidden.sub(far))).add(skyHorizon.mul(far).mul(0.75)).add(met.glow.mul(LOOK_VALUES.glow.mirror));
 }
 
 /** A sheet to the horizon whose points lie close together near the shore, where waves are seen as shapes. */
