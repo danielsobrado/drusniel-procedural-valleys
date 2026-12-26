@@ -12,7 +12,7 @@ function rows(lanes: readonly number[], from: number, to: number, step: number):
       const chance = (key: number): number => hashUnit(row, index, key);
       return {
         kind: 'tree', id: 'split_crystal', x: lane + (chance(1) - 0.5) * 1.1, z: from - (index + (row % 2) / 2 + (chance(2) - 0.5) * 0.4) * step,
-        size: 0.6 + 0.75 * chance(3), turn: chance(4) * Math.PI * 2, variant: Math.floor(chance(5) * 3)
+        size: 0.55 + 0.7 * chance(3), turn: chance(4) * Math.PI * 2, variant: Math.floor(chance(5) * 3)
       };
     })
   );
@@ -43,7 +43,7 @@ export const WYRMREACH: readonly ValleyDefinition[] = [
     understory: [],
     placed: [
       ...placed('tree', ['black_snag', -5.4, 35, 1.05, 0.6, 0], ['black_snag', 10.5, 27, 1, 2.6, 1], ['black_snag', -13, 16, 1.15, 4.2, 2], ['black_snag', 4.5, 6, 1.1, 1.2, 0]),
-      ...rows([-9, -3.2, 2.9, 7.4], 43, -20, 4.6)
+      ...rows([-8.6, -3.4, 3.1, 8], 44, -20, 3.5)
     ],
     grass: 'violet_grass',
     soil: ['#2a1c30', '#1c1424', '#241a2a']

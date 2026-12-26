@@ -612,9 +612,10 @@ export class OrganicMeshBuilder {
         this.tri(start, start + index, start + index - 1);
       }
     };
-    facet(upper, color);
+    const middle = place(0, thickness * 1.12, 0);
     outline.forEach((_, side) => {
       const next = (side + 1) % outline.length;
+      facet([upper[side], upper[next], middle], color.clone().multiplyScalar(0.86 + 0.28 * fract(side * 0.618 + size * 7)));
       facet([upper[side], upper[next], rim[next], rim[side]], color);
       facet([rim[side], rim[next], lower[next], lower[side]], edge);
     });
