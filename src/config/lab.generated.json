@@ -1142,7 +1142,7 @@
     "medium": {
       "label": "Medium",
       "pixelRatio": 1.25,
-      "detail": 0.8,
+      "detail": 0.66,
       "grassNear": 6,
       "grassFar": 52,
       "grassDensity": 0.75,
