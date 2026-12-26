@@ -77,13 +77,16 @@ export const onPad = (): ShaderNode => uv().x.greaterThan(SNOW_PICTURE - 0.5);
 
 /** Where a pad is whole: ragged at its rim, where needles stand through, and gone while there is no snow. Nobody sees one from below. */
 export function padHolds({ noise, snow }: VegetationEnvironment, melts = true): ShaderNode {
-  const { rim, crumbs } = LOOK_VALUES.snowPads;
+  const { rim, crumbs, fray } = LOOK_VALUES.snowPads;
   const spot = vec2(uv().x.sub(SNOW_PICTURE), uv().y);
   const own = attribute('color', 'vec3').y.mul(57);
   const { x, y, z } = positionGeometry;
   const place = vec2(x.add(y.mul(0.6)), z.sub(y.mul(0.5))).add(own);
   const ragged = noise(place.mul(crumbs)).mul(0.55).add(noise(place.mul(crumbs * 3.1)).mul(0.45)).sub(0.5);
-  const inside = oneMinus(spot.x.mul(2).sub(1).abs()).min(oneMinus(spot.y).mul(3.2)).min(spot.y.mul(3)).add(ragged.mul(rim));
+  const reach = oneMinus(spot.x.mul(2).sub(1).abs()).min(oneMinus(spot.y).mul(3.2)).min(spot.y.mul(3)).toVar();
+  // Needles stand through near the rim only.
+  const needles = noise(spot.mul(crumbs * 11).add(own)).sub(0.5).mul(fray).mul(oneMinus(smoothstep(0.25, 0.7, reach)));
+  const inside = reach.add(ragged.mul(rim)).add(needles);
   const line = melts ? mix(float(1.2), float(0.24), snow.clamp()) : float(0.62);
   return inside.greaterThan(line).and(melts ? seenUp().greaterThan(-0.04) : float(1).greaterThan(0));
 }
@@ -91,6 +94,16 @@ export function padHolds({ noise, snow }: VegetationEnvironment, melts = true): 
 /** Snow in the shade of the boughs above is as dim and cool as the air there. */
 export const padColour = ({ snowColor }: VegetationEnvironment, skyLight: ShaderNode): ShaderNode =>
   snowColor.mul(mix(vec3(...LOOK_VALUES.snowPads.shade), vec3(1), smoothstep(0.25, 0.8, skyLight)));
+
+/** Light and dark of the lumps in a pad, which thins out and dims towards its rim. */
+export function padRelief({ noise }: VegetationEnvironment): ShaderNode {
+  const { crumbs, lumps, thin } = LOOK_VALUES.snowPads;
+  // Along the pad itself, or steep ends would show streaks.
+  const place = vec2(uv().x.sub(SNOW_PICTURE), uv().y.mul(1.4)).add(attribute('color', 'vec3').y.mul(31));
+  const lump = noise(place.mul(crumbs)).mul(0.6).add(noise(place.mul(crumbs * 3.7)).mul(0.4));
+  const inside = oneMinus(uv().x.sub(SNOW_PICTURE).mul(2).sub(1).abs()).min(oneMinus(uv().y).mul(2.4));
+  return mix(float(1 - lumps), float(1), smoothstep(0.25, 0.65, lump)).mul(mix(float(1 - thin), float(1), smoothstep(0.05, 0.6, inside)));
+}
 
 /** Snow on the needles of a tree with pads: rime beside heaps, and loads with a little less in them. */
 export const besidePads = ({ snowClumps }: VegetationEnvironment, rime: ShaderNode, loads: ShaderNode): ShaderNode =>

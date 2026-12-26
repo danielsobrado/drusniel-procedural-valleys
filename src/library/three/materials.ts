@@ -11,7 +11,7 @@ import { leafEdge } from './looks/edges';
 import { skyBelowCrowns, soiledFoot } from './looks/feet';
 import { reliefPlace } from './looks/relief';
 import { skyMirror } from './looks/mirror';
-import { barkSnow, besidePads, crusted, frost, heaped, leafSnow, onPad, padColour, padHolds, plantSnow, seenUp } from './looks/snow';
+import { barkSnow, besidePads, crusted, frost, heaped, leafSnow, onPad, padColour, padHolds, padRelief, plantSnow, seenUp } from './looks/snow';
 import { applyShadowLooks } from './looks/shadows';
 import { airLight, barkGrade, groundTint, waterline } from './looks/tone';
 import { AT_ONCE, isDrawn, tintLevel } from './levels';
@@ -48,7 +48,7 @@ export const TREE_BEND = { tree: 0.022, shrub: 0.07 } as const;
 const NEEDLE_BIAS = -0.4;
 
 /** Gray moss in linear light, from its shaded to its lit threads. */
-const HANGING_MOSS = [[0.34, 0.375, 0.3], [0.8, 0.85, 0.7]] as const;
+const HANGING_MOSS = [[0.52, 0.55, 0.47], [1, 1.03, 0.92]] as const;
 
 const mutable = (color: ShaderNode): { value: Color } => color as { value: Color };
 
@@ -115,7 +115,7 @@ export function createTreeMaterials(
     const pad = onPad();
     const needles = laden ? besidePads(environment, frost(environment, seenUp(), skyLight, leafTone, spray.r).mul(rime), lying) : lying;
     const cover = laden ? select(pad, float(1), needles) : lying;
-    const snow = laden ? select(pad, padColour(environment, skyLight), environment.snowColor) : environment.snowColor;
+    const snow = laden ? select(pad, padColour(environment, skyLight).mul(padRelief(environment)), environment.snowColor) : environment.snowColor;
     const graded = mix(mossy ? select(isMoss, hanging, own) : own, snow, cover);
     const picture = mossy ? select(isMoss, threads.a, spray.a) : spray.a;
     const alpha = laden ? select(pad, padHolds(environment).select(float(1), float(0)), picture) : picture;

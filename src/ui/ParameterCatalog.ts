@@ -220,7 +220,7 @@ const TREE_GROUPS: readonly ControlGroup[] = [
   { id: 'crown', tab: 'plant', label: 'Crown', controls: ranges('shape', ['crownBase', 'crownWidth', 'lopsided', 'tiers', 'plates']) },
   { id: 'branches', tab: 'plant', label: 'Branches', controls: ranges('shape', ['branches', 'branchAngle', 'topAngle', 'rise', 'twigs', 'twigLength', 'weep', 'deadwood']) },
   { id: 'climbers', tab: 'plant', label: 'Climbers and moss', controls: ranges('shape', ['climbers', 'vines', 'vineLength', 'moss', 'mossLength', 'snowLoad']) },
-  { id: 'sprays', tab: 'leaves', label: 'Leaf sprays', controls: ranges('shape', ['leafDensity', 'leafSize', 'leafTurn', 'leafDroop']) },
+  { id: 'sprays', tab: 'leaves', label: 'Leaf sprays', controls: ranges('shape', ['leafDensity', 'leafSize', 'leafTurn', 'leafDroop', 'massing', 'massSize', 'massHeight', 'massShade']) },
   { id: 'colour', tab: 'leaves', label: 'Leaf colour', controls: [LEAF_PALETTE] }
 ];
 

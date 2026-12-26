@@ -47,6 +47,10 @@ labels:
     leafSize: Spray size (m)
     leafTurn: Sprays turn every way
     leafDroop: Droop
+    massing: Leaves in cushions
+    massSize: Size of cushions
+    massHeight: Height of cushions
+    massShade: Shade under cushions
     tiers: Storeys of the crown
     plates: Flat boughs
     climbers: Climbers on the trunk

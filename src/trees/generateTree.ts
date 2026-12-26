@@ -5,7 +5,7 @@ import { buildCrystalMesh } from './crystalMesh';
 import { growClimbers } from './climbers';
 import { growSnowPads } from './snowPads';
 import { findSpecies } from './species';
-import { growSkeleton } from './TreeSkeleton';
+import { growSkeleton, type Limb, type TreeSkeleton } from './TreeSkeleton';
 import type { TreeShape, TreeSpecies } from './TreeShape';
 import { buildWoodMesh, type WoodDetail } from './woodMesh';
 
@@ -83,6 +83,15 @@ export function resolveTreeShape({ species, shape, age = 1 }: Omit<TreeRecipe, '
   return shapeAtAge({ ...findSpecies(species).shape, ...shape }, age);
 }
 
+/** The wood that shows: cushions of leaves hide the twigs that carry them. */
+function bareLimbs({ limbs, bearers }: TreeSkeleton, { massing }: TreeShape): readonly Limb[] {
+  if (massing <= 0) {
+    return limbs;
+  }
+  const hidden = new Set(bearers.flatMap(({ limb }) => (limb.order === 2 && limb.phase < massing ? [limb] : [])));
+  return limbs.filter((limb) => !hidden.has(limb));
+}
+
 /** Grow a tree at the levels of detail asked for: 0 the closest, 3 the farthest. */
 export function generateTree(recipe: TreeRecipe, levels: readonly number[] = [0, 1, 2, 3]): GeneratedTree {
   const species = findSpecies(recipe.species);
@@ -99,7 +108,7 @@ export function generateTree(recipe: TreeRecipe, levels: readonly number[] = [0,
   }
   const skeleton = growSkeleton(species, shape, seed);
   const climbers = growClimbers(species, shape, skeleton, seed);
-  const limbs = [...skeleton.limbs, ...climbers.limbs];
+  const limbs = [...bareLimbs(skeleton, shape), ...climbers.limbs];
   const cards = growCards(species, shape, skeleton, seed, climbers.cards);
   const pads = growSnowPads(skeleton, shape, seed);
   return finish(levels.map((level): TreeLevel => {
