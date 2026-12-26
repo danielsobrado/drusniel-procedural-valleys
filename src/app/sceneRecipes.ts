@@ -43,10 +43,10 @@ function groveRecipe(state: ProjectState): ValleyRecipe {
 
 function valleyRecipe({ valley, land, planting, surface, grass }: ProjectState): ValleyRecipe {
   const { path, crust, ...recipe } = findValley(valley.id).recipe;
-  const { pathWidth: width, pathWear: wear, crust: amount, crustPlate: plate } = surface;
+  const { pathWidth: width, pathWear: wear, pathDepth: depth, crust: amount, crustPlate: plate } = surface;
   return {
     ...recipe,
-    ...(width > 0 && { path: { width, wear, color: path?.color ?? recipe.soil.bank } }),
+    ...(width > 0 && { path: { width, wear, depth, color: path?.color ?? recipe.soil.bank } }),
     ...(amount > 0 && { crust: { amount, plate } }),
     seed: valley.seed, land: { ...land, size: recipe.land.size }, planting: { ...planting }, grass: grass.id
   };

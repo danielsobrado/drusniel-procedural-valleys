@@ -1,7 +1,11 @@
 import { clamp, lerp, smoothstep, TAU } from '../core/math';
 import { fractalNoise, gradientNoise } from '../core/noise';
 import { hashUnit } from '../core/random';
-import type { ValleyLand } from './ValleyRecipe';
+import { pathShare } from './path';
+import type { ValleyLand, ValleyPath } from './ValleyRecipe';
+
+/** Metres of the slope from a sunken path up to its banks, and the height of their lip against the depth. */
+const BANK = { width: 1.5, lip: 0.45 } as const;
 
 /** The shape of a valley as a function, so nothing has to agree with a stored grid. */
 export class ValleyTerrain {
@@ -10,7 +14,8 @@ export class ValleyTerrain {
 
   public constructor(
     public readonly land: ValleyLand,
-    seed: number
+    private readonly seed: number,
+    private readonly path?: ValleyPath
   ) {
     this.offset = hashUnit(seed, 11) * 400;
     this.bends = [hashUnit(seed, 12) * TAU, hashUnit(seed, 13) * TAU];
@@ -35,6 +40,33 @@ export class ValleyTerrain {
   }
 
   public height(x: number, z: number): number {
+    return this.bare(x, z) + this.blown(x, z) - this.sunken(x, z);
+  }
+
+  /** Mounds as the wind leaves them: long, with uneven crests. */
+  private blown(x: number, z: number): number {
+    const { drifts = 0 } = this.land;
+    if (drifts <= 0) {
+      return 0;
+    }
+    const [u, v] = [x + this.offset, z - this.offset];
+    const long = gradientNoise(u * 0.1 + v * 0.05, v * 0.24 - u * 0.09);
+    const short = gradientNoise(u * 0.31 + 17, v * 0.42 - 9);
+    return drifts * (smoothstep(0.25, 0.8, long) + (short - 0.5) * 0.5);
+  }
+
+  /** How far a path has cut into the ground, below 0 on the lips of its banks. */
+  private sunken(x: number, z: number): number {
+    const { path } = this;
+    if (path?.depth === undefined || path.depth <= 0) {
+      return 0;
+    }
+    const share = pathShare({ land: this.land, path, seed: this.seed }, this, x, z, BANK.width);
+    const lip = smoothstep(0, 0.22, share) * (1 - smoothstep(0.22, 0.5, share)) * (0.4 + 1.2 * gradientNoise(x * 0.5, z * 0.5));
+    return path.depth * (smoothstep(0.2, 0.72, share) - lip * BANK.lip);
+  }
+
+  private bare(x: number, z: number): number {
     const { size, relief, floorWidth, roughness, stream, streamDepth } = this.land;
     const across = this.fromCentre(x, z);
     const away = Math.abs(across);

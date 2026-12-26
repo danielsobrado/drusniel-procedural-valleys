@@ -37,6 +37,12 @@ export const LOOK_VALUES = {
   shadowEdge: { metres: 0.3, breakup: 3.4, share: 0.012 },
   /** Metres of a heap and share of its crumbs, the line above which leaves are covered without and in full snow, the softness of its edge, and the metres a trunk is blown white from its foot. */
   snow: { metres: 1.15, crumbs: 0.3, leaf: [1.25, 0.1], edge: 0.16, blown: 6.5 },
+  /** Pads of snow on boughs: how ragged their rim is and its crumbs on a metre, their colour in deep shade, the rime on needles beside them, and the share of loose loads that stays there. */
+  snowPads: { rim: 1.5, crumbs: 2.6, shade: [0.4, 0.41, 0.44], frost: 0.95, loads: 0.8 },
+  /** Trodden snow: its colour against clean snow, that of mud against the path's own, and the depth of ruts with the metres they are measured over. */
+  slush: { wet: [0.56, 0.5, 0.46], mud: 0.85, depth: 0.07, step: 0.09 },
+  /** Fallen needles on snow, more of them below crowns, and the shade at the foot of what stands in it. */
+  snowFloor: { specks: { metre: [47, 38], line: [0.9, 0.95], canopy: 0.2, color: [0.09, 0.075, 0.06], share: 0.5 }, shade: 0.28 },
   crownEdges: { outer: 0.28, sideways: 0.34, near: 26, far: 62 },
   airLight: { near: 38, far: 260, strength: 0.26 },
   leafSheen: { needle: 0.06, wet: 0.55, darken: 0.28 },

@@ -3,6 +3,7 @@ import { COMMON_FLORA } from './catalogue/common';
 import { COASTAL_ARID_BIOME_FLORA } from './catalogue/coastalArid';
 import { COLD_ALPINE_BIOME_FLORA } from './catalogue/coldAlpine';
 import type { PlantDefinition, PlantMotion } from './catalogue/PlantDefinition';
+import { FROSTGARD_FLORA } from './catalogue/frostgard';
 import { SAVANNA_BADLANDS_BIOME_FLORA } from './catalogue/savannaBadlands';
 import { STONES } from './catalogue/stones';
 import { TEMPERATE_ROAD_FARM_BIOME_FLORA } from './catalogue/temperateFarm';
@@ -22,7 +23,8 @@ export const PLANTS: readonly PlantDefinition[] = [
   ...SAVANNA_BADLANDS_BIOME_FLORA,
   ...COASTAL_ARID_BIOME_FLORA,
   ...STONES,
-  ...WYRMREACH_FLORA
+  ...WYRMREACH_FLORA,
+  ...FROSTGARD_FLORA
 ];
 
 const BY_ID = new Map(PLANTS.map((plant) => [plant.id, plant]));

@@ -32,6 +32,15 @@ export class SpacingGrid {
     return free;
   }
 
+  /** 1 on a disc, falling to 0 `reach` metres outside its rim. */
+  public closeness(x: number, z: number, reach: number): number {
+    let closest = 0;
+    this.near(x, z, this.widest + reach, (disc) => {
+      closest = Math.max(closest, Math.min(1, 1 - (Math.hypot(disc.x - x, disc.z - z) - disc.radius) / reach));
+    });
+    return closest;
+  }
+
   /** 0 in the open to 1 under crowns. */
   public shade(x: number, z: number): number {
     let light = 1;

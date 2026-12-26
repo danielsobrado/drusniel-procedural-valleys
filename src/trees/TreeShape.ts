@@ -58,6 +58,8 @@ export interface TreeShape {
   /** Curtains of gray moss on the boughs, and the length of the longest as a share of the height. */
   readonly moss: number;
   readonly mossLength: number;
+  /** Share of the boughs that carry pads of snow in winter, and how large those are. */
+  readonly snowLoad: number;
   /** Ribs that run up the foot of the trunk; 0 leaves plain roots. */
   readonly flutes: number;
   /** How high the root flare climbs, against that of a common tree. */
@@ -65,7 +67,7 @@ export interface TreeShape {
 }
 
 /** Parts most trees do without. A species names only those it has. */
-export const PLAIN_SHAPE = { lean: 0, deadwood: 0, tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3, moss: 0, mossLength: 0.14, flutes: 0, flareHeight: 1 } as const satisfies Partial<TreeShape>;
+export const PLAIN_SHAPE = { lean: 0, deadwood: 0, tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3, moss: 0, mossLength: 0.14, snowLoad: 0, flutes: 0, flareHeight: 1 } as const satisfies Partial<TreeShape>;
 
 export type NumericShapeKey = keyof TreeShape;
 

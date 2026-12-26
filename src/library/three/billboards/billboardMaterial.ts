@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, OneFactor,
 import type { VegetationEnvironment } from '../environment';
 import { FoliageMaterial } from '../FoliageMaterial';
 import { airLight, barkGrade } from '../looks/tone';
-import { leafSnow } from '../looks/snow';
+import { besidePads, frost, leafSnow, padColour, PAD_BRIGHT } from '../looks/snow';
 import { LOOK_VALUES } from '../looks/values';
 import { crownLight, glossOf, gradeLeaf, leafColour, leafKindOf, MOSS, type LeafPalette } from '../leafColour';
 import { isDrawn, tintLevel } from '../levels';
@@ -15,6 +15,7 @@ import {
   float,
   fwidth,
   max,
+  min,
   mix,
   modelWorldMatrix,
   modelWorldMatrixInverse,
@@ -62,13 +63,15 @@ export interface BillboardLook {
   readonly bend: number;
   /** Smooth edges with multisampling; needs a renderer whose canvas is opaque (`alpha: false`). */
   readonly softEdges: boolean;
+  /** Rime on the needles of a tree whose boughs carry pads of snow; other trees have none to tell of. */
+  readonly rime?: ShaderNode;
 }
 
 /**
  * A tree as one upright picture that turns to the viewer. It blends the three
  * views nearest to where it is seen from, and is lit and coloured like the mesh.
  */
-export function createBillboardMaterial(environment: VegetationEnvironment, palette: LeafPalette, source: BillboardSource, atlas: BillboardAtlas, { bend, softEdges }: BillboardLook): FoliageMaterial {
+export function createBillboardMaterial(environment: VegetationEnvironment, palette: LeafPalette, source: BillboardSource, atlas: BillboardAtlas, { bend, softEdges, rime }: BillboardLook): FoliageMaterial {
   const { species } = source;
   const material = new FoliageMaterial({ side: DoubleSide, roughness: 0.85 });
   material.name = `${species.id}-billboard`;
@@ -136,8 +139,12 @@ export function createBillboardMaterial(environment: VegetationEnvironment, pale
     const moss = species.group === 'dry' || species.group === 'crystal' ? float(0) : smoothstep(0.32, 0.75, tone.mul(0.9).add(0.12)).mul(0.55);
     const plainBark = mix(palette.bark, MOSS.mul(0.6), moss);
     const bark = (features.has('barkGrade') ? barkGrade(environment, plainBark, float(0.5)) : plainBark).mul(skyLight);
-    const snow = leafSnow(environment, { up: normal.y, seen: normal.y.mul(0.6).add(0.18), skyLight, tone, wood });
-    const surface = mix(mix(leaf, bark, wood).mul(bright.mul(2)), environment.snowColor, snow);
+    const seenFrom = normal.y.mul(0.6).add(0.18);
+    const pads = smoothstep(0.62, PAD_BRIGHT, bright).mul(smoothstep(0, 0.1, environment.snow));
+    const lying = leafSnow(environment, { up: normal.y, seen: seenFrom, skyLight, tone, wood });
+    const snow = rime !== undefined ? max(pads, besidePads(environment, frost(environment, seenFrom, skyLight, tone, bright).mul(rime), lying)).mul(oneMinus(wood)) : lying;
+    const white = rime !== undefined ? mix(environment.snowColor, padColour(environment, skyLight), pads) : environment.snowColor;
+    const surface = mix(mix(leaf, bark, wood).mul(min(bright, 0.62).mul(2)), white, snow);
     material.colorNode = vec4(tintLevel(environment, surface, uniform(BILLBOARD_LEVEL)), 1);
     material.normalNode = transformNormalToView(normal);
     // A billboard takes no shadows, not even its own.
@@ -145,14 +152,16 @@ export function createBillboardMaterial(environment: VegetationEnvironment, pale
     material.emissiveNode = features.has('airLight') ? airLight(environment) : null;
   });
 
-  const solid = isDrawn(seed.z).and(cover.greaterThan(CUT));
+  // Clumps of the picture come and go as sprays of the mesh do.
+  const order = smoothstep(0.24, 0.76, environment.noise(positionGeometry.xy.mul(vec2(11, 17)).add(seed.x.mul(31)))).mul(0.98).add(0.01);
+  const solid = isDrawn(seed.z, order).and(cover.greaterThan(CUT));
   material.maskNode = solid;
   if (softEdges) {
     // Edges go to the samples of a pixel, so far crowns stay soft without sorting. The picture's own alpha has to stay
     // as it is, or tone mapping would draw a dark line round every tree.
     material.alphaToCoverage = true;
     material.opacityNode = cover.sub(CUT).div(max(fwidth(cover), 0.02)).add(0.5).clamp();
-    material.maskNode = isDrawn(seed.z).and(cover.greaterThan(0.08));
+    material.maskNode = isDrawn(seed.z, order).and(cover.greaterThan(0.08));
     material.maskShadowNode = solid;
     Object.assign(material, { blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor });
   }

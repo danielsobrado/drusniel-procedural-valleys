@@ -136,7 +136,7 @@
     "azimuth": -60,
     "elevation": 48,
     "haze": 1.1,
-    "clouds": 0.5
+    "clouds": 0.2
   },
   "pale": {
     "label": "Pale dust",

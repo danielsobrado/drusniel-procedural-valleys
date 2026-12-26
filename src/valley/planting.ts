@@ -25,6 +25,8 @@ function liking(habitat: Habitat | undefined, { shade, wet }: Site): number {
       return wet;
     case 'edge':
       return Math.max(0, 1 - Math.abs(shade - 0.3) * 3.2);
+    case 'verge':
+      return 1;
     default:
       return 0.7;
   }

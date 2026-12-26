@@ -1,7 +1,7 @@
 import type { TreeShape } from '../trees/TreeShape';
 
-/** Where a plant likes to stand. `water` is the bank, `mire` the shallow water itself. */
-export type Habitat = 'shade' | 'light' | 'water' | 'mire' | 'edge' | 'any';
+/** Where a plant likes to stand. `water` is the bank, `mire` the shallow water itself, `verge` the side of a path and the foot of a tree. */
+export type Habitat = 'shade' | 'light' | 'water' | 'mire' | 'verge' | 'edge' | 'any';
 
 /** A share of a mix, e.g. three oaks to one birch. */
 export interface TreeShare {
@@ -39,6 +39,8 @@ export interface ValleyLand {
   /** Width of the stream, 0 for none. */
   readonly stream: number;
   readonly streamDepth: number;
+  /** Metres that snow or sand is blown up into long mounds, and against trunks; none by default. */
+  readonly drifts?: number;
 }
 
 export interface ValleyPlanting {
@@ -57,6 +59,8 @@ export interface ValleyPlanting {
   readonly backdrop?: number;
   /** Groups of stones on 1000 square metres; none by default. */
   readonly stoneDensity?: number;
+  /** 0 lets grass grow anywhere, 1 only beside the path and round trunks. */
+  readonly gathered?: number;
 }
 
 /** A plant set by hand. It takes its place before the others find theirs. */
@@ -78,6 +82,8 @@ export interface ValleyPath {
   readonly color: string;
   /** 0 is a trace in the grass, 1 bare earth that sheds grass and snow. */
   readonly wear: number;
+  /** Metres it lies below its banks; level with them when left out. */
+  readonly depth?: number;
 }
 
 /** Ground broken into plates. */

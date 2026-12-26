@@ -30,7 +30,7 @@ oak.update(view.read(camera));
 
 `shape` changes any number of the species, also climbers on the trunk, hanging vines (`climbers`, `vines`, `vineLength`)
 storeys of flat boughs (`tiers`, `plates`), a `lean`, bare boughs below the crown (`deadwood`), curtains of gray moss (`moss`,
-`mossLength`), and a ribbed foot (`flutes`, `flareHeight`). For the species `split_crystal` the same numbers cut a stand of shards:
+`mossLength`), pads of snow on the boughs in winter (`snowLoad`), and a ribbed foot (`flutes`, `flareHeight`). For the species `split_crystal` the same numbers cut a stand of shards:
 `stems` counts them, `forks` and `forkHeight` split their tips. `TREE_SPECIES` lists them all with their own values. `kit.createPlant(id)`
 does the same for understory plants, which `PLANTS` lists.
 
@@ -142,7 +142,8 @@ const framed = { ...recipe, placed: [{ kind: 'plant', id: 'rainforest_nest_fern'
 ```
 
 `path` treads a way along the valley, in its middle or beside the stream, that plants and grass keep off and snow melts
-on. `crust` breaks the ground into plates:
+on; its `depth` sinks it between banks. `land.drifts` blows snow or sand into mounds and against trunks, `planting.gathered`
+keeps grass to paths and trunks, and plants of the habitat `verge` stand there too. `crust` breaks the ground into plates:
 
 ```ts
 const walked = { ...recipe, path: { width: 2, color: '#7d736b', wear: 0.7 }, crust: { amount: 1, plate: 1.6 } };

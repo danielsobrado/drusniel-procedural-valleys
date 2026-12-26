@@ -14,6 +14,8 @@ import { walkStart } from './walkStart';
 
 /** Metres round the start of a walk without trees, shrubs and stones. */
 const START_ROOM = 2.6;
+/** Metres beside a path and round a trunk where plants of the verge stand. */
+const VERGE = { path: 1.7, trunk: 1.6 } as const;
 
 export interface PlantedValley {
   readonly placements: readonly Placements[];
@@ -32,6 +34,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
   const book = new PlacementBook();
   const crowns = new SpacingGrid(6);
   const trunks = new SpacingGrid(6);
+  const feet = new SpacingGrid(3);
   const half = land.size / 2 - 1;
   const { length = land.size } = land;
   const halfLength = length / 2 - 1;
@@ -41,7 +44,9 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
   /** Whether something `room` metres wide would stand on the path. */
   const onPath = (x: number, z: number, room: number): boolean => pathShare(recipe, terrain, x, z, room) > 0;
   const isDry = (x: number, z: number): boolean => terrain.water === null || terrain.height(x, z) > terrain.water + 0.12;
+  const onVerge = (x: number, z: number): boolean => onPath(x, z, VERGE.path) || feet.closeness(x, z, VERGE.trunk) > 0;
   const standsAt = (x: number, z: number, habitat?: Habitat): boolean =>
+    habitat === 'verge' ? isDry(x, z) && onVerge(x, z) :
     habitat === 'mire' && terrain.water !== null ? terrain.height(x, z) > terrain.water - MIRE_DEPTH : isDry(x, z);
   /** Floating plants need water below them; the rest stand on the ground. */
   const levelAt = (id: string, x: number, z: number): number | null => {
@@ -77,6 +82,9 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
       }
       trunks.add(x, z, isTree ? room : crown * 0.4);
       crowns.add(x, z, crown);
+      if (isTree) {
+        feet.add(x, z, shape.trunkRadius * size);
+      }
       left -= 1;
       book.add(kind, share.species, Math.floor(random() * variants), [
         x, terrain.height(x, z) - 0.04 * size, z, random() * TAU, size, random(), random(), (random() - 0.5) * (isTree ? 0.12 : 0.2), (random() - 0.5) * (isTree ? 0.12 : 0.2)
@@ -91,9 +99,12 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
     if (kind === 'plant') {
       plants.add(x, z, plantRoom(id) * size);
     } else {
-      const { crownWidth, height } = resolveTreeShape((kind === 'tree' ? recipe.trees : recipe.shrubs).find(({ species }) => species === id) ?? { species: id });
+      const { crownWidth, height, trunkRadius } = resolveTreeShape((kind === 'tree' ? recipe.trees : recipe.shrubs).find(({ species }) => species === id) ?? { species: id });
       trunks.add(x, z, crownWidth * height * size * (kind === 'tree' ? 0.62 : 0.4));
       crowns.add(x, z, crownWidth * height * size);
+      if (kind === 'tree') {
+        feet.add(x, z, trunkRadius * size);
+      }
     }
     const level = (kind === 'plant' ? levelAt(id, x, z) : null) ?? terrain.height(x, z);
     book.add(kind, id, variant, [x, plantFloats(kind, id) ? level : level - 0.04 * size, z, turn, size, fract(x * 0.37 + z * 0.73), fract(x * 0.61 - z * 0.29), 0, 0]);
