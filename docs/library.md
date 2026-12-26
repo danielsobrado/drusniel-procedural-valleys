@@ -29,7 +29,8 @@ oak.update(view.read(camera));
 ```
 
 `shape` changes any number of the species, also climbers on the trunk, hanging vines (`climbers`, `vines`, `vineLength`)
-and storeys of flat boughs (`tiers`, `plates`). `TREE_SPECIES` lists them all with their own values. `kit.createPlant(id)`
+storeys of flat boughs (`tiers`, `plates`), a `lean`, and bare boughs below the crown (`deadwood`). For the species
+`split_crystal` the same numbers cut a stand of shards: `stems` counts them, `forks` and `forkHeight` split their tips. `TREE_SPECIES` lists them all with their own values. `kit.createPlant(id)`
 does the same for understory plants, which `PLANTS` lists.
 
 Pass placements to plant many at once with one draw call for each part and level:
@@ -99,7 +100,7 @@ wind, and `gloss` makes them shine. Plumes need multisampling for soft edges.
 
 ## A valley
 
-`VALLEYS` has eleven recipes. Change a copy, or write one:
+`VALLEYS` has recipes of plain landscapes and of the realms of Drusniel. Change a copy, or write one:
 
 ```ts
 const { recipe } = findValley('oak-vale');
@@ -115,7 +116,14 @@ the hills beyond the map, from 0 to 1.
 const framed = { ...recipe, placed: [{ kind: 'plant', id: 'rainforest_nest_fern', x: 0.7, z: 47.7, size: 1.7 }] };
 ```
 
-An entry of `VALLEYS` may also name a `light` and give changes to `leaf` and `blades`, and a `start` for a walk. The Lab
+`path` treads a way along the valley, in its middle or beside the stream, that plants and grass keep off and snow melts
+on. `crust` breaks the ground into plates:
+
+```ts
+const walked = { ...recipe, path: { width: 2, color: '#7d736b', wear: 0.7 }, crust: { amount: 1, plate: 1.6 } };
+```
+
+An entry of `VALLEYS` may also name a `light` and a picture `style`, and give changes to `leaf` and `blades`, and a `start` for a walk. The Lab
 follows them; your own scene can read them too.
 
 `generateValley` returns only the ground and the placements. `buildValley` also grows the meshes, and `ValleyScene`
@@ -233,6 +241,22 @@ output.render();
 
 `woodRays` walks the sun's shadow map and needs `environment.setShadowArea`, `sunDirection` and `haze`. `sunRays` streaks
 out from a low sun in the picture. `shafts.strength` scales both; switching them needs no new shader.
+
+## Picture styles
+
+`PICTURE_STYLES` has `realistic`, `painted`, `storybook` and `grim`; each is a few numbers, so change a copy or write your
+own. `StyleGrade` lays one over the picture of the pass above, before tone mapping:
+
+```ts
+import { PICTURE_STYLES, StyleGrade } from '@drusniel/procedural-valleys/three';
+
+const grade = new StyleGrade();
+grade.configure(PICTURE_STYLES.grim);
+const output = new RenderPipeline(renderer, grade.apply(withShafts(target.texture, shafts)));
+fog.density *= PICTURE_STYLES.grim.haze; // haze belongs to your scene
+```
+
+`isPlainStyle` tells when a style changes nothing; use a pipeline without the grade then, as the Lab does.
 
 ## Off the main thread
 

@@ -1067,7 +1067,7 @@
       "exposure": 0.95,
       "azimuth": -60,
       "elevation": 48,
-      "haze": 0.85,
+      "haze": 1.1,
       "clouds": 0.5
     },
     "pale": {

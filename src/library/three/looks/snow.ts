@@ -40,7 +40,7 @@ export function snowPad({ noise }: VegetationEnvironment, cover: ShaderNode): Sh
   const spot = uv();
   const ragged = noise(spot.mul(7).add(positionWorld.xz.mul(1.3))).sub(0.5).mul(1.5);
   const inside = oneMinus(length(spot.sub(vec2(0.5, 0.5)).mul(vec2(2.5, 2.15)))).add(ragged);
-  return cover.greaterThan(0.7).and(seenUp().greaterThan(0.16)).and(inside.greaterThan(0.12));
+  return cover.greaterThan(0.8).and(seenUp().greaterThan(0.16)).and(inside.greaterThan(0.12));
 }
 
 /** Snow on wood: on what faces up, and blown on in streaks to the foot of a trunk. `height` is that of the bark's ridges. */

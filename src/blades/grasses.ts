@@ -55,11 +55,11 @@ export const GRASSES: readonly GrassDefinition[] = [
   grass('steppe', 'Cold steppe', 2, 'slender', ['#66613c', '#b9ae80', '#a08c5a'], { shortHeight: 0.16, tallHeight: 0.46, width: 0.026, density: 120, patchMeters: 9, seedHeads: 0.18, tufts: 0.7, gaps: 1, dryPatches: 0.6 }),
   grass('reedbed', 'Reed bed', 12, 'reed', ['#3b5532', '#8b9a56', '#8e7e48'], { shortHeight: 0.4, tallHeight: 1.15, width: 0.034, density: 110, patchMeters: 5, seedHeads: 0.14, bend: 0.22, splay: 1.1, gaps: 0.6 }),
   grass('straw_reed', 'Straw reeds', 9, 'reed', ['#63553c', '#a08c66', '#97845c'], {
-    shortHeight: 0.02, tallHeight: 0.52, width: 0.028, density: 70, joints: 3, patchMeters: 5, islands: 0.42, reach: 0.5, bend: 0.4, splay: 1, tufts: 0.85, gaps: 1, seedHeads: 0.05, dryPatches: 0.6,
-    plumes: 0.13, plumeLength: 0.26, plumeWidth: 1.6, plumeDroop: 2.3, plumeSoftness: 1, plumeTone: 0
+    shortHeight: 0.02, tallHeight: 0.4, width: 0.03, density: 50, joints: 3, patchMeters: 4, islands: 0.5, reach: 0.5, bend: 0.4, splay: 1, tufts: 0.85, gaps: 1, seedHeads: 0.05, dryPatches: 0.6,
+    plumes: 0.14, plumeLength: 0.27, plumeWidth: 1.6, plumeDroop: 2.3, plumeSoftness: 1, plumeTone: 0
   }),
   grass('ash_grass', 'Ash grass', 1, 'slender', ['#77736a', '#c4bfb2', '#a39c8c'], {
-    shortHeight: 0.05, tallHeight: 0.6, width: 0.022, density: 75, patchMeters: 6, bend: 1.1, splay: 0.5, tufts: 0.85, lean: 0.9, gaps: 1, islands: 0.35, reach: 0.7, seedHeads: 0.1, joints: 4, roll: 0.4, variety: 0.5
+    shortHeight: 0.05, tallHeight: 0.6, width: 0.03, density: 75, patchMeters: 6, bend: 1.1, splay: 0.5, tufts: 0.85, lean: 0.9, gaps: 1, islands: 0.35, reach: 0.7, seedHeads: 0.1, joints: 4, roll: 0.4, variety: 0.5
   }),
   grass('violet_grass', 'Violet grass', 1, 'slender', ['#34186a', '#a850d8', '#e04ab4'], {
     shortHeight: 0.24, tallHeight: 0.7, width: 0.036, density: 95, patchMeters: 9, bend: 0.95, splay: 0.6, tufts: 0.5, lean: 0.75, gaps: 0.4, reach: 0.85, seedHeads: 0.03, joints: 5, roll: 0.5, gloss: 0.5, variety: 0.7, rootLight: 0.25, dryPatches: 0.75
