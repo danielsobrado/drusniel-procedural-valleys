@@ -1,11 +1,13 @@
-import { add, clamp, cross, GOLDEN_ANGLE, lerp, normalize, scale, smoothstep, type Vec3 } from '../core/math';
+import { add, clamp, cross, GOLDEN_ANGLE, lerp, normalize, rotateAbout, scale, smoothstep, TAU, type Vec3 } from '../core/math';
 import { hashUnit } from '../core/random';
 import type { LeafCard } from './foliageMesh';
 import { limbLength, sampleLimb, type Limb, type TreeSkeleton } from './TreeSkeleton';
 import type { TreeShape } from './TreeShape';
 
-/** A cushion of leaves on a bough: a flat dome with an uneven rim, closed below by sprays that lie in its shade. */
+/** A cushion of leaves on a bough: close in the middle, and loose towards its rim. */
 export interface LeafMass {
+  /** The wood that carries it. */
+  readonly limb: Limb;
   readonly centre: Vec3;
   /** Level direction of its bough, and half its size along it, up and across. */
   readonly heading: Vec3;
@@ -13,10 +15,10 @@ export interface LeafMass {
   readonly phase: number;
 }
 
-/** Share of the sprays that close a mass from below. */
-const BELLY = 0.26;
-/** How far sprays start inside the outline, whose rim they then reach past. */
-const INSET = 0.62;
+/** How far from the middle sprays start, against the outline, which their tips then reach past one by one. */
+const START = [0.12, 0.95] as const;
+/** Height below its middle where a mass ends, against its half height. */
+const LOWEST = -0.7;
 /** Masses are longer along their bough than across. */
 const LONG = [1.2, 0.92] as const;
 /** Height of a mass's middle above the wood, against its own. */
@@ -40,7 +42,7 @@ export function growLeafMasses({ bearers, crownRadius }: TreeSkeleton, shape: Tr
     const { place, heading } = sampleLimb(limb, t);
     const half = wide * size * lerp(0.72, 1.2, draw(1));
     const tall = half * shape.massHeight * lerp(0.8, 1.2, draw(2));
-    masses.push({ centre: add(place, [0, tall * SEAT, 0]), heading: level(heading), half: [half * LONG[0], tall, half * LONG[1]], phase: limb.phase });
+    masses.push({ limb, centre: add(place, [0, tall * SEAT, 0]), heading: level(heading), half: [half * LONG[0], tall, half * LONG[1]], phase: limb.phase });
   };
   let bough: { limb: Limb; twigs: Limb[]; key: number } | null = null;
   const furnish = (): void => {
@@ -72,32 +74,38 @@ export function growLeafMasses({ bearers, crownRadius }: TreeSkeleton, shape: Tr
   return masses;
 }
 
-/** Sprays that lie on their masses like shingles, `wanted` in all, shared out by the size of each. */
+/** Twigs that bear neither a mass nor sprays of their own, and are left out. */
+export function hiddenTwigs({ bearers }: TreeSkeleton, { massing }: TreeShape, masses: readonly LeafMass[]): ReadonlySet<Limb> {
+  const carriers = new Set(masses.map(({ limb }) => limb));
+  return new Set(bearers.flatMap(({ limb }) => (massing > 0 && limb.order === 2 && limb.phase < massing && !carriers.has(limb) ? [limb] : [])));
+}
+
+/** Sprays that fan out of their masses, `wanted` in all, shared out by the size of each. */
 export function massCards(masses: readonly LeafMass[], shape: TreeShape, wanted: number, width: number, seed: number): LeafCard[] {
   const areas = masses.map(({ half }) => half[0] * half[2]);
   const whole = areas.reduce((sum, area) => sum + area, 0);
   return masses.flatMap(({ centre, heading, half, phase }, mass) => {
     const count = Math.max(FEWEST, Math.round((wanted * areas[mass]) / whole));
     const across = normalize(cross(heading, [0, 1, 0]));
-    const belly = Math.round(count * BELLY);
+    // Every mass bulges to other sides.
+    const lobes = hashUnit(seed, 921, mass) * TAU;
     return Array.from({ length: count }, (_, index): LeafCard => {
       const draw = (key: number): number => hashUnit(seed, 920, mass, index, key);
-      const below = index < belly;
-      const share = below ? (index + draw(1)) / belly : (index - belly + draw(1)) / (count - belly);
-      const angle = index * GOLDEN_ANGLE + draw(2) * 0.6;
-      // Height on the dome from its top to a little below its rim; sprays of the belly lie in a disc.
-      const y = below ? -0.35 : lerp(1, -0.25, share);
-      const ring = below ? Math.sqrt(share) * 0.6 : Math.sqrt(Math.max(0, 1 - y * y));
+      const angle = index * GOLDEN_ANGLE + draw(2) * 0.9;
+      const y = lerp(1, LOWEST, (index + draw(1)) / count);
+      const ring = Math.sqrt(Math.max(0, 1 - y * y));
       const out = add(scale(heading, Math.cos(angle)), scale(across, Math.sin(angle)));
-      const lump = INSET * lerp(0.82, 1.18, draw(3));
-      const [forward, aside] = [Math.cos(angle) * ring * lump, Math.sin(angle) * ring * lump];
+      const bulge = 1 + 0.22 * Math.sin(angle * 3 + lobes) + 0.12 * Math.sin(angle * 5 - lobes * 2);
+      const reach = lerp(START[0], START[1], draw(3)) * bulge;
+      const [forward, aside] = [Math.cos(angle) * ring * reach, Math.sin(angle) * ring * reach];
       // The end of a mass hangs with its bough.
       const sag = Math.max(0, forward) ** 2 * Math.max(0, shape.leafDroop) * half[0] * 0.7;
-      const foot = add(add(add(centre, scale(heading, forward * half[0])), scale(across, aside * half[2])), [0, y * half[1] * lump - sag, 0]);
-      const down = below ? 0.05 : lerp(0.1, 0.75, smoothstep(0.9, -0.2, y)) + shape.leafDroop * 0.3;
-      const axis = normalize(add(out, [0, (draw(4) - 0.5) * 0.7 - down, 0]));
-      const side = normalize(add(cross(axis, [0.001, 1, 0]), [0, (draw(5) - 0.5) * lerp(0.35, 1.3, shape.leafTurn), 0]));
-      const size = shape.leafSize * lerp(0.75, 1.25, draw(6));
+      const foot = add(add(add(centre, scale(heading, forward * half[0])), scale(across, aside * half[2])), [0, y * half[1] * reach - sag, 0]);
+      const axis = normalize(add(scale(out, 0.35 + ring), [0, y * 0.45 + (draw(4) - 0.5) * 0.9 - shape.leafDroop * 0.6, 0]));
+      // Turned every way about its own axis, a spray is seldom seen from its edge at the same time as its neighbours.
+      const side = rotateAbout(normalize(cross(axis, [0.001, 1, 0])), axis, (draw(5) - 0.5) * Math.PI * shape.leafTurn);
+      const size = shape.leafSize * lerp(0.7, 1.25, draw(6)) * lerp(1.1, 0.85, reach);
+      const height = y * reach;
       return {
         foot,
         axis,
@@ -111,8 +119,8 @@ export function massCards(masses: readonly LeafMass[], shape: TreeShape, wanted:
         rank: draw(8),
         // Sprays that overlap this much show no bend of their own.
         rows: 1,
-        fold: 0.16,
-        lit: 1 - shape.massShade * (below ? 0.85 : 0.6 * smoothstep(0.75, -0.25, y))
+        fold: 0,
+        lit: 1 - shape.massShade * Math.max(smoothstep(0.35, -0.6, height), 0.5 * smoothstep(0.7, 0.1, reach))
       };
     });
   });

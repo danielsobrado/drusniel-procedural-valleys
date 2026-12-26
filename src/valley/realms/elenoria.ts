@@ -28,7 +28,7 @@ export const ELENORIA: readonly ValleyDefinition[] = [
     grass: 'woodland',
     soil: ['#4d4028', '#3a2d1c', '#3d3324']
   }, {
-    realm: 'elenoria', style: 'deep_shade', leaf: { transmission: 0.45, wrap: 0.12, flecks: 1, canopy: 0.8 }, floor: { litter: 1, moss: 0.5, relief: 0.5 },
+    realm: 'elenoria', style: 'deep_shade', leaf: { transmission: 0.4, wrap: 0.12, flecks: 1, canopy: 0.8 }, floor: { litter: 1, moss: 0.5, relief: 0.5 },
     blades: { density: 40, shortHeight: 0.09, tallHeight: 0.32, width: 0.011 }, start: { x: 0, z: 52, yaw: 0, pitch: -0.085 }
   })
 ];

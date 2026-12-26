@@ -22,8 +22,9 @@ const DARKEST = 0.22;
  * Share of the sky each spray sees through the rest of the crown, from a coarse
  * count of leaves along a few directions. It is the only occlusion foliage gets:
  * the world builder multiplied several masks together and lost its leaf colours.
+ * `cover` is how much light one spray takes against a common one.
  */
-export function bakeSkyLight(places: readonly Vec3[], leafSize: number): Float32Array {
+export function bakeSkyLight(places: readonly Vec3[], leafSize: number, cover = 1): Float32Array {
   const light = new Float32Array(places.length).fill(1);
   if (places.length === 0) {
     return light;
@@ -44,7 +45,7 @@ export function bakeSkyLight(places: readonly Vec3[], leafSize: number): Float32
         const reach = step * cell;
         crossed += counts.get(at([place[0] + dx * reach, place[1] + dy * reach, place[2] + dz * reach])) ?? 0;
       }
-      sum += weight * Math.exp(-crossed * SHADE);
+      sum += weight * Math.exp(-crossed * SHADE * cover);
     }
     light[index] = clamp(DARKEST + (1 - DARKEST) * sum * 1.12);
   });

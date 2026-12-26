@@ -60,6 +60,7 @@ labels:
     mossLength: Length of moss
     snowLoad: Snow on the boughs
     flutes: Ribs of the trunk
+    fluteDepth: Depth of the ribs
     flareHeight: Height of the flare
   grass:
     shortHeight: Short patches (m)

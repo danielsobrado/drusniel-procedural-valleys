@@ -71,12 +71,14 @@ export interface TreeShape {
   readonly snowLoad: number;
   /** Ribs that run up the foot of the trunk; 0 leaves plain roots. */
   readonly flutes: number;
+  /** How far the ribs stand out above the flare, in trunk radii. */
+  readonly fluteDepth: number;
   /** How high the root flare climbs, against that of a common tree. */
   readonly flareHeight: number;
 }
 
 /** Parts most trees do without. A species names only those it has. */
-export const PLAIN_SHAPE = { lean: 0, crook: 0, deadwood: 0, tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3, moss: 0, mossLength: 0.14, snowLoad: 0, massing: 0, massSize: 0.3, massHeight: 0.5, massShade: 0.6, flutes: 0, flareHeight: 1 } as const satisfies Partial<TreeShape>;
+export const PLAIN_SHAPE = { lean: 0, crook: 0, deadwood: 0, tiers: 0, plates: 0, climbers: 0, vines: 0, vineLength: 0.3, moss: 0, mossLength: 0.14, snowLoad: 0, massing: 0, massSize: 0.3, massHeight: 0.5, massShade: 0.6, flutes: 0, fluteDepth: 0.8, flareHeight: 1 } as const satisfies Partial<TreeShape>;
 
 export type NumericShapeKey = keyof TreeShape;
 

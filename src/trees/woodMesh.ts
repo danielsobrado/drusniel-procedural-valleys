@@ -45,8 +45,6 @@ function withFoot(limb: Limb, flare: number): Limb {
 
 /** Repeats of the bark round a fluted trunk, whose skin is longer than its circle. */
 const FLUTED_BARK = 3;
-/** How far the ribs stand out of a fluted trunk, high above its flare. */
-const FLUTE_DEPTH = 0.8;
 /** Share of the light that furrows between the ribs lose. */
 const FURROW_SHADE = 0.66;
 
@@ -92,7 +90,7 @@ function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: nu
         const root = shape.flutes > 0 ? fluted(angle, shape.flutes, seed) : 0.35 + 0.65 * Math.max(0, Math.cos(angle * ROOTS + seed % 7)) ** 1.6;
         radius *= 1 + shape.flare * root * Math.exp(-above * 2.6);
         if (shape.flutes > 0) {
-          radius *= 1 + FLUTE_DEPTH * (root - 0.6) * Math.exp(-above * 0.55);
+          radius *= 1 + shape.fluteDepth * (root - 0.6) * Math.exp(-above * 0.55);
           lit = 1 - FURROW_SHADE * smoothstep(0.85, 0.2, root) * Math.exp(-above * 0.2);
         }
         radius *= 1 + 0.07 * shape.gnarl * Math.sin(angle * 3 + place[1] * 2.1 + seed);

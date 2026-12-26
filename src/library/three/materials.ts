@@ -1,6 +1,6 @@
 import { Color, CustomBlending, DoubleSide, MeshStandardNodeMaterial, OneFactor, Vector2, ZeroFactor } from 'three/webgpu';
 import { BARK_PICTURE } from '../../surfaces/bark';
-import { LEAF_ALPHA_TEST } from '../../surfaces/leaves';
+import { isSoftLeaf, LEAF_ALPHA_TEST } from '../../surfaces/leaves';
 import { MOSS_PICTURE } from '../../trees/foliageMesh';
 import type { TreeSpecies } from '../../trees/TreeShape';
 import type { VegetationEnvironment } from './environment';
@@ -86,8 +86,9 @@ export function createTreeMaterials(
   const foliage = new FoliageMaterial({ side: DoubleSide, roughness: 0.8 });
   foliage.name = `${species.id}-leaves`;
   const isNeedle = leafKindOf(species) === 'needle';
-  if (isNeedle) {
-    // Edges of fine needles go to the samples of a pixel; a hard cut would break them up into dots.
+  const isSoft = isNeedle || isSoftLeaf(species.leaf);
+  if (isSoft) {
+    // Edges of needles and other fine leaves go to the samples of a pixel; a hard cut would break them up into dots.
     foliage.alphaToCoverage = true;
     Object.assign(foliage, { blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor });
   }
@@ -123,8 +124,8 @@ export function createTreeMaterials(
     foliage.colorNode = vec4(tintLevel(environment, graded, seed.w), 1);
     const shown = (edge: ShaderNode): ShaderNode => alpha.greaterThan(edge).and(stays).and(isDrawn(seed.z, baked.y));
     const edge = features.has('crownEdges') ? leafEdge(LEAF_ALPHA_TEST, skyLight) : float(LEAF_ALPHA_TEST);
-    const whole = isNeedle ? alpha.greaterThan(edge.mul(0.72)) : alpha.greaterThan(edge);
-    if (isNeedle) {
+    const whole = isSoft ? alpha.greaterThan(edge.mul(0.72)) : alpha.greaterThan(edge);
+    if (isSoft) {
       foliage.opacityNode = smoothstep(edge.mul(0.72), edge.mul(1.24).min(0.98), alpha);
     }
     foliage.maskNode = whole.and(stays).and(isDrawn(seed.z, baked.y));

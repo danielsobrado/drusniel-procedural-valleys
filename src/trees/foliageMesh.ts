@@ -18,7 +18,7 @@ import {
 import { MeshWriter, type PlantMesh } from '../core/mesh';
 import { hashUnit } from '../core/random';
 import { bakeSkyLight } from './skyLight';
-import { growLeafMasses, massCards, massNormal } from './leafMasses';
+import { growLeafMasses, hiddenTwigs, massCards, massNormal } from './leafMasses';
 import { padCentre, writeSnowPad, type SnowPad } from './snowPads';
 import { limbLength, sampleLimb, type TreeSkeleton } from './TreeSkeleton';
 import type { TreeShape, TreeSpecies } from './TreeShape';
@@ -53,6 +53,8 @@ export const MOSS_PICTURE = 2;
 export interface FoliageDetail {
   /** Share of the sprays kept. Those left grow, so the crown keeps its cover. */
   readonly keep: number;
+  /** The same for sprays gathered in cushions, whose fine leaves must not grow much; `keep` when left out. */
+  readonly gathered?: number;
   readonly rows: number;
 }
 
@@ -80,8 +82,12 @@ function sprayCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkelet
     return gathered;
   }
   const density = leafDensity * Math.min(1, MAX_CARDS / wanted) * loose;
+  const hidden = hiddenTwigs(skeleton, shape, masses);
   const cards: LeafCard[] = [];
   skeleton.bearers.forEach(({ limb, clump }, bearer) => {
+    if (hidden.has(limb)) {
+      return;
+    }
     const draw = (...keys: readonly number[]): number => hashUnit(seed, 900, bearer, ...keys);
     const count = Math.max(1, Math.round(lengths[bearer] * density));
     // The thick inner half of a limb is bare; a hanging shoot has leaves all along.
@@ -152,6 +158,9 @@ export function growCards(species: TreeSpecies, shape: TreeShape, skeleton: Tree
   return (species.palm === true ? cards : rankedEvenly(cards, hashUnit(seed, 901))).sort((a, b) => a.rank - b.rank);
 }
 
+/** Light that a spray of a cushion takes: they stand so close that the bake would count the same leaves over and over. */
+const GATHERED_COVER = 0.45;
+
 /** Moss goes later than leaves: its thin strips cannot grow to stand in for those that went. */
 const MOSS_RANK = 0.6;
 
@@ -194,12 +203,13 @@ function rankedEvenly(cards: readonly LeafCard[], shift: number): LeafCard[] {
 }
 
 /** Sheets for the cards a level of detail keeps, lit by how deep they sit in the crown. */
-export function buildFoliageMesh(cards: readonly LeafCard[], skeleton: TreeSkeleton, shape: TreeShape, { keep, rows: most }: FoliageDetail, snow: { readonly pads: readonly SnowPad[]; readonly detail: number } = { pads: [], detail: 0 }): PlantMesh {
+export function buildFoliageMesh(cards: readonly LeafCard[], skeleton: TreeSkeleton, shape: TreeShape, { keep: loose, gathered = loose, rows: most }: FoliageDetail, snow: { readonly pads: readonly SnowPad[]; readonly detail: number } = { pads: [], detail: 0 }): PlantMesh {
+  const keep = shape.massing > 0 ? gathered : loose;
   const kept = keep >= 1 || cards.length === 0 ? cards : cards.slice(0, Math.max(Math.min(cards.length, cards[0].rows > 2 ? FEWEST.fronds : FEWEST.sprays), Math.round(cards.length * keep)));
   const grown = (cards.length / Math.max(1, kept.length)) ** REGROW;
   // Light is baked for the whole crown, so levels of detail agree on it.
   const leafy = cards.filter(({ moss }) => moss !== true);
-  const light = bakeSkyLight([...leafy.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), ...snow.pads.map(padCentre)], shape.leafSize);
+  const light = bakeSkyLight([...leafy.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), ...snow.pads.map(padCentre)], shape.leafSize, shape.massing > 0 ? GATHERED_COVER : 1);
   const writer = new MeshWriter();
   let leaf = 0;
   for (const card of kept) {
@@ -217,7 +227,7 @@ function writeCard(writer: MeshWriter, card: LeafCard, grown: number, most: numb
   const size = card.size * (isFrond || moss ? 1 : grown);
   // Hanging, narrow sprays grow mostly longer, or a curtain would turn into planks.
   const half = (width * (isFrond ? 1 + (grown - 1) * 0.6 : width < card.size * 0.7 ? grown ** 0.6 : grown)) / 2;
-  const columns = most > 1 ? [-1, 0, 1] : [-1, 1];
+  const columns = most > 1 && fold > 0 ? [-1, 0, 1] : [-1, 1];
   const start = writer.count;
   // A spray that stands in for its neighbours grows both ways, or far crowns would bristle.
   let place = along(foot, axis, isFrond ? 0 : (card.size - size) * 0.62);

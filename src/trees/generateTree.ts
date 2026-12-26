@@ -3,6 +3,7 @@ import { measureMesh, MeshWriter, type MeshMetrics, type PlantMesh } from '../co
 import { buildFoliageMesh, growCards, type FoliageDetail } from './foliageMesh';
 import { buildCrystalMesh } from './crystalMesh';
 import { growClimbers } from './climbers';
+import { growLeafMasses, hiddenTwigs } from './leafMasses';
 import { growSnowPads } from './snowPads';
 import { findSpecies } from './species';
 import { growSkeleton, type Limb, type TreeSkeleton } from './TreeSkeleton';
@@ -41,8 +42,8 @@ interface TreeDetail {
 /** Every level keeps the first sprays of one order, so none jump between them. */
 export const TREE_LEVELS: readonly TreeDetail[] = [
   { wood: { sides: 18, orders: 3, skip: 1 }, foliage: { keep: 1, rows: 2 } },
-  { wood: { sides: 8, orders: 2, skip: 3 }, foliage: { keep: 0.36, rows: 1 } },
-  { wood: { sides: 5, orders: 1, skip: 3 }, foliage: { keep: 0.1, rows: 1 } },
+  { wood: { sides: 8, orders: 2, skip: 3 }, foliage: { keep: 0.36, gathered: 0.42, rows: 1 } },
+  { wood: { sides: 5, orders: 1, skip: 3 }, foliage: { keep: 0.1, gathered: 0.1, rows: 1 } },
   { wood: { sides: 4, orders: 0, skip: 3 }, foliage: { keep: 0.05, rows: 1 } }
 ];
 
@@ -84,12 +85,12 @@ export function resolveTreeShape({ species, shape, age = 1 }: Omit<TreeRecipe, '
 }
 
 /** The wood that shows: cushions of leaves hide the twigs that carry them. */
-function bareLimbs({ limbs, bearers }: TreeSkeleton, { massing }: TreeShape): readonly Limb[] {
-  if (massing <= 0) {
-    return limbs;
+function bareLimbs(skeleton: TreeSkeleton, shape: TreeShape, seed: number): readonly Limb[] {
+  if (shape.massing <= 0) {
+    return skeleton.limbs;
   }
-  const hidden = new Set(bearers.flatMap(({ limb }) => (limb.order === 2 && limb.phase < massing ? [limb] : [])));
-  return limbs.filter((limb) => !hidden.has(limb));
+  const hidden = hiddenTwigs(skeleton, shape, growLeafMasses(skeleton, shape, seed));
+  return skeleton.limbs.filter((limb) => !hidden.has(limb));
 }
 
 /** Grow a tree at the levels of detail asked for: 0 the closest, 3 the farthest. */
@@ -108,7 +109,7 @@ export function generateTree(recipe: TreeRecipe, levels: readonly number[] = [0,
   }
   const skeleton = growSkeleton(species, shape, seed);
   const climbers = growClimbers(species, shape, skeleton, seed);
-  const limbs = [...bareLimbs(skeleton, shape), ...climbers.limbs];
+  const limbs = [...bareLimbs(skeleton, shape, seed), ...climbers.limbs];
   const cards = growCards(species, shape, skeleton, seed, climbers.cards);
   const pads = growSnowPads(skeleton, shape, seed);
   return finish(levels.map((level): TreeLevel => {
