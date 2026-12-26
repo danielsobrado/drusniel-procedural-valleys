@@ -4,7 +4,7 @@ import type { GroundNodes } from './ground';
 import { LOOK_VALUES } from './looks/values';
 import { cameraPosition, float, length, max, mix, normalize, oneMinus, positionWorld, pow, smoothstep, transformNormalToView, uniform, vec2, vec3, type ShaderNode } from './tsl';
 
-const TONES = { shallow: '#5c6a48', deep: '#16302f', peatShallow: '#2b2614', peatDeep: '#0b0c08', weed: '#9aac3e', weedShade: '#566a24' } as const;
+const TONES = { shallow: '#5c6a48', deep: '#16302f', peatShallow: '#2b2614', peatDeep: '#0b0c08', weed: '#a3a94c', weedShade: '#5f6a30' } as const;
 
 /**
  * What a mirrored ray meets of banks and woods: how much of the sky they hide (x), and how

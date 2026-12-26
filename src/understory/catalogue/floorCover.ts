@@ -70,21 +70,21 @@ export function createLilyPads(b: OrganicMeshBuilder): void {
     const [x, , z] = around(pad * GOLDEN_ANGLE + random(1) * 0.7, 0.72 * Math.sqrt((pad + 0.2) / pads));
     const radius = lerp(0.075, 0.17, random(2));
     const [turn, lift] = [random(3) * TAU, random(4) > 0.72 ? 0.035 : 0.004];
-    const tone = mixed([C('#3f5a22'), C('#8fa044')], random(5), 0.8 + 0.4 * random(6));
+    const tone = mixed([C('#56702c'), C('#b0b858')], random(5), 0.8 + 0.4 * random(6));
     const rim = random(7) > 0.75 ? C('#8a6434') : tone.clone().multiplyScalar(1.2);
     b.addSurface({
-      rows: 4,
-      sides: 16,
+      rows: 3,
+      sides: 13,
       at: (round, v) => {
         // The first and the last side meet in the notch.
-        const open = Math.min(round, 1 - round) * 16;
+        const open = Math.min(round, 1 - round) * 13;
         const reach = radius * v * (open < 0.5 ? 0.12 : 1) * (1 + 0.04 * Math.sin(round * 40 + pad));
-        const angle = turn + round * TAU;
-        return { place: [x + Math.cos(angle) * reach, 0.006 + lift * v ** 4 * (0.5 + 0.5 * Math.sin(angle * 2)), z + Math.sin(angle) * reach], color: tone.clone().lerp(rim, v ** 5 * 0.7) };
+        const angle = turn - round * TAU;
+        return { place: [x + Math.cos(angle) * reach, 0.014 + lift * v ** 4 * (0.5 + 0.5 * Math.sin(angle * 2)), z + Math.sin(angle) * reach], color: tone.clone().lerp(rim, v ** 5 * 0.7) };
       }
     });
   }
-  addFlower(b, { center: [0.16, 0.035, 0.12], radius: 0.06, petals: 12, width: 0.36, cup: 0.7, petal: [C('#e8dcc8'), C('#fffaf0')], disc: { radius: 0.014, tones: [C('#d8a42c'), C('#f4d860')] } });
+  addFlower(b, { center: [0.16, 0.035, 0.12], radius: 0.06, petals: 9, width: 0.42, cup: 0.7, petal: [C('#e8dcc8'), C('#fffaf0')], disc: { radius: 0.014, tones: [C('#d8a42c'), C('#f4d860')] } });
 }
 
 /** A tussock of long, thin, arching blades, green above and straw below. */

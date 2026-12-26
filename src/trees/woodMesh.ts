@@ -44,7 +44,7 @@ function withFoot(limb: Limb, flare: number): Limb {
 }
 
 /** How far the ribs stand out of a fluted trunk, high above its flare. */
-const FLUTE_DEPTH = 0.42;
+const FLUTE_DEPTH = 0.62;
 
 /** Ribs of uneven size with narrow furrows between, 0..1. */
 function fluted(angle: number, flutes: number, seed: number): number {

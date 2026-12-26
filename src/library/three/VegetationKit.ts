@@ -151,12 +151,12 @@ export class VegetationKit {
   }
 
   public plantLayer(id: string, meshes: readonly PlantMesh[], levels: readonly number[], placements = singlePlacement(), ground?: (x: number, z: number) => Footing): VegetationLayer {
-    const { height, ice } = findPlant(id);
+    const { height, ice, floats } = findPlant(id);
     const material = this.plantMaterial(ice === true);
     const layer = new VegetationLayer({
       name: id,
       far: 24 + height * 30,
-      foot: Math.max(0.12, height * 0.55),
+      foot: floats === true ? 0 : Math.max(0.12, height * 0.55),
       levels: meshes.map((mesh, index) => ({
         parts: [{ geometry: toGeometry(mesh, `${id}-${levels[index]}`, height), material, castShadow: levels[index] < 2 }],
         detail: levels[index],

@@ -638,7 +638,7 @@
     },
     "haze": {
       "min": 0,
-      "max": 1.5,
+      "max": 3,
       "step": 0.01,
       "default": 0.3
     },
@@ -1083,7 +1083,7 @@
       "exposure": 1,
       "azimuth": -152,
       "elevation": 17,
-      "haze": 1.35,
+      "haze": 1.7,
       "clouds": 0.9,
       "sunGlow": 0.8,
       "rays": 1.2
