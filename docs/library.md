@@ -29,7 +29,7 @@ oak.update(view.read(camera));
 ```
 
 `shape` changes any number of the species, also climbers on the trunk, hanging vines (`climbers`, `vines`, `vineLength`)
-and storeys of flat boughs (`tiers`, `plates`). `TREE_SPECIES` lists them all with their own values. `kit.createPlant(id)`
+storeys of flat boughs (`tiers`, `plates`), curtains of gray moss (`moss`, `mossLength`), and a ribbed foot (`flutes`, `flareHeight`). `TREE_SPECIES` lists them all with their own values. `kit.createPlant(id)`
 does the same for understory plants, which `PLANTS` lists.
 
 Pass placements to plant many at once with one draw call for each part and level:
@@ -99,7 +99,7 @@ wind, and `gloss` makes them shine. Plumes need multisampling for soft edges.
 
 ## A valley
 
-`VALLEYS` has eleven recipes. Change a copy, or write one:
+`VALLEYS` has a recipe for each landscape and for the realms of Drusniel. Change a copy, or write one:
 
 ```ts
 const { recipe } = findValley('oak-vale');
@@ -115,7 +115,9 @@ the hills beyond the map, from 0 to 1.
 const framed = { ...recipe, placed: [{ kind: 'plant', id: 'rainforest_nest_fern', x: 0.7, z: 47.7, size: 1.7 }] };
 ```
 
-An entry of `VALLEYS` may also name a `light` and give changes to `leaf` and `blades`, and a `start` for a walk. The Lab
+Plants of the habitat `water` keep to the bank; those of `mire` stand in the water, as swamp trees do, and lily pads float on it.
+
+An entry of `VALLEYS` may also name a `light` and give changes to `leaf`, `water`, `floor` and `blades`, and a `start` for a walk. The Lab
 follows them; your own scene can read them too.
 
 `generateValley` returns only the ground and the placements. `buildValley` also grows the meshes, and `ValleyScene`
@@ -130,7 +132,13 @@ kit.environment.setSeason('winter');
 kit.environment.setSeason({ autumn: 0.4, bare: 0.1 });
 kit.environment.setWind({ bearing: 60, strength: 0.8, gusts: 0.5 });
 kit.environment.setLeafLight({ transmission: 0.9 });
+kit.environment.setWater({ murk: 0.9, duckweed: 0.5 }); // also margin, ripples, mirror
+kit.environment.setFloor({ litter: 0.8, moss: 0.5 });
 ```
+
+Water mirrors the sky, the banks and the woods from the maps of the land: trunks and crowns stand in it as shapes, not as
+a true picture. `litter` and `moss` need the look `floorDressing`. `setLeafLight({ canopy })` says how much of the sky crowns
+keep from what grows below them.
 
 Lights, shadows, sky and fog are yours. Leaves add light through the leaf to the sun you give them.
 
@@ -175,6 +183,8 @@ makes the shaders again. Strengths are in `LOOK_VALUES`, from the world builder'
 | `footSlope` | Trunks, roots and low plants close to the ground on a hillside while their tops stay upright |
 | `footShade` | Dark patches with uneven edges below trunks and bushes, where grass thins out |
 | `footSoil` | The soil a tree stands in climbs its trunk |
+| `leafVeins` | Midrib, side veins and worn wax on understory leaves within 11 m |
+| `floorDressing` | Fallen leaves and moss on the soil between the plants |
 
 `ValleyScene` tells plants about their ground by itself. For layers of your own pass
 `setPlacements(items, (x, z) => ({ slope, color }))`, and give your `GroundNodes` a `contact(place)` for `footShade`.
