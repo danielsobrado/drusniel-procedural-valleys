@@ -2,8 +2,9 @@ import { BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, OneFactor,
 import type { VegetationEnvironment } from '../environment';
 import { FoliageMaterial } from '../FoliageMaterial';
 import { airLight, barkGrade } from '../looks/tone';
+import { leafSnow } from '../looks/snow';
 import { LOOK_VALUES } from '../looks/values';
-import { crownLight, glossOf, gradeLeaf, leafColour, leafKindOf, leafSnow, MOSS, snowCover, type LeafPalette } from '../leafColour';
+import { crownLight, glossOf, gradeLeaf, leafColour, leafKindOf, MOSS, type LeafPalette } from '../leafColour';
 import { isDrawn, tintLevel } from '../levels';
 import { instanceSeed, leanOf } from '../plantMotion';
 import {
@@ -132,10 +133,10 @@ export function createBillboardMaterial(environment: VegetationEnvironment, pale
     const traits = { skyLight, leafTone: tone, age, own: seed.y };
     const height = varying(lift).sub(0.15).div(0.85).clamp();
     const leaf = gradeLeaf(environment, leafColour(palette, environment, traits), height, skyLight);
-    const moss = species.group === 'dry' ? float(0) : smoothstep(0.32, 0.75, tone.mul(0.9).add(0.12)).mul(0.55);
+    const moss = species.group === 'dry' || species.group === 'crystal' ? float(0) : smoothstep(0.32, 0.75, tone.mul(0.9).add(0.12)).mul(0.55);
     const plainBark = mix(palette.bark, MOSS.mul(0.6), moss);
     const bark = (features.has('barkGrade') ? barkGrade(environment, plainBark, float(0.5)) : plainBark).mul(skyLight);
-    const snow = mix(leafSnow(environment, normal.y, tone, skyLight), snowCover(environment, normal.y, float(0.5), 0.2), wood);
+    const snow = leafSnow(environment, { up: normal.y, seen: normal.y.mul(0.6).add(0.18), skyLight, tone, wood });
     const surface = mix(mix(leaf, bark, wood).mul(bright.mul(2)), environment.snowColor, snow);
     material.colorNode = vec4(tintLevel(environment, surface, uniform(BILLBOARD_LEVEL)), 1);
     material.normalNode = transformNormalToView(normal);

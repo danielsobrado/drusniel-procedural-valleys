@@ -8,6 +8,7 @@ import { STONES } from './catalogue/stones';
 import { TEMPERATE_ROAD_FARM_BIOME_FLORA } from './catalogue/temperateFarm';
 import { TROPICAL_BIOME_FLORA } from './catalogue/tropical';
 import { WETLAND_RAINFOREST_BIOME_FLORA } from './catalogue/wetlandRainforest';
+import { WYRMREACH_FLORA } from './catalogue/wyrmreach';
 import { OrganicMeshBuilder, type MeshDetail } from './OrganicMeshBuilder';
 
 export type { PlantDefinition, PlantKind, PlantMotion } from './catalogue/PlantDefinition';
@@ -20,7 +21,8 @@ export const PLANTS: readonly PlantDefinition[] = [
   ...TROPICAL_BIOME_FLORA,
   ...SAVANNA_BADLANDS_BIOME_FLORA,
   ...COASTAL_ARID_BIOME_FLORA,
-  ...STONES
+  ...STONES,
+  ...WYRMREACH_FLORA
 ];
 
 const BY_ID = new Map(PLANTS.map((plant) => [plant.id, plant]));

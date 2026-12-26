@@ -243,6 +243,44 @@ function growCrown(draw: Draw, species: TreeSpecies, shape: TreeShape, axes: rea
   return { limbs, bearers };
 }
 
+/** What is left of the boughs that a trunk has outgrown: crooked, bare and shorter towards the ground. */
+function growDeadwood(draw: Draw, shape: TreeShape, trunk: Limb): Limb[] {
+  const top = trunk.points[trunk.points.length - 1][1];
+  const base = clamp((shape.crownBase * shape.height) / top, 0, 1);
+  return Array.from({ length: Math.round(shape.deadwood) }, (_, index) => {
+    const keys = [80, index];
+    const share = Math.sqrt((index + draw(...keys, 1)) / shape.deadwood);
+    const { place, radius } = sampleLimb(trunk, base * lerp(0.42, 1.08, share));
+    const turn = index * GOLDEN_ANGLE + draw(...keys, 2);
+    const reach = shape.crownWidth * shape.height * lerp(0.18, 0.75, share) * (0.45 + 0.75 * draw(...keys, 3));
+    const thickness = Math.min(radius * 0.2, 0.012 + reach * 0.014);
+    const bough = growLimb(draw, {
+      start: place,
+      direction: [Math.cos(turn), 0.1 + 0.35 * (draw(...keys, 4) - 0.5), Math.sin(turn)],
+      length: reach,
+      radius: thickness,
+      tip: thickness * 0.2,
+      segments: 5,
+      order: 1,
+      parentRadius: radius,
+      rise: -0.35,
+      wander: 0.5,
+      keys: [...keys, 5]
+    });
+    const twigs = Array.from({ length: 5 }, (_unused, twig) => {
+      const t = lerp(0.3, 0.92, (twig + draw(...keys, 6, twig)) / 5);
+      const foot = sampleLimb(bough, t);
+      const [side, up] = acrossAxes(foot.heading);
+      const out = add(scale(side, twig % 2 === 0 ? 0.9 : -0.9), scale(up, draw(...keys, 7, twig) - 0.5));
+      return growLimb(draw, {
+        start: foot.place, direction: add(foot.heading, out), length: reach * 0.36 * (1.1 - t * 0.5), radius: foot.radius * 0.6, tip: foot.radius * 0.15, segments: 3, order: 2, parentRadius: foot.radius,
+        rise: -0.2, wander: 0.55, keys: [...keys, 8, twig]
+      });
+    });
+    return [bough, ...twigs];
+  }).flat();
+}
+
 function growTwigs(
   draw: Draw,
   species: TreeSpecies,
@@ -344,21 +382,24 @@ export function growSkeleton(species: TreeSpecies, shape: TreeShape, seed: numbe
     const points = [0.8, 0.87, 0.94, 1].map((t) => sampleLimb(axis, t).place);
     return { limb: { ...axis, points, radii: [0, 0, 0, 0], order: 2 }, clump: points[1] };
   });
-  return fitHeight([...trunks, ...leaders, ...limbs], [...bearers, ...tips], shape);
+  const dead = shape.deadwood > 0 ? growDeadwood(draw, shape, trunks[0]) : [];
+  return fitHeight([...trunks, ...leaders, ...limbs, ...dead], [...bearers, ...tips], shape, draw(90) * TAU);
 }
 
 /** Curved limbs overshoot by an amount only known once grown; shrink the tree to its height. */
-function fitHeight(limbs: readonly Limb[], bearers: readonly LeafBearer[], shape: TreeShape): TreeSkeleton {
+function fitHeight(limbs: readonly Limb[], bearers: readonly LeafBearer[], shape: TreeShape, leanTowards: number): TreeSkeleton {
   const heights = bearers.flatMap(({ limb }) => limb.points.map((point) => point[1]));
   const grown = Math.max(...limbs.flatMap(({ points }) => points.map((point) => point[1])));
   const size = clamp(shape.height / (grown + shape.leafSize * 0.6), 0.4, 1.25);
+  const lean = [Math.cos(leanTowards) * shape.lean, Math.sin(leanTowards) * shape.lean];
+  const settle = ([x, y, z]: Vec3): Vec3 => [(x + lean[0] * y) * size, y * size, (z + lean[1] * y) * size];
   const resized = new Map<Limb, Limb>();
   const resize = (limb: Limb): Limb => {
     const known = resized.get(limb);
     if (known !== undefined) {
       return known;
     }
-    const next = { ...limb, points: limb.points.map((point) => scale(point, size)) };
+    const next = { ...limb, points: limb.points.map(settle) };
     resized.set(limb, next);
     return next;
   };
@@ -366,8 +407,8 @@ function fitHeight(limbs: readonly Limb[], bearers: readonly LeafBearer[], shape
   const reach = Math.max(...bearers.flatMap(({ limb }) => limb.points.map((point) => Math.hypot(point[0], point[2])))) * size;
   return {
     limbs: limbs.map(resize),
-    bearers: bearers.map(({ limb, clump }) => ({ limb: resize(limb), clump: scale(clump, size) })),
-    crownCentre: [0, lerp(low, shape.height, 0.45), 0],
+    bearers: bearers.map(({ limb, clump }) => ({ limb: resize(limb), clump: settle(clump) })),
+    crownCentre: [lean[0] * lerp(low, shape.height, 0.45), lerp(low, shape.height, 0.45), lean[1] * lerp(low, shape.height, 0.45)],
     crownRadius: Math.max(reach, (shape.height - low) * 0.5)
   };
 }

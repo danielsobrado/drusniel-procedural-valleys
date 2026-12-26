@@ -24,6 +24,12 @@ export interface BladeSettings {
   readonly mounds: number;
   /** Bare ground between tufts of short grass. */
   readonly gaps: number;
+  /** How far height and colour change over patches of 5 to 15 m, some russet, some olive. */
+  readonly patchwork: number;
+  /** 0 lets grass grow everywhere, above that only islands of tall patches stay with free ground between. */
+  readonly islands: number;
+  /** Share of the distance grass is drawn at; low, sparse grass is lost long before. */
+  readonly reach: number;
   /** Share of stems that carry a seed head, and how far they stand out. */
   readonly seedHeads: number;
   readonly seedHeight: number;

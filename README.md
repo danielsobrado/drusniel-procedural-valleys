@@ -5,6 +5,19 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 
 **[Open the Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/)** in your browser.
 
+## V0.3 the realms of Drusniel
+
+- **Five scenes of one world**, each with plants, light and a picture style of its own: the Eternal Woods of Elenoria, the Bog Marches of
+  Grukmar, a pine road in Frostgard, and the gray crust and the black garden of Wyrmreach.
+- **Picture styles:** realistic, painted, storybook and grim, for any scene, in the Lab and in the library.
+- **Living ground and water:** mirrored trunks, wet banks, duckweed, fallen leaves, moss, trodden roads, cracked crust, and snow that lies in heaps.
+- **`ValleyWorld`** opens any of these scenes in your own game, with its light and style, and trunks and stones stop a walker.
+- **Stones** lie along streams and slopes, and shadows cost far less, as each plant throws that of a simpler shape.
+
+![V0.3: low sun in the Eternal Woods of Elenoria](docs/images/v0-3-elenoria.jpg)
+
+![V0.3: the Bog Marches, the pine road of Frostgard, the black garden and the gray crust of Wyrmreach](docs/images/v0-3-realms.jpg)
+
 ## V0.2 silver grass and a coastal jungle
 
 - **Silver grass** with feathery plumes that lean and roll in the wind, on a slope before a low sun.
@@ -33,15 +46,15 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 
 ## What is in it
 
-- **Trees:** 29 species in five groups, from oak and weeping willow to baobab, palm and dwarf birch. Each has four levels
+- **Trees:** 34 species in six groups, from oak and weeping willow to baobab, palm and dwarf birch. Each has four levels
   of detail, an age, and about 25 numbers that shape it. Far trees turn into billboards: two triangles that keep the
   season, snow and light of the tree.
 - **Understory:** ferns, flowers, herbs, shrubs, mushrooms, logs and litter for woods, taiga, tundra, jungle, savanna,
   desert and fen.
-- **Grass:** eleven stands, from grazed turf to plumed silver grass. They grow in tufts and gaps, bend in the wind and under feet,
+- **Grass:** fourteen stands, from grazed turf to plumed silver grass. They grow in tufts and gaps, bend in the wind and under feet,
   and thin out with distance without popping.
-- **Valleys:** eleven scenes, most with a stream, banks, groves and clearings. Plants stand where they would grow. Two are long
-  maps, of 1.2 and 1.6 km.
+- **Scenes:** eleven landscapes and five realms of the world of Drusniel, most with a stream, banks, groves
+  and clearings. Plants stand where they would grow. Two are long maps, of 1.2 and 1.6 km.
 - **Stones:** boulders, slabs, crags and cobbles, half sunk, with moss and lichen.
 - **Walks:** `ValleyWorld` puts any scene into a game: ground, light, sky, and trunks and stones that stop a walker.
 - **Seasons and weather:** spring, summer, autumn, winter, snow, drought and wind are live settings on shared uniforms,

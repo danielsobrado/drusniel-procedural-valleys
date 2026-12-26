@@ -17,6 +17,7 @@ import {
   fract as $fract,
   instanceIndex as $instanceIndex,
   length as $length,
+  log as $log,
   int as $int,
   max as $max,
   uint as $uint,
@@ -99,6 +100,7 @@ export const floor: NodeFunction = $floor;
 export const fract: NodeFunction = $fract;
 export const instanceIndex: ShaderNode = $instanceIndex;
 export const length: NodeFunction = $length;
+export const log: NodeFunction = $log;
 export const max: NodeFunction = $max;
 export const min: NodeFunction = $min;
 export const mix: NodeFunction = $mix;

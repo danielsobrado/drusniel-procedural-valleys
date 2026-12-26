@@ -16,6 +16,8 @@ const STRAND_RADIUS = 0.022;
 /** Sprays on each metre of a climbing stem and of a hanging one. */
 const CLIMBING_SPRAYS = 5.5;
 const HANGING_SPRAYS = 3;
+/** Metres of trunk radius they cover; thicker trunks take more. */
+const CLIMBED_RADIUS = 0.35;
 /** Their size against the sprays of the crown. */
 const CLIMBING_SIZE = 0.62;
 const HANGING_SIZE = 0.27;
@@ -72,7 +74,7 @@ function climbTrunk(draw: Draw, shape: TreeShape, trunk: Limb): Climbers {
     const points = Array.from({ length: STRAND_RINGS }, (_, ring) => at(ring / (STRAND_RINGS - 1)).place);
     const limb: Limb = { points, radii: points.map((_, ring) => STRAND_RADIUS * lerp(1.3, 0.5, ring / STRAND_RINGS)), order: 2, phase: draw(strand, 4), parentRadius: 0 };
     limbs.push(limb);
-    const sprays = Math.round(limbLength(limb) * CLIMBING_SPRAYS);
+    const sprays = Math.round(limbLength(limb) * CLIMBING_SPRAYS * clamp(Math.sqrt(shape.trunkRadius / CLIMBED_RADIUS), 1, 2.4));
     for (let spray = 0; spray < sprays; spray += 1) {
       const { place, out, middle } = at((spray + draw(strand, spray, 5)) / sprays);
       const turn = (draw(strand, spray, 6) - 0.5) * 1.8;
@@ -127,11 +129,51 @@ function hangVines(draw: Draw, shape: TreeShape, boughs: readonly Limb[]): Climb
   return { limbs, cards };
 }
 
-/** What grows on a tree without being part of it. A shape without climbers and vines gets nothing. */
+/** Strips of moss on each metre of bough at full growth, their width in metres, and the light they get. */
+const MOSS_STRIPS = 2.6;
+const MOSS_WIDTH = 0.72;
+const MOSS_LIT = 0.8;
+
+/** Curtains of gray moss: uneven strips side by side below the boughs. */
+function hangMoss(draw: Draw, shape: TreeShape, boughs: readonly Limb[]): LeafCard[] {
+  return boughs.flatMap((bough, index) => {
+    // Some boughs are laden, others nearly free.
+    const laden = draw(index, 1) ** 0.7;
+    const count = Math.round(limbLength(bough) * MOSS_STRIPS * shape.moss * laden * (bough.order === 1 ? 1 : 0.6));
+    return Array.from({ length: count }, (_, strip): LeafCard => {
+      const { place, heading } = sampleLimb(bough, lerp(0.12, 1, (strip + draw(index, strip, 2)) / count));
+      const wave = 0.5 + 0.5 * Math.sin(strip * 0.9 + draw(index, 3) * TAU);
+      const wanted = shape.mossLength * shape.height * lerp(0.2, 1, wave * 0.5 + draw(index, strip, 4) ** 2 * 0.5) * lerp(0.55, 1, laden);
+      const size = Math.min(wanted, Math.max(0.2, place[1] - VINE_CLEAR));
+      const turn = (draw(index, strip, 5) - 0.5) * 1.5;
+      const flat = normalize([heading[0] * Math.cos(turn) - heading[2] * Math.sin(turn), 0, heading[0] * Math.sin(turn) + heading[2] * Math.cos(turn) + 1e-3]);
+      const lean = (draw(index, strip, 6) - 0.5) * 0.12;
+      return {
+        foot: along(place, [0, 1, 0], 0.03),
+        axis: normalize([flat[0] * lean, -1, flat[2] * lean]),
+        side: flat,
+        size,
+        width: Math.min(size * 0.8, MOSS_WIDTH * lerp(0.6, 1.4, draw(index, strip, 7))),
+        droop: 0,
+        clump: place,
+        phase: fract(bough.phase + strip * 0.07),
+        rank: draw(index, strip, 8),
+        rows: 2,
+        fold: 0.12,
+        lit: MOSS_LIT * lerp(0.7, 1.1, draw(index, strip, 9)),
+        moss: true
+      };
+    });
+  });
+}
+
+/** What grows on a tree without being part of it. A shape without climbers, vines and moss gets nothing. */
 export function growClimbers({ palm }: TreeSpecies, shape: TreeShape, { limbs }: TreeSkeleton, seed: number): Climbers {
   const [trunk] = limbs;
   const boughs = palm === true ? [] : limbs.filter(({ order, points }) => order === 1 && points[0][1] > shape.height * 0.25);
   const onTrunk = climbTrunk((...keys) => hashUnit(seed, 970, ...keys), { ...shape, climbers: clamp(shape.climbers) }, trunk);
   const hanging = hangVines((...keys) => hashUnit(seed, 980, ...keys), shape, boughs);
-  return { limbs: [...onTrunk.limbs, ...hanging.limbs], cards: [...onTrunk.cards, ...hanging.cards] };
+  const laden = palm === true || shape.moss <= 0 ? [] : limbs.filter(({ order, points }) => (order === 1 || order === 2) && points[0][1] > shape.height * 0.15);
+  const moss = hangMoss((...keys) => hashUnit(seed, 990, ...keys), shape, laden);
+  return { limbs: [...onTrunk.limbs, ...hanging.limbs], cards: [...onTrunk.cards, ...hanging.cards, ...moss] };
 }

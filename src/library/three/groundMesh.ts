@@ -1,12 +1,16 @@
 import { Color, MeshStandardNodeMaterial, type Texture } from 'three/webgpu';
 import { GROUND_PICTURE_METERS } from '../../surfaces/ground';
 import type { BladePalette } from '../../blades/BladeSettings';
+import type { CrackedCrust } from '../../valley/ValleyRecipe';
 import type { VegetationEnvironment } from './environment';
 import type { GroundNodes } from './ground';
+import { crackedCrust } from './looks/crust';
+import { floorCover, trackColour, trodden } from './looks/floor';
 import { meadowPatches } from './looks/meadow';
 import { applyShadowLooks } from './looks/shadows';
 import { LOOK_VALUES } from './looks/values';
 import { cameraPosition, float, max, mix, normalize, normalWorldGeometry, oneMinus, positionWorld, smoothstep, texture, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
+import type { SurfaceTextures } from './textures';
 
 /** Bumps of the ground in the world, as a slope along x and z. */
 function bumps({ noise }: VegetationEnvironment, place: ShaderNode, strength: number): ShaderNode {
@@ -18,15 +22,19 @@ function bumps({ noise }: VegetationEnvironment, place: ShaderNode, strength: nu
 
 export interface GroundMaterial {
   readonly material: MeshStandardNodeMaterial;
-  /** `shade` is the share of light that tall grass keeps from the soil. */
-  setGrass(palette: BladePalette, shade?: number): void;
+  /** `shade` is the share of light that tall grass keeps from the soil, `patchwork` as in `BladeSettings`. */
+  setGrass(palette: BladePalette, shade?: number, patchwork?: number): void;
 }
 
 export interface GroundLook {
   /** Litter and pebbles, from `SurfaceTextures.ground()`; without it the soil is bare. */
   readonly picture?: Texture;
+  /** Heaps of leaves for `VegetationEnvironment.setFloor`, from `SurfaceTextures.litter()`. */
+  readonly leaves?: ReturnType<SurfaceTextures['litter']>;
   /** Height of the water, whose banks are wet and stony. */
   readonly water?: number | null;
+  /** Plates the ground is broken into. */
+  readonly crust?: CrackedCrust;
 }
 
 const LITTER = [new Color('#33241a'), new Color('#8c6c42')] as const;
@@ -42,7 +50,7 @@ interface Layers {
 }
 
 /** Leaves, pebbles and wet earth over bare soil; each lies where its own height in the picture reaches above the rest. */
-function dressed({ noise, autumn }: VegetationEnvironment, { picture, water = null }: GroundLook, { place, soil, fine, coarse, litter }: Layers): ShaderNode {
+function dressed({ noise, autumn, water: { margin } }: VegetationEnvironment, { picture, water = null }: GroundLook, { place, soil, fine, coarse, litter }: Layers): ShaderNode {
   if (picture === undefined) {
     return soil;
   }
@@ -58,7 +66,7 @@ function dressed({ noise, autumn }: VegetationEnvironment, { picture, water = nu
   const earth = soil.mul(found.y.mul(0.35).add(0.75));
   const strewn = mix(earth, leaves, smoothstep(oneMinus(fallen), oneMinus(fallen).add(0.12), found.y).mul(smoothstep(0, 0.1, fallen)));
   const gravel = mix(strewn, stones, smoothstep(oneMinus(stony), oneMinus(stony).add(0.12), found.w).mul(smoothstep(0, 0.1, stony)));
-  return water === null ? gravel : gravel.mul(mix(float(0.42), float(1), smoothstep(0.02, 0.24, above.add(patch.sub(0.5).mul(0.16)))));
+  return water === null ? gravel : gravel.mul(mix(float(0.42), float(1), smoothstep(0.02, margin.add(0.02), above.add(patch.sub(0.5).mul(0.16)))));
 }
 
 const ROCK = [new Color('#38342e'), new Color('#7f776a')] as const;
@@ -82,6 +90,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   const tip = uniform(new Color(palette.tip));
   const dry = uniform(new Color(palette.dry));
   const shade = uniform(0);
+  const patchwork = uniform(1);
   const place = positionWorld.xz;
   const distance = place.sub(cameraPosition.xz).length();
   const near = oneMinus(smoothstep(14, 46, distance));
@@ -93,7 +102,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   const parched = smoothstep(0.46, 0.7, noise(place.mul(0.045).add(53.7))).mul(0.34).add(environment.dry.mul(0.75)).clamp();
   const green = mix(base, tip, noise(place.mul(1.4)).mul(0.35).add(0.32))
     .mul(mix(vec3(0.88, 0.97, 0.92), vec3(1.08, 1.03, 0.84), smoothstep(0.3, 0.7, patch)));
-  const turf = mix(green, dry.mul(1.05), parched.mul(0.75)).mul(fine.mul(0.3).add(0.8)).mul(meadowPatches(environment, place));
+  const turf = mix(green, dry.mul(1.05), parched.mul(0.75)).mul(fine.mul(0.3).add(0.8)).mul(mix(vec3(1), meadowPatches(environment, place), patchwork));
   const thinned = smoothstep(grassReach * 0.12, grassReach * 0.75, distance);
   const grown = cover.mul(mix(float(0.35), float(0.95), thinned));
   const white = smoothstep(oneMinus(environment.snow), oneMinus(environment.snow).add(0.3), normalWorldGeometry.y.mul(0.72).add(coarse.mul(0.4)))
@@ -101,23 +110,39 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   // Wind lays snow in long drifts with ripples across them.
   const drift = (p: ShaderNode): ShaderNode => noise(vec2(p.x.mul(0.16).add(p.y.mul(0.07)), p.y.mul(0.42))).mul(0.85).add(noise(vec2(p.x.mul(0.9), p.y.mul(2.4).add(p.x.mul(0.5)))).mul(0.09));
   const lies = drift(place).toVar();
-  const drifts = vec2(lies.sub(drift(place.add(vec2(0.2, 0)))), lies.sub(drift(place.add(vec2(0, 0.2))))).mul(0.62 / 0.2).mul(white);
-  const slope = bumps(environment, place, 0.05).mul(near).mul(oneMinus(white.mul(0.75))).add(drifts);
-  material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));
+  const drifted = vec2(lies.sub(drift(place.add(vec2(0.2, 0)))), lies.sub(drift(place.add(vec2(0, 0.2))))).mul(0.62 / 0.2);
+  const plates = look.crust === undefined ? null : crackedCrust(environment, place, distance, look.crust);
   environment.features.shade(material, () => {
     const { ground: darker, thinned: gone } = LOOK_VALUES.footShade;
     const feet = environment.features.has('footShade') ? ground.contact?.(place) : undefined;
+    const canopy = ground.canopy?.(place).x.toVar() ?? float(0);
+    const path = ground.path?.(place).toVar();
+    const walked = path === undefined ? float(0) : trodden(environment, path.w, { place, fine, coarse }).toVar();
+    const lying = white.mul(oneMinus(walked)).toVar();
     const bare = dressed(environment, look, { place, soil, fine, coarse, litter: feet === undefined ? float(0) : feet.y.mul(1.5).clamp() });
+    const shore = look.water == null ? float(1) : smoothstep(0, environment.water.margin.max(0.01), positionWorld.y.sub(look.water).sub(fine.sub(0.5).mul(0.12)));
+    const strewn = look.leaves !== undefined && environment.features.has('floorDressing')
+      ? floorCover(environment, look.leaves, { place, distance, near, coarse, canopy, bare: oneMinus(walked).mul(shore) })
+      : null;
     const rock = outcrop(environment, { place, fine, coarse });
-    const land = mix(mix(bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone)))), rock.color, rock.share);
-    const shaded = feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)));
-    material.colorNode = vec4(mix(shaded.mul(oneMinus(shade.mul(cover))), environment.snowColor, white), 1);
+    const land = mix(mix(strewn?.over(bare) ?? bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone)))), rock.color, rock.share);
+    const shaded = (feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)))).mul(oneMinus(shade.mul(cover)));
+    const broken = plates === null ? shaded : shaded.mul(plates.z);
+    const paved = path === undefined ? broken : mix(broken, trackColour(environment, path.xyz, place, fine), walked);
+    const level = bumps(environment, place, 0.05).mul(near);
+    const uneven = (strewn === null ? level : level.mul(oneMinus(strewn.leaves)).add(strewn.slope.mul(near))).mul(oneMinus(lying.mul(0.75))).add(drifted.mul(lying));
+    const slope = plates === null ? uneven : uneven.add(plates.xy);
+    material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));
+    // Crowns hide the sky, not the sun, whose shadows are drawn apart.
+    material.aoNode = oneMinus(canopy.mul(environment.canopy).mul(LOOK_VALUES.canopyShade.sky));
+    material.colorNode = vec4(mix(paved, environment.snowColor, lying), 1);
     applyShadowLooks(material, environment, false);
   });
   return {
     material,
-    setGrass(next, shaded = 0) {
+    setGrass(next, shaded = 0, patches = 1) {
       shade.value = shaded;
+      patchwork.value = patches;
       base.value.set(next.base);
       tip.value.set(next.tip);
       dry.value.set(next.dry);

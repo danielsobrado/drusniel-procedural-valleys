@@ -18,6 +18,7 @@ import {
   type WebGPURenderer
 } from 'three/webgpu';
 import { LEAF_ALPHA_TEST } from '../../../surfaces/leaves';
+import { MOSS_PICTURE } from '../../../trees/foliageMesh';
 import type { TreeSpecies } from '../../../trees/TreeShape';
 import type { VegetationEnvironment } from '../environment';
 import { leafHolds, TWIG_TONE } from '../leafColour';
@@ -54,6 +55,8 @@ export interface BillboardAtlas {
 
 /** Drawn at twice the size and shrunk, or thin twigs would come and go. */
 const OVERSAMPLE = 2;
+/** Brightness of hanging moss against the bark. */
+const MOSS_BRIGHT = 0.8;
 
 /**
  * Pictures a tree from all round into one texture. The left half holds normal,
@@ -180,15 +183,18 @@ export class BillboardBaker {
 
   private createLeaves(leaves: Texture): BillboardBaker['leaves'] {
     const picture = texture(leaves, uv());
+    const isMoss = uv().x.greaterThan(MOSS_PICTURE - 0.5);
+    const threads = texture(this.textures.leaves('beard'), uv().sub(vec2(MOSS_PICTURE, 0)));
     const falls = uniform(1);
     const baked = attribute('color', 'vec3');
-    const kept = picture.a.greaterThan(LEAF_ALPHA_TEST).and(falls.lessThan(0.5).or(leafHolds(this.environment, baked.y)));
+    const kept = select(isMoss, threads.a, picture.a).greaterThan(LEAF_ALPHA_TEST).and(falls.lessThan(0.5).or(isMoss).or(leafHolds(this.environment, baked.y)));
     const material = this.createMaterial(kept, {
       skyLight: baked.x,
       age: baked.y,
-      tone: picture.g,
-      bright: mix(picture.r, float(TWIG_TONE / 2), picture.b),
-      wood: picture.b
+      tone: select(isMoss, float(0), picture.g),
+      bright: select(isMoss, threads.r.mul(MOSS_BRIGHT), mix(picture.r, float(TWIG_TONE / 2), picture.b)),
+      // Gray like bark, whose colour it takes from afar.
+      wood: select(isMoss, float(1), picture.b)
     });
     return { material, picture, falls };
   }

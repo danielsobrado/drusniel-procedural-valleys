@@ -89,10 +89,16 @@ export class BladeField {
       settings: this.settings,
       palette: options.palette ?? grass.palette,
       shape: options.shape ?? grass.shape,
-      reach: this.reach
+      reach: this.shown
     }, this.map);
     this.tiles = new TileLayer(this.object, 'blade-tile', this.blades.material);
     this.grow();
+  }
+
+  /** The reach asked for, as far as this grass makes use of it. */
+  private get shown(): BladeReach {
+    const { near, far } = this.reach;
+    return { near, far: far * this.settings.reach };
   }
 
   /** Stems drawn at the moment. */
@@ -105,6 +111,11 @@ export class BladeField {
     return this.settings.tallHeight;
   }
 
+  /** How far its height and colour change from patch to patch. */
+  public get patchwork(): number {
+    return this.settings.patchwork;
+  }
+
   /** Change the grass while it stands. Only another number or shape of stems costs more than a few numbers. */
   public configure({ settings = {}, palette, shape, reach }: Pick<BladeFieldOptions, 'settings' | 'palette' | 'shape' | 'reach'>): void {
     const { uniforms } = this.blades;
@@ -114,8 +125,8 @@ export class BladeField {
     for (const [key, value] of Object.entries(settings) as [keyof BladeSettings, number][]) {
       uniforms.settings[key].value = value;
     }
-    uniforms.near.value = this.reach.near;
-    uniforms.far.value = this.reach.far;
+    uniforms.near.value = this.shown.near;
+    uniforms.far.value = this.shown.far;
     if (shape !== undefined) {
       uniforms.outline.value = OUTLINE_CODES[shape];
     }
@@ -145,7 +156,7 @@ export class BladeField {
 
   /** Bring the tiles round a viewer. Call it every frame; it is cheap when nothing moved. */
   public update({ x, z }: { readonly x: number; readonly z: number }): void {
-    const { far } = this.reach;
+    const { far } = this.shown;
     this.blades.uniforms.focus.value.set(x, z);
     if (this.environment.features.has('grassField')) {
       this.patches.value = this.settings.patchMeters;
@@ -203,9 +214,9 @@ export class BladeField {
     const heights = tight && this.heightsNear !== undefined ? this.heightsNear(x, z, TILE_SIZE / 2) : this.heights;
     const { tallHeight, seedHeight, plumes, plumeLength } = this.settings;
     const tall = Math.max(1.5, tallHeight * seedHeight);
-    this.tiles.place(key, x, z, distance, drawnStems(this.tiles.count, distance, this.reach), heights, tall);
+    this.tiles.place(key, x, z, distance, drawnStems(this.tiles.count, distance, this.shown), heights, tall);
     if (plumes > 0) {
-      const reach = { near: this.reach.near * PLUME.nearShare, far: this.reach.far };
+      const reach = { near: this.reach.near * PLUME.nearShare, far: this.shown.far };
       this.plumes?.place(key, x, z, distance, drawnStems(this.plumes.count, distance, reach, PLUME.thinning), heights, tall + plumeLength * PLUME.largest);
     }
   }

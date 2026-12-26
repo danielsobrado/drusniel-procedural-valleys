@@ -9,6 +9,8 @@ export interface LightTone extends SkyColors {
   readonly bounce: string;
   /** Colour of the haze; mixed from the sky when left out. */
   readonly air?: string;
+  /** 0 leaves the first metres clear and far ridges standing in the haze; 1 is fog of one colour from the eye on. */
+  readonly fog?: number;
   readonly fillPower: number;
   readonly exposure: number;
   /** Degrees round from +z, and above the horizon. */

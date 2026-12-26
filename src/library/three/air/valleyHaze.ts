@@ -1,6 +1,6 @@
 import type { VegetationEnvironment } from '../environment';
 import { LOOK_VALUES } from '../looks/values';
-import { cameraPosition, exp, fog, max, mix, oneMinus, positionWorld, pow, smoothstep, type ShaderNode } from '../tsl';
+import { cameraPosition, exp, float, fog, max, mix, oneMinus, positionWorld, pow, smoothstep, type ShaderNode } from '../tsl';
 
 export interface HazeSource {
   /** Colour of the air towards the sun. */
@@ -14,19 +14,21 @@ export interface HazeSource {
   readonly density: ShaderNode;
   /** Most of a far thing that haze can hide; what is left keeps ridges apart. */
   readonly most?: number;
+  /** 0 is haze as described below, 1 fog that begins at the eye and hides far things altogether. */
+  readonly fog?: ShaderNode;
 }
 
 /**
  * Haze for `scene.fogNode`. It is warm towards the sun and blue away from it,
  * leaves the first metres clear, glows before a low sun, and never hides a ridge altogether.
  */
-export function valleyHaze({ sunDirection, skyHorizon, skyZenith }: VegetationEnvironment, { warm, cool, glow, glowColor, density, most = 0.9 }: HazeSource): ShaderNode {
+export function valleyHaze({ sunDirection, skyHorizon, skyZenith }: VegetationEnvironment, { warm, cool, glow, glowColor, density, most = 0.9, fog: dense = float(0) }: HazeSource): ShaderNode {
   const seen = positionWorld.sub(cameraPosition).toVar();
   const metres = seen.length().toVar();
   const facing = seen.div(max(metres, 0.01)).dot(sunDirection).toVar();
   const away = cool ?? mix(skyHorizon, skyZenith, 0.42).mul(0.86);
   const thick = metres.mul(density);
-  const share = oneMinus(exp(thick.mul(thick).negate())).mul(smoothstep(20, 105, metres)).mul(most);
+  const share = oneMinus(exp(thick.mul(thick).negate())).mul(mix(smoothstep(20, 105, metres), 1, dense)).mul(mix(float(most), 1, dense));
   const air = mix(away, warm, pow(facing.mul(0.5).add(0.5), 4.5));
   if (glow === undefined || glowColor === undefined) {
     return fog(air, share);

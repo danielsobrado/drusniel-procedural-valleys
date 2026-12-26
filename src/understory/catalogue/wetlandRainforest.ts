@@ -3,6 +3,7 @@ import { createWetlandSundewSphagnumPad } from './cushions';
 import { createTemperateRainDevilsClub, createWetlandPitcherPlantCluster, createWetlandSkunkCabbageRosette } from './herbs';
 import { createTemperateRainNurseStump, createWetlandCypressKnees } from './stumps';
 import { createTemperateRainOxalisCarpet, createTemperateRainTrilliumTrio } from './carpets';
+import { createLilyPads, createSedgeTussock } from './floorCover';
 import type { PlantDefinition } from './PlantDefinition';
 
 // --- Biome 12: Wetland / Mire ---
@@ -19,4 +20,6 @@ export const WETLAND_RAINFOREST_BIOME_FLORA: readonly PlantDefinition[] = [
   { id: 'wetland_skunk_cabbage_rosette', biome: 12, kind: 'understory', motionProfile: 'broadleaf', height: 0.44, weight: 1.2, conform: true, build: createWetlandSkunkCabbageRosette },
   { id: 'wetland_bog_myrtle_clump', biome: 12, kind: 'understory', motionProfile: 'woody-shrub', height: 0.52, weight: 1.3, conform: false, build: createWetlandBogMyrtleClump },
   { id: 'wetland_sundew_sphagnum_pad', biome: 12, kind: 'blossom', motionProfile: 'grass-tuft', height: 0.28, weight: 1.5, conform: true, build: createWetlandSundewSphagnumPad },
+  { id: 'wetland_lily_pads', biome: 12, kind: 'floor', motionProfile: 'rigid', height: 0.12, weight: 1.2, conform: false, floats: true, build: createLilyPads },
+  { id: 'wetland_sedge_tussock', biome: 12, kind: 'understory', motionProfile: 'grass-tuft', height: 0.85, weight: 1.5, conform: false, build: createSedgeTussock },
 ];

@@ -3,6 +3,7 @@ import { findGrass } from '../../blades/grasses';
 import type { BladePalette, BladeSettings } from '../../blades/BladeSettings';
 import type { BladeReach } from '../../blades/stems';
 import { footingAt, groundHeight, groundRange, type Footing } from '../../valley/GroundMap';
+import { canopyShade } from '../../valley/canopyMap';
 import type { ValleyMeshes } from '../buildValley';
 import { ColliderMap, valleyColliders } from '../colliders';
 import { soilShade } from '../../blades/stand';
@@ -69,8 +70,10 @@ export class ValleyScene {
     this.colliders = new ColliderMap(valleyColliders(valley));
     this.view.detail = detail;
     this.view.turns = this.turns;
-    this.ground = mappedGround(ground, valley.contacts);
-    this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64, { picture: kit.textures.ground(), water: ground.water });
+    this.ground = mappedGround(ground, valley.contacts, valley);
+    this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64, {
+      picture: kit.textures.ground(), leaves: kit.textures.litter(), water: ground.water, crust: recipe.crust
+    });
     kit.environment.groundTone.value.setRGB(...meanSurface(ground.surface));
     this.land = new GroundTiles(ground, this.soil.material);
     this.object.add(this.land.object);
@@ -95,7 +98,8 @@ export class ValleyScene {
       ...(reach && { reach })
     });
     this.object.add(this.blades.object);
-    const footing = (x: number, z: number): Footing => footingAt(ground, x, z);
+    this.matchSoil(palette ?? grass.palette);
+    const footing = (x: number, z: number): Footing => ({ ...footingAt(ground, x, z), shade: canopyShade(valley.canopy, ground, x, z) });
     this.layers = meshes.layers.map(({ placements, tree, plant, levels }) =>
       tree !== undefined
         ? kit.treeLayer(tree, levels, placements.items, footing)
@@ -151,7 +155,12 @@ export class ValleyScene {
 
   public setGrassPalette(palette: BladePalette): void {
     this.blades.configure({ palette });
-    this.soil.setGrass(palette, soilShade(this.blades.height));
+    this.matchSoil(palette);
+  }
+
+  /** Far ground takes the colours of the grass, and tall grass shades it. */
+  private matchSoil(palette: BladePalette): void {
+    this.soil.setGrass(palette, soilShade(this.blades.height), this.blades.patchwork);
   }
 
   public dispose(): void {

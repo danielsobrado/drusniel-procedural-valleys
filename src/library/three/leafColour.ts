@@ -4,7 +4,7 @@ import type { VegetationEnvironment } from './environment';
 import type { LeafLightExtras, LeafLightNodes } from './FoliageMaterial';
 import { crownTone, colourPatches, wetLeaf } from './looks/tone';
 import { LOOK_VALUES } from './looks/values';
-import { float, fract, mix, oneMinus, positionWorld, smoothstep, uniform, vec3, type ShaderNode } from './tsl';
+import { float, fract, mix, oneMinus, smoothstep, uniform, vec3, type ShaderNode } from './tsl';
 
 /** Colours of a species. Meshes and billboards share them, so both change together. */
 export interface LeafPalette {
@@ -58,16 +58,6 @@ export function leafColour({ shade, light, autumn }: LeafPalette, environment: V
 /** Whether a leaf still hangs; each falls at its own moment. */
 export const leafHolds = (environment: VegetationEnvironment, age: ShaderNode): ShaderNode =>
   fract(age.mul(7.13)).mul(0.96).add(0.03).greaterThan(environment.bare);
-
-/** Snow on what faces the sky, breaking up at its edge. */
-export function snowCover(environment: VegetationEnvironment, up: ShaderNode, detail: ShaderNode, softness = 0.35, reach = 1.25): ShaderNode {
-  const line = oneMinus(environment.snow.mul(reach));
-  return smoothstep(line, line.add(softness), up.mul(0.5).add(0.5).mul(0.8).add(detail.mul(0.3))).mul(smoothstep(0, 0.08, environment.snow));
-}
-
-/** Snow lies in loads on whole boughs; a leaf's own tone only frays their edges. */
-export const leafSnow = (environment: VegetationEnvironment, up: ShaderNode, leafTone: ShaderNode, skyLight: ShaderNode): ShaderNode =>
-  snowCover(environment, up, environment.noise(positionWorld.xz.mul(1.3).add(positionWorld.y.mul(1.9))).mul(1.5).sub(0.3).add(leafTone.mul(0.3)), 0.16, 0.5).mul(smoothstep(0.3, 0.8, skyLight.add(leafTone.mul(0.3)))).mul(0.82);
 
 /** Colour that features lay over a leaf; `height` is its share of the crown. */
 export function gradeLeaf(environment: VegetationEnvironment, color: ShaderNode, height: ShaderNode, skyLight: ShaderNode): ShaderNode {

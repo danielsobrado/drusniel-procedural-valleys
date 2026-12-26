@@ -97,6 +97,16 @@ export interface BellOptions {
   readonly color: (share: number, lip: boolean) => Rgb;
 }
 
+export interface SlabOptions {
+  readonly center: Point;
+  readonly size: number;
+  readonly thickness: number;
+  readonly tilt: Point;
+  readonly outline: readonly (readonly [number, number])[];
+  readonly color: Rgb;
+  readonly edge: Rgb;
+}
+
 export interface PrismOptions {
   readonly base?: Point;
   readonly height?: number;
@@ -373,7 +383,7 @@ export class OrganicMeshBuilder {
 
   /**
    * A large leaf with a pale midrib and side veins. Rows of corners follow the
-   * veins, so colour and folds need no picture.
+   * veins, so colour and folds need no picture. Their v counts the veins.
    */
   public addVeinedLeaf({ origin, yaw, pitch, bend, roll = 0, length, width, heart = 0, veins: authored, pleat = 0.035, ruffle = 0.05, sag = 0.12, colorBase, colorTip, colorVein }: VeinedLeafOptions): void {
     const veins = this.rounds(Math.round(authored * this.finer), 2);
@@ -411,11 +421,11 @@ export class OrganicMeshBuilder {
         this.flutter = 0.25 * t + 0.35 * away;
         color.copy(colorBase).lerp(colorTip, 0.15 + 0.55 * t + 0.3 * away);
         if (column === halves || (onVein && away < 0.99)) {
-          color.lerp(colorVein, column === halves ? 0.75 : 0.42 * (1 - away * 0.5));
+          color.lerp(colorVein, column === halves ? 0.22 : 0.2 * (1 - away * 0.5));
         } else {
           color.multiplyScalar(onVein ? 1 : part === 1 ? 0.84 : 0.94);
         }
-        this.vertex([origin[0] + forward * cy - level * sy, origin[1] + up + ahead * Math.sin(slope) + rise * Math.cos(slope), origin[2] + forward * sy + level * cy], color, column / (columns - 1), t);
+        this.vertex([origin[0] + forward * cy - level * sy, origin[1] + up + ahead * Math.sin(slope) + rise * Math.cos(slope), origin[2] + forward * sy + level * cy], color, column / (columns - 1), t * veins);
       }
     }
     for (let row = 0; row < rows; row += 1) {
@@ -586,6 +596,30 @@ export class OrganicMeshBuilder {
       this.tri(south, south + 1 + side, south + 1 + next);
       this.tri(north, last + next, last + side);
     }
+  }
+
+  /** A flat slab with sharp edges; `outline` gives its corners round the middle as shares of `size`. */
+  public addSlab({ center, size, thickness, tilt, outline, color, edge }: SlabOptions): void {
+    const place = (x: number, y: number, z: number): Vec3 => {
+      const [tx, ty, tz] = rotateEuler([x, y, z], tilt);
+      return [center[0] + tx, center[1] + ty, center[2] + tz];
+    };
+    const ring = (y: number, share: number): Vec3[] => outline.map(([x, z]) => place(x * size * share, y, z * size * share));
+    const [upper, rim, lower] = [ring(thickness, 0.94), ring(thickness * 0.8, 1), ring(0, 0.9)];
+    const facet = (corners: readonly Vec3[], tone: Rgb): void => {
+      const start = this.vertexCount;
+      corners.forEach((corner, index) => this.vertex(corner, tone, index / corners.length, 0.5));
+      for (let index = 2; index < corners.length; index += 1) {
+        this.tri(start, start + index, start + index - 1);
+      }
+    };
+    const middle = place(0, thickness * 0.97, 0);
+    outline.forEach((_, side) => {
+      const next = (side + 1) % outline.length;
+      facet([upper[side], upper[next], middle], color.clone().multiplyScalar(0.86 + 0.28 * fract(side * 0.618 + size * 7)));
+      facet([upper[side], upper[next], rim[next], rim[side]], color);
+      facet([rim[side], rim[next], lower[next], lower[side]], edge);
+    });
   }
 
   /** A crystal, cactus paddle or shard of ice along an upright taper. */

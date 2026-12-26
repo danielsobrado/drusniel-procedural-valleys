@@ -73,7 +73,7 @@ renderer.setAnimationLoop((now) => {
   camera.position.set(x, y + EYE, z);
   camera.rotation.set(walker.pitch, walker.yaw, 0, 'YXZ');
   world.update(camera, seconds, camera.position, [{ x, y, z, radius: 0.55 }]);
-  renderer.render(scene, camera);
+  world.draw(camera);
 });
 
 resize();

@@ -1,5 +1,6 @@
 import type { BladeSettings } from '../blades/BladeSettings';
-import type { Habitat, PlacedPlant, PlantShare, TreeShare, ValleyLand, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
+import type { FloorSettings, WaterSettings } from './surfaceSettings';
+import type { CrackedCrust, Habitat, PlacedPlant, PlantShare, TreeShare, ValleyLand, ValleyPath, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
 
 /** Realms of the world of Drusniel, in the order the Lab shows them. */
 export const REALMS = {
@@ -24,6 +25,8 @@ export interface ValleyLight {
   readonly elevation: number;
   /** Light a low sun leaves in the air before it; none when left out. */
   readonly glow?: number;
+  /** Strength of the shafts between the trees; 1 when left out. */
+  readonly rays?: number;
 }
 
 export interface ValleyDefinition {
@@ -36,8 +39,15 @@ export interface ValleyDefinition {
   /** The realm of Drusniel it lies in; plain landscapes have none. */
   readonly realm?: RealmId;
   readonly light: ValleyLight;
+  /** One of the picture styles, such as `grim`; the plain picture when left out. */
+  readonly style?: string;
+  /** Changes to the snow of its season; `snowClumps` above 0 lays it in heaps. */
+  readonly weather?: { readonly snow?: number; readonly snowClumps?: number };
   /** Changes to the light in leaves and below them. */
-  readonly leaf?: { readonly transmission?: number; readonly flecks?: number };
+  readonly leaf?: { readonly transmission?: number; readonly wrap?: number; readonly flecks?: number; readonly canopy?: number };
+  /** Changes to the look of its water, and to what lies on its soil. */
+  readonly water?: Partial<WaterSettings>;
+  readonly floor?: Partial<FloorSettings>;
   /** Changes to the grass of the recipe. */
   readonly blades?: Partial<BladeSettings>;
   /** Where a walk begins. Angles are radians; the middle of the valley when left out. */
@@ -69,7 +79,7 @@ const STONES = plants(['stone_boulder', 4], ['stone_slab', 2.5], ['stone_crag', 
 
 interface Sketch {
   readonly seed: number;
-  readonly light: readonly [preset: string, azimuth: number, elevation: number, glow?: number];
+  readonly light: readonly [preset: string, azimuth: number, elevation: number, glow?: number, rays?: number];
   readonly land?: Partial<ValleyLand>;
   readonly planting?: Partial<ValleyPlanting>;
   readonly trees: TreeShare[];
@@ -77,6 +87,8 @@ interface Sketch {
   readonly understory: PlantShare[];
   readonly stones?: PlantShare[];
   readonly placed?: PlacedPlant[];
+  readonly path?: ValleyPath;
+  readonly crust?: CrackedCrust;
   readonly grass: string;
   readonly soil: readonly [string, string, string];
 }
@@ -86,14 +98,14 @@ export const valley = (
   label: string,
   description: string,
   season: ValleyDefinition['season'],
-  { seed, light: [preset, azimuth, elevation, glow], land, planting, soil: [open, shade, bank], ...rest }: Sketch,
-  look: Pick<ValleyDefinition, 'realm' | 'leaf' | 'blades' | 'start'> = {}
+  { seed, light: [preset, azimuth, elevation, glow, rays], land, planting, soil: [open, shade, bank], ...rest }: Sketch,
+  look: Pick<ValleyDefinition, 'realm' | 'style' | 'weather' | 'leaf' | 'water' | 'floor' | 'blades' | 'start'> = {}
 ): ValleyDefinition => ({
   id,
   label,
   description,
   season,
-  light: { preset, azimuth, elevation, ...(glow !== undefined && { glow }) },
+  light: { preset, azimuth, elevation, ...(glow !== undefined && { glow }), ...(rays !== undefined && { rays }) },
   ...look,
   recipe: { stones: STONES, seed, land: { ...LAND, ...land }, planting: { ...PLANTING, ...planting }, soil: { open, shade, bank }, ...rest }
 });

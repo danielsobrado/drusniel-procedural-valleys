@@ -29,7 +29,9 @@ oak.update(view.read(camera));
 ```
 
 `shape` changes any number of the species, also climbers on the trunk, hanging vines (`climbers`, `vines`, `vineLength`)
-and storeys of flat boughs (`tiers`, `plates`). `TREE_SPECIES` lists them all with their own values. `kit.createPlant(id)`
+storeys of flat boughs (`tiers`, `plates`), a `lean`, bare boughs below the crown (`deadwood`), curtains of gray moss (`moss`,
+`mossLength`), and a ribbed foot (`flutes`, `flareHeight`). For the species `split_crystal` the same numbers cut a stand of shards:
+`stems` counts them, `forks` and `forkHeight` split their tips. `TREE_SPECIES` lists them all with their own values. `kit.createPlant(id)`
 does the same for understory plants, which `PLANTS` lists.
 
 Pass placements to plant many at once with one draw call for each part and level:
@@ -112,17 +114,18 @@ const { start } = await world.open('oak-vale');                       // any id 
 // Every frame
 const { x, y, z } = world.walk(wantedX, wantedZ);                     // out of trunks and stones, on the ground
 world.update(camera, seconds, camera.position, [{ x, y, z, radius: 0.55 }]); // shadows round the player, grass under the feet
-renderer.render(scene, camera);
+world.draw(camera);                                                   // with sun rays and the scene's picture style
 ```
 
 `open` returns `null` when another scene was asked for meanwhile. `setLight({ preset, azimuth, elevation })` changes the
-sun, sky and haze; `LIGHTS` lists the presets, which are in `config/lights.yaml`. For a physics engine of your own,
+sun, sky and haze; `LIGHTS` lists the presets, which are in `config/lights.yaml`. `setStyle('painted')` lays another picture style over it;
+`renderer.render(scene, camera)` in place of `world.draw(camera)` leaves rays and style out, and costs a little less. For a physics engine of your own,
 `valleyColliders(valley)` gives every trunk and large stone as an upright cylinder, and `ColliderMap` finds those near a
 place. [walk-valleys](../examples/walk-valleys/main.ts) is a small game that walks through every scene.
 
 ## A valley
 
-`VALLEYS` has eleven recipes. Change a copy, or write one:
+`VALLEYS` has a recipe for each landscape and for the realms of Drusniel. Change a copy, or write one:
 
 ```ts
 const { recipe } = findValley('oak-vale');
@@ -138,9 +141,18 @@ the hills beyond the map, from 0 to 1.
 const framed = { ...recipe, placed: [{ kind: 'plant', id: 'rainforest_nest_fern', x: 0.7, z: 47.7, size: 1.7 }] };
 ```
 
-An entry of `VALLEYS` names its `light`, and may give changes to `leaf` and `blades`, and a `start` for a walk. The Lab
-and `ValleyWorld` follow them; your own scene can read them too. Stones are plants of the kind `stone`, sown by
-`planting`.
+`path` treads a way along the valley, in its middle or beside the stream, that plants and grass keep off and snow melts
+on. `crust` breaks the ground into plates:
+
+```ts
+const walked = { ...recipe, path: { width: 2, color: '#7d736b', wear: 0.7 }, crust: { amount: 1, plate: 1.6 } };
+```
+
+Plants of the habitat `water` keep to the bank; those of `mire` stand in the water, as swamp trees do, and lily pads float on it.
+Stones are plants of the kind `stone`, sown by `planting`.
+
+An entry of `VALLEYS` names its `light`, and may name a picture `style`, give changes to `leaf`, `water`, `floor`, `weather` and
+`blades`, and a `start` for a walk. The Lab and `ValleyWorld` follow them; your own scene can read them too.
 
 `generateValley` returns only the ground and the placements. `buildValley` also grows the meshes, and `ValleyScene`
 draws the result. It has `heightAt(x, z)`, `press`, `setDetail({ … })`, `layers` and `dispose`.
@@ -154,7 +166,13 @@ kit.environment.setSeason('winter');
 kit.environment.setSeason({ autumn: 0.4, bare: 0.1 });
 kit.environment.setWind({ bearing: 60, strength: 0.8, gusts: 0.5 });
 kit.environment.setLeafLight({ transmission: 0.9 });
+kit.environment.setWater({ murk: 0.9, duckweed: 0.5 }); // also margin, ripples, mirror, woods
+kit.environment.setFloor({ litter: 0.8, moss: 0.5 });
 ```
+
+Water mirrors the sky above the dark of its banks. With `setWater({ woods: 1 })` trunks and crowns stand in it as shapes, read
+from the maps of the land. `litter` and `moss` need the look `floorDressing`. `setLeafLight({ canopy })` says how much of the
+sky crowns keep from what grows below them.
 
 Lights, shadows, sky and fog are yours, or those of `ValleyWorld`, whose `SunRig` and `SkyDome` also work alone. Leaves add light through the leaf to the sun you give them.
 
@@ -199,6 +217,8 @@ makes the shaders again. Strengths are in `LOOK_VALUES`, from the world builder'
 | `footSlope` | Trunks, roots and low plants close to the ground on a hillside while their tops stay upright |
 | `footShade` | Dark patches with uneven edges below trunks and bushes, where grass thins out |
 | `footSoil` | The soil a tree stands in climbs its trunk |
+| `leafVeins` | Midrib, side veins and worn wax on understory leaves within 11 m |
+| `floorDressing` | Fallen leaves and moss on the soil between the plants |
 
 `ValleyScene` tells plants about their ground by itself. For layers of your own pass
 `setPlacements(items, (x, z) => ({ slope, color }))`, and give your `GroundNodes` a `contact(place)` for `footShade`.
@@ -260,6 +280,22 @@ output.render();
 
 `woodRays` walks the sun's shadow map and needs `environment.setShadowArea`, `sunDirection` and `haze`. `sunRays` streaks
 out from a low sun in the picture. `shafts.strength` scales both; switching them needs no new shader.
+
+## Picture styles
+
+`PICTURE_STYLES` has `realistic`, `painted`, `storybook` and `grim`; each is a few numbers, so change a copy or write your
+own. `StyleGrade` lays one over the picture of the pass above, before tone mapping:
+
+```ts
+import { PICTURE_STYLES, StyleGrade } from '@drusniel/procedural-valleys/three';
+
+const grade = new StyleGrade();
+grade.configure(PICTURE_STYLES.grim);
+const output = new RenderPipeline(renderer, grade.apply(withShafts(target.texture, shafts)));
+fog.density *= PICTURE_STYLES.grim.haze; // haze belongs to your scene
+```
+
+`isPlainStyle` tells when a style changes nothing; use a pipeline without the grade then, as the Lab does.
 
 ## Off the main thread
 

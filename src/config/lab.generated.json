@@ -44,6 +44,12 @@
       "step": 1,
       "default": 1
     },
+    "lean": {
+      "min": 0,
+      "max": 0.3,
+      "step": 0.005,
+      "default": 0
+    },
     "sweep": {
       "min": 0,
       "max": 1.5,
@@ -128,6 +134,12 @@
       "step": 0.01,
       "default": 0
     },
+    "deadwood": {
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 0
+    },
     "leafDensity": {
       "min": 0,
       "max": 34,
@@ -181,6 +193,30 @@
       "max": 0.9,
       "step": 0.01,
       "default": 0.3
+    },
+    "moss": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "mossLength": {
+      "min": 0.02,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0.14
+    },
+    "flutes": {
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "default": 0
+    },
+    "flareHeight": {
+      "min": 0.3,
+      "max": 3,
+      "step": 0.05,
+      "default": 1
     }
   },
   "grass": {
@@ -205,7 +241,7 @@
     "density": {
       "min": 20,
       "max": 400,
-      "step": 5,
+      "step": 1,
       "default": 230
     },
     "patchMeters": {
@@ -255,6 +291,24 @@
       "max": 1,
       "step": 0.01,
       "default": 0.75
+    },
+    "patchwork": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 1
+    },
+    "islands": {
+      "min": 0,
+      "max": 0.95,
+      "step": 0.01,
+      "default": 0
+    },
+    "reach": {
+      "min": 0.2,
+      "max": 1,
+      "step": 0.01,
+      "default": 1
     },
     "seedHeads": {
       "min": 0,
@@ -440,7 +494,7 @@
     },
     "stream": {
       "min": 0,
-      "max": 24,
+      "max": 80,
       "step": 0.1,
       "default": 5
     },
@@ -499,6 +553,32 @@
       "max": 12,
       "step": 0.1,
       "default": 3.5
+    }
+  },
+  "surface": {
+    "pathWidth": {
+      "min": 0,
+      "max": 8,
+      "step": 0.1,
+      "default": 0
+    },
+    "pathWear": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.9
+    },
+    "crust": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "crustPlate": {
+      "min": 0.3,
+      "max": 6,
+      "step": 0.05,
+      "default": 1.4
     }
   },
   "detail": {
@@ -565,6 +645,12 @@
       "max": 1,
       "step": 0.01,
       "default": 0
+    },
+    "snowClumps": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
     }
   },
   "wind": {
@@ -620,7 +706,7 @@
     },
     "haze": {
       "min": 0,
-      "max": 1.5,
+      "max": 3,
       "step": 0.01,
       "default": 0.3
     },
@@ -655,6 +741,38 @@
       "default": 1
     }
   },
+  "style": {
+    "saturation": {
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 1
+    },
+    "contrast": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.01,
+      "default": 1
+    },
+    "tint": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "steps": {
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "default": 0
+    },
+    "haze": {
+      "min": 0,
+      "max": 3,
+      "step": 0.01,
+      "default": 1
+    }
+  },
   "leaf": {
     "transmission": {
       "min": 0,
@@ -685,6 +803,64 @@
       "max": 1,
       "step": 0.01,
       "default": 1
+    },
+    "canopy": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    }
+  },
+  "water": {
+    "margin": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.22
+    },
+    "ripples": {
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 1
+    },
+    "mirror": {
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 1
+    },
+    "woods": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "murk": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "duckweed": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    }
+  },
+  "floor": {
+    "litter": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "moss": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
     }
   },
   "features": {
@@ -783,6 +959,16 @@
         "on": true,
         "label": "Bark relief",
         "note": "Furrows have depth within 14 m"
+      },
+      "leafVeins": {
+        "on": true,
+        "label": "Veins on near leaves",
+        "note": "Midrib, side veins and worn wax on understory leaves within 11 m"
+      },
+      "floorDressing": {
+        "on": true,
+        "label": "Leaves and moss on the soil",
+        "note": "Fallen leaves and moss between the plants; their amounts are under Forest floor"
       }
     },
     "air": {
@@ -850,6 +1036,48 @@
       }
     }
   },
+  "styles": {
+    "realistic": {
+      "label": "Realistic",
+      "shadow": "#808080",
+      "light": "#808080",
+      "saturation": 1,
+      "contrast": 1,
+      "tint": 0,
+      "steps": 0,
+      "haze": 1
+    },
+    "painted": {
+      "label": "Painted",
+      "shadow": "#54628c",
+      "light": "#a88f66",
+      "saturation": 1.22,
+      "contrast": 1.08,
+      "tint": 0.4,
+      "steps": 7,
+      "haze": 1.1
+    },
+    "storybook": {
+      "label": "Storybook",
+      "shadow": "#6a6f96",
+      "light": "#a69a70",
+      "saturation": 1.35,
+      "contrast": 0.88,
+      "tint": 0.35,
+      "steps": 5,
+      "haze": 0.8
+    },
+    "grim": {
+      "label": "Grim",
+      "shadow": "#67727f",
+      "light": "#8f8878",
+      "saturation": 0.6,
+      "contrast": 1.22,
+      "tint": 0.4,
+      "steps": 0,
+      "haze": 1.25
+    }
+  },
   "leafPalettes": {
     "fresh": {
       "label": "Fresh",
@@ -903,7 +1131,7 @@
     "medium": {
       "label": "Medium",
       "pixelRatio": 1.25,
-      "detail": 0.8,
+      "detail": 0.66,
       "grassNear": 6,
       "grassFar": 52,
       "grassDensity": 0.75,

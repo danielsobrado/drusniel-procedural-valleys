@@ -39,7 +39,12 @@ export interface LeafCard {
   readonly fold: number;
   /** Share it gets of the light at its place, for sprays that something else shades; all when left out. */
   readonly lit?: number;
+  /** A strip of hanging moss instead of a spray of leaves. */
+  readonly moss?: boolean;
 }
+
+/** Steps across the pictures from a spray of leaves to a strip of moss. */
+export const MOSS_PICTURE = 2;
 
 export interface FoliageDetail {
   /** Share of the sprays kept. Those left grow, so the crown keeps its cover. */
@@ -178,17 +183,22 @@ export function buildFoliageMesh(cards: readonly LeafCard[], skeleton: TreeSkele
   const kept = keep >= 1 || cards.length === 0 ? cards : cards.slice(0, Math.max(Math.min(cards.length, cards[0].rows > 2 ? FEWEST.fronds : FEWEST.sprays), Math.round(cards.length * keep)));
   const grown = (cards.length / Math.max(1, kept.length)) ** REGROW;
   // Light is baked for the whole crown, so levels of detail agree on it.
-  const light = bakeSkyLight(cards.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), shape.leafSize);
+  const leafy = cards.filter(({ moss }) => moss !== true);
+  const light = bakeSkyLight(leafy.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), shape.leafSize);
   const writer = new MeshWriter();
-  kept.forEach((card, index) => writeCard(writer, card, grown, most, light[index] * (card.lit ?? 1), skeleton, shape));
+  let leaf = 0;
+  for (const card of kept) {
+    writeCard(writer, card, grown, most, (card.moss === true ? 1 : light[leaf++]) * (card.lit ?? 1), skeleton, shape);
+  }
   return writer.finish();
 }
 
 function writeCard(writer: MeshWriter, card: LeafCard, grown: number, most: number, light: number, skeleton: TreeSkeleton, shape: TreeShape): void {
   const { foot, axis, side, width, droop, clump, phase, rank, fold } = card;
+  const { moss = false } = card;
   const isFrond = card.rows > 2;
   const rows = Math.min(card.rows, isFrond ? most * 3 : most);
-  const size = card.size * (isFrond ? 1 : grown);
+  const size = card.size * (isFrond || moss ? 1 : grown);
   // Hanging, narrow sprays grow mostly longer, or a curtain would turn into planks.
   const half = (width * (isFrond ? 1 + (grown - 1) * 0.6 : width < card.size * 0.7 ? grown ** 0.6 : grown)) / 2;
   const columns = most > 1 ? [-1, 0, 1] : [-1, 1];
@@ -214,7 +224,7 @@ function writeCard(writer: MeshWriter, card: LeafCard, grown: number, most: numb
       const normal = normalize(add(add(scale(crown, 0.5), scale(lobe, 0.42)), scale(add(facing, scale(side, column * 0.5)), isFrond ? 0.75 : 0.3)));
       writer.positions.push(...at);
       writer.normals.push(...normal);
-      writer.uvs.push(0.5 + column * 0.5, t);
+      writer.uvs.push(0.5 + column * 0.5 + (moss ? MOSS_PICTURE : 0), t);
       writer.colors.push(light, hashUnit(Math.round(phase * 4096), Math.round(rank * 65536)), rank);
       const lift = clamp(at[1] / Math.max(0.01, shape.height));
       writer.motion.push(lift ** 1.8, lift * lerp(0.75, 1.1, t) * (isFrond ? 0.4 + t : 1), phase, t);

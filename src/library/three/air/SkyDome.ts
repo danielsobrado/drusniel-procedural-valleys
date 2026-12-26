@@ -1,11 +1,13 @@
 import { BackSide, Color, Mesh, MeshBasicNodeMaterial, SphereGeometry, Vector3 } from 'three/webgpu';
 import type { VegetationEnvironment } from '../environment';
-import { mix, oneMinus, positionWorldDirection, pow, smoothstep, uniform, vec2, vec3, type ShaderNode } from '../tsl';
+import { mix, oneMinus, positionWorldDirection, pow, smoothstep, uniform, vec2, type ShaderNode } from '../tsl';
 
 export interface SkyColors {
   readonly zenith: string;
   readonly horizon: string;
   readonly glow: string;
+  /** What clouds are lit by; white when left out. */
+  readonly cloud?: string;
 }
 
 /** Sky, sun and clouds from a few colours; no picture is loaded. */
@@ -15,6 +17,7 @@ export class SkyDome {
   private readonly zenith = uniform(new Color());
   private readonly horizon = uniform(new Color());
   private readonly glow = uniform(new Color());
+  private readonly cloud = uniform(new Color('#ffffff'));
   private readonly sun = uniform(new Vector3(0, 1, 0));
   private readonly clouds = uniform(0.4);
   private readonly drift: ShaderNode = uniform(0);
@@ -35,7 +38,7 @@ export class SkyDome {
     // How much cloud stands between here and the sun: thin edges shine, thick undersides are grey.
     const sunward = this.sun.xz.div(this.sun.xz.length().max(0.05)).mul(0.16);
     const lit = smoothstep(-0.09, 0.1, large.sub(heap(plane.add(sunward)))).mul(oneMinus(smoothstep(edge.add(0.08), edge.add(0.3), shape).mul(0.45)));
-    const cloud = mix(mix(this.horizon, this.zenith, 0.38).mul(0.78), mix(this.horizon, vec3(1), 0.6).mul(1.12), lit).add(this.glow.mul(pow(towards, 5)).mul(0.5));
+    const cloud = mix(mix(this.horizon, this.zenith, 0.38).mul(0.78), mix(this.horizon, this.cloud, 0.6).mul(1.12), lit).add(this.glow.mul(pow(towards, 5)).mul(0.5));
     const clear = base.add(this.glow.mul(halo.add(disc)));
     const material = new MeshBasicNodeMaterial({ side: BackSide, depthWrite: false, fog: false });
     material.colorNode = mix(clear, cloud, cover.mul(0.94));
@@ -46,10 +49,11 @@ export class SkyDome {
     this.mesh.frustumCulled = false;
   }
 
-  public configure({ zenith, horizon, glow }: SkyColors, sun: Vector3, clouds: number): void {
+  public configure({ zenith, horizon, glow, cloud = '#ffffff' }: SkyColors, sun: Vector3, clouds: number): void {
     this.zenith.value.set(zenith);
     this.horizon.value.set(horizon);
     this.glow.value.set(glow);
+    this.cloud.value.set(cloud);
     this.sun.value.copy(sun);
     this.clouds.value = clouds;
   }

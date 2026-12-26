@@ -1,11 +1,12 @@
 import { BROADLEAVES } from './species/broadleaves';
 import { CONIFERS } from './species/conifers';
+import { CRYSTALS } from './species/crystals';
 import { DRYLAND } from './species/dryland';
 import { SHRUBS } from './species/shrubs';
 import { TROPICS } from './species/tropics';
 import { PLAIN_SHAPE, type TreeSpecies } from './TreeShape';
 
-export const TREE_SPECIES: readonly TreeSpecies[] = [...BROADLEAVES, ...CONIFERS, ...TROPICS, ...DRYLAND, ...SHRUBS].map((row) => ({
+export const TREE_SPECIES: readonly TreeSpecies[] = [...BROADLEAVES, ...CONIFERS, ...TROPICS, ...DRYLAND, ...SHRUBS, ...CRYSTALS].map((row) => ({
   ...row,
   shape: { ...PLAIN_SHAPE, ...row.shape }
 }));

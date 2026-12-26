@@ -1,10 +1,14 @@
-import type { Camera, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
-import { findValley, type ValleyDefinition, type WalkStart } from '../../valley/valleys';
+import type { Camera, PerspectiveCamera, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
+import { PLAIN_FLOOR, PLAIN_WATER } from '../../valley/surfaceSettings';
+import { findValley, type ValleyDefinition, type ValleyLight, type WalkStart } from '../../valley/valleys';
 import { walkStart } from '../../valley/walkStart';
 import type { VegetationBuilder } from '../VegetationBuilder';
 import { findLight } from './air/lights';
+import { findStyle, type PictureStyle } from './air/pictureStyle';
+import { ScenePicture } from './air/ScenePicture';
 import { SunRig, type SunState } from './air/SunRig';
 import type { Press } from './BladeField';
+import { SEASONS } from './environment';
 import { FEATURES, type FeatureChoice } from './features';
 import { ValleyScene, type ValleySceneOptions } from './ValleyScene';
 import { VegetationKit } from './VegetationKit';
@@ -21,6 +25,9 @@ export interface ValleyWorldOptions {
   readonly shadows?: { readonly reach?: number; readonly texels?: number; readonly every?: number };
 }
 
+/** The light of a valley, which may bring the strength of its shafts. */
+export type WorldLight = SunState & Pick<ValleyLight, 'rays'>;
+
 /** What a game needs of the valley it is in. */
 export interface OpenValley {
   readonly definition: ValleyDefinition;
@@ -30,13 +37,16 @@ export interface OpenValley {
 }
 
 /**
- * Any of the scenes in a game: opens one with its land, plants, season, sun, sky
- * and haze, and changes to another while the first still stands.
+ * Any of the scenes in a game: opens one with its land, plants, water, season, sun, sky,
+ * haze and picture style, and changes to another while the first still stands.
  */
 export class ValleyWorld {
   public readonly kit = new VegetationKit();
   public readonly sky: SunRig;
   private current: OpenValley | null = null;
+  private light: WorldLight = { preset: 'morning' };
+  private style: PictureStyle = findStyle('realistic');
+  private picture: ScenePicture | null = null;
   private asked = 0;
 
   public constructor(private readonly options: ValleyWorldOptions) {
@@ -58,7 +68,7 @@ export class ValleyWorld {
    * Grow a scene and put it in place of the one before. `light` changes its sun or time of day.
    * When another is asked for meanwhile, only the last one opens, and this returns null.
    */
-  public async open(which: string | ValleyDefinition, light: Partial<SunState> = {}): Promise<OpenValley | null> {
+  public async open(which: string | ValleyDefinition, light: Partial<WorldLight> = {}): Promise<OpenValley | null> {
     this.asked += 1;
     const turn = this.asked;
     const definition = typeof which === 'string' ? findValley(which) : which;
@@ -68,8 +78,11 @@ export class ValleyWorld {
     }
     const { environment } = this.kit;
     this.close();
-    environment.setSeason(definition.season);
-    environment.setLeafLight({ transmission: 0.75, flecks: 1, ...definition.leaf });
+    environment.setSeason({ ...SEASONS[definition.season], ...definition.weather });
+    environment.setLeafLight({ transmission: 0.75, wrap: 0.45, flecks: 1, canopy: 0, ...definition.leaf });
+    environment.setWater({ ...PLAIN_WATER, ...definition.water });
+    environment.setFloor({ ...PLAIN_FLOOR, ...definition.floor });
+    this.style = findStyle(definition.style ?? 'realistic');
     this.setLight({ ...definition.light, ...light });
     const options: ValleySceneOptions = { surroundings: true, detail: this.options.detail ?? 1, ...(definition.blades && { blades: definition.blades }) };
     const scene = new ValleyScene(this.kit, meshes, options);
@@ -80,9 +93,16 @@ export class ValleyWorld {
   }
 
   /** Another sun, sky or haze for the valley that stands. */
-  public setLight(light: SunState): void {
-    this.sky.configure(light);
+  public setLight(light: WorldLight): void {
+    this.light = light;
+    this.sky.configure({ ...light, haze: (light.haze ?? findLight(light.preset).haze) * this.style.haze });
     this.options.renderer.toneMappingExposure = findLight(light.preset).exposure;
+  }
+
+  /** Another picture style for the valley that stands: one of `PICTURE_STYLES`, or your own. */
+  public setStyle(style: string | PictureStyle): void {
+    this.style = typeof style === 'string' ? findStyle(style) : style;
+    this.setLight(this.light);
   }
 
   /** Height of the ground at a place. */
@@ -111,9 +131,22 @@ export class ValleyWorld {
     this.current?.scene.update(camera);
   }
 
+  /**
+   * Draw the world as the Lab does, with sun rays and the style of its scene. Drawing it with your
+   * renderer instead leaves both out.
+   */
+  public draw(camera: PerspectiveCamera): void {
+    const { renderer, scene } = this.options;
+    this.picture ??= new ScenePicture(renderer, this.kit.environment, this.sky.sun);
+    this.picture.setStyle(this.style);
+    Object.assign(this.picture.shafts, { strength: this.light.rays ?? 1, glow: this.light.glow ?? 0 });
+    this.picture.draw(scene, camera);
+  }
+
   public dispose(): void {
     this.asked += 1;
     this.close();
+    this.picture?.dispose();
     this.sky.dispose();
     this.kit.dispose();
   }

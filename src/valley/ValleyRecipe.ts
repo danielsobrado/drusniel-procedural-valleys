@@ -1,7 +1,7 @@
 import type { TreeShape } from '../trees/TreeShape';
 
-/** Where a plant likes to stand. */
-export type Habitat = 'shade' | 'light' | 'water' | 'edge' | 'any';
+/** Where a plant likes to stand. `water` is the bank, `mire` the shallow water itself. */
+export type Habitat = 'shade' | 'light' | 'water' | 'mire' | 'edge' | 'any';
 
 /** A share of a mix, e.g. three oaks to one birch. */
 export interface TreeShare {
@@ -71,6 +71,23 @@ export interface PlacedPlant {
   readonly variant?: number;
 }
 
+/** A trodden way along the valley: in its middle, or beside the stream. */
+export interface ValleyPath {
+  /** Metres. */
+  readonly width: number;
+  readonly color: string;
+  /** 0 is a trace in the grass, 1 bare earth that sheds grass and snow. */
+  readonly wear: number;
+}
+
+/** Ground broken into plates. */
+export interface CrackedCrust {
+  /** 0 is whole ground, 1 plates with deep gaps that stand at different tilts. */
+  readonly amount: number;
+  /** Metres across a plate. */
+  readonly plate: number;
+}
+
 export interface ValleyRecipe {
   readonly seed: number;
   readonly land: ValleyLand;
@@ -81,6 +98,8 @@ export interface ValleyRecipe {
   /** Stones, by their ids in the plant catalogue. */
   readonly stones?: readonly PlantShare[];
   readonly placed?: readonly PlacedPlant[];
+  readonly path?: ValleyPath;
+  readonly crust?: CrackedCrust;
   readonly grass: string;
   /** Soil in the open and in the shade, and the colour of wet banks. */
   readonly soil: { readonly open: string; readonly shade: string; readonly bank: string };

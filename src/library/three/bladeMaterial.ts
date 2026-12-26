@@ -184,6 +184,7 @@ export function createBladeMaterial(
   const tipOut = varyingProperty('vec4', 'bladeTip');
   const soilOut = varyingProperty('vec4', 'bladeSoil');
   const shadeOut = varyingProperty('vec4', 'bladeShade');
+  const skyOut = varyingProperty('float', 'bladeSky');
 
   material.positionNode = Fn(() => {
     const stem = attribute('stem', 'vec4');
@@ -207,8 +208,8 @@ export function createBladeMaterial(
     If(coverage.greaterThan(0.002), () => {
       const feet = environment.features.has('footShade') ? ground.contact?.(place).toVar() : undefined;
       const cover = (feet === undefined ? ground.cover(place) : ground.cover(place).mul(oneMinus(feet.y.mul(LOOK_VALUES.footShade.thinned)))).toVar();
-      // Snow buries all but the tall tufts, which stand together.
-      const buried = smoothstep(0.35, 0.7, environment.snow).mul(oneMinus(smoothstep(0.6, 0.68, environment.noise(place.mul(0.31).add(7.7))))).toVar();
+      // Snow buries all but the tall tufts, which stand together; islands of grass are such tufts already.
+      const buried = smoothstep(0.35, 0.7, environment.snow).mul(oneMinus(smoothstep(0.6, 0.68, environment.noise(place.mul(0.31).add(7.7))))).mul(s.islands.greaterThan(0).select(float(0), float(1))).toVar();
       const footShade = feet === undefined ? float(1) : oneMinus(feet.x.mul(LOOK_VALUES.footShade.blades));
       const field = map !== null && environment.features.has('grassField') ? map.at(place) : grassField(place, s.patchMeters);
       const { patch } = field;
@@ -217,13 +218,14 @@ export function createBladeMaterial(
       const height = mix(s.shortHeight.mul(0.85), s.tallHeight, grown)
         .mul(mix(float(0.55), 1, cover))
         .mul(oneMinus(variation.mul(0.34)))
-        .mul(meadowHeight(environment, place))
+        .mul(mix(float(1), meadowHeight(environment, place), s.patchwork))
         .mul(isSeed.select(s.seedHeight, float(1)))
         .toVar();
       // Between the tufts of short grass the ground shows through.
       const gap = smoothstep(TUFT_FIELD.gap[0], TUFT_FIELD.gap[1], tuft.occupancy);
       const short = oneMinus(smoothstep(0.3, 0.75, grown));
-      const missing = oneMinus(gap).mul(short).mul(s.gaps).greaterThan(curveSeed).or(variation.greaterThan(cover.mul(1.6))).or(curveSeed.lessThan(buried));
+      const islanded = field.swell.add(curveSeed.sub(0.5).mul(0.2)).lessThan(s.islands).and(s.islands.greaterThan(0));
+      const missing = oneMinus(gap).mul(short).mul(s.gaps).greaterThan(curveSeed).or(variation.greaterThan(cover.mul(1.6))).or(curveSeed.lessThan(buried)).or(islanded);
 
       If(missing.not(), () => {
         const detail = oneMinus(smoothstep(7, 16, distance)).toVar();
@@ -303,7 +305,8 @@ export function createBladeMaterial(
         const fresh = mix(vec3(1), vec3(1.02, 1.14, 0.72), environment.spring);
         const root = mix((uniforms.base as ShaderNode).mul(warmth).mul(fresh), straw.mul(0.72), parched.mul(0.8));
         const tip = mix((uniforms.tip as ShaderNode).mul(warmth).mul(fresh), straw.mul(1.35), parched.mul(0.75));
-        const tuftTone = tuft.occupancy.sub(0.5).mul(0.2).add(1).mul(footShade).mul(meadowPatches(environment, place)).toVar();
+        const tuftTone = tuft.occupancy.sub(0.5).mul(0.2).add(1).mul(footShade).mul(mix(vec3(1), meadowPatches(environment, place), s.patchwork)).toVar();
+        skyOut.assign(oneMinus((ground.canopy?.(place).x ?? float(0)).mul(environment.canopy).mul(LOOK_VALUES.canopyShade.sky)));
         rootOut.assign(vec4(root.mul(tuftTone).mul(jitter), r));
         tipOut.assign(vec4(isSeed.select(mix(tip, seedColor, 0.7), tip).mul(tuftTone).mul(jitter), side));
         soilOut.assign(vec4(ground.color(place).mul(footShade), detail));
@@ -338,7 +341,7 @@ export function createBladeMaterial(
     material.leafLight = {
       wrap: environment.wrap.mul(1.1),
       transmission: environment.transmission.mul(smoothstep(0.1, 0.9, r)).mul(vec3(1.1, 1.1, 0.6)).mul(0.9),
-      sky: shade,
+      sky: shade.mul(skyOut),
       sun: mix(float(0.55), float(1), shade),
       gloss: s.gloss.mul(detail),
       extra: lightExtras(environment, 'plant', smoothstep(0.3, 1, r), float(1))

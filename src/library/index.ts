@@ -40,21 +40,26 @@ export {
   type PlantMotion
 } from '../understory/plants';
 export { generateValley, GROUND_RESOLUTION, type GeneratedValley } from '../valley/generateValley';
+export type { PathMap } from '../valley/path';
+export type { CanopyMap } from '../valley/canopyMap';
 export type { ContactMap } from '../valley/contactMap';
 export { footingAt, groundHeight, groundRange, type Footing, type GroundMap } from '../valley/GroundMap';
 export {
   PLACEMENT_STRIDE,
+  type CrackedCrust,
   type Habitat,
   type Placements,
   type PlantShare,
   type TreeShare,
   type ValleyLand,
+  type ValleyPath,
   type ValleyPlanting,
   type ValleyRecipe
 } from '../valley/ValleyRecipe';
 export { findValley, REALMS, VALLEYS, type RealmId, type ValleyDefinition, type ValleyLight, type WalkStart } from '../valley/valleys';
 export { buildValley, type ValleyLayer, type ValleyMeshes } from './buildValley';
 export { ColliderMap, valleyColliders, type Collider } from './colliders';
+export { PLAIN_FLOOR, PLAIN_WATER, type FloorSettings, type WaterSettings } from '../valley/surfaceSettings';
 export { walkStart } from '../valley/walkStart';
 export { VegetationBuilder, type BuilderJobs, type BuilderOptions, type BuilderResults } from './VegetationBuilder';
 export type { VegetationReply, VegetationRequest, VegetationResults } from './vegetationMessages';

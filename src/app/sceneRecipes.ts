@@ -18,7 +18,7 @@ function plinth({ grass, subject, plot }: ProjectState): ValleyRecipe {
 function companions(id: string): ValleyRecipe {
   const { group } = findSpecies(id);
   const home = VALLEYS.find(({ recipe }) => recipe.trees.some(({ species, weight }) => species === id && weight >= 1));
-  const byGroup = { broadleaf: 'oak-vale', shrub: 'oak-vale', conifer: 'spruce-gorge', tropical: 'jungle-river', dry: 'acacia-plain' } as const;
+  const byGroup = { broadleaf: 'oak-vale', shrub: 'oak-vale', conifer: 'spruce-gorge', tropical: 'jungle-river', dry: 'acacia-plain', crystal: 'wyrmreach-gray-crust' } as const;
   return (home ?? findValley(byGroup[group])).recipe;
 }
 
@@ -41,9 +41,15 @@ function groveRecipe(state: ProjectState): ValleyRecipe {
   };
 }
 
-function valleyRecipe({ valley, land, planting, grass }: ProjectState): ValleyRecipe {
-  const { recipe } = findValley(valley.id);
-  return { ...recipe, seed: valley.seed, land: { ...land, size: recipe.land.size }, planting: { ...planting }, grass: grass.id };
+function valleyRecipe({ valley, land, planting, surface, grass }: ProjectState): ValleyRecipe {
+  const { path, crust, ...recipe } = findValley(valley.id).recipe;
+  const { pathWidth: width, pathWear: wear, crust: amount, crustPlate: plate } = surface;
+  return {
+    ...recipe,
+    ...(width > 0 && { path: { width, wear, color: path?.color ?? recipe.soil.bank } }),
+    ...(amount > 0 && { crust: { amount, plate } }),
+    seed: valley.seed, land: { ...land, size: recipe.land.size }, planting: { ...planting }, grass: grass.id
+  };
 }
 
 /** The ground and plants a project needs around what is on stage. */

@@ -1,7 +1,9 @@
-import { Color, DataTexture, HalfFloatType, LinearFilter, RGBAFormat, RGFormat, UnsignedByteType, DataUtils, Vector2, Vector4 } from 'three/webgpu';
+import { Color, DataTexture, HalfFloatType, LinearFilter, RGBAFormat, RGFormat, UnsignedByteType, DataUtils, RedFormat, Vector2, Vector4 } from 'three/webgpu';
 import type { ContactMap } from '../../valley/contactMap';
+import { CANOPY_STEP, type CanopyMap } from '../../valley/canopyMap';
+import type { PathMap } from '../../valley/path';
 import type { GroundMap } from '../../valley/GroundMap';
-import { float, max, mix, smoothstep, step, texture, uniform, vec2, vec3, type ShaderNode } from './tsl';
+import { float, max, mix, oneMinus, smoothstep, step, texture, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
 
 /**
  * The ground as the grass sees it. A game with its own terrain implements this
@@ -16,6 +18,10 @@ export interface GroundNodes {
   color(place: ShaderNode): ShaderNode;
   /** Shade (x) and litter (y) where plants meet the ground, 0..1; leave it out if there is none to tell of. */
   contact?(place: ShaderNode): ShaderNode;
+  /** Colour of a path and how far it is worn here, 0..1; leave it out if there is none. */
+  path?(place: ShaderNode): ShaderNode;
+  /** Shade of the crowns above (x, 0..1) and metres to their tops (y); leave it out where nothing stands. */
+  canopy?(place: ShaderNode): ShaderNode;
 }
 
 /** Level ground at one height. */
@@ -38,14 +44,26 @@ function halfFloatMap(resolution: number, rows: number, values: Float32Array): D
   return map;
 }
 
-function contactTexture({ columns, rows, values }: ContactMap): DataTexture {
+function byteTexture(name: string, { columns, rows, values }: ContactMap | CanopyMap): DataTexture {
   const map = new DataTexture(values as Uint8Array<ArrayBuffer>, columns, rows, RGFormat, UnsignedByteType);
-  Object.assign(map, { name: 'valley-contacts', magFilter: LinearFilter, minFilter: LinearFilter, unpackAlignment: 1, needsUpdate: true });
+  Object.assign(map, { name, magFilter: LinearFilter, minFilter: LinearFilter, unpackAlignment: 1, needsUpdate: true });
   return map;
 }
 
+function pathTexture({ columns, rows, values }: PathMap): DataTexture {
+  const map = new DataTexture(values as Uint8Array<ArrayBuffer>, columns, rows, RedFormat, UnsignedByteType);
+  Object.assign(map, { name: 'valley-path', magFilter: LinearFilter, minFilter: LinearFilter, unpackAlignment: 1, needsUpdate: true });
+  return map;
+}
+
+/** Maps over the same land that not every ground has. */
+export interface GroundLayers {
+  readonly path?: PathMap;
+  readonly canopy?: CanopyMap;
+}
+
 /** Ground read from a height map, such as the one a generated valley carries. */
-export function mappedGround(map: GroundMap, contacts: ContactMap | null = null): MappedGround {
+export function mappedGround(map: GroundMap, contacts: ContactMap | null = null, { path, canopy }: GroundLayers = {}): MappedGround {
   const frame = uniform(new Vector4());
   const form = halfFloatMap(map.resolution, map.rows, map.form);
   const surface = halfFloatMap(map.resolution, map.rows, map.surface);
@@ -78,15 +96,22 @@ export function mappedGround(map: GroundMap, contacts: ContactMap | null = null)
   };
   place(map);
   average(map);
-  const feet = contacts === null ? null : contactTexture(contacts);
+  const feet = contacts === null ? null : byteTexture('valley-contacts', contacts);
+  const crowns = canopy === undefined ? null : byteTexture('valley-canopy', canopy);
   const land = new Vector4(map.originX, map.originZ, 1 / map.size, 1 / map.length);
+  const spotOf = (p: ShaderNode): ShaderNode => p.sub(vec2(land.x, land.y)).mul(vec2(land.z, land.w));
   const contactAt = (p: ShaderNode): ShaderNode => {
-    const spot = p.sub(vec2(land.x, land.y)).mul(vec2(land.z, land.w));
+    const spot = spotOf(p);
     const outside = spot.sub(0.5).abs();
     return texture(feet, spot).xy.mul(step(max(outside.x, outside.y), 0.5));
   };
+  const worn = path === undefined ? null : pathTexture(path);
+  const trodden = uniform(new Color(path?.color));
+  const wear = (p: ShaderNode): ShaderNode => texture(worn, spotOf(p)).x;
   return {
+    ...(worn !== null && { path: (p: ShaderNode) => vec4(trodden, wear(p)) }),
     ...(feet !== null && { contact: contactAt }),
+    ...(crowns !== null && { canopy: (p: ShaderNode) => texture(crowns, spotOf(p)).xy.mul(vec2(1, 255 * CANOPY_STEP)) }),
     // Whole metres and the rest apart: one half float is too coarse for a hillside.
     height: (p) => {
       const sample = at(form, p);
@@ -96,7 +121,7 @@ export function mappedGround(map: GroundMap, contacts: ContactMap | null = null)
       const slope = at(form, p).zw;
       return vec3(slope.x, 1, slope.y).normalize();
     },
-    cover: (p) => surfaceAt(p).w,
+    cover: (p) => (worn === null ? surfaceAt(p).w : surfaceAt(p).w.mul(oneMinus(wear(p).mul(1.7).min(1)))),
     color: (p) => surfaceAt(p).xyz,
     update(next) {
       if (next.resolution !== map.resolution || next.rows !== map.rows) {
@@ -113,6 +138,8 @@ export function mappedGround(map: GroundMap, contacts: ContactMap | null = null)
       form.dispose();
       surface.dispose();
       feet?.dispose();
+      worn?.dispose();
+      crowns?.dispose();
     }
   };
 }

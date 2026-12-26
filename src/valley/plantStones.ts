@@ -2,6 +2,7 @@ import { smoothstep, TAU } from '../core/math';
 import { gradientNoise } from '../core/noise';
 import { createRandom, seedFrom } from '../core/random';
 import { findPlant } from '../understory/plants';
+import { pathShare } from './path';
 import { choose, type PlacementBook } from './planting';
 import type { SpacingGrid } from './SpacingGrid';
 import type { ValleyRecipe } from './ValleyRecipe';
@@ -14,7 +15,8 @@ const COBBLES = 'stone_cobbles';
  * steep ground, and here and there in the open. One large stone gathers smaller
  * ones, so they lie in groups with room between.
  */
-export function plantStones({ land, planting, seed, stones = [] }: ValleyRecipe, terrain: ValleyTerrain, book: PlacementBook, taken: SpacingGrid): void {
+export function plantStones(recipe: ValleyRecipe, terrain: ValleyTerrain, book: PlacementBook, taken: SpacingGrid): void {
+  const { land, planting, seed, stones = [] } = recipe;
   const { stoneDensity = 0 } = planting;
   const { size, length = size, stream } = land;
   if (stoneDensity <= 0 || stones.length === 0) {
@@ -25,7 +27,7 @@ export function plantStones({ land, planting, seed, stones = [] }: ValleyRecipe,
   const put = (id: string, x: number, z: number, scale: number): boolean => {
     const plant = findPlant(id);
     const radius = scale * (id === COBBLES ? 0.7 : 1);
-    if (Math.abs(x) > halfX || Math.abs(z) > halfZ || !taken.isFree(x, z, radius, id === COBBLES ? 0.45 : 0.8)) {
+    if (Math.abs(x) > halfX || Math.abs(z) > halfZ || !taken.isFree(x, z, radius, id === COBBLES ? 0.45 : 0.8) || pathShare(recipe, terrain, x, z, radius) > 0) {
       return false;
     }
     taken.add(x, z, radius * 0.8);

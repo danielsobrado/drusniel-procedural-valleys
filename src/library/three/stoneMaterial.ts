@@ -1,9 +1,9 @@
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import type { VegetationEnvironment } from './environment';
-import { snowCover } from './leafColour';
 import { isDrawn, tintLevel } from './levels';
 import { soilOf } from './looks/feet';
 import { applyShadowLooks } from './looks/shadows';
+import { snowCover } from './looks/snow';
 import { followSlope } from './looks/feet';
 import { instanceSeed } from './plantMotion';
 import { attribute, dFdx, dFdy, cross, float, mix, normalize, normalView, normalWorldGeometry, oneMinus, positionGeometry, positionLocal, positionView, smoothstep, vec2, vec3, type ShaderNode } from './tsl';

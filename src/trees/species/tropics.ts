@@ -186,5 +186,43 @@ export const TROPICS: readonly TreeSpeciesRow[] = [
       leafTurn: 0.7,
       leafDroop: 0.5
     }
+  },
+  {
+    id: 'bog_cypress',
+    label: 'Bog giant',
+    description: 'Fluted pale trunk under curtains of gray moss',
+    group: 'tropical',
+    form: 'oval',
+    leaf: 'feather',
+    bark: 'swamp',
+    palette: { shade: '#486232', light: '#92a55a', autumn: ['#98541e', '#c07c36'], bark: '#d4c9b6' },
+    shape: {
+      height: 17,
+      trunkRadius: 0.5,
+      flare: 3,
+      flareHeight: 1.15,
+      flutes: 10,
+      stems: 1,
+      sweep: 0.3,
+      gnarl: 0.4,
+      forks: 2,
+      forkHeight: 0.6,
+      crownBase: 0.26,
+      crownWidth: 0.27,
+      lopsided: 0.45,
+      branches: 22,
+      branchAngle: 80,
+      topAngle: 36,
+      rise: 0.16,
+      twigs: 5,
+      twigLength: 0.4,
+      weep: 0.05,
+      leafDensity: 2.2,
+      leafSize: 0.7,
+      leafTurn: 0.7,
+      leafDroop: 0.5,
+      moss: 1,
+      mossLength: 0.3
+    }
   }
 ];
