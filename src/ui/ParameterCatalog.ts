@@ -206,8 +206,9 @@ const seedOf = (section: RangeSection): RangeControl => range(section, 'seed', {
 const TREE_GROUPS: readonly ControlGroup[] = [
   { id: 'individual', tab: 'plant', label: 'This tree', controls: [seedOf('subject'), range('subject', 'age')] },
   { id: 'trunk', tab: 'plant', label: 'Trunk', controls: ranges('shape', ['height', 'trunkRadius', 'flare', 'stems', 'sweep', 'gnarl', 'forks', 'forkHeight']) },
-  { id: 'crown', tab: 'plant', label: 'Crown', controls: ranges('shape', ['crownBase', 'crownWidth', 'lopsided']) },
+  { id: 'crown', tab: 'plant', label: 'Crown', controls: ranges('shape', ['crownBase', 'crownWidth', 'lopsided', 'tiers', 'plates']) },
   { id: 'branches', tab: 'plant', label: 'Branches', controls: ranges('shape', ['branches', 'branchAngle', 'topAngle', 'rise', 'twigs', 'twigLength', 'weep']) },
+  { id: 'climbers', tab: 'plant', label: 'Climbers', controls: ranges('shape', ['climbers', 'vines', 'vineLength']) },
   { id: 'sprays', tab: 'leaves', label: 'Leaf sprays', controls: ranges('shape', ['leafDensity', 'leafSize', 'leafTurn', 'leafDroop']) },
   { id: 'colour', tab: 'leaves', label: 'Leaf colour', controls: [LEAF_PALETTE] }
 ];
@@ -217,7 +218,7 @@ const LEAF_LIGHT: ControlGroup = {
   tab: 'leaves',
   label: 'Light on leaves',
   note: 'Trees, plants and grass share this light.',
-  controls: ranges('leaf', ['transmission', 'wrap', 'occlusion', 'wet'], true)
+  controls: ranges('leaf', ['transmission', 'wrap', 'occlusion', 'wet', 'flecks'], true)
 };
 
 const COMMON: readonly ControlGroup[] = [

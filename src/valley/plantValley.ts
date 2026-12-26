@@ -1,4 +1,4 @@
-import { clamp, smoothstep, TAU } from '../core/math';
+import { clamp, fract, smoothstep, TAU } from '../core/math';
 import { gradientNoise } from '../core/noise';
 import { createRandom, seedFrom } from '../core/random';
 import { resolveTreeShape } from '../trees/generateTree';
@@ -14,6 +14,9 @@ export interface PlantedValley {
   /** Crowns, to shade the grass and the soil. */
   readonly crowns: SpacingGrid;
 }
+
+/** Metres an understory plant keeps free round itself. */
+const plantRoom = (id: string): number => clamp(findPlant(id).height * 0.32, 0.12, 0.7);
 
 /** Trees first, then shrubs, then the plants that live round them. */
 export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): PlantedValley {
@@ -63,6 +66,17 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
       ]);
     }
   };
+  const plants = new SpacingGrid(2);
+  for (const { kind, id, x, z, size = 1, turn = 0, variant = 0 } of recipe.placed ?? []) {
+    if (kind === 'plant') {
+      plants.add(x, z, plantRoom(id) * size);
+    } else {
+      const { crownWidth, height } = resolveTreeShape((kind === 'tree' ? recipe.trees : recipe.shrubs).find(({ species }) => species === id) ?? { species: id });
+      trunks.add(x, z, crownWidth * height * size * (kind === 'tree' ? 0.62 : 0.4));
+      crowns.add(x, z, crownWidth * height * size);
+    }
+    book.add(kind, id, variant, [x, terrain.height(x, z) - 0.04 * size, z, turn, size, fract(x * 0.37 + z * 0.73), fract(x * 0.61 - z * 0.29), 0, 0]);
+  }
   const area = land.size * length;
   const trees = (area / 1000) * planting.treeDensity;
   plantTrees('tree', recipe.trees, trees, TREE_VARIANTS);
@@ -71,7 +85,6 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
   plantBackdrop(recipe, terrain, book);
 
   const random = createRandom(seedFrom('understory', seed));
-  const plants = new SpacingGrid(2);
   const wanted = (area / 100) * planting.understoryDensity;
   let left = Math.round(wanted);
   for (let attempt = 0; attempt < wanted * 6 && left > 0 && recipe.understory.length > 0; attempt += 1) {
@@ -88,7 +101,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
     }
     const plant = findPlant(share.id);
     const size = (share.scale ?? 1) * (0.72 + 0.56 * random());
-    const radius = clamp(plant.height * 0.32, 0.12, 0.7) * size;
+    const radius = plantRoom(share.id) * size;
     if (!isDry(x, z) || !plants.isFree(x, z, radius) || !trunks.isFree(x, z, radius, 0.35)) {
       continue;
     }

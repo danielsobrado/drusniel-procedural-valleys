@@ -1,6 +1,6 @@
-import type { TreeSpecies } from '../TreeShape';
+import type { TreeSpeciesRow } from '../TreeShape';
 
-export const TROPICS: readonly TreeSpecies[] = [
+export const TROPICS: readonly TreeSpeciesRow[] = [
   {
     id: 'palm',
     label: 'Coconut palm',
@@ -10,22 +10,22 @@ export const TROPICS: readonly TreeSpecies[] = [
     leaf: 'palm',
     bark: 'palm',
     palm: true,
-    palette: { shade: '#3b6a26', light: '#9db44a', bark: '#b0a48e' },
+    palette: { shade: '#2f5c26', light: '#6d9242', bark: '#b0a48e' },
     shape: {
       height: 9,
       trunkRadius: 0.17,
       flare: 0.8,
       stems: 1,
-      sweep: 0.9,
-      gnarl: 0.05,
+      sweep: 0.8,
+      gnarl: 0.02,
       forks: 1,
       forkHeight: 0.5,
       crownBase: 0.95,
       crownWidth: 0.36,
       lopsided: 0.1,
-      branches: 19,
-      branchAngle: 70,
-      topAngle: 20,
+      branches: 28,
+      branchAngle: 78,
+      topAngle: 26,
       rise: 0.1,
       twigs: 0,
       twigLength: 0.3,
@@ -33,7 +33,7 @@ export const TROPICS: readonly TreeSpecies[] = [
       leafDensity: 1,
       leafSize: 0.6,
       leafTurn: 0.5,
-      leafDroop: 0.65
+      leafDroop: 1
     }
   },
   {
@@ -57,17 +57,22 @@ export const TROPICS: readonly TreeSpecies[] = [
       crownBase: 0.58,
       crownWidth: 0.3,
       lopsided: 0.2,
-      branches: 32,
-      branchAngle: 60,
-      topAngle: 26,
-      rise: 0.32,
+      branches: 26,
+      branchAngle: 72,
+      topAngle: 40,
+      rise: 0.2,
       twigs: 7,
       twigLength: 0.42,
       weep: 0,
-      leafDensity: 6.1,
-      leafSize: 0.9,
-      leafTurn: 0.7,
-      leafDroop: 0.25
+      leafDensity: 5,
+      leafSize: 1.15,
+      leafTurn: 0.4,
+      leafDroop: 0.5,
+      tiers: 2,
+      plates: 0.6,
+      climbers: 0.35,
+      vines: 9,
+      vineLength: 0.4
     }
   },
   {
@@ -97,11 +102,55 @@ export const TROPICS: readonly TreeSpecies[] = [
       rise: 0.3,
       twigs: 7,
       twigLength: 0.42,
-      weep: 0.05,
+      weep: 0,
       leafDensity: 6.8,
-      leafSize: 0.62,
-      leafTurn: 0.75,
-      leafDroop: 0.3
+      leafSize: 0.78,
+      leafTurn: 0.4,
+      leafDroop: 0.5,
+      tiers: 3,
+      plates: 0.7,
+      climbers: 0.3,
+      vines: 5,
+      vineLength: 0.35
+    }
+  },
+  {
+    id: 'canopy',
+    label: 'Canopy tree',
+    description: 'Pale stem, spreading storeys, climbers and hanging vines',
+    group: 'tropical',
+    form: 'umbrella',
+    leaf: 'tropical',
+    bark: 'karst_gnarl',
+    palette: { shade: '#1a3f28', light: '#527f3c', bark: '#bcc6c4' },
+    shape: {
+      height: 14,
+      trunkRadius: 0.27,
+      flare: 1.1,
+      stems: 1,
+      sweep: 0.35,
+      gnarl: 0.45,
+      forks: 3,
+      forkHeight: 0.46,
+      crownBase: 0.45,
+      crownWidth: 0.37,
+      lopsided: 0.45,
+      branches: 21,
+      branchAngle: 78,
+      topAngle: 62,
+      rise: 0.12,
+      twigs: 7,
+      twigLength: 0.5,
+      weep: 0,
+      leafDensity: 3.6,
+      leafSize: 1.05,
+      leafTurn: 0.25,
+      leafDroop: 0.6,
+      tiers: 4,
+      plates: 0.85,
+      climbers: 0.85,
+      vines: 12,
+      vineLength: 0.45
     }
   },
   {

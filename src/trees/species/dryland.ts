@@ -1,6 +1,6 @@
-import type { TreeSpecies } from '../TreeShape';
+import type { TreeSpeciesRow } from '../TreeShape';
 
-export const DRYLAND: readonly TreeSpecies[] = [
+export const DRYLAND: readonly TreeSpeciesRow[] = [
   {
     id: 'acacia',
     label: 'Umbrella acacia',

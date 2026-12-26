@@ -44,6 +44,11 @@ labels:
     leafSize: Spray size (m)
     leafTurn: Sprays turn every way
     leafDroop: Droop
+    tiers: Storeys of the crown
+    plates: Flat boughs
+    climbers: Climbers on the trunk
+    vines: Hanging vines
+    vineLength: Length of vines
   grass:
     shortHeight: Short patches (m)
     tallHeight: Tall patches (m)
@@ -122,6 +127,7 @@ labels:
     wrap: Soft shading
     occlusion: Shade inside crowns
     wet: Wet leaves and bark
+    flecks: Sun through gaps in crowns
 
 # Levels of detail, from the closest view.
 levels: [Close, Near, Middle, Far, Billboard]

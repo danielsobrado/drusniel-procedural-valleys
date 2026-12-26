@@ -5,9 +5,9 @@ import { TILE_CELLS } from '../../valley/mapGrid';
 /** Cells between the points of each level, and where it begins, in sides of a tile. */
 const LEVELS = [
   { stride: 1, from: 0 },
-  { stride: 2, from: 1.6 },
-  { stride: 4, from: 4 },
-  { stride: 8, from: 9 }
+  { stride: 2, from: 0.8 },
+  { stride: 4, from: 2 },
+  { stride: 8, from: 4.5 }
 ] as const;
 /** Metres the edge of a tile hangs down, to cover the gap to a coarser neighbour. */
 const SKIRT = 1.2;
@@ -40,7 +40,7 @@ export class GroundTiles {
   /** Choose the level of each tile for a place. */
   public update(place: Vector3, detail: number): void {
     for (const { mesh, middle, geometries } of this.tiles) {
-      const distance = middle.distanceTo(place) / (this.side * Math.max(0.5, detail));
+      const distance = middle.distanceTo(place) / (this.side * Math.max(0.3, detail));
       let level = 0;
       LEVELS.forEach(({ from }, index) => (level = distance >= from ? index : level));
       mesh.geometry = geometries[level];

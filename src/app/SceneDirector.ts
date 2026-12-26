@@ -9,6 +9,7 @@ import type { LevelLoad } from '../library/three/VegetationLayer';
 import { ViewScope, type DetailSettings } from '../library/three/ViewScope';
 import type { ValleyMeshes } from '../library/buildValley';
 import { findSpecies } from '../trees/species';
+import { findValley, type WalkStart } from '../valley/valleys';
 import { ValleyTerrain } from '../valley/ValleyTerrain';
 import type { CameraView, ProjectState } from './ProjectState';
 import { GROVE_SIZE, sceneRecipe } from './sceneRecipes';
@@ -106,7 +107,11 @@ export class SceneDirector {
   }
 
   /** A place to begin a walk: beside the stream, looking up the valley. */
-  public walkStart(state: ProjectState): { readonly x: number; readonly z: number; readonly yaw: number } {
+  public walkStart(state: ProjectState): WalkStart {
+    const { start } = findValley(state.valley.id);
+    if (start !== undefined) {
+      return start;
+    }
     const { land } = sceneRecipe(state);
     const terrain = new ValleyTerrain(land, state.valley.seed);
     const z = (land.length ?? land.size) / 2 - 42;

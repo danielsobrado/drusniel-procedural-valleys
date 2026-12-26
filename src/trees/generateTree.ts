@@ -1,6 +1,7 @@
 import { hashUnit, seedFrom } from '../core/random';
 import { measureMesh, type MeshMetrics, type PlantMesh } from '../core/mesh';
 import { buildFoliageMesh, growCards, type FoliageDetail } from './foliageMesh';
+import { growClimbers } from './climbers';
 import { findSpecies } from './species';
 import { growSkeleton } from './TreeSkeleton';
 import type { TreeShape, TreeSpecies } from './TreeShape';
@@ -86,11 +87,13 @@ export function generateTree(recipe: TreeRecipe, levels: readonly number[] = [0,
   const shape = resolveTreeShape(recipe);
   const seed = seedFrom(recipe.species, Math.round(hashUnit(recipe.seed) * 0x7fffffff));
   const skeleton = growSkeleton(species, shape, seed);
-  const cards = growCards(species, shape, skeleton, seed);
+  const climbers = growClimbers(species, shape, skeleton, seed);
+  const limbs = [...skeleton.limbs, ...climbers.limbs];
+  const cards = growCards(species, shape, skeleton, seed, climbers.cards);
   const built = levels.map((level): TreeLevel => {
     const detail = TREE_LEVELS[Math.min(TREE_LEVELS.length - 1, Math.max(0, level))];
     return {
-      wood: buildWoodMesh(skeleton.limbs, shape, detail.wood, seed),
+      wood: buildWoodMesh(limbs, shape, detail.wood, seed),
       foliage: buildFoliageMesh(cards, skeleton, shape, detail.foliage)
     };
   });

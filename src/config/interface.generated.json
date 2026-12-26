@@ -58,7 +58,12 @@
       "leafDensity": "Sprays per metre",
       "leafSize": "Spray size (m)",
       "leafTurn": "Sprays turn every way",
-      "leafDroop": "Droop"
+      "leafDroop": "Droop",
+      "tiers": "Storeys of the crown",
+      "plates": "Flat boughs",
+      "climbers": "Climbers on the trunk",
+      "vines": "Hanging vines",
+      "vineLength": "Length of vines"
     },
     "grass": {
       "shortHeight": "Short patches (m)",
@@ -150,7 +155,8 @@
       "transmission": "Sun through leaves",
       "wrap": "Soft shading",
       "occlusion": "Shade inside crowns",
-      "wet": "Wet leaves and bark"
+      "wet": "Wet leaves and bark",
+      "flecks": "Sun through gaps in crowns"
     }
   },
   "levels": [

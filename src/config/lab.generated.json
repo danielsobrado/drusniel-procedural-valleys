@@ -151,6 +151,36 @@
       "max": 1.2,
       "step": 0.01,
       "default": 0.2
+    },
+    "tiers": {
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "default": 0
+    },
+    "plates": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "climbers": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "vines": {
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 0
+    },
+    "vineLength": {
+      "min": 0.05,
+      "max": 0.9,
+      "step": 0.01,
+      "default": 0.3
     }
   },
   "grass": {
@@ -448,7 +478,7 @@
     },
     "understoryDensity": {
       "min": 0,
-      "max": 50,
+      "max": 160,
       "step": 0.5,
       "default": 16
     },
@@ -643,6 +673,12 @@
       "max": 1,
       "step": 0.01,
       "default": 0
+    },
+    "flecks": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 1
     }
   },
   "features": {
@@ -913,6 +949,22 @@
       "elevation": 6,
       "haze": 0.8,
       "clouds": 0.6
+    },
+    "canopy": {
+      "label": "Under the canopy",
+      "sun": "#ffe6b4",
+      "sunPower": 3.2,
+      "zenith": "#1c66b0",
+      "horizon": "#c4dce6",
+      "glow": "#ffeccb",
+      "air": "#4f7f9c",
+      "bounce": "#2c3d30",
+      "fillPower": 0.64,
+      "exposure": 1,
+      "azimuth": -140,
+      "elevation": 47,
+      "haze": 1,
+      "clouds": 0.56
     }
   },
   "leafPalettes": {
@@ -956,7 +1008,7 @@
     "low": {
       "label": "Low",
       "pixelRatio": 1,
-      "detail": 0.55,
+      "detail": 0.42,
       "grassNear": 4,
       "grassFar": 38,
       "grassDensity": 0.5,

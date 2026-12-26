@@ -1,6 +1,6 @@
-import type { TreeSpecies } from '../TreeShape';
+import type { TreeSpeciesRow } from '../TreeShape';
 
-export const BROADLEAVES: readonly TreeSpecies[] = [
+export const BROADLEAVES: readonly TreeSpeciesRow[] = [
   {
     id: 'oak',
     label: 'Oak',

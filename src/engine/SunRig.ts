@@ -69,7 +69,7 @@ export class SunRig {
     this.fill.color.set(tone.zenith).lerp(new Color(tone.horizon), 0.55);
     this.fill.groundColor.set(tone.bounce);
     this.fill.intensity = tone.fillPower * fill;
-    this.air.value.set(tone.horizon);
+    this.air.value.set(tone.air ?? tone.horizon);
     this.sunlight.value.set(tone.glow);
     this.glow.value = glow;
     this.density.value = haze * 0.012;

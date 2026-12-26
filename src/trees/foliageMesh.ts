@@ -37,6 +37,8 @@ export interface LeafCard {
   readonly rows: number;
   /** Depth of the fold along the middle, as a share of the width. */
   readonly fold: number;
+  /** Share it gets of the light at its place, for sprays that something else shades; all when left out. */
+  readonly lit?: number;
 }
 
 export interface FoliageDetail {
@@ -46,6 +48,8 @@ export interface FoliageDetail {
 }
 
 const MAX_CARDS = 8000;
+/** Sheets every level keeps; a palm with a few fronds would no longer be one. */
+const FEWEST = { sprays: 10, fronds: 22 } as const;
 /** How much of the area of the dropped sprays the kept ones make up for. */
 const REGROW = 0.46;
 
@@ -125,8 +129,9 @@ function palmCards(shape: TreeShape, skeleton: TreeSkeleton, seed: number): Leaf
   });
 }
 
-export function growCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkeleton, seed: number): LeafCard[] {
-  const cards = species.palm === true ? palmCards(shape, skeleton, seed) : sprayCards(species, shape, skeleton, seed);
+/** Every spray of a tree in the order levels of detail keep them; `extra` are those of climbers and vines. */
+export function growCards(species: TreeSpecies, shape: TreeShape, skeleton: TreeSkeleton, seed: number, extra: readonly LeafCard[] = []): LeafCard[] {
+  const cards = [...(species.palm === true ? palmCards(shape, skeleton, seed) : sprayCards(species, shape, skeleton, seed)), ...extra];
   return (species.palm === true ? cards : rankedEvenly(cards, hashUnit(seed, 901))).sort((a, b) => a.rank - b.rank);
 }
 
@@ -170,12 +175,12 @@ function rankedEvenly(cards: readonly LeafCard[], shift: number): LeafCard[] {
 
 /** Sheets for the cards a level of detail keeps, lit by how deep they sit in the crown. */
 export function buildFoliageMesh(cards: readonly LeafCard[], skeleton: TreeSkeleton, shape: TreeShape, { keep, rows: most }: FoliageDetail): PlantMesh {
-  const kept = keep >= 1 ? cards : cards.slice(0, Math.max(Math.min(cards.length, 10), Math.round(cards.length * keep)));
+  const kept = keep >= 1 || cards.length === 0 ? cards : cards.slice(0, Math.max(Math.min(cards.length, cards[0].rows > 2 ? FEWEST.fronds : FEWEST.sprays), Math.round(cards.length * keep)));
   const grown = (cards.length / Math.max(1, kept.length)) ** REGROW;
   // Light is baked for the whole crown, so levels of detail agree on it.
   const light = bakeSkyLight(cards.map(({ foot, axis, size }) => along(foot, axis, size * 0.5)), shape.leafSize);
   const writer = new MeshWriter();
-  kept.forEach((card, index) => writeCard(writer, card, grown, most, light[index], skeleton, shape));
+  kept.forEach((card, index) => writeCard(writer, card, grown, most, light[index] * (card.lit ?? 1), skeleton, shape));
   return writer.finish();
 }
 

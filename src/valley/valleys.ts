@@ -1,4 +1,5 @@
-import type { Habitat, PlantShare, TreeShare, ValleyLand, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
+import type { BladeSettings } from '../blades/BladeSettings';
+import type { Habitat, PlacedPlant, PlantShare, TreeShare, ValleyLand, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
 
 export interface ValleyDefinition {
   readonly id: string;
@@ -7,6 +8,21 @@ export interface ValleyDefinition {
   /** Season and light the valley looks its best in. */
   readonly season: 'spring' | 'summer' | 'autumn' | 'winter';
   readonly recipe: ValleyRecipe;
+  /** One of the Lab's lights; the season chooses when left out. */
+  readonly light?: string;
+  /** Changes to the light in leaves and below them. */
+  readonly leaf?: { readonly transmission?: number; readonly flecks?: number };
+  /** Changes to the grass of the recipe. */
+  readonly blades?: Partial<BladeSettings>;
+  /** Where a walk begins. Angles are radians; the middle of the valley when left out. */
+  readonly start?: WalkStart;
+}
+
+export interface WalkStart {
+  readonly x: number;
+  readonly z: number;
+  readonly yaw: number;
+  readonly pitch?: number;
 }
 
 const LAND: ValleyLand = { size: 180, relief: 26, floorWidth: 34, meander: 16, roughness: 0.5, stream: 5, streamDepth: 0.55 };
@@ -18,6 +34,11 @@ const trees = (...rows: Row<string>[]): TreeShare[] =>
 const plants = (...rows: Row<string>[]): PlantShare[] =>
   rows.map(([id, weight, habitat, scale]) => ({ id, weight, ...(habitat && { habitat }), ...(scale && { scale }) }));
 
+type Spot = readonly [string, number, number, number?, number?, number?];
+/** Rows of id, x, z, size, turn and variant. */
+const placed = (kind: PlacedPlant['kind'], ...rows: Spot[]): PlacedPlant[] =>
+  rows.map(([id, x, z, size = 1, turn = 0, variant = 0]) => ({ kind, id, x, z, size, turn, variant }));
+
 interface Sketch {
   readonly seed: number;
   readonly land?: Partial<ValleyLand>;
@@ -25,6 +46,7 @@ interface Sketch {
   readonly trees: TreeShare[];
   readonly shrubs: TreeShare[];
   readonly understory: PlantShare[];
+  readonly placed?: PlacedPlant[];
   readonly grass: string;
   readonly soil: readonly [string, string, string];
 }
@@ -34,12 +56,14 @@ const valley = (
   label: string,
   description: string,
   season: ValleyDefinition['season'],
-  { seed, land, planting, soil: [open, shade, bank], ...rest }: Sketch
+  { seed, land, planting, soil: [open, shade, bank], ...rest }: Sketch,
+  look: Pick<ValleyDefinition, 'light' | 'leaf' | 'blades' | 'start'> = {}
 ): ValleyDefinition => ({
   id,
   label,
   description,
   season,
+  ...look,
   recipe: { seed, land: { ...LAND, ...land }, planting: { ...PLANTING, ...planting }, soil: { open, shade, bank }, ...rest }
 });
 
@@ -107,6 +131,26 @@ export const VALLEYS: readonly ValleyDefinition[] = [
     grass: 'jungle',
     soil: ['#4a4a28', '#3f3220', '#5a4a34']
   }),
+  valley('coastal-jungle', 'Coastal jungle', 'Vines, broad leaves and palms in blue haze', 'summer', {
+    seed: 12,
+    land: { relief: 7, floorWidth: 90, meander: 0, roughness: 0.3, stream: 0 },
+    planting: { treeDensity: 13, groves: 0.15, clearing: 8, shrubDensity: 0.5, understoryDensity: 80, grassCover: 0.9, backdrop: 0.6 },
+    trees: trees(['canopy', 6], ['palm', 2]),
+    shrubs: [{ species: 'kapok', weight: 3, scale: 0.36, shape: { crownBase: 0.05, forkHeight: 0.12, crownWidth: 0.5, climbers: 0, vines: 0 } }],
+    understory: plants(
+      ['rainforest_undergrowth', 16, undefined, 1.35], ['rainforest_elephant_ear', 2.6, undefined, 1.15], ['rainforest_nest_fern', 1.7, undefined, 1.25], ['rainforest_sword_lily', 1]
+    ),
+    placed: [
+      ...placed('tree', ['canopy', -5.3, 40, 1.05, 0.4, 2], ['canopy', 3.7, 41, 0.95, 2.6, 0], ['canopy', 4.2, 35.5, 1.05, 3.4, 1], ['canopy', 10.2, 38.5, 1, 4.4, 2], ['canopy', -9.5, 32, 1, 2.6, 1], ['canopy', 6.2, 25, 0.9, 5, 2],
+        ['canopy', -7, 21, 0.95, 1.2, 0], ['palm', -2.4, 47.4, 0.42, 0.5, 0],
+        ['palm', -2.6, 25, 1.05, 0.6, 0], ['palm', -1.4, 22, 1.15, 2.2, 1], ['palm', 1, 17, 1.2, 4.1, 0], ['palm', -6.5, 12, 1.3, 5.2, 2]),
+      ...placed('plant', ['rainforest_nest_fern', 0.7, 47.7, 1.7, 0.7], ['rainforest_elephant_ear', 0.75, 48.7, 0.62, 1.1], ['rainforest_elephant_ear', -1.9, 48, 0.8, 2.4], ['rainforest_sword_lily', -1.05, 49.1, 1.1, 0.3], ['rainforest_nest_fern', 2.7, 45, 1.2, 2.1],
+        ['rainforest_undergrowth', -0.55, 50.3, 1, 0.4], ['rainforest_undergrowth', 0.35, 50.2, 1.05, 1.9], ['rainforest_undergrowth', -0.15, 49.5, 1.1, 3.2], ['rainforest_undergrowth', 1.15, 50, 1, 4.4], ['rainforest_undergrowth', -0.4, 48.6, 1.2, 5.1],
+        ['rainforest_undergrowth', 0, 51, 0.9, 2.2], ['rainforest_undergrowth', -1, 50.9, 1, 0.9], ['rainforest_undergrowth', 0.8, 51, 1, 3.9], ['rainforest_undergrowth', -1.6, 50, 1, 1.4], ['rainforest_undergrowth', 1.8, 49.3, 1, 5.8], ['rainforest_undergrowth', -0.2, 47.6, 1.2, 0.2])
+    ],
+    grass: 'jungle',
+    soil: ['#2a2e17', '#272214', '#3d3324']
+  }, { light: 'canopy', leaf: { flecks: 0.3, transmission: 0.45 }, blades: { density: 35, width: 0.085, shortHeight: 0.24, tallHeight: 0.62 }, start: { x: 0, z: 52, yaw: 0, pitch: 0.1 } }),
   valley('acacia-plain', 'Acacia plain', 'Gold grass, flat crowns and a baobab', 'summer', {
     seed: 31,
     land: { relief: 9, floorWidth: 70, meander: 12, roughness: 0.35, stream: 0 },

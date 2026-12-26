@@ -185,9 +185,9 @@ export class App {
 
   private takePlace(state: ProjectState): void {
     if (state.mode === 'walk') {
-      const { x, z, yaw } = this.director.walkStart(state);
+      const { x, z, yaw, pitch } = this.director.walkStart(state);
       this.stage.setWalking(true);
-      this.stage.walk.enter(this.director.walkGround, x, z, yaw);
+      this.stage.walk.enter(this.director.walkGround, x, z, yaw, pitch);
       return;
     }
     this.stage.rig.set(this.pendingView ?? this.director.framing(state));

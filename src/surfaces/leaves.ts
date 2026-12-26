@@ -48,10 +48,10 @@ const OUTLINES = {
   willow: ovate(0.085, 0.8, 0.8),
   ash: ovate(0.19, 0.85, 0.9),
   acacia: ovate(0.27, 0.95, 0.6),
-  tropical: ovate(0.23, 0.95, 0.72),
+  tropical: ovate(0.22, 0.78, 0.95),
   petal: (s) => 0.42 * Math.sqrt(Math.max(0, s * (1.55 - s) * 1.8)) * smoothstep(1.02, 0.86, s),
   needle: (s) => 0.028 * smoothstep(1, 0.7, s),
-  frond: ovate(0.045, 0.6, 0.7)
+  frond: ovate(0.044, 0.6, 0.7)
 } satisfies Record<string, Outline>;
 
 interface LeafStroke {
@@ -303,25 +303,16 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
       pinnate(canvas, random, 0.5, 0.04, angle, size, 13, 0.095, OUTLINES.acacia, 0);
     }
   },
-  tropical: (canvas, random) => {
-    const at = bend(0.03, 0.62);
-    canvas.twig([0, 0.5, 1].map(at), 0.012, 0.006);
-    for (let leaf = 0; leaf < 15; leaf += 1) {
-      const t = leaf / 14;
-      const [x, y] = at(lerp(0.08, 1, t));
-      const angle = leaf === 14 ? 0 : (leaf % 2 === 0 ? 1 : -1) * lerp(1.45, 0.45, t) + (random() - 0.5) * 0.25;
-      canvas.leaf({ x, y, angle, length: lerp(0.42, 0.35, t) * (0.85 + random() * 0.25), outline: OUTLINES.tropical, tone: random(), veins: 0.8 });
-    }
-  },
+  tropical: (canvas, random) => branched(canvas, random, { outline: OUTLINES.tropical, twigs: 7, leaves: 6, length: 0.2, angle: 1.05, veins: 0.6 }),
   palm: (canvas, random) => {
     canvas.twig([[0.5, 0], [0.5, 1]], 0.016, 0.006);
-    for (let leaflet = 0; leaflet < 60; leaflet += 1) {
-      const t = leaflet / 60;
+    for (let leaflet = 0; leaflet < 52; leaflet += 1) {
+      const t = leaflet / 52;
       canvas.leaf({
         x: 0.5,
         y: t * 0.96,
-        angle: (leaflet % 2 === 0 ? 1 : -1) * lerp(1.18, 0.42, t) + (random() - 0.5) * 0.08,
-        length: 0.5 * Math.sin(Math.min(1, t * 1.6 + 0.35) * Math.PI * 0.5) * (1 - t * 0.8),
+        angle: (leaflet % 2 === 0 ? 1 : -1) * lerp(1.05, 0.36, t) + (random() - 0.5) * 0.16,
+        length: 0.5 * Math.sin(Math.min(1, t * 1.6 + 0.35) * Math.PI * 0.5) * (1 - t * 0.72) * (0.84 + random() * 0.24),
         outline: OUTLINES.frond,
         tone: random(),
         veins: 0
