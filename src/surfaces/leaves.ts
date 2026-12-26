@@ -31,7 +31,9 @@ export type LeafKind =
   | 'blossom'
   | 'heather'
   | 'feather'
-  | 'beard';
+  | 'beard'
+  | 'spray'
+  | 'lace';
 
 /** Where a renderer should cut the leaves out. */
 export const LEAF_ALPHA_TEST = 0.45;
@@ -53,7 +55,8 @@ const OUTLINES = {
   petal: (s) => 0.42 * Math.sqrt(Math.max(0, s * (1.55 - s) * 1.8)) * smoothstep(1.02, 0.86, s),
   needle: (s) => 0.028 * smoothstep(1, 0.7, s),
   frond: ovate(0.044, 0.6, 0.7),
-  thread: ovate(0.075, 0.6, 0.8)
+  thread: ovate(0.075, 0.6, 0.8),
+  lace: ovate(0.13, 0.8, 0.6)
 } satisfies Record<string, Outline>;
 
 interface LeafStroke {
@@ -207,6 +210,49 @@ function branched(canvas: LeafCanvas, random: () => number, { outline, twigs, le
         tone: random(),
         veins
       });
+    }
+  }
+}
+
+interface FineSpray {
+  readonly outline: Outline;
+  /** Side shoots of the twig, and the smaller ones on each. */
+  readonly shoots: number;
+  readonly offshoots: number;
+  readonly length: number;
+  /** Room between two leaves, against their length. */
+  readonly spacing: number;
+  /** Half the width of the spray at its broadest. */
+  readonly breadth: number;
+}
+
+/** A flat fan of shoots on shoots with many small leaves and gaps between, as shade twigs grow. */
+function fineSpray(canvas: LeafCanvas, random: () => number, { outline, shoots, offshoots, length, spacing, breadth }: FineSpray): void {
+  const leafy = (foot: readonly [number, number], heading: number, size: number, thick: number, from: number): ((t: number) => readonly [number, number]) => {
+    const sag = (random() - 0.5) * 0.5;
+    const at = (t: number): readonly [number, number] => [foot[0] + Math.sin(heading + sag * t) * size * t, foot[1] + Math.cos(heading + sag * t) * size * t];
+    canvas.twig([0, 0.35, 0.7, 1].map(at), thick, thick * 0.45);
+    const leaves = Math.max(3, Math.round((size * (1 - from)) / (length * spacing)));
+    for (let leaf = 0; leaf <= leaves; leaf += 1) {
+      const t = lerp(from, 1, leaf / leaves);
+      const [x, y] = at(t);
+      const open = leaf === leaves ? 0 : lerp(1.15, 0.7, t);
+      canvas.leaf({
+        x, y, angle: heading + sag * t + (leaf % 2 === 0 ? 1 : -1) * open + (random() - 0.5) * 0.7, length: length * (0.65 + random() * 0.6) * lerp(1, 0.75, t), outline, tone: random(), veins: 0
+      });
+    }
+    return at;
+  };
+  const main = leafy([0.5, 0.01], 0, 0.9, 0.007, 0.3);
+  for (let shoot = 0; shoot < shoots; shoot += 1) {
+    const share = (shoot + 0.3 + random() * 0.4) / shoots;
+    const side = shoot % 2 === 0 ? 1 : -1;
+    const heading = side * lerp(1.2, 0.6, share);
+    const size = breadth * Math.sin(Math.PI * lerp(0.3, 0.9, share)) * (0.7 + random() * 0.42);
+    const at = leafy(main(lerp(0.12, 0.92, share)), heading, size, 0.0042, 0.12);
+    for (let offshoot = 0; offshoot < offshoots; offshoot += 1) {
+      const t = lerp(0.25, 0.85, (offshoot + random() * 0.6) / offshoots);
+      leafy(at(t), heading + (offshoot % 2 === 0 ? 1 : -1) * (0.65 + random() * 0.3), size * lerp(0.5, 0.25, t), 0.0026, 0.1);
     }
   }
 }
@@ -373,6 +419,8 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
       }
     }
   },
+  spray: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.beech, shoots: 11, offshoots: 3, length: 0.05, spacing: 0.62, breadth: 0.47 }),
+  lace: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.lace, shoots: 13, offshoots: 5, length: 0.036, spacing: 0.36, breadth: 0.48 }),
   heather: (canvas, random) => {
     for (let shoot = 0; shoot < 9; shoot += 1) {
       const angle = lerp(-0.8, 0.8, shoot / 8);
@@ -380,6 +428,11 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
     }
   }
 };
+
+/** Pictures of many tiny leaves, which need twice the pixels a side. */
+const FINE_KINDS: ReadonlySet<LeafKind> = new Set(['spray', 'lace']);
+
+export const leafPictureSize = (kind: LeafKind, size: number): number => (FINE_KINDS.has(kind) ? size * 2 : size);
 
 export const LEAF_KINDS = Object.keys(DRAWINGS) as LeafKind[];
 

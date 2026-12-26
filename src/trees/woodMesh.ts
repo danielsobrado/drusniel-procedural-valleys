@@ -59,7 +59,7 @@ function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: nu
   const isTrunk = source.order === 0 && source.parentRadius === 0;
   const limb = withFoot(source, shape.flare);
   // A trunk of few rings keeps enough of them to stay a curve.
-  const step = isTrunk ? Math.max(1, Math.min(skip, Math.floor(limb.points.length / TRUNK_RINGS))) : skip;
+  const step = isTrunk ? Math.max(1, Math.min(skip, Math.floor(limb.points.length / TRUNK_RINGS))) : shape.crook > 0 && source.order <= 1 ? Math.min(skip, 2) : skip;
   const rows = limb.points.map((_, index) => index).filter((index) => (isTrunk && index < 4) || index % step === 0 || index === limb.points.length - 1);
   const start = writer.count;
   const repeats = Math.max(1, Math.round(((TAU * limb.radii[0]) / BARK_METRES) * (isTrunk && shape.flutes > 0 ? FLUTED_BARK : 1)));
