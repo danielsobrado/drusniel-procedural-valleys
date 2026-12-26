@@ -284,6 +284,47 @@
       "wind": 0.9
     },
     {
+      "id": "silver-grass",
+      "label": "Silver grass",
+      "note": "Plumes on a crest against a low sun",
+      "tags": [
+        "Grass",
+        "Autumn"
+      ],
+      "subject": "silver_grass",
+      "light": "golden",
+      "season": "summer",
+      "set": {
+        "plot": {
+          "relief": 4,
+          "floorWidth": 4,
+          "roughness": 0.5
+        },
+        "wind": {
+          "strength": 1.1,
+          "bearing": 315
+        },
+        "light": {
+          "azimuth": -140,
+          "elevation": 14,
+          "haze": 0.6,
+          "glow": 1
+        }
+      },
+      "view": {
+        "position": [
+          1,
+          1.9,
+          6
+        ],
+        "target": [
+          -3,
+          1.3,
+          2
+        ]
+      }
+    },
+    {
       "id": "oak-levels",
       "label": "Oak, level by level",
       "note": "Every level of one oak side by side",

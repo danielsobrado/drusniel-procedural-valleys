@@ -1,5 +1,6 @@
 import { Box3, CapsuleGeometry, Group, Mesh, MeshStandardNodeMaterial, SphereGeometry, Vector3, type Camera, type Material, type Object3D } from 'three/webgpu';
 import { findGrass } from '../blades/grasses';
+import { LAB_PRESETS } from '../config/interfaceConfig';
 import { LAB_CONFIG, type QualityLevel } from '../config/labConfig';
 import type { Stage } from '../engine/Stage';
 import { ValleyScene } from '../library/three/ValleyScene';
@@ -74,6 +75,11 @@ export class SceneDirector {
     if (this.stand?.bounds !== undefined) {
       return this.stage.viewOf(this.stand.bounds, 1, [0, 0.05, 1]);
     }
+    const preset = state.origin.kind === 'preset' ? LAB_PRESETS.find(({ id }) => id === state.origin.id) : undefined;
+    if (preset?.view !== undefined && state.mode === 'plant' && state.subject.id === preset.subject) {
+      const { position, target } = preset.view;
+      return { position: this.above(position), target: this.above(target) };
+    }
     if (state.mode === 'plant' || state.mode === 'lab') {
       const box = this.subjectBox();
       return this.stage.viewOf(box, state.subject.kind === 'grass' ? 0.8 : 1);
@@ -92,6 +98,11 @@ export class SceneDirector {
       position: [x, (this.land?.heightAt(x, z) ?? 0) + 12, z],
       target: [terrain.centre(z - 62), (this.land?.heightAt(terrain.centre(z - 62), z - 62) ?? 0) + 3, z - 62]
     };
+  }
+
+  /** A place whose height counts from the ground. */
+  private above([x, y, z]: readonly number[]): number[] {
+    return [x, (this.land?.heightAt(x, z) ?? 0) + y, z];
   }
 
   /** A place to begin a walk: beside the stream, looking up the valley. */
@@ -203,7 +214,7 @@ export class SceneDirector {
   /** Layers hide meshes that draw nothing yet; shaders are made for those too. */
   private withHidden(object: Object3D): Object3D {
     object.traverse((child) => {
-      if (child.name !== 'blade-tile') {
+      if (child.name !== 'blade-tile' && child.name !== 'plume-tile') {
         child.visible = true;
       }
     });

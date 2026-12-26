@@ -1,5 +1,6 @@
 # Starting points of the Lab. `subject` names a tree, an understory plant or a
-# grass of the library; everything left out keeps its own value.
+# grass of the library; everything left out keeps its own value. `set` changes
+# single values of a section, and `view` is a camera whose heights count from the ground.
 
 presets:
   - { id: summer-oak, label: Summer oak, note: Broad crown over a meadow, tags: [Broadleaf, Summer], subject: oak, seed: 3, light: morning, season: summer, grass: meadow }
@@ -22,6 +23,18 @@ presets:
   - { id: spruce-stand, label: Deep spruce, note: Fern and moss below dark crowns, tags: [Grove, Summer], subject: spruce, mode: grove, light: morning, season: summer, grass: taiga }
   - { id: summer-meadow, label: Tall meadow, note: Waves of wind through seed heads, tags: [Grass, Summer], subject: hay, light: golden, season: summer, wind: 1.1 }
   - { id: reed-bed, label: Reed bed, note: Stiff stems and bent tips, tags: [Grass, Summer], subject: reedbed, light: morning, season: summer, wind: 0.9 }
+  - id: silver-grass
+    label: Silver grass
+    note: Plumes on a crest against a low sun
+    tags: [Grass, Autumn]
+    subject: silver_grass
+    light: golden
+    season: summer
+    set:
+      plot: { relief: 4, floorWidth: 4, roughness: 0.5 }
+      wind: { strength: 1.1, bearing: 315 }
+      light: { azimuth: -140, elevation: 14, haze: 0.6, glow: 1 }
+    view: { position: [1, 1.9, 6], target: [-3, 1.3, 2] }
   - { id: oak-levels, label: "Oak, level by level", note: Every level of one oak side by side, tags: [Lab], subject: oak, seed: 3, mode: lab, layout: levels, light: morning, season: summer, grass: lawn, haze: 0.05 }
   - { id: beech-distance, label: Beech by distance, note: Full mesh on the left and what is drawn on the right, tags: [Lab], subject: beech, seed: 4, mode: lab, layout: distance, light: morning, season: summer, grass: lawn, haze: 0.05 }
   - { id: birch-thousands, label: Three thousand birches, note: A whole forest to measure, tags: [Lab], subject: birch, seed: 5, mode: lab, layout: forest, light: golden, season: autumn, grass: hay, haze: 0.12 }

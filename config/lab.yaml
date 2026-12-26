@@ -54,6 +54,20 @@ grass:
   variety: { min: 0, max: 1, step: 0.01, default: 0.34 }
   rootLight: { min: 0.1, max: 1, step: 0.01, default: 0.5 }
   dryPatches: { min: 0, max: 1, step: 0.01, default: 0.34 }
+  joints: { min: 1, max: 10, step: 1, default: 5 }
+  gloss: { min: 0, max: 2, step: 0.01, default: 0.12 }
+  plumes: { min: 0, max: 0.4, step: 0.005, default: 0 }
+  plumeLength: { min: 0.1, max: 1, step: 0.01, default: 0.42 }
+  plumeWidth: { min: 0.1, max: 1.6, step: 0.01, default: 0.75 }
+  plumeDroop: { min: 0, max: 2.5, step: 0.01, default: 1 }
+  plumeSoftness: { min: 0, max: 1, step: 0.01, default: 0.5 }
+  plumeTone: { min: 0, max: 1, step: 0.01, default: 0.15 }
+
+# The ground a grass is shown on: a slope up to a crest on either side of a level strip.
+plot:
+  relief: { min: 0, max: 12, step: 0.1, default: 0 }
+  floorWidth: { min: 0, max: 60, step: 1, default: 60 }
+  roughness: { min: 0, max: 1.5, step: 0.01, default: 0.05 }
 
 grove:
   seed: { min: 0, max: 9999, step: 1, default: 4 }
@@ -114,6 +128,7 @@ light:
   intensity: { min: 0, max: 2, step: 0.01, default: 1 }
   fill: { min: 0, max: 2.5, step: 0.01, default: 1 }
   haze: { min: 0, max: 1.5, step: 0.01, default: 0.3 }
+  glow: { min: 0, max: 2, step: 0.01, default: 0 }
   clouds: { min: 0, max: 1, step: 0.01, default: 0.45 }
   rays: { min: 0, max: 3, step: 0.05, default: 1 }
   exposure: { min: 0.4, max: 2, step: 0.01, default: 1 }

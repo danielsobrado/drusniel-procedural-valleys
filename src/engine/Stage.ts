@@ -113,6 +113,7 @@ export class Stage {
   public setLight(light: LightState): void {
     this.sun.configure(light);
     this.picture.shafts.strength = light.rays;
+    this.picture.shafts.glow = light.glow;
     this.renderer.toneMappingExposure = LAB_CONFIG.lights[light.preset].exposure * light.exposure;
   }
 

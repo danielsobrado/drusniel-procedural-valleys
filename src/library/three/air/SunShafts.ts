@@ -43,6 +43,8 @@ const SKY_DEPTH = 0.99999;
 export class SunShafts {
   /** Strength of all rays, 1 as made. */
   public strength = 1;
+  /** Light of the sun that spills over what stands round it, whether or not something covers it. */
+  public glow = 0;
 
   private readonly march: { readonly target: RenderTarget; readonly quad: QuadMesh };
   private readonly spread: readonly { readonly target: RenderTarget; readonly quad: QuadMesh }[];
@@ -54,6 +56,7 @@ export class SunShafts {
   private readonly aspect = uniform(1);
   /** Of the rays through the wood and of those round the sun. */
   private readonly power = uniform(new Vector2());
+  private readonly spill = uniform(0);
   private readonly tint = uniform(new Vector3(1, 1, 1));
   private readonly texel = uniform(new Vector2(1, 1));
   private shadowMap: ShaderNode = null;
@@ -92,6 +95,10 @@ export class SunShafts {
         }
         sum.assign(this.tint.mul(rays.x.add(rays.y.mul(this.power.y))));
       });
+      If(this.spill.greaterThan(0), () => {
+        const off = screenUV.sub(this.sunUv).mul(vec2(this.aspect, 1)).length().div(LOOK_VALUES.sunGlow.radius);
+        sum.addAssign(this.tint.mul(this.spill).mul(exp(off.mul(off).negate()).add(exp(off.mul(-1.6)).mul(0.5))));
+      });
       return sum;
     })();
   }
@@ -111,6 +118,10 @@ export class SunShafts {
     const woodPower = features.has('woodRays') && map !== null && sun.castShadow ? this.strength * wood.strength * (wood.clearAir + haze.value) : 0;
     const roundPower = features.has('sunRays') ? this.strength * round.strength * raysOf(view, sunDirection.value.y) : 0;
     this.power.value.set(woodPower, roundPower);
+    this.spill.value = this.glow * LOOK_VALUES.sunGlow.spill * raysOf(view, sunDirection.value.y);
+    this.sunUv.value.set(view.u, view.v);
+    this.aspect.value = width / height;
+    this.tint.value.set(sun.color.r, sun.color.g, sun.color.b).multiplyScalar(sun.intensity);
     if (!this.active) {
       return;
     }
@@ -121,9 +132,6 @@ export class SunShafts {
     this.fromClip.value.copy(camera.projectionMatrixInverse);
     this.eye.value.setFromMatrixPosition(camera.matrixWorld);
     this.shadowMatrix.value.copy(sun.shadow.matrix);
-    this.sunUv.value.set(view.u, view.v);
-    this.aspect.value = width / height;
-    this.tint.value.set(sun.color.r, sun.color.g, sun.color.b).multiplyScalar(sun.intensity);
     const [columns, rows] = [width, height].map((side) => Math.max(1, Math.round(side * SCALE)));
     this.texel.value.set(1 / columns, 1 / rows);
     const before = renderer.getRenderTarget();

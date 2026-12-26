@@ -1,8 +1,10 @@
-import { Color, DirectionalLight, FogExp2, HemisphereLight, Vector3, type Camera, type Scene } from 'three/webgpu';
+import { Color, DirectionalLight, HemisphereLight, Vector3, type Camera, type Scene } from 'three/webgpu';
 import type { LightState } from '../app/ProjectState';
 import { LAB_CONFIG } from '../config/labConfig';
 import { receiveCrownShadows } from '../library/three/crownShadow';
 import type { VegetationEnvironment } from '../library/three/environment';
+import { LOOK_VALUES } from '../library/three/looks/values';
+import { cameraPosition, densityFogFactor, fog, positionWorld, pow, uniform } from '../library/three/tsl';
 import { SkyDome } from './SkyDome';
 
 const DISTANCE = 160;
@@ -12,7 +14,10 @@ export class SunRig {
   public readonly sky: SkyDome;
   public readonly sun = new DirectionalLight();
   private readonly fill = new HemisphereLight();
-  private readonly fog = new FogExp2('#ffffff', 0.004);
+  private readonly air = uniform(new Color('#ffffff'));
+  private readonly sunlight = uniform(new Color('#ffffff'));
+  private readonly density = uniform(0.004);
+  private readonly glow = uniform(0);
   private readonly direction = new Vector3(0, 1, 0);
   private readonly centre = new Vector3(Infinity, 0, 0);
   private reach = 0;
@@ -27,13 +32,15 @@ export class SunRig {
     this.sun.shadow.radius = 2.2;
     this.sun.shadow.autoUpdate = false;
     receiveCrownShadows(this.sun);
-    scene.fog = this.fog;
+    const towards = positionWorld.sub(cameraPosition).normalize().dot(environment.sunDirection).clamp();
+    const light = this.sunlight.mul(pow(towards, LOOK_VALUES.sunGlow.narrow)).mul(this.glow.mul(LOOK_VALUES.sunGlow.haze));
+    scene.fogNode = fog(this.air.add(light), densityFogFactor(this.density));
     scene.add(this.sky.mesh, this.sun, this.sun.target, this.fill);
   }
 
   /** Metres beyond which less than half a percent of anything shows through the haze. */
   public get hazeReach(): number {
-    return this.fog.density > 0 ? Math.sqrt(-Math.log(0.005)) / this.fog.density : 0;
+    return this.density.value > 0 ? Math.sqrt(-Math.log(0.005)) / this.density.value : 0;
   }
 
   /** Shadow detail: texels of the map, and how many frames share one. */
@@ -46,7 +53,7 @@ export class SunRig {
     }
   }
 
-  public configure({ preset, azimuth, elevation, intensity, fill, haze, clouds }: LightState): void {
+  public configure({ preset, azimuth, elevation, intensity, fill, haze, glow, clouds }: LightState): void {
     const tone = LAB_CONFIG.lights[preset];
     const [turn, height] = [(azimuth * Math.PI) / 180, (elevation * Math.PI) / 180];
     this.direction.set(Math.cos(height) * Math.sin(turn), Math.sin(height), Math.cos(height) * Math.cos(turn));
@@ -56,8 +63,10 @@ export class SunRig {
     this.fill.color.set(tone.zenith).lerp(new Color(tone.horizon), 0.55);
     this.fill.groundColor.set(tone.bounce);
     this.fill.intensity = tone.fillPower * fill;
-    this.fog.color.set(tone.horizon);
-    this.fog.density = haze * 0.012;
+    this.air.value.set(tone.horizon);
+    this.sunlight.value.set(tone.glow);
+    this.glow.value = glow;
+    this.density.value = haze * 0.012;
     this.environment.haze.value = haze;
     this.sky.configure(tone, this.direction, clouds);
     this.environment.skyHorizon.value.set(tone.horizon);

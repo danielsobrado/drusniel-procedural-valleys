@@ -33,13 +33,36 @@ export interface BladeSettings {
   readonly rootLight: number;
   /** Straw patches. */
   readonly dryPatches: number;
+  /** Pieces a blade is bent from close to the viewer; far blades take fewer. */
+  readonly joints: number;
+  /** Waxy highlight of a blade. */
+  readonly gloss: number;
+  /** Share of stems that carry a feathery plume above the blades. */
+  readonly plumes: number;
+  /** Metres from the foot of a plume to its longest thread's end. */
+  readonly plumeLength: number;
+  /** How wide the fan of threads opens, in radians. */
+  readonly plumeWidth: number;
+  /** How far the threads bow over, in radians. */
+  readonly plumeDroop: number;
+  /** 0 cuts threads sharply, 1 lets their hairs fade out. */
+  readonly plumeSoftness: number;
+  /** Fresh silver at 0, aged gold at 1. */
+  readonly plumeTone: number;
 }
 
 export interface BladePalette {
   readonly base: string;
   readonly tip: string;
   readonly dry: string;
+  /** Stems that carry plumes, and plumes when fresh and when aged. */
+  readonly stem?: string;
+  readonly plume?: string;
+  readonly plumeAged?: string;
 }
+
+/** Colours of stems and plumes for a grass that names none. */
+export const PLUME_COLORS = { stem: '#a98238', plume: '#f3ead2', plumeAged: '#c99a56' } as const;
 
 /** One kind of grassland. */
 export interface GrassDefinition {

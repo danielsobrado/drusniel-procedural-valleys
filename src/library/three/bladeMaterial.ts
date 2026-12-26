@@ -1,5 +1,5 @@
 import { Color, DoubleSide, Vector2, Vector4 } from 'three/webgpu';
-import type { BladePalette, BladeSettings, BladeShape } from '../../blades/BladeSettings';
+import { PLUME_COLORS, type BladePalette, type BladeSettings, type BladeShape } from '../../blades/BladeSettings';
 import { OUTLINE_CODES, SILHOUETTE } from '../../blades/silhouette';
 import { TUFT_FIELD } from '../../blades/stand';
 import { THINNING, type BladeReach } from '../../blades/stems';
@@ -43,6 +43,8 @@ import {
 /** Feet, wheels or anything else that can press grass down at once. */
 export const MAX_PRESSES = 4;
 const HIDDEN = -1e4;
+/** Share of its width a blade keeps at the eye. */
+const NEAR_WIDTH = 0.5;
 /** Half of the sharpest bend a blade takes. */
 const MAX_HALF_BEND = 1.18;
 
@@ -54,6 +56,9 @@ export interface BladeUniforms {
   readonly base: { value: Color };
   readonly tip: { value: Color };
   readonly dry: { value: Color };
+  readonly stem: { value: Color };
+  readonly plume: { value: Color };
+  readonly plumeAged: { value: Color };
   readonly near: NumberUniform;
   readonly far: NumberUniform;
   readonly focus: { value: Vector2 };
@@ -121,6 +126,14 @@ function tuftNodes({ occupancy, lean }: GrassField): { crown: ShaderNode; should
   };
 }
 
+/** The tuft at a place and how tall the grass has grown there, 0..1: `standHeight` for the graphics card. */
+export function standNodes(s: BladeUniforms['settings'], field: GrassField): { tuft: ReturnType<typeof tuftNodes> & { occupancy: ShaderNode }; grown: ShaderNode } {
+  const tuft = { ...tuftNodes(field), occupancy: field.occupancy };
+  const weight = s.tufts.mul(oneMinus(field.swell.mul(TUFT_FIELD.tallRelief)));
+  const base = field.swell.mul(oneMinus(weight)).add(tuft.occupancy.mul(weight)).clamp();
+  return { tuft, grown: base.add(oneMinus(base).mul(tuft.crown).mul(s.mounds)).clamp().toVar() };
+}
+
 /**
  * Rest and wind turn one centre line. The chord of a circular arc is worked out
  * with short series, which stay finite when the blade stands straight.
@@ -141,6 +154,9 @@ function createUniforms(settings: BladeSettings, palette: BladePalette, shape: B
     base: uniform(new Color(palette.base)),
     tip: uniform(new Color(palette.tip)),
     dry: uniform(new Color(palette.dry)),
+    stem: uniform(new Color(palette.stem ?? PLUME_COLORS.stem)),
+    plume: uniform(new Color(palette.plume ?? PLUME_COLORS.plume)),
+    plumeAged: uniform(new Color(palette.plumeAged ?? PLUME_COLORS.plumeAged)),
     near: uniform(reach.near),
     far: uniform(reach.far),
     focus: uniform(new Vector2()),
@@ -191,11 +207,8 @@ export function createBladeMaterial(
       const cover = (feet === undefined ? ground.cover(place) : ground.cover(place).mul(oneMinus(feet.y.mul(LOOK_VALUES.footShade.thinned)))).toVar();
       const footShade = feet === undefined ? float(1) : oneMinus(feet.x.mul(LOOK_VALUES.footShade.blades));
       const field = map !== null && environment.features.has('grassField') ? map.at(place) : grassField(place, s.patchMeters);
-      const { swell, patch } = field;
-      const tuft = { ...tuftNodes(field), occupancy: field.occupancy };
-      const weight = s.tufts.mul(oneMinus(swell.mul(TUFT_FIELD.tallRelief)));
-      const base = swell.mul(oneMinus(weight)).add(tuft.occupancy.mul(weight)).clamp();
-      const grown = base.add(oneMinus(base).mul(tuft.crown).mul(s.mounds)).clamp().toVar();
+      const { patch } = field;
+      const { tuft, grown } = standNodes(s, field);
       const isSeed = fract(rank.mul(977.13).add(own)).lessThan(s.seedHeads).and(grown.greaterThan(0.12)).toVar();
       const height = mix(s.shortHeight.mul(0.85), s.tallHeight, grown)
         .mul(mix(float(0.55), 1, cover))
@@ -218,6 +231,8 @@ export function createBladeMaterial(
           .mul(widened)
           .mul(coverage)
           .mul(silhouetteNode(outline, r, curveSeed))
+          // Right before the eye a blade of full width would hide the stand.
+          .mul(mix(float(NEAR_WIDTH), 1, smoothstep(0.4, 3, distance)))
           .mul(0.62);
 
         const turn = variation.mul(2).sub(1).mul(s.twist).mul(detail).mul(r.mul(r));
@@ -307,7 +322,7 @@ export function createBladeMaterial(
       transmission: environment.transmission.mul(smoothstep(0.1, 0.9, r)).mul(vec3(1.1, 1.1, 0.6)).mul(0.9),
       sky: shade,
       sun: mix(float(0.55), float(1), shade),
-      gloss: float(0.12).mul(detail),
+      gloss: s.gloss.mul(detail),
       extra: lightExtras(environment, 'plant', smoothstep(0.3, 1, r), float(1))
     };
     applyShadowLooks(material, environment, false);

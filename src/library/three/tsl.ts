@@ -52,6 +52,7 @@ import {
   vec4 as $vec4,
   modelWorldMatrix as $modelWorldMatrix,
   fog as $fog,
+  densityFogFactor as $densityFogFactor,
   Discard as $Discard,
   fwidth as $fwidth,
   normalGeometry as $normalGeometry,
@@ -130,6 +131,7 @@ export const vec3: NodeFunction = $vec3;
 export const vec4: NodeFunction = $vec4;
 export const modelWorldMatrix: ShaderNode = $modelWorldMatrix;
 export const fog: NodeFunction = $fog;
+export const densityFogFactor: NodeFunction = $densityFogFactor as NodeFunction;
 export const frontFacing: ShaderNode = $frontFacing;
 export const int: NodeFunction = $int;
 export const uint: NodeFunction = $uint;

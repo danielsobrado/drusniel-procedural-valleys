@@ -75,9 +75,9 @@ export interface BladeReach {
 export const THINNING = 1.5;
 
 /** Share of the stems a place keeps at a distance. There are no bands to step over. */
-export const keptShare = (distance: number, { near }: BladeReach): number =>
-  distance <= near ? 1 : (near / distance) ** THINNING;
+export const keptShare = (distance: number, { near }: BladeReach, thinning = THINNING): number =>
+  distance <= near ? 1 : (near / distance) ** thinning;
 
 /** Stems a tile must draw: those kept at its nearest corner and those still fading. */
-export const drawnStems = (count: number, distance: number, reach: BladeReach): number =>
-  Math.min(count, Math.ceil(count * keptShare(distance, reach) * 1.1) + 1);
+export const drawnStems = (count: number, distance: number, reach: BladeReach, thinning = THINNING): number =>
+  Math.min(count, Math.ceil(count * keptShare(distance, reach, thinning) * 1.1) + 1);
