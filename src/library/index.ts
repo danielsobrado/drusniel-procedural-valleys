@@ -51,7 +51,7 @@ export {
   type ValleyPlanting,
   type ValleyRecipe
 } from '../valley/ValleyRecipe';
-export { findValley, VALLEYS, type ValleyDefinition } from '../valley/valleys';
+export { findValley, REALMS, VALLEYS, type RealmId, type ValleyDefinition } from '../valley/valleys';
 export { buildValley, type ValleyLayer, type ValleyMeshes } from './buildValley';
 export { VegetationBuilder, type BuilderJobs, type BuilderOptions, type BuilderResults } from './VegetationBuilder';
 export type { VegetationReply, VegetationRequest, VegetationResults } from './vegetationMessages';

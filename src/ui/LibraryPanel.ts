@@ -4,7 +4,7 @@ import { INTERFACE_CONFIG, LAB_PRESETS } from '../config/interfaceConfig';
 import { TREE_SPECIES } from '../trees/species';
 import { plantLabel, PLANTS } from '../understory/plants';
 import { escapeHtml } from '../utils/html';
-import { VALLEYS } from '../valley/valleys';
+import { REALMS, VALLEYS } from '../valley/valleys';
 import { icon } from './icons';
 
 const THUMBNAILS = './thumbnails';
@@ -21,7 +21,12 @@ interface Tile {
 }
 
 const PRESET_TILES = LAB_PRESETS.map(({ id, label, note, tags }): Tile => ({ kind: 'preset', id, label, hint: note, tags }));
-const SCENE_TILES = VALLEYS.map(({ id, label, description }): Tile => ({ kind: 'scene', id, label, hint: description }));
+const sceneTiles = (scenes: typeof VALLEYS): readonly Tile[] =>
+  scenes.map(({ id, label, description, realm }): Tile => ({ kind: 'scene', id, label, hint: description, tags: realm === undefined ? [] : ['Drusniel', REALMS[realm]] }));
+const SCENE_SHELVES = [
+  { label: 'World of Drusniel', tiles: sceneTiles(VALLEYS.filter(({ realm }) => realm !== undefined)) },
+  { label: 'Landscapes', tiles: sceneTiles(VALLEYS.filter(({ realm }) => realm === undefined)) }
+].filter(({ tiles }) => tiles.length > 0);
 
 const SPECIES_SHELVES: readonly { readonly label: string; readonly tiles: readonly Tile[] }[] = [
   ...Object.entries(INTERFACE_CONFIG.groups).map(([group, label]) => ({
@@ -74,7 +79,13 @@ export class LibraryPanel {
           </div>
           <div class="tile-grid">${PRESET_TILES.map(tileMarkup).join('')}</div>
         </div>
-        <div data-page="scenes"><div class="tile-grid">${SCENE_TILES.map(tileMarkup).join('')}</div></div>
+        <div data-page="scenes">
+          ${SCENE_SHELVES.map(({ label, tiles }) => `
+            <section class="tile-shelf">
+              <h3>${escapeHtml(label)}</h3>
+              <div class="tile-grid">${tiles.map(tileMarkup).join('')}</div>
+            </section>`).join('')}
+        </div>
         <div data-page="species">
           ${SPECIES_SHELVES.map(({ label, tiles }) => `
             <section class="tile-shelf">

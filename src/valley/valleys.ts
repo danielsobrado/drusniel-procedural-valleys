@@ -1,73 +1,9 @@
-import type { BladeSettings } from '../blades/BladeSettings';
-import type { Habitat, PlacedPlant, PlantShare, TreeShare, ValleyLand, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
+import { REALM_VALLEYS } from './realms';
+import { placed, plants, trees, valley, type ValleyDefinition } from './sketch';
 
-export interface ValleyDefinition {
-  readonly id: string;
-  readonly label: string;
-  readonly description: string;
-  /** Season and light the valley looks its best in. */
-  readonly season: 'spring' | 'summer' | 'autumn' | 'winter';
-  readonly recipe: ValleyRecipe;
-  /** One of the Lab's lights; the season chooses when left out. */
-  readonly light?: string;
-  /** Changes to the light in leaves and below them. */
-  readonly leaf?: { readonly transmission?: number; readonly flecks?: number };
-  /** Changes to the grass of the recipe. */
-  readonly blades?: Partial<BladeSettings>;
-  /** Where a walk begins. Angles are radians; the middle of the valley when left out. */
-  readonly start?: WalkStart;
-}
+export { REALMS, type RealmId, type ValleyDefinition, type WalkStart } from './sketch';
 
-export interface WalkStart {
-  readonly x: number;
-  readonly z: number;
-  readonly yaw: number;
-  readonly pitch?: number;
-}
-
-const LAND: ValleyLand = { size: 180, relief: 26, floorWidth: 34, meander: 16, roughness: 0.5, stream: 5, streamDepth: 0.55 };
-const PLANTING: ValleyPlanting = { treeDensity: 9, groves: 0.75, clearing: 26, shrubDensity: 0.8, understoryDensity: 16, grassCover: 1, backdrop: 0.8 };
-
-type Row<T extends string> = readonly [T, number, Habitat?, number?];
-const trees = (...rows: Row<string>[]): TreeShare[] =>
-  rows.map(([species, weight, habitat, scale]) => ({ species, weight, ...(habitat && { habitat }), ...(scale && { scale }) }));
-const plants = (...rows: Row<string>[]): PlantShare[] =>
-  rows.map(([id, weight, habitat, scale]) => ({ id, weight, ...(habitat && { habitat }), ...(scale && { scale }) }));
-
-type Spot = readonly [string, number, number, number?, number?, number?];
-/** Rows of id, x, z, size, turn and variant. */
-const placed = (kind: PlacedPlant['kind'], ...rows: Spot[]): PlacedPlant[] =>
-  rows.map(([id, x, z, size = 1, turn = 0, variant = 0]) => ({ kind, id, x, z, size, turn, variant }));
-
-interface Sketch {
-  readonly seed: number;
-  readonly land?: Partial<ValleyLand>;
-  readonly planting?: Partial<ValleyPlanting>;
-  readonly trees: TreeShare[];
-  readonly shrubs: TreeShare[];
-  readonly understory: PlantShare[];
-  readonly placed?: PlacedPlant[];
-  readonly grass: string;
-  readonly soil: readonly [string, string, string];
-}
-
-const valley = (
-  id: string,
-  label: string,
-  description: string,
-  season: ValleyDefinition['season'],
-  { seed, land, planting, soil: [open, shade, bank], ...rest }: Sketch,
-  look: Pick<ValleyDefinition, 'light' | 'leaf' | 'blades' | 'start'> = {}
-): ValleyDefinition => ({
-  id,
-  label,
-  description,
-  season,
-  ...look,
-  recipe: { seed, land: { ...LAND, ...land }, planting: { ...PLANTING, ...planting }, soil: { open, shade, bank }, ...rest }
-});
-
-export const VALLEYS: readonly ValleyDefinition[] = [
+const LANDSCAPES: readonly ValleyDefinition[] = [
   valley('oak-vale', 'Oak vale', 'Old oaks over a flowering meadow', 'summer', {
     seed: 7,
     trees: trees(['oak', 4], ['beech', 2], ['ash', 1.5], ['ancient_oak', 0.35], ['willow', 2, 'water'], ['alder', 2, 'water']),
@@ -217,6 +153,9 @@ export const VALLEYS: readonly ValleyDefinition[] = [
     soil: ['#5a5a36', '#4a3d28', '#54504a']
   })
 ];
+
+/** Plain landscapes first, then the realms of Drusniel. */
+export const VALLEYS: readonly ValleyDefinition[] = [...LANDSCAPES, ...REALM_VALLEYS];
 
 export function findValley(id: string): ValleyDefinition {
   const found = VALLEYS.find((entry) => entry.id === id);
