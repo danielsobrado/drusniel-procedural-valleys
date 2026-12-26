@@ -181,14 +181,14 @@
     "zenith": "#6d8794",
     "horizon": "#c9c7a6",
     "glow": "#ffd08a",
-    "air": "#4e5c48",
+    "air": "#3c4a3c",
     "fog": 1,
     "bounce": "#34381f",
     "fillPower": 0.75,
     "exposure": 1,
     "azimuth": -164,
     "elevation": 21,
-    "haze": 0.26,
+    "haze": 0.15,
     "clouds": 0.3
   },
   "murk": {

@@ -56,6 +56,7 @@ const OUTLINES = {
   needle: (s) => 0.028 * smoothstep(1, 0.7, s),
   frond: ovate(0.044, 0.6, 0.7),
   thread: ovate(0.075, 0.6, 0.8),
+  small: ovate(0.235, 0.85, 0.9),
   lace: ovate(0.13, 0.8, 0.6)
 } satisfies Record<string, Outline>;
 
@@ -419,7 +420,7 @@ const DRAWINGS: Readonly<Record<LeafKind, Drawing>> = {
       }
     }
   },
-  spray: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.beech, shoots: 13, offshoots: 4, length: 0.039, spacing: 0.6, breadth: 0.47 }),
+  spray: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.small, shoots: 13, offshoots: 4, length: 0.039, spacing: 0.6, breadth: 0.47 }),
   lace: (canvas, random) => fineSpray(canvas, random, { outline: OUTLINES.lace, shoots: 13, offshoots: 5, length: 0.036, spacing: 0.36, breadth: 0.48 }),
   heather: (canvas, random) => {
     for (let shoot = 0; shoot < 9; shoot += 1) {

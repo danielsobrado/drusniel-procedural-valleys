@@ -234,6 +234,7 @@ styles:
   realistic: { label: Realistic, shadow: '#808080', light: '#808080', saturation: 1, contrast: 1, tint: 0, steps: 0, haze: 1 }
   painted: { label: Painted, shadow: '#54628c', light: '#a88f66', saturation: 1.22, contrast: 1.08, tint: 0.4, steps: 7, haze: 1.1 }
   storybook: { label: Storybook, shadow: '#6a6f96', light: '#a69a70', saturation: 1.35, contrast: 0.88, tint: 0.35, steps: 5, haze: 0.8 }
+  deep_shade: { label: Deep shade, shadow: '#587078', light: '#8f8260', saturation: 1.12, contrast: 1.22, tint: 0.3, steps: 0, haze: 1 }
   grim: { label: Grim, shadow: '#67727f', light: '#8f8878', saturation: 0.6, contrast: 1.22, tint: 0.4, steps: 0, haze: 1.25 }
 
 leafPalettes:

@@ -30,7 +30,7 @@ export const LOOK_VALUES = {
   /** Lines on leaves of the understory: half widths against the leaf, how much lighter they are, and the metres where they end; patches of wax on a metre. */
   veins: { midrib: 0.045, side: 0.05, blade: 0.3, tone: 0.65, near: 3, far: 11, gloss: 0.42, patches: 7 },
   /** Fallen leaves: metres to where they are only a tone, and their share in the open against that below crowns. Tufts of moss on a metre, how far the picture of the leaves is pushed about, and hollows: how many on a metre, the step that measures their slope, and their depth in metres. */
-  floor: { fade: [18, 40], open: 0.3, tufts: 23, stray: { rate: 0.13, share: 0.55 }, hollow: { rate: 0.85, step: 0.12, depth: 0.55 } },
+  floor: { fade: [18, 40], open: 0.72, tufts: 23, stray: { rate: 0.13, share: 0.55 }, hollow: { rate: 0.85, step: 0.12, depth: 0.55 } },
   /** Trees and banks in water: steps along the mirrored ray, the first in metres and how they grow; the share of a tree's height where crowns begin, trunks round the horizon, metres of haze, and their tone. */
   mirror: { steps: 8, first: 2.5, growth: 1.7, crownFrom: 0.36, trunks: 26, haze: 34, tone: [0.2, 0.26, 0.17] },
   /** `share` is of the reach of the shadow map, and limits the metres. */

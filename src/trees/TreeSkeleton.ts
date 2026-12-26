@@ -319,11 +319,12 @@ function growTwigs(
       length: Math.max(shape.leafSize * 0.5, reach * shape.twigLength * lerp(1.1, 0.5, t) * (0.75 + 0.5 * draw(...own, 4))),
       radius: radius * 0.55,
       tip: radius * 0.16,
-      segments: 3,
+      segments: shape.crook > 0 ? 4 : 3,
       order: 2,
       parentRadius: radius,
       rise: shape.rise * 0.9,
       wander: 0.12 + shape.gnarl * 0.35,
+      crook: shape.crook * 0.7,
       keys: [...own, 5]
     });
     limbs.push(twig);

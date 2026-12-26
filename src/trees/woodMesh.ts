@@ -26,7 +26,7 @@ function sidesFor(limb: Limb, { sides }: WoodDetail, thickest: number, flutes: n
     return 3;
   }
   if (flutes > 0 && limb.order === 0 && limb.parentRadius === 0) {
-    return Math.max(sides, Math.round(flutes * (sides / 18) * 4));
+    return Math.max(sides, Math.round(flutes * (sides >= 18 ? 5 : sides >= 8 ? 3 : 1.6)));
   }
   const share = Math.sqrt(limb.radii[0] / Math.max(thickest, 1e-4));
   return Math.max(3, Math.round(sides * clamp(share, 0.2, 1)));
@@ -44,7 +44,7 @@ function withFoot(limb: Limb, flare: number): Limb {
 }
 
 /** Repeats of the bark round a fluted trunk, whose skin is longer than its circle. */
-const FLUTED_BARK = 2;
+const FLUTED_BARK = 3;
 /** How far the ribs stand out of a fluted trunk, high above its flare. */
 const FLUTE_DEPTH = 0.62;
 
@@ -59,7 +59,7 @@ function writeLimb(writer: MeshWriter, source: Limb, shape: TreeShape, sides: nu
   const isTrunk = source.order === 0 && source.parentRadius === 0;
   const limb = withFoot(source, shape.flare);
   // A trunk of few rings keeps enough of them to stay a curve.
-  const step = isTrunk ? Math.max(1, Math.min(skip, Math.floor(limb.points.length / TRUNK_RINGS))) : shape.crook > 0 && source.order <= 1 ? Math.min(skip, 2) : skip;
+  const step = isTrunk ? Math.max(1, Math.min(skip, Math.floor(limb.points.length / TRUNK_RINGS))) : shape.crook > 0 && source.order <= 2 ? Math.min(skip, 2) : skip;
   const rows = limb.points.map((_, index) => index).filter((index) => (isTrunk && index < 4) || index % step === 0 || index === limb.points.length - 1);
   const start = writer.count;
   const repeats = Math.max(1, Math.round(((TAU * limb.radii[0]) / BARK_METRES) * (isTrunk && shape.flutes > 0 ? FLUTED_BARK : 1)));
