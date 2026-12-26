@@ -3,6 +3,9 @@ import { placed, valley, type ValleyDefinition } from '../sketch';
 /** Young firs with heavy, hanging shelves. */
 const FIR = { crownWidth: 0.25, leafDroop: 0.6, leafSize: 1.05, leafDensity: 4.6, branches: 52, twigs: 5, rise: -0.05, snowLoad: 0.9 } as const;
 
+/** Dwarf birch as winter leaves it: a fan of fine bare twigs. */
+const DWARF = { height: 1.15, stems: 10, branches: 44, twigs: 8, twigLength: 0.5, sweep: 0.9, leafDensity: 0 } as const;
+
 export const FROSTGARD: readonly ValleyDefinition[] = [
   valley('frostgard-pine-road', 'Pine road', 'Tall wind-worn pines along a sled road in the snow', 'winter', {
     seed: 4,
@@ -26,11 +29,11 @@ export const FROSTGARD: readonly ValleyDefinition[] = [
   }, { realm: 'frostgard', weather: { snowClumps: 0.6 }, leaf: { canopy: 0.6 }, blades: { plumes: 0.08, plumeLength: 0.24, plumeWidth: 1.5, plumeDroop: 2.5, bend: 1.4, islands: 0, tufts: 0.6, density: 20, tallHeight: 0.42, width: 0.012, seedHeads: 0.1 }, start: { x: 1.7, z: 52, yaw: -0.03, pitch: 0.16 } }),
   valley('frostgard-fjord', 'Frozen fjord', 'A frozen river runs out to a fjord under northern lights', 'winter', {
     seed: 11,
-    light: ['polar', 176, 34],
-    land: { relief: 62, floorWidth: 26, meander: 5, roughness: 0.5, stream: 13, streamDepth: 0.6, drifts: 0.35, sea: 84, shore: -4 },
+    light: ['polar', 168, 36],
+    land: { relief: 62, floorWidth: 26, meander: 5, roughness: 0.5, stream: 15, streamDepth: 0.6, drifts: 0.35, sea: 120, shore: 8 },
     planting: { treeDensity: 5, groves: 0.7, clearing: 24, shrubDensity: 1.6, understoryDensity: 22, grassCover: 0, backdrop: 0.35, stoneDensity: 1.2 },
     trees: [{ species: 'fir', weight: 5, scale: 0.6, shape: FIR }],
-    shrubs: [{ species: 'dwarf_birch', weight: 5, scale: 1.2 }, { species: 'spruce', weight: 1, scale: 0.2, shape: { twigs: 5, branches: 40, leafSize: 0.8, leafDensity: 4, snowLoad: 0.8 } }],
+    shrubs: [{ species: 'dwarf_birch', weight: 5, scale: 1.3, shape: DWARF }, { species: 'spruce', weight: 1, scale: 0.2, shape: { twigs: 5, branches: 40, leafSize: 0.8, leafDensity: 4, snowLoad: 0.8 } }],
     understory: [{ id: 'frostgard_bare_twigs', weight: 2 }, { id: 'frostgard_straw_tussock', weight: 1, habitat: 'water' }],
     placed: [
       ...placed('tree', ['fir', -9.5, 41, 0.72, 0.4, 0], ['fir', -12.5, 37, 0.6, 2, 1], ['fir', 13, 34, 0.62, 1.2, 2], ['fir', 16, 30, 0.8, 4, 0], ['fir', -13, 28, 0.66, 5, 2]),

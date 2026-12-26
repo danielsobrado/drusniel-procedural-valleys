@@ -17,7 +17,7 @@ export interface SkyColors {
 }
 
 /** Steps through a curtain of northern light. */
-const AURORA_STEPS = 20;
+const AURORA_STEPS = 18;
 
 /** Sky, sun and clouds from a few colours; no picture is loaded. */
 export class SkyDome {

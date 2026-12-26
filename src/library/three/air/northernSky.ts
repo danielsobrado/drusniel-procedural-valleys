@@ -1,6 +1,6 @@
 import type { VegetationEnvironment } from '../environment';
 import { LOOK_VALUES } from '../looks/values';
-import { exp, float, floor, Fn, fract, If, interleavedGradientNoise, length, Loop, mix, pow, screenCoordinate, sin, smoothstep, step, vec2, vec3, type ShaderNode } from '../tsl';
+import { exp, float, floor, Fn, fract, If, length, Loop, mix, pow, sin, smoothstep, step, vec2, vec3, type ShaderNode } from '../tsl';
 import { smoothNoiseNode } from '../noise';
 
 /**
@@ -13,21 +13,23 @@ export function northernLights({ aurora, time }: VegetationEnvironment, ray: Sha
   return Fn(() => {
     const light = vec3(0).toVar();
     If(aurora.greaterThan(0), () => {
-      const foot = ray.xz.div(ray.y.max(0.02).add(0.05)).toVar();
-      const start = interleavedGradientNoise(screenCoordinate.xy).toVar();
+      const foot = ray.xz.div(ray.y.max(0.02).add(0.13)).toVar();
       const passed = time.mul(drift).toVar();
+      // A sheet is never thinner than the gap between two steps, or its hem would show as stripes.
+      const wide = foot.y.abs().mul((tall / steps) * 0.42).add(width * soften).toVar();
+      const patch = smoothstep(0.3, 0.62, smoothNoiseNode(vec2(foot.x.mul(0.2).sub(passed), foot.y.mul(0.16).add(11.7)))).mul(0.8).add(0.2).toVar();
       Loop(steps, ({ i }: { i: ShaderNode }) => {
-        const height = float(i).add(start).div(steps).toVar();
+        const height = float(i).add(0.5).div(steps).toVar();
         const spot = foot.mul(height.mul(tall).add(1)).toVar();
-        const bent = spot.y.add(smoothNoiseNode(vec2(spot.x.mul(0.34).add(passed), spot.y.mul(0.22))).sub(0.5).mul(fold)).add(smoothNoiseNode(vec2(spot.x.mul(1.3).sub(passed.mul(2)), 7.3)).sub(0.5).mul(fold * 0.22));
-        const veil = smoothNoiseNode(vec2(spot.x.mul(0.1).add(passed.mul(0.6)), bent.mul(0.42).add(3.1))).sub(0.5).abs();
-        const sheet = exp(veil.div(width * soften).negate());
+        const bent = spot.y.add(smoothNoiseNode(vec2(spot.x.mul(0.4).add(passed), spot.y.mul(0.22))).sub(0.5).mul(fold));
+        const veil = smoothNoiseNode(vec2(spot.x.mul(0.12).add(passed.mul(0.6)), bent.mul(0.5).add(3.1))).sub(0.5).abs();
+        const sheet = exp(veil.div(wide).negate()).mul(float(width * soften).div(wide).sqrt());
         // Fine rays stand upright in a curtain; some reach higher than others.
-        const threads = smoothNoiseNode(vec2(spot.x.mul(4.6).add(passed.mul(3)), spot.y.mul(0.7))).toVar();
+        const threads = smoothNoiseNode(vec2(spot.x.mul(4.2).add(passed.mul(3)), bent.mul(0.4))).toVar();
         const rise = exp(height.mul(mix(float(6.5), float(2), threads)).negate()).mul(smoothstep(0, 0.07, height));
-        const patch = smoothstep(0.34, 0.66, smoothNoiseNode(vec2(spot.x.mul(0.16).sub(passed), spot.y.mul(0.13).add(11.7))));
-        light.addAssign(mix(vec3(...hem), vec3(...crown), smoothstep(0.12, 0.75, height)).mul(sheet).mul(rise).mul(threads.mul(1.3).add(0.35)).mul(patch.mul(0.85).add(0.15)));
+        light.addAssign(mix(vec3(...hem), vec3(...crown), smoothstep(0.12, 0.75, height)).mul(sheet).mul(rise).mul(threads.mul(1.5).add(0.25)));
       });
+      light.mulAssign(patch);
       light.mulAssign(aurora.mul(strength / steps).mul(smoothstep(low[0], low[1], ray.y)));
     });
     return light;

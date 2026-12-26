@@ -15,7 +15,7 @@ const MURK = vec3(0.86, 0.88, 0.78);
 const TONES = { shallow: '#38351f', deep: '#0e1713', peatShallow: '#2b2614', peatDeep: '#0b0c08', weed: '#b4bb6c', weedShade: '#66743c', seaShallow: '#59665f', seaDeep: '#1b272b', foam: '#c3cbcb' } as const;
 
 /** Steps through the northern lights that water shows, and how much softer they are there. */
-const AURORA = { steps: 7, soften: 2.4 } as const;
+const AURORA = { steps: 8, soften: 2 } as const;
 
 /** Points of a sea across and along it, and how much closer they lie near by. */
 const SHEET = { columns: 72, rows: 110, across: 1.7, along: 1.8 } as const;
@@ -155,7 +155,7 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
   const weed = smoothstep(cut, cut.add(0.05), raft).mul(smoothstep(0, 0.02, water.duckweed)).toVar();
   const weedTone = mix(tone(TONES.weedShade), tone(TONES.weed), mix(float(0.5), speck, near).mul(0.7).add(noise(place.mul(1.3)).mul(0.6)).sub(0.12).clamp());
   const open = mix(mix(body, vec3(0.42, 0.52, 0.6).mul(here.mul(0.3).add(0.7)), ice.mul(0.85)), weedTone, weed);
-  const sheet = mix(mix(open, frozen.xyz, water.ice), environment.snowColor, snowed);
+  const sheet = mix(mix(open, frozen.xyz, water.ice), environment.snowColor.mul(here.mul(0.25).add(noise(place.mul(vec2(0.35, 0.9))).mul(0.35)).add(0.62)), snowed);
   material.colorNode = mix(sheet, tone(TONES.foam), foam);
   const normal = normalize(vec3(slope.x, 1, slope.y)).toVar();
   const towards = positionWorld.sub(cameraPosition).normalize().toVar();

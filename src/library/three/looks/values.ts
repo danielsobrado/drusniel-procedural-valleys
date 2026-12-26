@@ -72,11 +72,11 @@ export const LOOK_VALUES = {
    * Curtains of northern light: colours of hem and crown, how far they rise against the height of their hem, how deep
    * they fold, the width of a sheet, their drift, and the heights above the horizon where they fade in.
    */
-  aurora: { hem: [0.1, 1, 0.42], crown: [0.5, 0.16, 0.95], tall: 0.85, fold: 3, width: 0.022, drift: 0.012, strength: 3.4, low: [0.02, 0.16] },
+  aurora: { hem: [0.1, 1, 0.42], crown: [0.5, 0.16, 0.95], tall: 0.85, fold: 3, width: 0.042, drift: 0.012, strength: 9.5, low: [0.02, 0.16] },
   /** Cells of sky along a radius that hold a star each at most, its size in one, the share that do, and their light. */
-  stars: { cells: 90, radius: 0.12, share: 0.42, strength: 1.3 },
+  stars: { cells: 110, radius: 0.1, share: 0.3, strength: 1.5 },
   /** Colours of clear and of clouded ice and of its cracks, metres across its large and small plates, half the width of a crack, share of clouded ice, where in the noise snow drifts begin and close, and the depth of water that is snowed over at the shore. */
-  ice: { deep: [0.012, 0.03, 0.042], pale: [0.09, 0.17, 0.21], crack: [0.42, 0.55, 0.6], plates: [7.5, 2.3], line: 0.022, veil: 0.7, drifts: [0.56, 0.66], rim: 0.4 },
+  ice: { deep: [0.012, 0.03, 0.042], pale: [0.09, 0.17, 0.21], crack: [0.42, 0.55, 0.6], plates: [7.5, 2.3], line: 0.03, veil: 0.7, drifts: [0.6, 0.68], rim: 0.3 },
   /** Waves of a sea: metres from crest to crest, metres high, and their turn from the common course; how pointed crests are, how far they turn inshore, and the depth where they are at full height. */
   swell: { waves: [[31, 1.15, 0], [19, 0.6, 0.35], [9.5, 0.26, -0.5], [4.3, 0.1, 0.8]], sharp: 1.9, inshore: 0.7, shoal: 1.9 },
   /** Where crests break, the share of streaks between them, and surf: lines for each metre of depth, their pace, and the depths where they rise and where the last of them washes the sand. */

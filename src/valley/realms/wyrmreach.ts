@@ -53,7 +53,7 @@ export const WYRMREACH: readonly ValleyDefinition[] = [
   valley('wyrmreach-storm-coast', 'Storm coast', 'Salt grass and leaning scrub on a headland before a storm sea', 'summer', {
     seed: 27,
     light: ['storm', 172, 9],
-    land: { relief: 6, floorWidth: 120, meander: 0, roughness: 0.6, stream: 0, sea: 1200, shore: 14, bluff: 3.2 },
+    land: { relief: 6, floorWidth: 120, meander: 0, roughness: 0.6, stream: 0, sea: 1300, shore: 34, bluff: 3.4 },
     planting: { treeDensity: 3, groves: 0.5, clearing: 8, shrubDensity: 2, understoryDensity: 8, grassCover: 1, backdrop: 0, stoneDensity: 1.5, swept: 0.45, sweptTo: 20 },
     trees: [{ species: 'juniper', weight: 3, scale: 0.55, shape: { sweep: 1.1 } }],
     shrubs: trees(['bush', 3, undefined, 0.8], ['heath', 2]),
