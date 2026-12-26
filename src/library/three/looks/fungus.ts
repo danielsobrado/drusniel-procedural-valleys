@@ -1,10 +1,13 @@
 import type { MeshStandardNodeMaterial } from 'three/webgpu';
-import { CAP_PICTURE } from '../../../trees/fungusMesh';
+import { CAP_PICTURE, GILL_PICTURE } from '../../../trees/fungusMesh';
 import type { VegetationEnvironment } from '../environment';
 import { AT_ONCE, isDrawn, tintLevel } from '../levels';
 import { instanceSeed } from '../plantMotion';
-import { attribute, float, max, mix, normalWorldGeometry, oneMinus, positionGeometry, sin, smoothstep, step, uv, vec2, type ShaderNode } from '../tsl';
+import { attribute, float, max, mix, normalWorldGeometry, oneMinus, positionGeometry, fwidth, sin, smoothstep, step, uv, vec2, type ShaderNode } from '../tsl';
 import { LOOK_VALUES } from './values';
+
+/** Folds of the gills in one half turn. */
+const GILL_FOLDS = 46;
 
 /** Light of a fungus that swells and sinks slowly, each in its own time. */
 const breathing = ({ time }: VegetationEnvironment, own: ShaderNode): ShaderNode => sin(time.mul(0.5).add(own.mul(40))).mul(0.1).add(0.95);
@@ -26,7 +29,11 @@ export function paintFungus(material: MeshStandardNodeMaterial, environment: Veg
   const skin = mix(stem.mul(fibre.mul(0.7).add(0.5)), cap.mul(mottle.mul(1.1).add(0.4)), onCap).mul(baked.x);
   const upward = smoothstep(0.1, 0.5, normalWorldGeometry.y);
   const spots = smoothstep(0.66, 0.72, noise(place.mul(1.7).add(9))).mul(upward).mul(onCap).mul(bright);
-  const share = max(baked.z, max(spots, float(faint)));
+  // Folds stand on edge: bright combs with darker gaps, one tone where a pixel holds several.
+  const under = step(GILL_PICTURE - 0.5, uv().x);
+  const turn = uv().x.mul(GILL_FOLDS);
+  const folds = mix(sin(turn.mul(Math.PI)).mul(0.5).add(0.5), float(0.5), smoothstep(0.35, 0.9, fwidth(turn))).mul(0.62).add(0.38);
+  const share = max(baked.z.mul(mix(float(1), folds, under)), max(spots, float(faint)));
   material.colorNode = tintLevel(environment, mix(skin, light.mul(0.6), smoothstep(0.3, 1, baked.z).mul(0.5)), seed.w);
   material.maskNode = isDrawn(seed.z, float(AT_ONCE));
   material.roughnessNode = mix(float(0.7), float(0.38), onCap.mul(oneMinus(spots)));

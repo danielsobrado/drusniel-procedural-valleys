@@ -33,12 +33,12 @@ export const LUMESHIRE: readonly ValleyDefinition[] = [
     seed: SEED,
     light: ['fair', 62, 38],
     land: LAND,
-    planting: { treeDensity: 0.25, groves: 0.7, clearing: 60, shrubDensity: 0, understoryDensity: 60, grassCover: 1, backdrop: 1, stoneDensity: 0 },
+    planting: { treeDensity: 0.25, groves: 0.7, clearing: 60, shrubDensity: 0, understoryDensity: 40, grassCover: 1, backdrop: 1, stoneDensity: 0 },
     trees: [{ species: 'poplar', weight: 2, scale: 0.8, shape: POPLAR }, { species: 'oak', weight: 3, scale: 0.6 }],
     shrubs: [{ species: 'bush', weight: 1, shape: HEDGE }],
     understory: plants(['grassland_poppy_tuft', 6, 'verge', 1.5], ['farm_cornflower_tuft', 5, 'verge', 1.35], ['road_plantain_wheel', 3, 'verge'], ['grassland_yarrow_clump', 1.5, 'verge', 1.1]),
     placed: [
-      ...avenue(5.6, 37, -84, 7), ...avenue(-6, 33, -84, 7),
+      ...avenue(5.6, 37, -84, 8.6), ...avenue(-6, 33, -84, 8.6),
       ...hedge([-88, 6], [-11, 14]), ...hedge([12, -14], [88, -4]), ...hedge([-88, -46], [-16, -38], 2), ...hedge([10, -52], [88, -60], 2),
       ...placed('plant', ['farm_windmill', 62, -34, 1.1, -0.9]),
       ...placed('tree', ['oak', -24, 15, 0.62, 1], ['oak', 38, -8, 0.7, 3, 1], ['oak', -52, -42, 0.75, 2, 2])

@@ -15,6 +15,6 @@ export const UMBRAKOR: readonly ValleyDefinition[] = [
       ...placed('plant', ['stone_boulder', 7.4, 46.6, 1, 1], ['stone_crag', -8.4, 45.2, 1.1, 2.4])
     ],
     grass: 'cave_moss',
-    soil: ['#4a5250', '#30373a', '#23292c']
+    soil: ['#66736c', '#3c4648', '#23292c']
   }, { realm: 'umbrakor', wind: { strength: 0.12, gusts: 0.1 }, leaf: { flecks: 0 }, water: { woods: 1, murk: 0.6, mirror: 1.7, ripples: 0.45, margin: 0.5 }, start: { x: 0, z: 52, yaw: 0, pitch: 0.12 } })
 ];

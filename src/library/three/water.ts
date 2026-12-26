@@ -17,8 +17,8 @@ const TONES = { shallow: '#38351f', deep: '#0e1713', peatShallow: '#2b2614', pea
 /** Steps through the northern lights that water shows, and how much softer they are there. */
 const AURORA = { steps: 8, soften: 2 } as const;
 
-/** Points of a sea across and along it, and how much closer they lie near by. */
-const SHEET = { columns: 72, rows: 110, across: 1.7, along: 1.8 } as const;
+/** Points across and along an open sea and an inlet, the width that parts the two, and how much closer they lie near by. */
+const SHEET = { open: { columns: 60, rows: 92 }, inlet: { columns: 30, rows: 48 }, from: 300, across: 1.7, along: 1.8 } as const;
 
 /** Where in the noise the drifts of duckweed begin. */
 const DRIFT_ORIGIN = 97;
@@ -69,7 +69,7 @@ function standingWoods(environment: VegetationEnvironment, ground: GroundNodes, 
     const height = climb.mul(reach);
     const wood = smoothstep(-0.15, 0.15, crown.y.mul(ragged).sub(height).div(crown.y.max(0.5))).mul(smoothstep(1, 3, crown.y))
       .mul(mix(trunk, float(0.92), smoothstep(crownFrom * 0.6, crownFrom, height.div(crown.y.max(0.5)))));
-    const met = max(wood, smoothstep(0, 0.3, bank.sub(height))).mul(open).toVar();
+    const met = max(wood, smoothstep(environment.water.ice.mul(-0.22 * reach), environment.water.ice.mul(0.22 * reach).add(0.3), bank.sub(height))).mul(open).toVar();
     far = far.add(met.mul(1 - Math.exp(-reach / haze)));
     glow = glow.add(environment.glowAt(vec3(spot.x, 0, spot.y)).mul(wood.mul(open)).mul(Math.exp(-reach / (haze * 2))));
     open = open.mul(oneMinus(met.div(open.max(1e-3)))).toVar();
@@ -89,7 +89,8 @@ function mirroredWoods(environment: VegetationEnvironment, ground: GroundNodes, 
 
 /** A sheet to the horizon whose points lie close together near the shore, where waves are seen as shapes. */
 function seaSheet({ size, sea = 0, shore = 0, stream }: ValleyLand, reach: number): BufferGeometry {
-  const { columns, rows, across, along } = SHEET;
+  const { across, along } = SHEET;
+  const { columns, rows } = sea < SHEET.from ? SHEET.inlet : SHEET.open;
   const half = Math.min(sea / 2 + 40, size / 2 + HILL_REACH);
   const [from, to] = [stream > 0 ? reach / 2 : Math.min(reach / 2, shore + 45), -reach / 2 - HILL_REACH];
   const positions: number[] = [];

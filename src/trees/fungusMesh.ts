@@ -5,6 +5,8 @@ import type { TreeShape, TreeSpecies } from './TreeShape';
 
 /** Added to u on a cap, so that a shader can tell its skin from the stem's. */
 export const CAP_PICTURE = 4;
+/** The same for gills. */
+export const GILL_PICTURE = 8;
 
 export const isFungus = ({ bark }: Pick<TreeSpecies, 'bark'>): boolean => bark === 'fungus';
 
@@ -19,8 +21,8 @@ interface FungusDetail {
 }
 
 const DETAILS: readonly FungusDetail[] = [
-  { sides: 32, stem: 10, dome: 8, gills: 4, keep: 1 },
-  { sides: 26, stem: 6, dome: 6, gills: 3, keep: 0.75 },
+  { sides: 48, stem: 10, dome: 9, gills: 8, keep: 1 },
+  { sides: 36, stem: 6, dome: 7, gills: 5, keep: 0.75 },
   { sides: 12, stem: 4, dome: 4, gills: 2, keep: 0.4 },
   { sides: 8, stem: 3, dome: 3, gills: 1, keep: 0.15 }
 ];
@@ -36,11 +38,11 @@ interface Body {
 }
 
 /** One skin of rings; `at` gives a place, and shade, tint and glow. */
-function writeSkin(writer: MeshWriter, rows: number, sides: number, picture: number, at: (angle: number, row: number, side: number) => { place: Vec3; tones: Vec3 }, bend: (place: Vec3) => number): void {
+function writeSkin(writer: MeshWriter, rows: number, sides: number, picture: number, at: (angle: number, row: number) => { place: Vec3; tones: Vec3 }, bend: (place: Vec3) => number): void {
   const start = writer.count;
   for (let row = 0; row <= rows; row += 1) {
     for (let side = 0; side <= sides; side += 1) {
-      const { place, tones } = at((side / sides) * TAU, row / rows, side % sides);
+      const { place, tones } = at((side / sides) * TAU, row / rows);
       writer.positions.push(...place);
       writer.uvs.push(picture + (side / sides) * 2, (row / rows) * 2);
       writer.colors.push(...tones);
@@ -85,13 +87,12 @@ function writeBody(writer: MeshWriter, { foot, heading, height, radius, cap, thr
   const droop = (share: number, angle: number): number => leafDroop * cap * 0.55 * share ** 4 * (1 + 0.5 * Math.cos(angle * 5 + draw(6) * TAU) * gnarl);
   const domeAt = (angle: number, share: number): Vec3 => onCap(angle, rimAt(angle) * Math.sin(share * Math.PI * 0.5), deep * (1 - Math.cos(share * Math.PI * 0.5)) * 0.8 + droop(share, angle));
   writeSkin(writer, detail.dome, detail.sides, CAP_PICTURE, (angle, share) => ({ place: domeAt(angle, share), tones: [lerp(0.8, 1, share), draw(7), 0.1 + 0.9 * smoothstep(0.86, 1, share)] }), bend);
-  // Gills from the rim back to the stem: every other fold is bright.
-  writeSkin(writer, detail.gills, detail.sides, CAP_PICTURE, (angle, share, side) => {
+  // Gills from the rim back to the stem; a shader draws the single folds.
+  writeSkin(writer, detail.gills, detail.sides, GILL_PICTURE, (angle, share) => {
     const rim = domeAt(angle, 1);
     const inner = middle(seat);
     const lift = Math.sin(share * Math.PI * 0.5) * deep * 0.32;
-    const fold = side % 2 === 0 ? 0 : cap * 0.03 * Math.sin(share * Math.PI);
-    return { place: [lerp(rim[0], inner[0], share * 0.96), lerp(rim[1], inner[1], share) + lift * (1 - share) - fold, lerp(rim[2], inner[2], share * 0.96)], tones: [0.9, draw(8), (side % 2 === 0 ? 1 : 0.55) * lerp(1, 0.55, share)] };
+    return { place: [lerp(rim[0], inner[0], share * 0.96), lerp(rim[1], inner[1], share) + lift * (1 - share), lerp(rim[2], inner[2], share * 0.96)], tones: [0.9, draw(8), lerp(1, 0.4, share)] };
   }, bend);
 
   const count = Math.round(threads * detail.keep);

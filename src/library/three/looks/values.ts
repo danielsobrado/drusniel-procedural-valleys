@@ -91,7 +91,7 @@ export const LOOK_VALUES = {
    * Light of fungi: cells of its map across the land, how many cap radii it reaches, its strength, the height above
    * which it fades and over how many metres; brightness of gills, of spots on a cap and of its skin, and of the air round it.
    */
-  glow: { cells: 128, reach: 6, strength: 0.85, below: 8, fades: 9, pale: 0.3, gills: 1.5, spots: 0.7, skin: 0.03, halo: 0.12, mirror: 1 },
+  glow: { cells: 128, reach: 6, strength: 0.85, below: 13, fades: 14, pale: 0.3, gills: 1.35, spots: 0.7, skin: 0.03, halo: 0.12, mirror: 1 },
   /** Motes: how many, the metres they fill, their size and pace. */
   spores: { count: 520, box: [26, 9, 26], size: 0.035, pace: 0.35 },
   /** Lights of small fungi on a cavern's roof: clusters, lights in one, metres a cluster spreads and the size of a light. */

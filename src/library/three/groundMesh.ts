@@ -113,7 +113,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
   const grown = cover.mul(mix(float(0.35), float(0.95), thinned));
   const white = smoothstep(oneMinus(environment.snow), oneMinus(environment.snow).add(0.3), normalWorldGeometry.y.mul(0.72).add(coarse.mul(0.4)))
     .mul(smoothstep(0, 0.08, environment.snow));
-  // Wind lays snow in long drifts with ripples across them.
+  // Wind lays snow in long drifts with ripples across them, where it is not too steep for them to hold.
   const drift = (p: ShaderNode): ShaderNode => noise(vec2(p.x.mul(0.16).add(p.y.mul(0.07)), p.y.mul(0.42))).mul(0.85).add(noise(vec2(p.x.mul(0.9), p.y.mul(2.4).add(p.x.mul(0.5)))).mul(0.09));
   const lies = drift(place).toVar();
   const drifted = vec2(lies.sub(drift(place.add(vec2(0.2, 0)))), lies.sub(drift(place.add(vec2(0, 0.2))))).mul(0.62 / 0.2);
@@ -147,7 +147,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const step = LOOK_VALUES.slush.step;
     const rutted = path === undefined ? vec2(0) : vec2(sunk(place.add(vec2(step, 0))).sub(sunk(place)), sunk(place.add(vec2(0, step))).sub(sunk(place))).mul(LOOK_VALUES.slush.depth / step).mul(walked.mul(0.8).add(0.2).mul(smoothstep(0, 0.1, path.w))).mul(near);
     const level = bumps(environment, place, 0.05).mul(near);
-    const uneven = (strewn === null ? level : level.mul(oneMinus(strewn.leaves)).add(strewn.slope.mul(near))).mul(oneMinus(lying.mul(0.75))).add(drifted.mul(lying));
+    const uneven = (strewn === null ? level : level.mul(oneMinus(strewn.leaves)).add(strewn.slope.mul(near))).mul(oneMinus(lying.mul(0.75))).add(drifted.mul(lying).mul(smoothstep(0.6, 0.86, normalWorldGeometry.y)));
     const cut = path === undefined ? uneven : uneven.add(rutted);
     const slope = plates === null ? cut : cut.add(plates.xy);
     material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));

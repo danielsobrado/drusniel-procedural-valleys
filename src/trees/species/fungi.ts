@@ -12,7 +12,7 @@ export const FUNGI: readonly TreeSpeciesRow[] = [
     form: 'umbrella',
     leaf: 'heather',
     bark: 'fungus',
-    palette: { shade: '#2c5a66', light: '#3fe0cc', bark: '#8fb0ac' },
+    palette: { shade: '#2c5a66', light: '#1fd6bd', bark: '#8fb0ac' },
     shape: { ...FUNGUS, height: 13, trunkRadius: 0.62, flare: 1.1, stems: 1, lean: 0.06, sweep: 0.5, crownBase: 0.76, crownWidth: 0.4, lopsided: 0.35, leafDroop: 0.3, tiers: 2, vines: 24, vineLength: 0.16 }
   },
   {
@@ -23,7 +23,7 @@ export const FUNGI: readonly TreeSpeciesRow[] = [
     form: 'dome',
     leaf: 'heather',
     bark: 'fungus',
-    palette: { shade: '#3b3070', light: '#7a66ff', bark: '#9a94c0' },
+    palette: { shade: '#3b3070', light: '#6a50ff', bark: '#9a94c0' },
     shape: { ...FUNGUS, height: 8, trunkRadius: 0.3, flare: 0.9, stems: 2, lean: 0.09, sweep: 0.8, crownBase: 0.58, crownWidth: 0.23, lopsided: 0.4, leafDroop: 0.85, vines: 44, vineLength: 0.34 }
   },
   {

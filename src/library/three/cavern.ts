@@ -5,7 +5,7 @@ import { ROOF_REACH, roofHeight } from '../../valley/roof';
 import type { ValleyRecipe } from '../../valley/ValleyRecipe';
 
 /** Points across the roof, and stones that hang from it: how many, their sides and the rings of each. */
-const ROOF = { across: 60, stones: 150, sides: 7, rings: 4 } as const;
+const ROOF = { across: 46, stones: 140, sides: 6, rings: 3 } as const;
 
 /** The rock over a cavern with stones that hang from it, seen from below. It wears the ground's material, which is bare rock where it is steep. */
 export function createRoof(recipe: ValleyRecipe, material: Mesh['material']): Mesh {
@@ -28,7 +28,7 @@ export function createRoof(recipe: ValleyRecipe, material: Mesh['material']): Me
   for (let stone = 0; stone < stones; stone += 1) {
     const [x, z] = [(random() * 2 - 1) * size * 0.52, (random() * 2 - 1) * length * 0.52];
     const top = roofHeight(recipe, x, z);
-    const long = roof * (0.08 + 0.4 * random() ** 3);
+    const long = roof * (0.12 + 0.42 * random() ** 2);
     const wide = long * (0.1 + 0.12 * random()) + 0.25;
     const bow = random() * TAU;
     const start = positions.length / 3;
