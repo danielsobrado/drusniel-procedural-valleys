@@ -67,7 +67,7 @@ export interface ValleyPlanting {
   readonly stoneDensity?: number;
   /** 0 lets grass grow anywhere, 1 only beside the path and round trunks. */
   readonly gathered?: number;
-  /** How far shrubs, and trees by half as much, lean the same way: metres sideways for each metre up; none by default. */
+  /** How far trees and shrubs lean the same way: metres sideways for each metre up; none by default. */
   readonly swept?: number;
   /** Degrees they lean towards, from east round to south as the wind has it. */
   readonly sweptTo?: number;

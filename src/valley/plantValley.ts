@@ -90,7 +90,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
       }
       left -= 1;
       book.add(kind, share.species, Math.floor(random() * variants), [
-        x, terrain.height(x, z) - 0.04 * size, z, random() * TAU, size, random(), random(), (random() - 0.5) * (isTree ? 0.12 : 0.2) + sweptX * (isTree ? 0.5 : 1), (random() - 0.5) * (isTree ? 0.12 : 0.2) + sweptZ * (isTree ? 0.5 : 1)
+        x, terrain.height(x, z) - 0.04 * size, z, random() * TAU, size, random(), random(), (random() - 0.5) * (isTree ? 0.12 : 0.2) + sweptX, (random() - 0.5) * (isTree ? 0.12 : 0.2) + sweptZ
       ]);
     }
   };
@@ -110,7 +110,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
       }
     }
     const level = (kind === 'plant' ? levelAt(id, x, z) : null) ?? terrain.height(x, z);
-    book.add(kind, id, variant, [x, plantFloats(kind, id) ? level : level - 0.04 * size, z, turn, size, fract(x * 0.37 + z * 0.73), fract(x * 0.61 - z * 0.29), ...(kind === 'plant' ? [0, 0] : [sweptX * (kind === 'tree' ? 0.5 : 1), sweptZ * (kind === 'tree' ? 0.5 : 1)])]);
+    book.add(kind, id, variant, [x, plantFloats(kind, id) ? level : level - 0.04 * size, z, turn, size, fract(x * 0.37 + z * 0.73), fract(x * 0.61 - z * 0.29), ...(kind === 'plant' ? [0, 0] : [sweptX, sweptZ])]);
   }
   const area = land.size * length;
   const trees = (area / 1000) * planting.treeDensity;

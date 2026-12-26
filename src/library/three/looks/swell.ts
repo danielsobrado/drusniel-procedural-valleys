@@ -19,8 +19,10 @@ export function swellAt(environment: VegetationEnvironment, place: ShaderNode, d
     const pace = (Math.PI * 2) / length;
     const rise = pow(sin(along.mul(pace).sub(time.mul(Math.sqrt(9.8 * pace))).add(index * 1.7)).mul(0.5).add(0.5), sharp).toVar();
     height = height.add(rise.sub(0.3).mul(metres).mul(index < 2 ? groups : float(1)));
-    crest = crest.add(rise.mul(metres));
-    whole += metres;
+    if (index < 2) {
+      crest = crest.add(rise.mul(metres));
+      whole += metres;
+    }
   });
   const tame = smoothstep(0, shoal, depth);
   return vec2(height.mul(water.swell).mul(tame.mul(0.85).add(0.15)), crest.div(whole).mul(groups.mul(0.5).add(0.5)));

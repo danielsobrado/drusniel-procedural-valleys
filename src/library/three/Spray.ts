@@ -63,13 +63,13 @@ function clouds(environment: VegetationEnvironment, terrain: ValleyTerrain, seed
   const drift = windDirection.mul(age.mul(windStrength).mul(5));
   const middle = vec3(own.x.add(drift.x), age.mul(1.6).sub(0.3).add(across.mul(0.12)), own.y.add(drift.y)).toVar();
   const right = normalize(cross(vec3(0, 1, 0), cameraPosition.sub(middle)));
-  const place = middle.add(right.mul(positionGeometry.x.mul(across))).add(vec3(0, positionGeometry.y.mul(across).mul(0.42), 0));
+  const place = middle.add(right.mul(positionGeometry.x.mul(across))).add(vec3(0, positionGeometry.y.mul(across).mul(0.3), 0));
   const spot = varying(positionGeometry.xy).toVar();
   const form = varying(vec2(own.z.mul(91), own.w.mul(57))).toVar();
   const torn = noise(spot.mul(vec2(4.5, 2.4)).add(form)).mul(0.65).add(noise(spot.mul(vec2(13, 7)).add(form)).mul(0.35));
   const round = smoothstep(0, 0.75, oneMinus(length(spot.mul(2))));
   const shown = varying(sin(age.mul(Math.PI))).mul(varying(smoothstep(5, 16, length(middle.sub(cameraPosition)))));
-  return new Mesh(squares(Float32Array.from(seats)), material('sea-spray', place, skyHorizon.mul(1.2), smoothstep(0.32, 0.72, torn.mul(round.mul(0.55).add(0.45))).mul(round).mul(shown).mul(water.spray).mul(0.6)));
+  return new Mesh(squares(Float32Array.from(seats)), material('sea-spray', place, skyHorizon.mul(1.2), smoothstep(0.32, 0.72, torn.mul(round.mul(0.55).add(0.45))).mul(round).mul(shown).mul(water.spray).mul(0.4)));
 }
 
 /** Spray and rain on the shore of a sea. Nothing of it is drawn while `water.spray` is 0. */

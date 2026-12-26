@@ -14,6 +14,8 @@ export interface SkyColors {
   readonly bank?: number;
   /** Light of the sun's own disc; 0 where it stands for moonlight or northern lights. */
   readonly disc?: number;
+  /** 0 lets clouds drift apart as they like, 1 closes them to a dark torn deck above a pale break over the horizon. */
+  readonly deck?: number;
 }
 
 /** Steps through a curtain of northern light. */
@@ -32,6 +34,7 @@ export class SkyDome {
   private readonly air = uniform(new Color());
   private readonly bank = uniform(0);
   private readonly disc = uniform(1);
+  private readonly deck = uniform(0);
   private readonly drift: ShaderNode = uniform(0);
 
   public constructor(environment: VegetationEnvironment) {
@@ -47,11 +50,14 @@ export class SkyDome {
     const large = heap(plane).toVar();
     const shape = large.add(noise(plane.mul(5.2).add(9.7)).mul(0.14)).add(noise(plane.mul(11.7).add(2.3)).mul(0.07)).toVar();
     const edge = oneMinus(this.clouds).mul(0.4).add(0.34).toVar();
-    const cover = smoothstep(edge, edge.add(0.11), shape).mul(smoothstep(0.01, 0.12, up));
+    const loose = smoothstep(edge, edge.add(0.11), shape).mul(smoothstep(0.01, 0.12, up));
+    // The rim of the deck hangs down in rags.
+    const under = up.add(shape.sub(0.5).mul(0.34)).toVar();
+    const cover = mix(loose, smoothstep(0.1, 0.17, under), this.deck);
     // How much cloud stands between here and the sun: thin edges shine, thick undersides are grey.
     const sunward = this.sun.xz.div(this.sun.xz.length().max(0.05)).mul(0.16);
     const lit = smoothstep(-0.09, 0.1, large.sub(heap(plane.add(sunward)))).mul(oneMinus(smoothstep(edge.add(0.08), edge.add(0.3), shape).mul(0.45)));
-    const cloud = mix(mix(this.horizon, this.zenith, 0.38).mul(0.78), mix(this.horizon, this.cloud, 0.6).mul(1.12), lit).add(this.glow.mul(pow(towards, 5)).mul(0.5));
+    const cloud = mix(mix(this.horizon, this.zenith, 0.38).mul(0.78), mix(this.horizon, this.cloud, 0.6).mul(1.12), lit).add(this.glow.mul(pow(towards, 5)).mul(0.5)).mul(oneMinus(smoothstep(0.1, 0.42, under).mul(this.deck).mul(0.62)));
     const night = northernLights(environment, direction, AURORA_STEPS).add(starlight(environment, direction));
     const clear = base.add(this.glow.mul(halo.add(disc))).add(night);
     const material = new MeshBasicNodeMaterial({ side: BackSide, depthWrite: false, fog: false });
@@ -65,7 +71,7 @@ export class SkyDome {
     this.mesh.frustumCulled = false;
   }
 
-  public configure({ zenith, horizon, glow, cloud = '#ffffff', air = horizon, bank = 0, disc = 1 }: SkyColors, sun: Vector3, clouds: number): void {
+  public configure({ zenith, horizon, glow, cloud = '#ffffff', air = horizon, bank = 0, disc = 1, deck = 0 }: SkyColors, sun: Vector3, clouds: number): void {
     this.zenith.value.set(zenith);
     this.horizon.value.set(horizon);
     this.glow.value.set(glow);
@@ -73,6 +79,7 @@ export class SkyDome {
     this.air.value.set(air);
     this.bank.value = bank;
     this.disc.value = disc;
+    this.deck.value = deck;
     this.sun.value.copy(sun);
     this.clouds.value = clouds;
   }

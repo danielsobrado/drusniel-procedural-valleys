@@ -1191,6 +1191,16 @@
       "steps": 0,
       "haze": 1
     },
+    "storm": {
+      "label": "Storm gray",
+      "shadow": "#5d6f7b",
+      "light": "#8f918a",
+      "saturation": 0.82,
+      "contrast": 1.12,
+      "tint": 0.34,
+      "steps": 0,
+      "haze": 1.1
+    },
     "grim": {
       "label": "Grim",
       "shadow": "#67727f",

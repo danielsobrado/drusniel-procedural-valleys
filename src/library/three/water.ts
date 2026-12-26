@@ -135,7 +135,8 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
   const tone = (value: string): ShaderNode => uniform(new Color(value));
   const shallow = mix(tone(sea === undefined ? TONES.shallow : TONES.seaShallow), tone(TONES.peatShallow), water.murk);
   const deep = mix(tone(sea === undefined ? TONES.deep : TONES.seaDeep), tone(TONES.peatDeep), water.murk);
-  const body = mix(shallow, deep, smoothstep(0.02, 0.34, depth));
+  // Light comes through the thin tops of waves.
+  const body = mix(shallow, deep, smoothstep(0.02, sea === undefined ? 0.34 : 1.6, depth).mul(waves === null ? float(1) : oneMinus(smoothstep(0.35, 0.95, waves.y).mul(water.swell.clamp()).mul(0.7))));
   // Dark ice with snow on it, and the thin rime of streams in winter where there is none.
   const frozen = Fn(() => {
     const seen = vec4(0).toVar();
@@ -175,7 +176,7 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
   // Its bed shows through at the edge, so there is no line where it begins.
   const clear = mix(float(0.3), float(0.97), smoothstep(0.02, mix(float(0.42), float(0.22), water.murk), depth));
   material.opacityNode = smoothstep(0, 0.07, depth).mul(mix(clear.add(rim), float(0.95), max(ice, weed)).max(water.ice).max(foam)).clamp();
-  material.roughnessNode = mix(mix(float(0.15), float(0.4), ice), float(0.95), max(max(weed, foam), snowed));
+  material.roughnessNode = mix(mix(sea === undefined ? float(0.15) : mix(float(0.34), float(0.15), water.ice), float(0.4), ice), float(0.95), max(max(weed, foam), snowed));
   material.normalNode = transformNormalToView(normalize(normal.add(vec3(speck.sub(0.5), 0, noise(place.mul(38).add(9)).sub(0.5)).mul(weed).mul(0.4))));
   // Light scatters in murky water, and shadows on it are soft.
   material.receivedShadowNode = ((shadow: ShaderNode): ShaderNode => mix(shadow, float(1), water.murk.mul(0.65))) as never;
