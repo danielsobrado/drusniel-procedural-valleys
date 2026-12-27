@@ -18,7 +18,7 @@ export const ELENORIA: readonly ValleyDefinition[] = [
         // Young ones below them, in leaf from the soil on.
         ['shade_beech', 3.3, 37.2, 0.42, 1.2, 0], ['shade_beech', 5.7, 38, 0.46, 3.4, 1], ['shade_beech', 1.9, 34.4, 0.5, 5, 2], ['shade_beech', 4.2, 32.8, 0.62, 0.4, 1], ['shade_beech', 8, 36, 0.6, 2.6, 0], ['shade_beech', 6.9, 32, 0.7, 4, 2],
         // A sapling, and hazy crowns below the sun, which leave its light a way to the near ground.
-        ['shade_beech', -0.7, 35.4, 0.3, 0.6, 1], ['shade_beech', 1.6, 24, 0.9, 2, 1], ['shade_beech', 4, 14, 1.1, 3.1, 0], ['shade_beech', -1.5, 8, 1, 4, 1], ['shade_beech', -7, 0, 1, 0.3, 1], ['shade_beech', -13, -4, 1.1, 1, 0], ['shade_beech', -20, 2, 1.1, 4.6, 2], ['eternal_oak', -26, 20, 1, 4, 0], ['eternal_oak', -16, 32, 0.9, 2, 0], ['eternal_oak', 22, 22, 1, 5, 0], ['shade_beech', -3, -12, 1.3, 2.3, 2]),
+        ['shade_beech', -0.7, 35.4, 0.3, 0.6, 1], ['shade_beech', 1.6, 24, 0.9, 2, 1], ['shade_beech', 4, 14, 1.1, 3.1, 0], ['shade_beech', -1.5, 8, 0.7, 4, 2], ['eternal_oak', -7, 2, 0.5, 0.3, 1], ['eternal_oak', -15, 0, 0.62, 1, 0], ['shade_beech', -10.5, 10, 0.5, 5, 2], ['shade_beech', -4.4, 15, 0.42, 2, 0], ['shade_beech', -20, 2, 1.1, 4.6, 2], ['eternal_oak', -26, 20, 1, 4, 0], ['eternal_oak', -16, 32, 0.9, 2, 0], ['eternal_oak', 22, 22, 1, 5, 0], ['shade_beech', -3, -12, 1.3, 2.3, 2]),
       ...placed('shrub',
         ['thicket', -0.6, 38.6, 0.69, 0.4], ['thicket', 0.7, 38.2, 0.78, 2, 1], ['thicket', 2, 39.4, 0.5, 2, 1], ['thicket', 4.6, 39.6, 0.6, 3.7], ['thicket', 6.4, 39.2, 0.8, 5.1],
         // Dark masses against the glow on the left, far enough back to leave the near ground its sun.
@@ -27,8 +27,10 @@ export const ELENORIA: readonly ValleyDefinition[] = [
         ...strewn('thicket', 10, [-10, 1], [32, 35.5], [0.75, 1.05], 5), ...strewn('thicket', 5, [-8, 7], [36.5, 39.5], [0.4, 0.65], 7), ...strewn('thicket', 7, [0, 11], [28, 33], [1.5, 2.1], 8), ...strewn('thicket', 4, [0.8, 6.8], [33.6, 35.8], [0.7, 1], 9)),
       ...placed('plant',
         // Low growth on the face of the bank, close enough to hide its soil.
-        ...strewn('fern_lady', 9, [-6, 7], [36.5, 42], [0.5, 0.85], 11), ...strewn('floor_round_leaf_carpet', 7, [-6, 6.5], [38, 42.6], [1.3, 2], 12),
-        ['fern_lady', -3.2, 43.2, 0.6, 4.1], ['floor_round_leaf_carpet', -3, 43.8, 1.8, 1], ['floor_round_leaf_carpet', -3.5, 44.4, 1.7, 2],
+        ...strewn('fern_lady', 6, [-6, 7], [36.5, 42], [0.5, 0.85], 11), ...strewn('floor_round_leaf_carpet', 3, [-5, 5], [40, 42.6], [1.4, 1.9], 12), ...strewn('fern_lady', 12, [-5, 6], [38.4, 40.6], [0.4, 0.7], 13),
+        // What gathers at the foot of the boulder.
+        ['fern_lady', 2.3, 40.4, 0.5, 1], ['fern_lady', 3, 40.7, 0.6, 2], ['fern_lady', 3.7, 40.6, 0.5, 3], ['fern_lady', 4.4, 40.2, 0.65, 5], ['fern_lady', 1.9, 39.9, 0.55, 0.6],
+        ['fern_lady', -3.2, 43.2, 0.6, 4.1], ['floor_round_leaf_carpet', -3.1, 43.9, 1.8, 1],
         // The near corner: creepers whose edge frays into the leaves, and leaves in heaps with earth between.
         ...strewn('floor_round_leaf_carpet', 10, [-1.45, 0.05], [49.3, 50.2], [1.9, 2.4], 21), ['floor_round_leaf_carpet', 0.4, 50, 1.5, 5.3], ['floor_round_leaf_carpet', -0.5, 48.9, 1.3, 1.3],
         ...strewn('floor_leaf_drift', 12, [0.2, 2], [48.2, 50.6], [0.95, 1.35], 22), ...strewn('floor_leaf_drift', 6, [-2.4, -0.2], [46.4, 47.4], [0.9, 1.3], 23), ...strewn('floor_leaf_drift', 5, [1.4, 3], [46.2, 47.3], [0.9, 1.3], 24), ...strewn('floor_leaf_drift', 5, [-2.5, 3.6], [43.6, 45.2], [0.9, 1.3], 25),
