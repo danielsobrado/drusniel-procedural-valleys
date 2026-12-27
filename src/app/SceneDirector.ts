@@ -11,6 +11,7 @@ import { ViewScope, type DetailSettings } from '../library/three/ViewScope';
 import type { ValleyMeshes } from '../library/buildValley';
 import { findSpecies } from '../trees/species';
 import { findValley, type WalkStart } from '../valley/valleys';
+import { roofHeight } from '../valley/roof';
 import { ValleyTerrain } from '../valley/ValleyTerrain';
 import { walkStart } from '../valley/walkStart';
 import type { CameraView, ProjectState } from './ProjectState';
@@ -93,12 +94,15 @@ export class SceneDirector {
       const far = GROVE_SIZE / 2 + 5 + height * 0.7;
       return { position: [far * 0.35, 2 + height * 0.45, far], target: [0, height * 0.36, 0] };
     }
-    const { land } = sceneRecipe(state);
+    const recipe = sceneRecipe(state);
+    const { land } = recipe;
     const terrain = new ValleyTerrain(land, state.valley.seed);
     const z = (land.length ?? land.size) / 2 - 24;
     const x = terrain.centre(z) * 0.9 + 4;
+    // In a cavern the eye stays below the rock that hangs before it.
+    const rock = (land.roof ?? 0) > 0 ? Math.min(...[0, 8, 16, 24, 32].map((ahead) => roofHeight(recipe, x, z - ahead))) - 3 : Infinity;
     return {
-      position: [x, (this.land?.heightAt(x, z) ?? 0) + 12, z],
+      position: [x, Math.min((this.land?.heightAt(x, z) ?? 0) + 12, rock), z],
       target: [terrain.centre(z - 62), (this.land?.heightAt(terrain.centre(z - 62), z - 62) ?? 0) + 3, z - 62]
     };
   }
