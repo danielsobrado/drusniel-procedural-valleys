@@ -7,7 +7,7 @@ Scores are ours vs reference, out of 10. A piece is won with 2 of 3 blind critic
 | silver-grass | `preset silver-grass` | tsushima-pampas-field | baseline 3.5-9, 3-9, 3.5-9; round 1 5.5-8, 5.5-8, 5.5-8 | Behind, 0 of 3 |
 | jungle | `scene coastal-jungle` | windrose-jungle (left part) | baseline 4-8.5, 3.5-8.5, 4-8.5; round 1 5-7.5, 5-7.5, 5-8 | Behind, 0 of 3 |
 | Frostgard | `scene frostgard-pine-road` | tsushima-snow | round 1 4.5-7.5, 4-8.5, 5-8; round 2 5-7.5, 5-8, 5-8; round 3 5-7, 5-7, 5-7; round 4 5.5-7.5, 4.5-6.5, 5-7.5; round 5 5.5-7.5, 5.5-7.5, 5.5-7.5 | Behind, 0 of 3 |
-| Elenoria | `scene elenoria-eternal-woods` | enshrouded-forest (right part) | round 1 5-8, 5.5-8, 5.5-8.5; round 2 6-8, 6-8.5, 6-8.5; round 3 5.5-8, 5.5-8.5, 6-8.5; round 4 5.5-8, 5.5-8, 6-8 | Behind, 0 of 3 |
+| Elenoria | `scene elenoria-eternal-woods` | enshrouded-forest (right part) | round 1 5-8, 5.5-8, 5.5-8.5; round 2 6-8, 6-8.5, 6-8.5; round 3 5.5-8, 5.5-8.5, 6-8.5; round 4 5.5-8, 5.5-8, 6-8; round 5 5.5-8, 5.5-8, 5.5-8 | Behind, 0 of 3 |
 | Grukmar | `scene grukmar-bog-marches` | photo-cypress, a photograph | round 1 5.5-9, 6-9, 6-9; round 2 5.5-9, 6-9, 5.5-9; round 3 5.5-9, 5-9.5, 5.5-9; round 4 5.5-9, 5.5-9, 5.5-9 | Behind, 0 of 3 |
 | Wyrmreach | `wyrmreach-gray-crust`, `wyrmreach-black-garden` | none | | Not judged |
 | green-hills | `scene oak-vale` | zelda-faron (left part) | baseline 6-3.5, 5.5-3.5, 6-3.5 | Not counted: that crop was hazy and without a subject. Next time against zelda-hills |
@@ -70,13 +70,13 @@ Praised: shared wind direction, diagonal slope, warm haze with depth.
 5. Depth: one flat cyan-blue haze band with a hard step from green. Several haze steps over tree layers; olive, yellow, brown and bronze variation. The three palms are near-clones, straight and evenly spaced: lean, fuller drooping crowns. Vines are thin strings with dark blobs: leafy curtains that drape and wrap trunks.
 Praised: framing with a bright opening, plant variety, bark and ivy on the right trunk.
 
-**Elenoria eternal woods, after round 4** (5.5-8, 5.5-8, 6-8). Crowns are no longer named first by most: two of three start with the ground.
-1. Ground from the middle back: "a flat, open plane with smeared horizontal streaks and airbrushed neon-green moss patches. It should be uneven earth with thick, curled, overlapping leaves, with moss sitting in the hollows."
-2. Haze is "a milky beige smear painted over the upper-right crowns, wiping out the leaves. It should glow through gaps, with rim-lit leaf edges, distinct shafts and dark leaf masses kept intact."
-3. Shrubs: "speckled, see-through puffs. They need visible stems, leaf masses and dark interiors."
-4. Litter: same-size orange chips; mixed size, browns, curl, contact shadow. The near plants: vary size, tilt, damage, thin out the edge.
-5. "Evenly spaced trunks on bare sand, like a parkland. Close it with a bank, understorey and overlapping dark masses."
-Praised: near leaves, low warm sun, the dark trunk at the right.
+**Elenoria eternal woods, after round 5** (5.5-8 three times), the round on the whole picture. Slope, closed background and warm light are praised, detail lost ground.
+1. Ground: "one flat, stretched texture with smeared horizontal ripples and leaves floating on top. It should have real relief: overlapping curled litter with contact shadows, moss patches and embedded stones."
+2. Near plants, praised in every earlier round, went back: "thin, flat leaves on sparse wiry stems, evenly scattered. Need a dense, overlapping clump with thick, veined leaves, rim light and a clear edge."
+3. Litter at the lower right: "oversized, flat, untextured brown shapes, some standing upright like shards. Needs curled, veined, varied leaves lying on the soil."
+4. Light: "a flat cream blowout with a uniform sepia wash. Needs a tighter sun glow, shafts through the canopy and cooler shadows." "Lollipop trees at left."
+5. Foliage: "fine, noisy speckle with fuzzy blob bushes. Need layered branch sprays, readable leaf clusters and undergrowth covering the hard bush-to-dirt line and the boulder's base."
+Praised: depth from near plants to boulder to hazy trees, warm backlight, long shadows.
 
 **Grukmar bog marches, after round 4** (5.5-9 three times, against a photograph).
 1. "Foliage is clumped into dark, hard-edged broadleaf balls", "like oak". "It should be feathery, fine-needled, flat-layered cypress sprays, bright yellow-green where lit."
