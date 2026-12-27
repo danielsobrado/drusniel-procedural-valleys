@@ -59,7 +59,7 @@ export function paintFungus(material: MeshStandardNodeMaterial, environment: Veg
   const spots = smoothstep(0.62, 0.8, noise(round.mul(vec2(17, 19)).add(own))).mul(upward).mul(onCap).mul(patches).mul(bright);
   const rimward = pow(out, 5).toVar();
   const seeping = smoothstep(0.34, 0.75, lines).mul(smoothstep(begins, begins.add(0.4), out)).mul(streaks).mul(out.mul(out)).mul(patches.mul(0.75).add(0.25))
-    .add(baked.z.mul(lines.mul(1.3).add(0.15)).mul(patches.mul(0.6).add(0.4))).add(rimward.mul(streaks).mul(patches));
+    .add(baked.z.mul(smoothstep(0.3, 0.7, lines).mul(0.9).add(0.08)).mul(patches.mul(0.6).add(0.4))).add(rimward.mul(streaks).mul(patches).mul(lines).mul(0.5));
   const blades = gillBlades(environment, round, out, length(fwidth(round)), own);
   const worn = noise(round.mul(3.6).add(own.mul(1.3))).mul(1.1).add(0.35);
   const combed = blades.add(gaps).mul(mix(float(core), float(1), pow(out, 1.6))).mul(worn);
@@ -72,7 +72,7 @@ export function paintFungus(material: MeshStandardNodeMaterial, environment: Veg
   const mossy = oneMinus(smoothstep(climbed.mul(0.45), climbed.add(0.08), positionGeometry.y)).mul(environment.floor.moss.min(1)).mul(oneMinus(aboveStem));
   const skin = mix(mix(footed, flesh, aboveStem), MOSS.mul(fibre.mul(1.6).add(0.4)), mossy).toVar();
   // Light from behind runs along the outline of flesh.
-  const outline = pow(oneMinus(normalView.dot(positionViewDirection).abs()).clamp(), 3).mul(sheen).mul(oneMinus(under));
+  const outline = pow(oneMinus(normalView.dot(positionViewDirection).abs()).clamp(), 3).mul(sheen).mul(oneMinus(under)).mul(oneMinus(aboveStem.mul(0.85)));
   material.colorNode = tintLevel(environment, skin, seed.w);
   // The rim is torn: cap and gills lack the same pieces of it.
   const lost = smoothstep(0.52, 0.74, noise(way.mul(3.1).add(own))).mul(torn).add(smoothstep(0.45, 0.8, noise(way.mul(17).add(own))).mul(torn * 0.4));

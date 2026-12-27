@@ -48,14 +48,14 @@ export class GlowMap {
     if (glowers.length === 0) {
       return glowers;
     }
-    const { cells, reach, strength, pale } = LOOK_VALUES.glow;
+    const { cells, reach, strength, pale, high: lift } = LOOK_VALUES.glow;
     const { size, length, originX, originZ } = ground;
     const step = size / cells;
     const rows = Math.round(length / step);
     const light = new Float32Array(cells * rows * 3);
     for (const { x, y, z, radius, color: own } of glowers) {
       const color = own.clone().lerp(WHITE, pale);
-      const high = Math.max(0.35, y * 0.7) ** 2;
+      const high = Math.max(0.35, y * lift) ** 2;
       const [column, row] = [(x - originX) / step, (z - originZ) / step];
       const wide = Math.ceil((radius * reach + 3) / step);
       for (let j = Math.max(0, Math.floor(row) - wide); j <= Math.min(rows - 1, Math.floor(row) + wide); j += 1) {

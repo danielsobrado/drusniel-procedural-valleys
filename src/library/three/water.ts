@@ -49,11 +49,13 @@ function mirrored(environment: VegetationEnvironment, towards: ShaderNode, open:
 function capsInWater(environment: VegetationEnvironment, ground: GroundNodes, place: ShaderNode, way: ShaderNode, climb: ShaderNode): ShaderNode {
   const { noise, glowMap } = environment;
   const { steps, first, growth, haze } = LOOK_VALUES.mirror;
-  const { seat, soft, spread, broken } = LOOK_VALUES.capMirror;
+  const { seat, soft, spread, broken, calm } = LOOK_VALUES.capMirror;
   return Fn(() => {
     const light = vec3(0).toVar();
     If(glowMap.lit.greaterThan(0), () => {
       const ripple = noise(place.mul(vec2(1.6, 6.5))).mul(0.6).add(noise(place.mul(vec2(4.1, 17))).mul(0.4)).toVar();
+      const rough = smoothstep(...calm, noise(place.mul(vec2(0.42, 0.75)).add(3))).toVar();
+      ripple.assign(mix(ripple.sub(0.5).mul(0.22).add(0.5), ripple, rough));
       for (let step = 0, reach = first; step < steps; step += 1, reach *= growth) {
         const walked = ripple.sub(0.5).mul(broken).add(1).mul(reach).toVar();
         const spot = place.add(way.mul(walked)).toVar();
@@ -61,7 +63,7 @@ function capsInWater(environment: VegetationEnvironment, ground: GroundNodes, pl
         const off = climb.mul(walked).sub(top.mul(seat)).div(top.mul(soft).add(reach * spread));
         light.addAssign(environment.glowAt(vec3(spot.x, 0, spot.y)).mul(exp(off.mul(off).negate())).mul(smoothstep(0.5, 3, top)).mul(Math.exp(-reach / haze) / (1 + step * 0.25)));
       }
-      light.mulAssign(ripple.mul(0.9).add(0.5));
+      light.mulAssign(ripple.mul(0.9).add(0.5).mul(rough.mul(0.72).add(0.28)));
     });
     return light;
   })();
@@ -80,7 +82,7 @@ function standingWoods(environment: VegetationEnvironment, ground: GroundNodes, 
   const climb = ray.y.max(0).div(flat).toVar();
   // Rims of crowns and trunks belong to the direction, not to the water.
   const ragged = noise(way.mul(9)).mul(0.5).add(noise(way.mul(31)).mul(0.3)).add(0.55).toVar();
-  const trunk = smoothstep(0.54, 0.64, noise(way.mul(trunks))).toVar();
+  const trunk = mix(smoothstep(0.54, 0.64, noise(way.mul(trunks))), float(0.3), environment.glowMap.lit).toVar();
   let open: ShaderNode = float(1);
   let far: ShaderNode = float(0);
   for (let step = 0, reach = first; step < steps; step += 1, reach *= growth) {
@@ -155,7 +157,7 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
     noise(vec2(p.x.mul(1.7), p.y.mul(0.9).sub(flow))).add(noise(vec2(p.x.mul(4.2).add(7), p.y.mul(2.6).sub(flow.mul(1.7)))).mul(0.45));
   const here = wave(place).toVar();
   const step = 0.09;
-  const lapping = vec2(here.sub(wave(place.add(vec2(step, 0)))), here.sub(wave(place.add(vec2(0, step))))).mul(0.017 / step).mul(near.mul(0.8).add(0.2)).mul(water.ripples).mul(oneMinus(water.ice.mul(0.94)));
+  const lapping = vec2(here.sub(wave(place.add(vec2(step, 0)))), here.sub(wave(place.add(vec2(0, step))))).mul(0.017 / step).mul(near.mul(0.8).add(0.2)).mul(water.ripples).mul(mix(float(1), smoothstep(...LOOK_VALUES.capMirror.calm, noise(place.mul(vec2(0.42, 0.75)).add(3))).mul(0.8).add(0.2), environment.glowMap.lit)).mul(oneMinus(water.ice.mul(0.94)));
   const slope = waves === null ? lapping : lapping.mul(water.swell.mul(4).add(1)).add(vec2(waves.x.sub(swellAt(environment, place.add(vec2(0.4, 0)), still).x), waves.x.sub(swellAt(environment, place.add(vec2(0, 0.4)), still).x)).div(0.4));
   const tone = (value: string): ShaderNode => uniform(new Color(value));
   const shallow = mix(tone(sea === undefined ? TONES.shallow : TONES.seaShallow), tone(TONES.peatShallow), water.murk);
