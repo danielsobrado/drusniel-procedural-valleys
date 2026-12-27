@@ -90,7 +90,7 @@ export const LOOK_VALUES = {
   /** Gusts in tall grain: the gust at which its tone stays as it is, and how far crest and trough differ. */
   gustWaves: { rest: 0.3, depth: 0.95 },
   /** Fields on far hills: their turn, width of a hedge between two, colours of pasture, stubble, ploughed earth and hedge, where in chance each begins, and metres over which they set in. */
-  fields: { turn: 0.42, hedge: 3.2, pasture: [0.16, 0.24, 0.07], stubble: [0.62, 0.5, 0.26], plough: [0.2, 0.125, 0.075], line: [0.05, 0.085, 0.03], shares: [0.42, 0.7, 0.86], sets: 14 },
+  fields: { turn: 0.42, hedge: 3.2, pasture: [0.2, 0.33, 0.08], stubble: [0.72, 0.56, 0.24], plough: [0.3, 0.19, 0.1], line: [0.05, 0.085, 0.03], shares: [0.42, 0.7, 0.86], sets: 14 },
   /**
    * Light of fungi: cells of its map across the land, how many cap radii it reaches, its strength, the height above
    * which it fades and over how many metres; brightness of gills, of spots on a cap and of its skin, and of the air round it.
@@ -104,10 +104,12 @@ export const LOOK_VALUES = {
   roofLights: { count: 4800, field: 17, from: [0.4, 0.6], hang: 4.5, size: [0.035, 0.1], long: 2.6, large: 0.05, wide: [0.16, 0.4], least: 0.0042 },
   /** Rock over a cavern: its dark and pale tones, the metres of its masses and of its breaks, the depth of both, and the share of its height that counts against light from below. */
   cavernRock: { shine: 0.55, tones: [[0.012, 0.017, 0.02], [0.075, 0.09, 0.095]], metres: [5.5, 1.5, 0.42], depth: 1.5 },
+  /** A cart road: where in its wear ruts begin, their tone, the contrast of crumbs beside them, how many of the pebbles lie there, the share of straw with its tone and where in the noise a stalk begins; depth of ruts and of clods in metres. */
+  road: { rut: [0.62, 0.86], packed: [0.7, 0.66, 0.62], crumbs: 0.55, stones: 0.62, straw: 0.9, strawTone: [0.78, 0.58, 0.26], strawLine: [0.7, 0.76], relief: [0.09, 0.035] },
   /** Shadows of clouds: metres of a cloud, their pace against the wind, and where in the noise one begins and is whole. */
   cloudShade: { metres: 60, pace: 5, edge: [0.5, 0.6] },
-  /** Heaped clouds: rows by height of their base, their greatest height and how many stand round the sky; how ragged they are, and the tones of base and top. */
-  cumulus: { rows: [[0.27, 0.34, 1.9, 0.5], [0.12, 0.17, 3.7, 0.48], [0.05, 0.075, 7.5, 0.46]], base: 0.7, top: 1.9 },
+  /** Heaped clouds: rows by height of their base, their greatest height and how many stand round the sky; how ragged they are, the tones of base and top, and the softness of their edges. */
+  cumulus: { rows: [[0.27, 0.34, 1.9, 0.5], [0.12, 0.17, 3.7, 0.48], [0.05, 0.075, 7.5, 0.46]], base: 0.72, top: 1.5, soft: 0.17 },
   /** Share of the sky in a crystal seen from the front, and what a flat angle adds. */
   facets: { straight: 0.07, glancing: 0.6 },
   barkRelief: { depth: 0.025, near: 4, far: 14 }

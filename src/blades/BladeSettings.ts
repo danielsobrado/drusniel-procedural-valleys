@@ -59,6 +59,14 @@ export interface BladeSettings {
   readonly plumeSoftness: number;
   /** Fresh silver at 0, aged gold at 1. */
   readonly plumeTone: number;
+  /** Share of stems that carry an ear of grain. */
+  readonly ears: number;
+  /** Metres from the foot of an ear to the ends of its awns. */
+  readonly earLength: number;
+  /** How far ripe ears hang over: 0 stands upright, 1 bends the heaviest right down. */
+  readonly earNod: number;
+  /** Strength of the awns, 0 for bare ears. */
+  readonly awns: number;
 }
 
 export interface BladePalette {

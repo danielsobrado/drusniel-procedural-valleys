@@ -1,4 +1,4 @@
-import type { BladeSettings, GrassDefinition } from './BladeSettings';
+import type { BladePalette, BladeSettings, GrassDefinition } from './BladeSettings';
 
 /** The world builder's tuned meadow, which every other grass changes a few numbers of. */
 export const MEADOW: BladeSettings = {
@@ -31,7 +31,11 @@ export const MEADOW: BladeSettings = {
   plumeWidth: 0.75,
   plumeDroop: 1,
   plumeSoftness: 0.5,
-  plumeTone: 0.15
+  plumeTone: 0.15,
+  ears: 0,
+  earLength: 0.2,
+  earNod: 0.6,
+  awns: 1
 };
 
 const grass = (
@@ -40,10 +44,12 @@ const grass = (
   biome: number,
   shape: GrassDefinition['shape'],
   [base, tip, dry]: readonly [string, string, string],
-  changes: Partial<BladeSettings>
-): GrassDefinition => ({ id, label, biome, shape, palette: { base, tip, dry }, settings: { ...MEADOW, ...changes } });
+  changes: Partial<BladeSettings>,
+  heads: Partial<BladePalette> = {}
+): GrassDefinition => ({ id, label, biome, shape, palette: { base, tip, dry, ...heads }, settings: { ...MEADOW, ...changes } });
 
 const STRAW = '#93865a';
+const GRAIN = { stem: '#c79a48', plume: '#e3b04e', plumeAged: '#f0cb7c' } as const;
 
 export const GRASSES: readonly GrassDefinition[] = [
   grass('meadow', 'Meadow', 4, 'slender', ['#3b4c23', '#88904f', STRAW], {}),
@@ -66,10 +72,10 @@ export const GRASSES: readonly GrassDefinition[] = [
   grass('violet_grass', 'Violet grass', 1, 'slender', ['#34186a', '#a850d8', '#e04ab4'], {
     shortHeight: 0.24, tallHeight: 0.7, width: 0.036, density: 95, patchMeters: 9, patchwork: 0, bend: 0.95, splay: 0.6, tufts: 0.5, lean: 0.75, gaps: 0.4, reach: 0.85, seedHeads: 0.03, joints: 5, roll: 0.5, gloss: 0.5, variety: 0.7, rootLight: 0.25, dryPatches: 0.75
   }),
-  grass('wheat', 'Ripe wheat', 14, 'slender', ['#6f5320', '#e6b955', '#d9ad58'], {
-    shortHeight: 0.8, tallHeight: 0.95, width: 0.054, density: 80, patchMeters: 14, patchwork: 0, bend: 0.3, splay: 0.35, twist: 0.5, tufts: 0, lean: 0.2, mounds: 0, gaps: 0,
-    seedHeads: 0.72, seedHeight: 1.08, variety: 0.35, rootLight: 0.3, dryPatches: 0.15, joints: 3, gloss: 0.3, waves: 1
-  }),
+  grass('wheat', 'Ripe wheat', 14, 'slender', ['#6b5222', '#c0913e', '#c39a4c'], {
+    shortHeight: 0.5, tallHeight: 0.84, width: 0.036, density: 50, patchMeters: 14, patchwork: 0, bend: 0.75, splay: 0.6, twist: 0.7, tufts: 0, lean: 0.1, mounds: 0, gaps: 0,
+    seedHeads: 0, seedHeight: 1.06, variety: 0.45, rootLight: 0.32, dryPatches: 0.15, joints: 3, gloss: 0.3, waves: 1, ears: 0.8, earLength: 0.25, earNod: 0.6
+  }, GRAIN),
   grass('cave_moss', 'Pale moss', 11, 'slender', ['#51665f', '#a9c4b4', '#8c9c8a'], {
     shortHeight: 0.05, tallHeight: 0.26, width: 0.025, density: 92, patchMeters: 4, patchwork: 0, bend: 0.8, splay: 1.2, tufts: 0.85, lean: 0.2, mounds: 0.9, gaps: 0.75, reach: 0.65, seedHeads: 0.08, seedHeight: 1.8, joints: 3, dryPatches: 0.1
   }),

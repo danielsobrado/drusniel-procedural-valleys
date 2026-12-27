@@ -3,8 +3,10 @@ import { PLUME_COLORS, type BladePalette, type BladeSettings, type BladeShape } 
 import { findGrass } from '../../blades/grasses';
 import { OUTLINE_CODES } from '../../blades/silhouette';
 import { createPlumeTemplate, PLUME, PLUME_DETAILS, simplerPlume } from '../../blades/plume';
+import { createEarTemplate, EAR, EAR_DETAILS } from '../../blades/ears';
 import { createBladeTemplate, drawnStems, TILE_SIZE, type BladeReach } from '../../blades/stems';
 import { createBladeMaterial, grassField, MAX_PRESSES, type BladeMaterial } from './bladeMaterial';
+import { createEarMaterial } from './earMaterial';
 import type { VegetationEnvironment } from './environment';
 import type { FoliageMaterial } from './FoliageMaterial';
 import { GrassFieldMap } from './GrassFieldMap';
@@ -47,7 +49,7 @@ const DETAILS = [
 ] as const;
 
 /** What a tile is grown from; any other setting is only a number of the shaders. */
-const GROWING = ['density', 'joints', 'plumes'] as const;
+const GROWING = ['density', 'joints', 'plumes', 'ears'] as const;
 
 const DEFAULT_REACH: BladeReach = { near: 8, far: 66 };
 
@@ -64,6 +66,9 @@ export class BladeField {
   /** Made with the first plume. */
   private plumes: TileLayer | null = null;
   private plumeMaterial: FoliageMaterial | null = null;
+  /** Made with the first ear. */
+  private ears: TileLayer | null = null;
+  private earMaterial: FoliageMaterial | null = null;
   private readonly extent: readonly [number, number];
   private readonly heights: readonly [number, number];
   private readonly heightsNear: BladeFieldOptions['heightsNear'];
@@ -103,7 +108,7 @@ export class BladeField {
 
   /** Stems drawn at the moment. */
   public get stemCount(): number {
-    return this.tiles.drawn + (this.plumes?.drawn ?? 0);
+    return this.tiles.drawn + (this.plumes?.drawn ?? 0) + (this.ears?.drawn ?? 0);
   }
 
   /** Metres its tall patches reach. */
@@ -187,19 +192,22 @@ export class BladeField {
     }
     this.tiles.keep(wanted);
     this.plumes?.keep(wanted);
+    this.ears?.keep(wanted);
   }
 
   public dispose(): void {
     this.tiles.clear();
     this.plumes?.clear();
     this.plumeMaterial?.dispose();
+    this.ears?.clear();
+    this.earMaterial?.dispose();
     this.blades.material.dispose();
     this.map?.dispose();
     this.object.removeFromParent();
   }
 
   private grow(): void {
-    const { density, joints, plumes } = this.settings;
+    const { density, joints, plumes, ears } = this.settings;
     const stems = density * TILE_SIZE * TILE_SIZE;
     const details = DETAILS.map(({ from, share }) => ({ from, ...createBladeTemplate(Math.max(2, Math.round(joints * share))) }));
     this.tiles.grow(details, Math.max(1, Math.round(stems)));
@@ -210,6 +218,13 @@ export class BladeField {
     } else {
       this.plumes?.clear();
     }
+    if (ears > 0) {
+      this.earMaterial ??= createEarMaterial(this.environment, this.ground, this.blades.uniforms);
+      this.ears ??= new TileLayer(this.object, 'ear-tile', this.earMaterial);
+      this.ears.grow(EAR_DETAILS.map((detail) => ({ from: detail.from, ...createEarTemplate(detail) })), Math.max(1, Math.round(stems * ears)));
+    } else {
+      this.ears?.clear();
+    }
   }
 
   private place(key: string, i: number, j: number, distance: number): void {
@@ -217,12 +232,16 @@ export class BladeField {
     // Bounds follow the ground of one tile, or of the whole field while tiles need not be told apart.
     const tight = this.heightsNear !== undefined && this.environment.features.has('grassCulling');
     const heights = tight && this.heightsNear !== undefined ? this.heightsNear(x, z, TILE_SIZE / 2) : this.heights;
-    const { tallHeight, seedHeight, plumes, plumeLength } = this.settings;
+    const { tallHeight, seedHeight, plumes, plumeLength, ears, earLength } = this.settings;
     const tall = Math.max(1.5, tallHeight * seedHeight);
     this.tiles.place(key, x, z, distance, drawnStems(this.tiles.count, distance, this.shown), heights, tall);
     if (plumes > 0) {
       const reach = { near: this.reach.near * PLUME.nearShare, far: this.shown.far };
       this.plumes?.place(key, x, z, distance, drawnStems(this.plumes.count, distance, reach, PLUME.thinning), heights, tall + plumeLength * PLUME.largest);
+    }
+    if (ears > 0) {
+      const reach = { near: this.reach.near * EAR.nearShare, far: this.shown.far };
+      this.ears?.place(key, x, z, distance, drawnStems(this.ears.count, distance, reach, EAR.thinning), heights, tall + earLength * EAR.largest);
     }
   }
 }

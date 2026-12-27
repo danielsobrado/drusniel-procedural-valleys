@@ -1,6 +1,6 @@
 import type { VegetationEnvironment } from '../environment';
 import { LOOK_VALUES } from '../looks/values';
-import { float, Fn, If, mix, oneMinus, smoothstep, vec3, vec4, type ShaderNode } from '../tsl';
+import { float, Fn, If, mix, oneMinus, pow, smoothstep, vec3, vec4, type ShaderNode } from '../tsl';
 
 export interface HeapedSky {
   /** Towards the sun. */
@@ -16,7 +16,7 @@ export interface HeapedSky {
 
 /** Fair-weather clouds in rows, the far ones lower and smaller: flat below, heaped above, lit from the side of the sun. Colour (rgb) and cover (a). */
 export function heapedClouds({ noise }: VegetationEnvironment, direction: ShaderNode, { sun, amount, drift, horizon, zenith, light }: HeapedSky): ShaderNode {
-  const { rows, base: shaded, top } = LOOK_VALUES.cumulus;
+  const { rows, base: shaded, top, soft } = LOOK_VALUES.cumulus;
   return Fn(() => {
     const seen = vec4(0).toVar();
     If(amount.greaterThan(0), () => {
@@ -33,17 +33,23 @@ export function heapedClouds({ noise }: VegetationEnvironment, direction: Shader
         // A dome over the middle of each cloud, with smaller heaps on its back.
         const dome = body.sub(float(sparse).add(oneMinus(amount).mul(0.16))).div(0.2).clamp().sqrt().toVar();
         const here = across.add(flat.mul(ring)).toVar();
-        const puffs = (at: ShaderNode): ShaderNode => {
-          const heap = (scale: number, shift: number): ShaderNode => oneMinus(noise(at.mul(scale).add(shift)).sub(0.5).abs().mul(3.2)).clamp();
-          return heap(2.1, 1.7).mul(0.55).add(heap(5.3, 5.9).mul(0.3)).add(heap(12, 2.1).mul(0.15));
+        // Rounded heaps with creases between them, the small ones on the backs of the large.
+        const puffs = (at: ShaderNode, fine: number): ShaderNode => {
+          const heap = (scale: number, shift: number): ShaderNode => noise(at.mul(scale).add(shift)).sub(0.5).abs().mul(3.4).min(1);
+          return heap(1.7, 1.7).mul(0.5).add(heap(4.1, 5.9).mul(0.28)).add(heap(9.3, 2.1).mul(0.15 * fine)).add(heap(21, 7.7).mul(0.07 * fine));
         };
-        const lump = puffs(here).toVar();
-        const thick = dome.mul(lump.mul(0.68).add(0.42)).sub(rise.max(0)).toVar();
-        const cover = smoothstep(0.01, 0.06, thick).mul(smoothstep(-0.03, 0.03, rise.add(lump.sub(0.6).mul(0.1)))).toVar();
-        // Heaps that bulge towards the sun shine, their undersides are gray.
-        const lit = smoothstep(-0.15, 0.6, lump.sub(puffs(here.add(sunward.mul(0.16)))).mul(0.9).add(rise.div(dome.max(0.25)).mul(0.8))).toVar();
-        const gray = mix(horizon, zenith, 0.35).mul(shaded).add(vec3(0.16));
-        const tone = mix(gray, light.mul(top), lit);
+        const lump = puffs(here, 1).toVar();
+        // Heaps swell a dome but never leave it, so no scrap floats beside a cloud.
+        const high = rise.max(0).toVar();
+        const thick = dome.mul(lump.mul(0.62).add(0.5)).sub(high).toVar();
+        const cover = smoothstep(0, soft, thick).mul(smoothstep(-0.02, 0.07, rise.add(lump.sub(0.5).mul(0.06)))).toVar();
+        // What faces the sun shines, creases and undersides lie in blue shade, thin rims let light through.
+        const turned = lump.sub(puffs(here.add(sunward.mul(0.2)), 0.4)).mul(1.5);
+        const climbed = high.div(dome.max(0.25)).toVar();
+        const rim = oneMinus(smoothstep(0, 0.3, thick)).mul(pow(direction.dot(sun).clamp(), 2).mul(0.8).add(0.2));
+        const lit = smoothstep(-0.25, 1.05, turned.add(climbed.mul(0.75)).add(lump.mul(0.45)).sub(0.12)).toVar();
+        const gray = mix(horizon, zenith, 0.3).mul(shaded).add(vec3(0.1, 0.1, 0.13));
+        const tone = mix(gray, light.mul(top), lit.max(rim.mul(0.9)));
         // Far rows stand in more air.
         const own = mix(tone, horizon, row * 0.22);
         seen.assign(mix(seen, vec4(own, 1), cover.mul(oneMinus(seen.w))));

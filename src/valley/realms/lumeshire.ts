@@ -5,7 +5,7 @@ import { placed, plants, valley, type ValleyDefinition } from '../sketch';
 
 const SEED = 31;
 const LAND: ValleyLand = { size: 180, relief: 15, floorWidth: 64, meander: 13, roughness: 0.42, stream: 0, streamDepth: 0.4 };
-const POPLAR = { crownWidth: 0.11, branches: 48 } as const;
+const POPLAR = { crownWidth: 0.105, crownBase: 0.05, branches: 84, branchAngle: 17, topAngle: 9, twigs: 5, twigLength: 0.34, leafDensity: 12, leafSize: 0.44 } as const;
 const HEDGE = { height: 1.9, stems: 6, crownWidth: 0.62, crownBase: 0.02, leafSize: 0.34 } as const;
 
 const road = new ValleyTerrain(LAND, SEED);
@@ -31,21 +31,21 @@ const hedge = ([x0, z0]: readonly [number, number], [x1, z1]: readonly [number, 
 export const LUMESHIRE: readonly ValleyDefinition[] = [
   valley('lumeshire-grain-march', 'Grain march', 'A road through ripe wheat, poplars and hedges under fair-weather clouds', 'summer', {
     seed: SEED,
-    light: ['fair', 62, 38],
+    light: ['fair', 142, 21, 0.3],
     land: LAND,
     planting: { treeDensity: 0.3, groves: 0.7, clearing: 60, shrubDensity: 0, understoryDensity: 40, grassCover: 1, backdrop: 1, stoneDensity: 0 },
     trees: [{ species: 'poplar', weight: 2, scale: 0.8, shape: POPLAR }, { species: 'oak', weight: 3, scale: 0.6 }],
     shrubs: [{ species: 'bush', weight: 1, shape: HEDGE }],
-    understory: plants(['grassland_poppy_tuft', 6, 'verge', 1.5], ['farm_cornflower_tuft', 5, 'verge', 1.35], ['road_plantain_wheel', 3, 'verge'], ['grassland_yarrow_clump', 1.5, 'verge', 1.1]),
+    understory: plants(['grassland_poppy_tuft', 6, 'verge', 1.5], ['farm_cornflower_tuft', 3.4, 'verge', 1.35], ['road_plantain_wheel', 3, 'verge'], ['grassland_yarrow_clump', 1.5, 'verge', 1.1]),
     placed: [
       ...avenue(5.6, 37, -84, 8.6), ...avenue(-6, 33, -84, 8.6),
       ...hedge([-88, 6], [-11, 14]), ...hedge([12, -14], [88, -4]), ...hedge([-88, -46], [-16, -38], 2), ...hedge([10, -52], [88, -60], 2),
       ...placed('plant', ['farm_windmill', 62, -34, 1.1, -0.9]),
       ...placed('tree', ['oak', -24, 15, 0.62, 1], ['oak', 38, -8, 0.7, 3, 1], ['oak', -52, -42, 0.75, 2, 2])
     ],
-    path: { width: 2.5, color: '#c3a878', wear: 0.9, depth: 0.12, ridge: 0.55 },
+    path: { width: 2.5, color: '#c3a878', wear: 0.9, depth: 0.12, ridge: 0.6, loose: 0.85 },
     fields: 62,
     grass: 'wheat',
     soil: ['#9a7a45', '#7b6038', '#86693c']
-  }, { realm: 'lumeshire', style: 'storybook', wind: { bearing: 160, strength: 0.95, gusts: 1.1, speed: 1 }, leaf: { flecks: 0, transmission: 0.8, canopy: 0.3 }, start: { x: road.centre(52), z: 52, yaw: 0, pitch: 0.03 } })
+  }, { realm: 'lumeshire', style: 'storybook', wind: { bearing: 160, strength: 0.95, gusts: 1.1, speed: 1 }, leaf: { flecks: 0, transmission: 1.25, canopy: 0.3 }, start: { x: road.centre(52), z: 52, yaw: 0, pitch: 0.03 } })
 ];

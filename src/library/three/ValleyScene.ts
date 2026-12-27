@@ -79,7 +79,7 @@ export class ValleyScene {
     this.view.turns = this.turns;
     this.ground = mappedGround(ground, valley.contacts, valley);
     this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64, {
-      picture: kit.textures.ground(), leaves: kit.textures.litter(), water: ground.water, crust: recipe.crust, ...(recipe.fields !== undefined && { fields: { metres: recipe.fields, half: [ground.size / 2, ground.length / 2] } })
+      picture: kit.textures.ground(), leaves: kit.textures.litter(), water: ground.water, crust: recipe.crust, loose: recipe.path?.loose ?? 0, ...(recipe.fields !== undefined && { fields: { metres: recipe.fields, half: [ground.size / 2, ground.length / 2] } })
     });
     kit.environment.waterLevel.value = ground.water ?? -1e4;
     kit.environment.groundTone.value.setRGB(...meanSurface(ground.surface));

@@ -238,6 +238,7 @@ const COMMON: readonly ControlGroup[] = [
   { id: 'blade', tab: 'grass', label: 'Blade', controls: ranges('grass', ['width', 'bend', 'twist', 'joints', 'roll', 'gloss', 'waves', 'variety', 'rootLight']) },
   { id: 'tufts', tab: 'grass', label: 'Tufts and seed heads', controls: ranges('grass', ['tufts', 'lean', 'splay', 'mounds', 'gaps', 'seedHeads', 'seedHeight']) },
   { id: 'plumes', tab: 'grass', label: 'Plumes', controls: ranges('grass', ['plumes', 'plumeLength', 'plumeWidth', 'plumeDroop', 'plumeSoftness', 'plumeTone']) },
+  { id: 'ears', tab: 'grass', label: 'Ears of grain', controls: ranges('grass', ['ears', 'earLength', 'earNod', 'awns']) },
   { id: 'season', tab: 'season', label: 'Season', controls: [SEASON, ...ranges('season', ['autumn', 'bare', 'spring', 'dry', 'snow', 'snowClumps'])] },
   { id: 'wind', tab: 'season', label: 'Wind', controls: ranges('wind', ['strength', 'gusts', 'speed', 'bearing']) },
   { id: 'sky', tab: 'light', label: 'Time of day', controls: [LIGHT] },
@@ -261,7 +262,7 @@ const VALLEY: readonly ControlGroup[] = [
   { id: 'land', tab: 'scene', label: 'Land', controls: [seedOf('valley'), range('land', 'length', { fixed: true }), ...ranges('land', ['relief', 'floorWidth', 'meander', 'roughness', 'stream', 'streamDepth', 'drifts', 'roof', 'sea', 'shore', 'bluff'])] },
   { id: 'water', tab: 'scene', label: 'Water', controls: ranges('water', ['margin', 'ripples', 'mirror', 'woods', 'murk', 'duckweed', 'ice', 'swell', 'foam', 'spray'], true) },
   { id: 'planting', tab: 'scene', label: 'Planting', controls: ranges('planting', ['treeDensity', 'groves', 'clearing', 'shrubDensity', 'understoryDensity', 'grassCover', 'gathered', 'swept', 'sweptTo', 'backdrop', 'stoneDensity']) },
-  { id: 'surface', tab: 'scene', label: 'Path and crust', controls: ranges('surface', ['pathWidth', 'pathWear', 'pathDepth', 'pathRidge', 'crust', 'crustPlate', 'fields']) }
+  { id: 'surface', tab: 'scene', label: 'Path and crust', controls: ranges('surface', ['pathWidth', 'pathWear', 'pathDepth', 'pathRidge', 'pathLoose', 'crust', 'crustPlate', 'fields']) }
 ];
 
 const VIEW: ControlGroup = {
