@@ -113,7 +113,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
     const level = (kind === 'plant' ? levelAt(id, x, z) : null) ?? terrain.height(x, z);
     // What lies flat follows the slope and must not sink into it.
     const lies = kind === 'plant' && findPlant(id).kind === 'floor' && findPlant(id).conform === true;
-    book.add(kind, id, variant, [x, plantFloats(kind, id) ? level : level + (lies ? 0.04 : -0.04 * size), z, turn, size, fract(x * 0.37 + z * 0.73), fract(x * 0.61 - z * 0.29), ...(lies ? terrain.slope(x, z) : kind === 'plant' || findSpecies(id).group === 'crystal' ? [0, 0] : [sweptX, sweptZ])]);
+    book.add(kind, id, variant, [x, plantFloats(kind, id) ? level : level + (lies ? 0.055 : -0.04 * size), z, turn, size, fract(x * 0.37 + z * 0.73), fract(x * 0.61 - z * 0.29), ...(lies ? terrain.slope(x, z) : kind === 'plant' || findSpecies(id).group === 'crystal' ? [0, 0] : [sweptX, sweptZ])]);
   }
   const area = land.size * length;
   const trees = (area / 1000) * planting.treeDensity;

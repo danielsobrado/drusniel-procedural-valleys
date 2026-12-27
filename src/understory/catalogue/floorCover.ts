@@ -38,7 +38,7 @@ export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
       }
     }
   }
-  for (let flower = 0; flower < 3; flower += 1) {
+  for (let flower = 0; flower < 2; flower += 1) {
     const [x, , z] = around(flower * 1.9 + 0.7, 0.1 + 0.05 * flower);
     const top = 0.23 + 0.04 * hashUnit(143, flower);
     b.addTube([[x * 0.8, 0, z * 0.8], [x * 0.92, top * 0.6, z * 0.92], [x, top, z]], [0.0018, 0.0015, 0.0012], 3, { colorBase: stemTones[0], colorTip: C('#8a6a80'), capEnd: false });
