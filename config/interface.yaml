@@ -117,6 +117,8 @@ labels:
     sea: Width of the sea (m, 0 = none)
     shore: Place of the shore (m)
     bluff: Height behind the shore (m)
+    step: Step across the valley (m)
+    stepAt: Place of the step (m)
   planting:
     treeDensity: Trees per 1000 m²
     groves: Clumping
@@ -165,6 +167,7 @@ labels:
   style:
     tint: Tinted shadows and lights
     steps: Steps of light (0 = none)
+    lift: Lifted darks
     haze: Share of the haze
   leaf:
     transmission: Sun through leaves

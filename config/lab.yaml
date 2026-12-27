@@ -116,6 +116,8 @@ land:
   sea: { min: 0, max: 1400, step: 1, default: 0 }
   shore: { min: -80, max: 80, step: 1, default: 0 }
   bluff: { min: 0, max: 12, step: 0.1, default: 0 }
+  step: { min: 0, max: 12, step: 0.1, default: 0 }
+  stepAt: { min: -80, max: 80, step: 1, default: 0 }
 
 planting:
   treeDensity: { min: 0, max: 30, step: 0.1, default: 9 }
@@ -188,6 +190,7 @@ style:
   contrast: { min: 0.5, max: 2, step: 0.01, default: 1 }
   tint: { min: 0, max: 1, step: 0.01, default: 0 }
   steps: { min: 0, max: 12, step: 1, default: 0 }
+  lift: { min: 0, max: 0.1, step: 0.001, default: 0 }
   haze: { min: 0, max: 3, step: 0.01, default: 1 }
 
 leaf:
@@ -258,14 +261,15 @@ features:
     drawOrder: { on: true, label: Near things first, note: "Near plants are drawn before far ones, ground and sky last, so what they hide is not shaded" }
 
 # Picture styles: numbers laid over the finished picture and the haze. `shadow` and `light` are the hues dark and bright
-# parts lean to, by as much as `tint`; `steps` counts soft bands of light, 0 for none; `haze` multiplies the light's own.
+# parts lean to, by as much as `tint`; `steps` counts soft bands of light, 0 for none; `lift` is the light the lens leaves in the darkest parts; `haze` multiplies the light's own.
 styles:
-  realistic: { label: Realistic, shadow: '#808080', light: '#808080', saturation: 1, contrast: 1, tint: 0, steps: 0, haze: 1 }
-  painted: { label: Painted, shadow: '#54628c', light: '#a88f66', saturation: 1.22, contrast: 1.08, tint: 0.4, steps: 7, haze: 1.1 }
-  storybook: { label: Storybook, shadow: '#6a6f96', light: '#a69a70', saturation: 1.35, contrast: 0.88, tint: 0.35, steps: 5, haze: 0.8 }
-  deep_shade: { label: Deep shade, shadow: '#587078', light: '#8f8260', saturation: 1.08, contrast: 1.15, tint: 0.34, steps: 0, haze: 1 }
-  storm: { label: Storm gray, shadow: '#5d6f7b', light: '#8f918a', saturation: 0.7, contrast: 1.1, tint: 0.34, steps: 0, haze: 1.1 }
-  grim: { label: Grim, shadow: '#67727f', light: '#8f8878', saturation: 0.6, contrast: 1.22, tint: 0.4, steps: 0, haze: 1.25 }
+  realistic: { label: Realistic, shadow: '#808080', light: '#808080', saturation: 1, contrast: 1, tint: 0, steps: 0, lift: 0, haze: 1 }
+  painted: { label: Painted, shadow: '#54628c', light: '#a88f66', saturation: 1.22, contrast: 1.08, tint: 0.4, steps: 7, lift: 0, haze: 1.1 }
+  storybook: { label: Storybook, shadow: '#6a6f96', light: '#a69a70', saturation: 1.35, contrast: 0.88, tint: 0.35, steps: 5, lift: 0, haze: 0.8 }
+  deep_shade: { label: Deep shade, shadow: '#587078', light: '#8f8260', saturation: 1.08, contrast: 1.15, tint: 0.34, steps: 0, lift: 0, haze: 1 }
+  storm: { label: Storm gray, shadow: '#5d6f7b', light: '#8f918a', saturation: 0.7, contrast: 1.1, tint: 0.34, steps: 0, lift: 0, haze: 1.1 }
+  grim: { label: Grim, shadow: '#67727f', light: '#8f8878', saturation: 0.6, contrast: 1.22, tint: 0.4, steps: 0, lift: 0, haze: 1.25 }
+  amber_wood: { label: Amber wood, shadow: '#7c8078', light: '#93826c', saturation: 0.86, contrast: 0.96, tint: 0.4, steps: 0, lift: 0.012, haze: 1 }
 
 leafPalettes:
   fresh: { label: Fresh, shade: '#3f7a2c', light: '#a5c94f' }
