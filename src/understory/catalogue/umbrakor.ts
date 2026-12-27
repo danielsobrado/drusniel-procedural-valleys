@@ -10,7 +10,7 @@ import type { PlantDefinition } from './PlantDefinition';
 const SLATE = [C('#3d4649'), C('#98a6a8')] as const;
 const STEM = [C('#39443f'), C('#8fa79c')] as const;
 /** Caps are painted brighter than white: they pass on the light that falls on them from all round. */
-const CAP = [C('#4f8f8c').multiplyScalar(3), C('#86e8da').multiplyScalar(3.6)] as const;
+const CAP = [C('#4f8f8c').multiplyScalar(1.1), C('#86e8da').multiplyScalar(3.4)] as const;
 
 /** Broken rock that came down from the roof: a few large pieces with splinters round them. */
 const rubble = (b: OrganicMeshBuilder): void => {
@@ -27,13 +27,13 @@ const rubble = (b: OrganicMeshBuilder): void => {
 
 /** Slender fungi a hand high, a loose troop of all ages. */
 const sprouts = (b: OrganicMeshBuilder): void => {
-  for (let index = 0; index < 18; index += 1) {
+  for (let index = 0; index < 14; index += 1) {
     if (!b.keepsSmall && index % 2 > 0) {
       continue;
     }
     const chance = (salt: number): number => hashUnit(631, index, salt);
     const angle = index * GOLDEN_ANGLE + chance(1);
-    const out = 0.34 * Math.sqrt(index / 18) * lerp(0.7, 1.4, chance(2));
+    const out = 0.34 * Math.sqrt(index / 14) * lerp(0.7, 1.4, chance(2));
     const [x, z] = [Math.cos(angle) * out, Math.sin(angle) * out];
     const tall = lerp(0.07, 0.24, chance(3) ** 1.5);
     const lean = lerp(0.02, 0.07, chance(4));
@@ -41,11 +41,11 @@ const sprouts = (b: OrganicMeshBuilder): void => {
     const top: Point = [x + Math.cos(turn) * lean, tall, z + Math.sin(turn) * lean];
     const wide = lerp(0.016, 0.04, chance(6)) * (0.6 + tall * 2.4);
     b.addTube([[x, -0.02, z], [x + Math.cos(turn) * lean * 0.3, tall * 0.55, z + Math.sin(turn) * lean * 0.3], top], [wide * 0.24, wide * 0.17, wide * 0.15], 4, { colorBase: STEM[0], colorTip: STEM[1], capEnd: false });
-    b.addBlob({ center: [top[0], top[1], top[2]], radiusX: wide, radiusY: wide * lerp(0.6, 1.1, chance(7)), radiusZ: wide, rings: 5, sides: 13, colorBase: CAP[1], colorTop: CAP[0] });
+    b.addBlob({ center: [top[0], top[1], top[2]], radiusX: wide, radiusY: wide * lerp(0.6, 1.1, chance(7)), radiusZ: wide, rings: 6, sides: 17, colorBase: CAP[1], colorTop: CAP[0] });
   }
 };
 
 export const UMBRAKOR_FLORA: readonly PlantDefinition[] = [
-  { id: 'umbrakor_rubble', biome: 11, kind: 'stone', motionProfile: 'rigid', height: 0.35, weight: 0.6, conform: true, build: rubble },
+  { id: 'umbrakor_rubble', biome: 11, kind: 'stone', motionProfile: 'rigid', height: 0.9, weight: 0.6, conform: true, build: rubble },
   { id: 'umbrakor_sprouts', biome: 11, kind: 'floor', motionProfile: 'rigid', height: 0.22, weight: 1, conform: true, build: sprouts }
 ];

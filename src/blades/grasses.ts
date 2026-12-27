@@ -76,8 +76,8 @@ export const GRASSES: readonly GrassDefinition[] = [
     shortHeight: 0.5, tallHeight: 0.84, width: 0.036, density: 50, patchMeters: 14, patchwork: 0, bend: 0.75, splay: 0.6, twist: 0.7, tufts: 0, lean: 0.1, mounds: 0, gaps: 0,
     seedHeads: 0, seedHeight: 1.06, variety: 0.45, rootLight: 0.32, dryPatches: 0.15, reach: 0.78, joints: 5, gloss: 0.3, waves: 1, ears: 0.8, earLength: 0.25, earNod: 0.6
   }, GRAIN),
-  grass('cave_moss', 'Pale moss', 11, 'slender', ['#51665f', '#a9c4b4', '#8c9c8a'], {
-    shortHeight: 0.05, tallHeight: 0.26, width: 0.025, density: 92, patchMeters: 4, patchwork: 0, bend: 0.8, splay: 1.2, tufts: 0.85, lean: 0.2, mounds: 0.9, gaps: 0.75, reach: 0.65, seedHeads: 0.08, seedHeight: 1.8, joints: 3, dryPatches: 0.1
+  grass('cave_moss', 'Pale moss', 11, 'slender', ['#3f5a4c', '#9cc4b0', '#8c9c8a'], {
+    shortHeight: 0.09, tallHeight: 0.27, width: 0.034, density: 84, patchMeters: 4, patchwork: 0, bend: 0.8, splay: 1.2, tufts: 0.85, lean: 0.2, mounds: 0.9, gaps: 0.3, reach: 0.65, seedHeads: 0.08, seedHeight: 1.8, joints: 3, dryPatches: 0.1
   }),
   grass('salt_grass', 'Salt grass', 0, 'slender', ['#5f5a42', '#c2b891', '#a89a74'], {
     shortHeight: 0.18, tallHeight: 0.6, width: 0.034, density: 74, patchMeters: 8, patchwork: 0.35, bend: 1, splay: 0.4, tufts: 0.7, lean: 0.9, gaps: 0.6, seedHeads: 0.08, joints: 6, reach: 0.85, roll: 0.4, gloss: 0.2, variety: 0.5, dryPatches: 0.6

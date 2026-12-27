@@ -95,13 +95,13 @@ export const LOOK_VALUES = {
    * Light of fungi: cells of its map across the land, how many cap radii it reaches, its strength, the height above
    * which it fades and over how many metres; brightness of gills, of spots on a cap and of its skin, and of the air round it.
    */
-  glow: { cells: 192, reach: 4.5, strength: 2.3, below: 9, fades: 9, pale: 0.12, gills: 2, spots: 0.3, skin: 0.02, halo: 0.07, mirror: 2.6 },
+  glow: { cells: 192, reach: 4.5, strength: 2.3, below: 9, fades: 9, pale: 0.12, gills: 2, spots: 0.3, skin: 0.02, halo: 0.1, mirror: 2.6 },
   /** Gills of a fungus: long blades round a cap, how thin they are and their mean tone, light between them, what is left of it at the stem; light that seeps through a cap in lines, and along the outline of its flesh. */
   gills: { folds: 84, thin: 2.6, mean: 0.42, gaps: 0.05, core: 0.1, streaks: 0.1, sheen: 0.5 },
   /** Motes: how many, the metres they fill, their size and pace. */
   spores: { count: 520, box: [26, 9, 26], size: 0.035, pace: 0.35 },
   /** Lights of small fungi on a cavern's roof: how many, metres across the fields they gather in and where in the noise one begins, how far they hang, their size, how much longer than wide they are, their least size against the metres to them, and the share of large ones with their size. */
-  roofLights: { count: 4800, field: 17, from: [0.4, 0.6], hang: 4.5, size: [0.035, 0.1], long: 2.6, large: 0.05, wide: [0.16, 0.4], least: 0.0042 },
+  roofLights: { count: 5000, field: 17, from: [0.4, 0.6], hang: 4.5, size: [0.035, 0.1], long: 2.6, large: 0.05, wide: [0.16, 0.4], least: 0.0042 },
   /** Rock over a cavern: its dark and pale tones, the metres of its masses and of its breaks, the depth of both, and the share of its height that counts against light from below. */
   cavernRock: { shine: 0.55, tones: [[0.012, 0.017, 0.02], [0.075, 0.09, 0.095]], metres: [5.5, 1.5, 0.42], depth: 1.5 },
   /** A cart road: where in its wear ruts begin, their tone, the contrast of crumbs beside them, how many of the pebbles lie there, the share of straw with its tone and where in the noise a stalk begins; depth of ruts and of clods in metres. */
