@@ -69,7 +69,7 @@ export class SkyDome {
     const clear = base.add(this.glow.mul(halo.add(disc))).add(night);
     const material = new MeshBasicNodeMaterial({ side: BackSide, depthWrite: false, fog: false });
     const veiled = mix(clear, cloud, cover.mul(0.94));
-    const heaped = heapedClouds(environment, direction, { sun: this.sun, amount: this.cumulus, drift: this.drift, horizon: this.horizon, zenith: this.zenith, light: this.cloud });
+    const heaped = heapedClouds(direction, { sun: this.sun, amount: this.cumulus, drift: this.drift, horizon: this.horizon, zenith: this.zenith, light: this.cloud });
     // Fog hides the horizon of the sky as it hides the far land, so no line parts them.
     const fogged = oneMinus(smoothstep(-0.02, 0.24, up)).mul(this.bank);
     material.colorNode = mix(mix(veiled, heaped.xyz, heaped.w), this.air, fogged);

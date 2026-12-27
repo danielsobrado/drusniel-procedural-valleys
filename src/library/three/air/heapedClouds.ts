@@ -1,6 +1,6 @@
 import { TAU } from '../../../core/math';
-import type { VegetationEnvironment } from '../environment';
 import { LOOK_VALUES } from '../looks/values';
+import { smoothNoiseNode } from '../noise';
 import { atan, float, Fn, fract, If, mix, oneMinus, pow, sin, smoothstep, vec2, vec3, vec4, type ShaderNode } from '../tsl';
 
 export interface HeapedSky {
@@ -21,7 +21,7 @@ const HEAP = [[-1.3, 0.1, 0.27], [-0.8, 0.24, 0.4], [-0.1, 0.4, 0.55], [0.62, 0.
 const chanceOf = (cell: ShaderNode, salt: number): ShaderNode => fract(sin(cell.mul(12.9898).add(salt * 78.233)).mul(43758.5453));
 
 /** Fair-weather clouds in rows, the far ones lower and smaller: balls heaped on a flat base, each lit as a body from the side of the sun. Colour (rgb) and cover (a). */
-export function heapedClouds({ noise }: VegetationEnvironment, direction: ShaderNode, { sun, amount, drift, horizon, zenith, light }: HeapedSky): ShaderNode {
+export function heapedClouds(direction: ShaderNode, { sun, amount, drift, horizon, zenith, light }: HeapedSky): ShaderNode {
   const { rows, base: shaded, top, soft, ragged } = LOOK_VALUES.cumulus;
   return Fn(() => {
     const seen = vec4(0).toVar();
@@ -46,7 +46,7 @@ export function heapedClouds({ noise }: VegetationEnvironment, direction: Shader
             const spot = vec2(along.sub(middle).mul(TAU / count).mul(direction.y.mul(direction.y).oneMinus().sqrt()), rise.sub(foot)).div(size).toVar();
             If(spot.x.abs().lessThan(1.9).and(spot.y.greaterThan(-0.15)).and(spot.y.lessThan(1.4)), () => {
               const own = spot.add(cell.mul(3.17)).toVar();
-              const puff = vec2(noise(own.mul(2.6)), noise(own.mul(2.6).add(17))).sub(0.5).mul(0.6).add(vec2(noise(own.mul(6.7)), noise(own.mul(6.7).add(31))).sub(0.5).mul(0.27)).add(vec2(noise(own.mul(15)), noise(own.mul(15).add(5))).sub(0.5).mul(0.11));
+              const puff = vec2(smoothNoiseNode(own.mul(2.6)), smoothNoiseNode(own.mul(2.6).add(17))).sub(0.5).mul(0.6).add(vec2(smoothNoiseNode(own.mul(6.7)), smoothNoiseNode(own.mul(6.7).add(31))).sub(0.5).mul(0.27)).add(vec2(smoothNoiseNode(own.mul(15)), smoothNoiseNode(own.mul(15).add(5))).sub(0.5).mul(0.11));
               const at = spot.add(puff.mul(ragged)).toVar();
               HEAP.forEach(([x, y, radius], index) => {
                 const swollen = chanceOf(cell, 10 + index).mul(0.5).add(0.9).mul(radius);

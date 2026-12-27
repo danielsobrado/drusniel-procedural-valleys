@@ -37,7 +37,7 @@ export const LUMESHIRE: readonly ValleyDefinition[] = [
     seed: SEED,
     light: ['fair', 142, 21, 0.05, 0.3],
     land: LAND,
-    planting: { treeDensity: 0.3, groves: 0.7, clearing: 60, shrubDensity: 0, understoryDensity: 25, grassCover: 1, backdrop: 1, stoneDensity: 0 },
+    planting: { treeDensity: 0.3, groves: 0.7, clearing: 60, shrubDensity: 0, understoryDensity: 21, grassCover: 1, backdrop: 1, stoneDensity: 0 },
     trees: [{ species: 'poplar', weight: 2, scale: 0.8, shape: POPLAR }, { species: 'oak', weight: 3, scale: 0.6 }],
     shrubs: [{ species: 'bush', weight: 1, shape: HEDGE }],
     understory: plants(['grassland_poppy_tuft', 5, 'verge', 1.5], ['farm_cornflower_tuft', 3.4, 'verge', 1.35], ['frostgard_fallen_straw', 3.5, 'verge', 1.3], ['road_plantain_wheel', 2, 'verge'], ['grassland_yarrow_clump', 0.4, 'verge', 1.1]),
@@ -45,7 +45,7 @@ export const LUMESHIRE: readonly ValleyDefinition[] = [
       ...avenue(5.6, 37, -84, 8.6), ...avenue(-6, 33, -84, 8.6),
       ...hedge([-88, 6], [-11, 14]), ...hedge([12, -14], [88, -4]), ...hedge([-88, -46], [-16, -38], 3), ...hedge([10, -52], [88, -60], 3),
       ...posy('grassland_poppy_tuft', [2.1, 48.3, 1.6], [2.9, 48.7, 1.75], [-2, 45.4, 1.6], [2.1, 44.9, 1.6], [1.9, 40.8, 1.5], [-2, 38.5, 1.5]),
-      ...posy('farm_cornflower_tuft', [2.6, 49.5, 1.4], [-1.9, 43.6, 1.3]),
+      ...posy('farm_cornflower_tuft', [1.35, 48.4, 1.35], [-1.9, 43.6, 1.3]),
       ...placed('plant', ['farm_windmill', 62, -34, 1.1, -0.9]),
       ...placed('tree', ['oak', -24, 15, 0.62, 1], ['oak', 38, -8, 0.7, 3, 1], ['oak', -52, -42, 0.75, 2, 2])
     ],
