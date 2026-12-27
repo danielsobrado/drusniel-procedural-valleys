@@ -105,11 +105,11 @@ export const LOOK_VALUES = {
   /** Rock over a cavern: its dark and pale tones, the metres of its masses and of its breaks, the depth of both, and the share of its height that counts against light from below. */
   cavernRock: { shine: 0.55, tones: [[0.012, 0.017, 0.02], [0.075, 0.09, 0.095]], metres: [5.5, 1.5, 0.42], depth: 1.5 },
   /** A cart road: where in its wear ruts begin, their tone, the contrast of crumbs beside them, how many of the pebbles lie there, the share of straw with its tone and where in the noise a stalk begins; depth of ruts and of clods in metres. */
-  road: { rut: [0.62, 0.86], packed: [0.7, 0.66, 0.62], crumbs: 0.55, stones: 0.48, straw: 0.85, strawTone: [0.78, 0.58, 0.26], strawLine: [0.735, 0.785], relief: [0.09, 0.035] },
+  road: { rut: [0.6, 0.8], packed: [0.6, 0.55, 0.5], crumbs: 0.55, stones: 0.48, straw: 0.85, strawTone: [0.78, 0.58, 0.26], strawLine: [0.735, 0.785], relief: [0.09, 0.035] },
   /** Shadows of clouds: metres of a cloud, their pace against the wind, and where in the noise one begins and is whole. */
   cloudShade: { metres: 60, pace: 5, edge: [0.5, 0.6] },
   /** Heaped clouds: rows by height of their base, their greatest height and how many stand round the sky; how ragged they are, the tones of base and top, and the softness of their edges. */
-  cumulus: { rows: [[0.27, 0.34, 1.9, 0.5], [0.12, 0.17, 3.7, 0.48], [0.05, 0.075, 7.5, 0.46]], base: 0.72, top: 1.5, soft: 0.17 },
+  cumulus: { rows: [[0.27, 0.34, 1.9, 0.5], [0.12, 0.17, 3.7, 0.48], [0.05, 0.075, 7.5, 0.46]], base: 0.6, top: 1.35, soft: 0.17 },
   /** Share of the sky in a crystal seen from the front, and what a flat angle adds. */
   facets: { straight: 0.07, glancing: 0.6 },
   barkRelief: { depth: 0.025, near: 4, far: 14 }

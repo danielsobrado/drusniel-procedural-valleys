@@ -23,9 +23,9 @@ export interface EarDetail {
 }
 
 export const EAR_DETAILS: readonly EarDetail[] = [
-  { from: 0, stalk: 3, ear: 3 },
-  { from: 3, stalk: 1, ear: 2 },
-  { from: 9, stalk: 0, ear: 1 }
+  { from: 0, stalk: 2, ear: 3 },
+  { from: 1.2, stalk: 1, ear: 2 },
+  { from: 8, stalk: 0, ear: 1 }
 ];
 
 /** Side (-1 to 1), height ratio (0 to 1), and 0 for the stalk or 1 for the ear. */

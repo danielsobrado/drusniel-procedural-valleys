@@ -19,7 +19,7 @@ const avenue = (beside: number, from: number, to: number, step: number): PlacedP
   });
 
 /** A hedge between two fields. */
-const hedge = ([x0, z0]: readonly [number, number], [x1, z1]: readonly [number, number], step = 1.7): PlacedPlant[] => {
+const hedge = ([x0, z0]: readonly [number, number], [x1, z1]: readonly [number, number], step = 2.6): PlacedPlant[] => {
   const count = Math.round(Math.hypot(x1 - x0, z1 - z0) / step);
   return Array.from({ length: count }, (_, index): PlacedPlant => {
     const chance = (key: number): number => hashUnit(SEED, index, key, Math.round(x0 * 3 + z0));
@@ -31,15 +31,15 @@ const hedge = ([x0, z0]: readonly [number, number], [x1, z1]: readonly [number, 
 export const LUMESHIRE: readonly ValleyDefinition[] = [
   valley('lumeshire-grain-march', 'Grain march', 'A road through ripe wheat, poplars and hedges under fair-weather clouds', 'summer', {
     seed: SEED,
-    light: ['fair', 142, 21, 0.12],
+    light: ['fair', 142, 21, 0.05, 0.5],
     land: LAND,
-    planting: { treeDensity: 0.3, groves: 0.7, clearing: 60, shrubDensity: 0, understoryDensity: 40, grassCover: 1, backdrop: 1, stoneDensity: 0 },
+    planting: { treeDensity: 0.3, groves: 0.7, clearing: 60, shrubDensity: 0, understoryDensity: 25, grassCover: 1, backdrop: 1, stoneDensity: 0 },
     trees: [{ species: 'poplar', weight: 2, scale: 0.8, shape: POPLAR }, { species: 'oak', weight: 3, scale: 0.6 }],
     shrubs: [{ species: 'bush', weight: 1, shape: HEDGE }],
-    understory: plants(['grassland_poppy_tuft', 6, 'verge', 1.5], ['farm_cornflower_tuft', 3.4, 'verge', 1.35], ['road_plantain_wheel', 3, 'verge'], ['grassland_yarrow_clump', 1.5, 'verge', 1.1]),
+    understory: plants(['grassland_poppy_tuft', 5, 'verge', 1.5], ['farm_cornflower_tuft', 3.4, 'verge', 1.35], ['frostgard_fallen_straw', 3.5, 'verge', 1.3], ['road_plantain_wheel', 2, 'verge'], ['grassland_yarrow_clump', 0.4, 'verge', 1.1]),
     placed: [
       ...avenue(5.6, 37, -84, 8.6), ...avenue(-6, 33, -84, 8.6),
-      ...hedge([-88, 6], [-11, 14]), ...hedge([12, -14], [88, -4]), ...hedge([-88, -46], [-16, -38], 2), ...hedge([10, -52], [88, -60], 2),
+      ...hedge([-88, 6], [-11, 14]), ...hedge([12, -14], [88, -4]), ...hedge([-88, -46], [-16, -38], 3), ...hedge([10, -52], [88, -60], 3),
       ...placed('plant', ['farm_windmill', 62, -34, 1.1, -0.9]),
       ...placed('tree', ['oak', -24, 15, 0.62, 1], ['oak', 38, -8, 0.7, 3, 1], ['oak', -52, -42, 0.75, 2, 2])
     ],
