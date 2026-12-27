@@ -5,6 +5,20 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 
 **[Open the Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/)** in your browser.
 
+## V0.6 a living cavern, ripe grain and warm woods
+
+- **Fungus deep of Umbra'kor:** dark caps lit from below with fine gills and hanging threads, slender stems, banks of fronds, moss and
+  rubble, pools of light, and far lights in the dark.
+- **Grain march of Lumeshire:** wheat with real ears and awns, dense poplars, heaped clouds, and a rutted road strewn with straw.
+- **Eternal Woods:** a closed slope of thickets, crumbled earth with domed dry leaves, and warm air round a low sun.
+- **Lighter:** the fjord, the cavern and the grain march now keep to 100,000 triangles at low quality.
+
+![V0.6: the fungus deep of Umbra'kor](docs/images/v0-6-fungus-deep.jpg)
+
+![V0.6: low sun in the Eternal Woods](docs/images/v0-6-elenoria.jpg)
+
+![V0.6: ripe grain in Lumeshire](docs/images/v0-6-grain-march.jpg)
+
 ## V0.5 four new realms and fuller crowns
 
 - **Four new scenes of Drusniel:** a frozen fjord of Frostgard under northern lights, the storm coast of Wyrmreach, the grain march of

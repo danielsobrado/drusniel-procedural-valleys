@@ -29,18 +29,16 @@ phone: short updates, result first, and say what was not verified. Never announc
 
 ## Where things stand
 
-- V0.5 is on `main` and deployed: nine scenes of Drusniel, and two rounds of work on tree crowns. STATUS.md has the scores: nothing is won yet.
-- Tags `v0.2.0-beta.0`, `v0.3.0-beta.0`, `v0.4.0-beta.0` and `v0.5.0-beta.0` belong on the commits named "Release V0.2...", "Release V0.3..." "Release V0.4..." and "Release V0.5...". The session that made them was
+- V0.6 is on `main` and deployed: nine scenes of Drusniel. The fungus deep is the first piece won; STATUS.md has all scores.
+- Tags `v0.2.0-beta.0`, `v0.3.0-beta.0`, `v0.4.0-beta.0`, `v0.5.0-beta.0` and `v0.6.0-beta.0` belong on the commits named "Release V0.2...", "Release V0.3..." "Release V0.4...", "Release V0.5..." and "Release V0.6...". The session that made them was
   refused when pushing tags; if `git ls-remote --tags origin` lacks them, push them.
 - Scenes of Drusniel: plan and state in docs/world-scenes.md. Each realm has a file in src/valley/realms/.
 
 ## Next, in this order
 
-1. The scores of Elenoria, Grukmar and Frostgard have stood near 5.5 for three rounds while one part at a time was reworked. Work on the whole
-   picture instead: Elenoria's ground, shrubs and closed background; Grukmar's fine flat needle sprays, moss curtains and trunk feet; Frostgard's
-   dense straw, sunken road and sloping land. STATUS.md has the words of the critics.
-   Find references for the four newest scenes and judge them, then build the three still marked "Planned".
-2. Silver grass and coastal jungle, round 2: STATUS.md lists the gaps, largest first.
+1. Storm coast and fjord, round 2: both were judged once and the critics name the same gaps. Then Lumeshire's light and Elenoria's lit ground.
+   Then Grukmar and Frostgard as whole pictures, and the three scenes still marked "Planned".
+2. Silver grass and coastal jungle (second reference: green-hell), round 2: STATUS.md lists the gaps, largest first.
 3. Green hills (reference zelda-hills), autumn grove, aspen path, bamboo grove, gold foothills, cedar slope, dusk forest.
 4. Budget: oak vale, birch water and spruce gorge draw about a million triangles at eye height; the limit is 500,000 and 200 draw calls.
 5. Alder is a bundle of poles with a few leaf lumps; cattails are fat and glossy; both show in several scenes.
@@ -67,3 +65,6 @@ phone: short updates, result first, and say what was not verified. Never announc
 - Critics name causes, not taste: light and value structure came first in every round, before leaf detail.
 - Two builders both touch config/lab.yaml and SunRig.ts; expect small conflicts there and keep both sides.
 - Merge the fix of a shared cause first, then judge: a wrong sun in captures had changed every picture.
+- Lay picture and reference side by side first and match colour, values and composition; that won the first piece in four rounds.
+- A round can make a picture worse. Keep the last finals under another name, compare with them, and take a failed round back.
+- After a narrow win, ask three new critics with new lettering before calling it won.

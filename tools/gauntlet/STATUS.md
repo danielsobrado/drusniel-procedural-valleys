@@ -9,6 +9,10 @@ Scores are ours vs reference, out of 10. A piece is won with 2 of 3 blind critic
 | Frostgard | `scene frostgard-pine-road` | tsushima-snow | round 1 4.5-7.5, 4-8.5, 5-8; round 2 5-7.5, 5-8, 5-8; round 3 5-7, 5-7, 5-7; round 4 5.5-7.5, 4.5-6.5, 5-7.5; round 5 5.5-7.5, 5.5-7.5, 5.5-7.5 | Behind, 0 of 3 |
 | Elenoria | `scene elenoria-eternal-woods` | enshrouded-forest (right part) | round 1 5-8, 5.5-8, 5.5-8.5; round 2 6-8, 6-8.5, 6-8.5; round 3 5.5-8, 5.5-8.5, 6-8.5; round 4 5.5-8, 5.5-8, 6-8; round 5 5.5-8, 5.5-8, 5.5-8; round 6 6-8.5, 6.5-8.5, 6-8 | Behind, 0 of 3 |
 | Grukmar | `scene grukmar-bog-marches` | photo-cypress, a photograph | round 1 5.5-9, 6-9, 6-9; round 2 5.5-9, 6-9, 5.5-9; round 3 5.5-9, 5-9.5, 5.5-9; round 4 5.5-9, 5.5-9, 5.5-9 | Behind, 0 of 3 |
+| Umbra'kor | `scene umbrakor-fungus-deep` | blackreach-ue5 | round 1 5-7, 5.5-7.5, 5.5-8; round 2 6.5-6, 6.5-7, 6.3-7; round 3 6-6.5 three times; round 4 6.5-6, 6.5-7, 6.5-6; check with three new critics 6-5.5 three times | **Won, narrowly: 2 of 3, then 3 of 3** |
+| Lumeshire | `scene lumeshire-grain-march` | rapture-wheat (right part) | round 1 5-9, 5-8.5, 6.5-8.5; round 2 6-8, 5.5-8, 6.3-8.3; round 3 4.5-8.5 three times, taken back; round 4 6-8, 6-7.5, 6-8.5 | Behind, 0 of 3 |
+| Frostgard fjord | `scene frostgard-fjord` | photo-aurora-fjord, a photograph | round 1 5-9, 5-9, 5.5-9 | Behind, 0 of 3 |
+| Wyrmreach coast | `scene wyrmreach-storm-coast` | esther-coast (left part) | round 1 5-8, 6-8, 5.5-7.5 | Behind, 0 of 3 |
 | Wyrmreach | `wyrmreach-gray-crust`, `wyrmreach-black-garden` | none | | Not judged |
 | green-hills | `scene oak-vale` | zelda-faron (left part) | baseline 6-3.5, 5.5-3.5, 6-3.5 | Not counted: that crop was hazy and without a subject. Next time against zelda-hills |
 | autumn-grove | `scene birch-water` | witness-autumn (right part) | baseline 5.5-8, 5.5-8.5, 5-7.5 | Behind, 0 of 3 |
@@ -26,6 +30,10 @@ jungle        scene coastal-jungle --mode walk --size 900x1165   (the pair crops
 elenoria      scene elenoria-eternal-woods --mode walk --size 900x1327
 grukmar       scene grukmar-bog-marches --mode walk --size 900x1164
 frostgard     scene frostgard-pine-road --mode walk --size 1200x633
+fungus deep   scene umbrakor-fungus-deep --mode walk --size 1200x500
+grain march   scene lumeshire-grain-march --mode walk --size 900x1136
+fjord         scene frostgard-fjord --mode walk --size 900x1137
+storm coast   scene wyrmreach-storm-coast --mode walk --size 1200x885
 others        scene ID --mode walk --size 1200x675
 ```
 
@@ -42,6 +50,9 @@ Woods 215,000/219, Bog Marches 201,000/200. The scores of the realms were given 
 Before the join, realm scenes as their builders counted them, triangles and calls at high, medium and low: pine road 383k/145, **255k**/123, **118k**/95;
 gray crust 216k/121, 123k/90, 55k/68; black garden 416k/152, 242k/120, 75k/81; Eternal Woods 428k/188, 235k/155, 79k/91; Bog Marches
 294k/177, 177k/117, 80k/89. Bold is over. The shadow map is drawn every second or third frame, so the same view can print different totals.
+
+V0.6 at high: fungus deep 382k/139 (1200x500), grain march 345k/175, Eternal Woods 178k/189 and 265k/147 upright. At low: fungus deep 98k/75,
+grain march 98k/75, fjord 65k/65, Eternal Woods 99k/92.
 
 V0.5 at high, 1200x675, triangles and calls: fjord 226k/109, storm coast 412k/158, grain march 370k/188, fungus deep 299k/116, Eternal Woods
 278k/196, Bog Marches 204k/**202**, pine road 397k/122. Low, by the builders, in frames that redraw shadows: grain march **111k**, fjord **101.5k**,
@@ -94,17 +105,16 @@ Praised by all: receding trunks in mist, lily pads.
 5. "A nearly flat floor, with small firs repeating one shape": a slope, varied heights, overlapping stands; snow on firs as rounded loads.
 Praised: the snowy firs in the middle and the path give depth, trunks frame it.
 
-**Umbra'kor fungus deep, after round 3: 0 of 3, all narrow** (6-6.5 three times; round 2 6.5-6 won, 6.5-7, 6.3-7).
-1. Caps: "read as pleated skirts or torn paper. The gills are thick, stiff strips with ragged ends. They should be fine, dense radial gills under a smooth, closed cap rim", "thin, translucent gills with a soft inner glow". Round 2's caps were closer.
-2. Slopes: "smooth, airbrushed mounds" beyond the near ground: "broken relief, moss, roots, rock breaks and plants of varied height".
-3. Stream: "broad, hard pale bands that look painted on. Broken reflections of the glowing caps, fine ripples and a wet, dark bank edge."
-4. "A pale, slug-like shape floats at upper right with no visible support. Remove or anchor it."
-5. "Teal, violet and orange compete at similar strength. Let teal dominate, the others as small accents"; purple caps "flat saturated violet with little form". Backdrop: layered silhouettes in haze, glow points of varied size.
-Praised: the richer scene, stream, depth, plant variety, orange accents.
+**Umbra'kor fungus deep, won in round 4.** Critics pick it as "a full place: stream, two banks, receding caps, purple and orange accents". All six still
+call the reference's single mushrooms better, and its picture shows little ground, so the win is narrow and rests on the scene. Still weak:
+1. Caps: "comb-like cap streaks", "ruler-straight gills": finer irregular fibres, translucent rims.
+2. Right background: "hard-edged, flat, dark planes": rock detail or mist.
+3. Stream: "uniform horizontal dashes": broken cap reflections, calm patches, wet banks.
+4. Left slope and boulders: smooth, smeared: layered moss, roots, plants at the stem bases.
 
-**Lumeshire grain march, after round 3** (4.5-8.5 three times): worse than round 2 (6-8, 5.5-8, 6.3-8.3), so its look was taken back.
-What failed: "one mustard yellow on near-black stems, like a cartoon", "ragged columns of coarse lime chips", "smooth orange plastic" road, "separate sticks on bare soil".
-Still open from round 2: light through ears and awns with stems grading "from gold to shaded brown" (never near black), fine dense poplars, soft cloud edges, a road with ruts, clods, stones and a ragged verge, bent stalks, straw and leaves at the base.
+**Lumeshire grain march, after round 4** (6-8, 6-7.5, 6-8.5). Round 3 (4.5-8.5 three times) was worse and was taken back.
+What failed in round 3: "one mustard yellow on near-black stems, like a cartoon", "ragged columns of coarse lime chips", "smooth orange plastic" road, "separate sticks on bare soil".
+Still open, light first in all three: light through ears and awns with stems grading "from gold to shaded brown" (never near black), fine dense poplars, soft cloud edges, a road with ruts, clods, stones and a ragged verge, bent stalks, straw and leaves at the base.
 
 **Frostgard fjord, round 1, against a photograph** (5-9, 5-9, 5.5-9).
 1. "The mountains are smooth, folded low-poly wedges with knife-straight edges. They need broken rock, ledges, gullies and snow caught only on the shallower faces."
