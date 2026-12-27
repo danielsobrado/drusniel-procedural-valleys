@@ -45,7 +45,7 @@ gray crust 216k/121, 123k/90, 55k/68; black garden 416k/152, 242k/120, 75k/81; E
 
 V0.5 at high, 1200x675, triangles and calls: fjord 226k/109, storm coast 412k/158, grain march 370k/188, fungus deep 299k/116, Eternal Woods
 278k/196, Bog Marches 204k/**202**, pine road 397k/122. Low, by the builders, in frames that redraw shadows: grain march **111k**, fjord **101.5k**,
-fungus deep **100.4k**; Eternal Woods 94k with one print of 129k before the last trim. The four new scenes have no reference yet and are not judged.
+fungus deep **100.4k**; Eternal Woods 94k with one print of 129k before the last trim. The four new scenes were judged once after V0.5, 0 of 3 each; scores and critique below.
 
 V0.4 at high, triangles and calls: Eternal Woods 342k/142 upright and 269k/196 wide, Bog Marches 277k/145 and 196k/192, pine road 398k/123, coastal
 jungle 317k/166 upright. Snow pass (711k/227) and oak vale (1,171k/247) are still over. Low, by the builders: 90k, 78k and under 100k.
@@ -93,6 +93,38 @@ Praised by all: receding trunks in mist, lily pads.
 4. Road: "a brown decal with blurry, torn edges, sitting on top of the snow. Sink it, with raised banks, ruts and grass overhanging."
 5. "A nearly flat floor, with small firs repeating one shape": a slope, varied heights, overlapping stands; snow on firs as rounded loads.
 Praised: the snowy firs in the middle and the path give depth, trunks frame it.
+
+**Umbra'kor fungus deep, round 1** (5-7, 5.5-7.5, 5.5-8).
+1. "The gills on the big teal cap are wide, wavy zebra bands that read as a stretched texture. They should be hundreds of fine radial blades, dark between and brighter at the rim." "Mushrooms look like smooth plastic lamps": "fine, irregular gills, translucent rims, and glow that falls off into dark stems", "darker cap tops and pools of light on the ground".
+2. Ground: "smooth, bare, grey-green mounds. It needs moss, litter, roots, small fungi and rubble."
+3. "Stems meet the ground like posts pushed in. Add flared bases, soil collars and clustered young caps."
+4. Ceiling, worst top right: "stretched, banded texture on flat planes. It needs real rock relief, hanging roots and scattered glints", or darkness.
+5. "Stream is a flat pane with blocky pale reflections and hard edges. It needs wet banks, ripples and softer reflections", stones.
+Praised by all: the stream leads into depth; teal, violet and orange is richer than the reference.
+
+**Lumeshire grain march, round 1** (5-9, 5-8.5, 6.5-8.5).
+1. "The crop is not grain. It is flat, plain yellow blades with no visible ears. It needs distinct bearded heads on stalks, some bent, catching light above darker stems."
+2. "Light is flat midday with no glow through leaves or straw. Use low backlight, bright rims and long shadows."
+3. "Poplars are thin, with clumpy leaf tufts and too much bare branch. They need dense, upswept columns with finer leaves, dark interiors and variation."
+4. "Clouds are hard-edged torn paper with stray scraps. They need soft, shaded volume."
+5. "Path is smooth tan with blotchy dark ovals and isolated blades. It needs ruts, stones, clods, straw and a ragged verge."
+Praised by all: path composition, depth, poppies and cornflowers.
+
+**Frostgard fjord, round 1, against a photograph** (5-9, 5-9, 5.5-9).
+1. "The mountains are smooth, folded low-poly wedges with knife-straight edges. They need broken rock, ledges, gullies and snow caught only on the shallower faces."
+2. "Aurora: blurry vertical blobs. Make one continuous curling ribbon with a sharp lower edge and fine rays."
+3. "Snow banks look like draped cloth: drifts, crust, buried rocks, poking grass."
+4. "Ice: a few thin, drawn-on curves. Give it thickness, branching fractures, bubbles and frost."
+5. "Almost all teal. Add warm grass, deeper blue sky and a faint horizon glow." Firs in grouped stands.
+Praised: valley framing, the aurora carried into the reflection.
+
+**Wyrmreach storm coast, round 1** (5-8, 6-8, 5.5-7.5).
+1. The two rocks are "lone, faceted pyramids dropped on the waterline": "fractured, wet clusters with rubble and foam round the base".
+2. Sea: "a low, dark, lumpy sheet with flat white foam streaks. It needs layered breakers with steep faces, torn crests, and spray", "ordered wave fronts".
+3. Grass: "uniform arched blades of one size": tussocks, mixed heights, seed heads, dead stems, one wind direction.
+4. Rain: "a few short, near-horizontal white dashes that read as scratches. Use dense, faint, slanted sheets."
+5. "The centre is empty and the tower tiny. Add a headland or cliff for mass"; a second hue; a path with mud, puddles, trampled grass.
+Praised: gray haze, silver light on the water behind the distant tower.
 
 **Wyrmreach** has no picture to be judged against. Seen by the orchestrator: the crust reads well; crystals fading between levels show a dotted pattern, and loose shards near the eye look like flat black scraps. In the black garden the sky shows blocky steps near the ember light, and the ground beyond the first rows is very dark.
 
