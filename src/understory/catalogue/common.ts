@@ -191,7 +191,7 @@ export const COMMON_FLORA: readonly PlantDefinition[] = [
   { id: 'floor_fallen_log', biome: 6, kind: 'floor', motionProfile: 'rigid', height: 0.55, weight: 0.35, conform: true, barkProfile: 'beech', build: buildFallenLog },
   { id: 'floor_mossy_stump', biome: 6, kind: 'floor', motionProfile: 'rigid', height: 0.46, weight: 0.35, conform: false, barkProfile: 'beech', build: buildMossyStump },
   { id: 'floor_round_leaf_carpet', biome: 6, kind: 'smallPlant', motionProfile: 'grass-tuft', height: 0.3, weight: 1.4, conform: true, build: createRoundLeafCarpet },
-  { id: 'floor_leaf_drift', biome: 6, kind: 'floor', motionProfile: 'rigid', height: 0.06, weight: 1.4, conform: true, build: createLeafDrift },
+  { id: 'floor_leaf_drift', biome: 6, kind: 'floor', motionProfile: 'fallen-leaf', height: 0.06, weight: 1.4, conform: true, build: createLeafDrift },
   { id: 'floor_surface_roots', biome: 6, kind: 'floor', motionProfile: 'rigid', height: 0.12, weight: 0.5, conform: true, build: createSurfaceRoots },
   { id: 'floor_moss_cushions', biome: 6, kind: 'floor', motionProfile: 'rigid', height: 0.08, weight: 0.8, conform: true, build: buildMossCushions }
 ];

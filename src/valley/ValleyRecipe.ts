@@ -49,6 +49,9 @@ export interface ValleyLand {
   readonly shore?: number;
   /** Metres the land climbs behind the shore. */
   readonly bluff?: number;
+  /** Metres the land steps up across the valley, 0 for none, and z of the foot of that step. */
+  readonly step?: number;
+  readonly stepAt?: number;
 }
 
 export interface ValleyPlanting {

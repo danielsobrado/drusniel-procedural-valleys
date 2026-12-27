@@ -60,6 +60,8 @@ export interface StyleState {
   tint: number;
   /** Soft bands of light, 0 for none. */
   steps: number;
+  /** Light the lens leaves in the darkest parts. */
+  lift: number;
   /** Share of the light's haze. */
   haze: number;
 }
@@ -120,8 +122,8 @@ export const lightState = (preset: LightId): LightState => {
 };
 
 export const styleState = (id: StyleId): StyleState => {
-  const { saturation, contrast, tint, steps, haze } = LAB_CONFIG.styles[id];
-  return { id, saturation, contrast, tint, steps, haze };
+  const { saturation, contrast, tint, steps, lift = 0, haze } = LAB_CONFIG.styles[id];
+  return { id, saturation, contrast, tint, steps, lift, haze };
 };
 
 const grassState = (id: string): ProjectState['grass'] => ({ id, ...findGrass(id).settings });
@@ -138,7 +140,7 @@ function valleyParts(id: string): Pick<ProjectState, 'valley' | 'land' | 'planti
     Object.assign(surface, { crust: recipe.crust.amount, crustPlate: recipe.crust.plate });
   }
   surface.fields = recipe.fields ?? 0;
-  return { valley: { id, seed: recipe.seed }, land: { drifts: 0, roof: 0, sea: 0, shore: 0, bluff: 0, ...land, length }, planting: { backdrop: 0, stoneDensity: 0, gathered: 0, swept: 0, sweptTo: 0, ...recipe.planting }, surface };
+  return { valley: { id, seed: recipe.seed }, land: { drifts: 0, roof: 0, sea: 0, shore: 0, bluff: 0, step: 0, stepAt: 0, ...land, length }, planting: { backdrop: 0, stoneDensity: 0, gathered: 0, swept: 0, sweptTo: 0, ...recipe.planting }, surface };
 }
 
 function subjectKind(id: string): ProjectState['subject']['kind'] | null {

@@ -7,7 +7,7 @@ Scores are ours vs reference, out of 10. A piece is won with 2 of 3 blind critic
 | silver-grass | `preset silver-grass` | tsushima-pampas-field | baseline 3.5-9, 3-9, 3.5-9; round 1 5.5-8, 5.5-8, 5.5-8 | Behind, 0 of 3 |
 | jungle | `scene coastal-jungle` | windrose-jungle (left part) | baseline 4-8.5, 3.5-8.5, 4-8.5; round 1 5-7.5, 5-7.5, 5-8 | Behind, 0 of 3 |
 | Frostgard | `scene frostgard-pine-road` | tsushima-snow | round 1 4.5-7.5, 4-8.5, 5-8; round 2 5-7.5, 5-8, 5-8; round 3 5-7, 5-7, 5-7; round 4 5.5-7.5, 4.5-6.5, 5-7.5; round 5 5.5-7.5, 5.5-7.5, 5.5-7.5 | Behind, 0 of 3 |
-| Elenoria | `scene elenoria-eternal-woods` | enshrouded-forest (right part) | round 1 5-8, 5.5-8, 5.5-8.5; round 2 6-8, 6-8.5, 6-8.5; round 3 5.5-8, 5.5-8.5, 6-8.5; round 4 5.5-8, 5.5-8, 6-8 | Behind, 0 of 3 |
+| Elenoria | `scene elenoria-eternal-woods` | enshrouded-forest (right part) | round 1 5-8, 5.5-8, 5.5-8.5; round 2 6-8, 6-8.5, 6-8.5; round 3 5.5-8, 5.5-8.5, 6-8.5; round 4 5.5-8, 5.5-8, 6-8; round 5 5.5-8, 5.5-8, 5.5-8; round 6 6-8.5, 6.5-8.5, 6-8 | Behind, 0 of 3 |
 | Grukmar | `scene grukmar-bog-marches` | photo-cypress, a photograph | round 1 5.5-9, 6-9, 6-9; round 2 5.5-9, 6-9, 5.5-9; round 3 5.5-9, 5-9.5, 5.5-9; round 4 5.5-9, 5.5-9, 5.5-9 | Behind, 0 of 3 |
 | Wyrmreach | `wyrmreach-gray-crust`, `wyrmreach-black-garden` | none | | Not judged |
 | green-hills | `scene oak-vale` | zelda-faron (left part) | baseline 6-3.5, 5.5-3.5, 6-3.5 | Not counted: that crop was hazy and without a subject. Next time against zelda-hills |
@@ -70,13 +70,13 @@ Praised: shared wind direction, diagonal slope, warm haze with depth.
 5. Depth: one flat cyan-blue haze band with a hard step from green. Several haze steps over tree layers; olive, yellow, brown and bronze variation. The three palms are near-clones, straight and evenly spaced: lean, fuller drooping crowns. Vines are thin strings with dark blobs: leafy curtains that drape and wrap trunks.
 Praised: framing with a bright opening, plant variety, bark and ivy on the right trunk.
 
-**Elenoria eternal woods, after round 4** (5.5-8, 5.5-8, 6-8). Crowns are no longer named first by most: two of three start with the ground.
-1. Ground from the middle back: "a flat, open plane with smeared horizontal streaks and airbrushed neon-green moss patches. It should be uneven earth with thick, curled, overlapping leaves, with moss sitting in the hollows."
-2. Haze is "a milky beige smear painted over the upper-right crowns, wiping out the leaves. It should glow through gaps, with rim-lit leaf edges, distinct shafts and dark leaf masses kept intact."
-3. Shrubs: "speckled, see-through puffs. They need visible stems, leaf masses and dark interiors."
-4. Litter: same-size orange chips; mixed size, browns, curl, contact shadow. The near plants: vary size, tilt, damage, thin out the edge.
-5. "Evenly spaced trunks on bare sand, like a parkland. Close it with a bank, understorey and overlapping dark masses."
-Praised: near leaves, low warm sun, the dark trunk at the right.
+**Elenoria eternal woods, after round 6** (6-8.5, 6.5-8.5, 6-8), its best so far.
+1. Ground, whole middle band: "a stretched, rippled surface with smeared dark streaks and repeating flakes. It needs distinct curled leaves at varied scale, with cast shadows and moss patches", stones, small plants.
+2. Light: "a uniform sepia wash with a blank cream sky. It needs a hot sun core breaking through branches, visible shafts, and deep cool shade beside them."
+3. Crowns: "fine, uniform speckle. They need layered sprays with readable leaf edges, dark interiors and bright rims."
+4. Bushes: "rounded, fuzzy, in a row". The boulder "sits on the soil like a prop. Bury its base, pile litter against it and add moss."
+5. Near plants: "one large, clean, repeated shape packed into a hedge-like strip along the bottom. Vary size, angle and damage, and let the patch thin out irregularly."
+Praised: veins, translucency and yellowing of the near leaves, warm backlight, layout, trunks at the right, hazy tree line.
 
 **Grukmar bog marches, after round 4** (5.5-9 three times, against a photograph).
 1. "Foliage is clumped into dark, hard-edged broadleaf balls", "like oak". "It should be feathery, fine-needled, flat-layered cypress sprays, bright yellow-green where lit."
@@ -94,21 +94,17 @@ Praised by all: receding trunks in mist, lily pads.
 5. "A nearly flat floor, with small firs repeating one shape": a slope, varied heights, overlapping stands; snow on firs as rounded loads.
 Praised: the snowy firs in the middle and the path give depth, trunks frame it.
 
-**Umbra'kor fungus deep, round 1** (5-7, 5.5-7.5, 5.5-8).
-1. "The gills on the big teal cap are wide, wavy zebra bands that read as a stretched texture. They should be hundreds of fine radial blades, dark between and brighter at the rim." "Mushrooms look like smooth plastic lamps": "fine, irregular gills, translucent rims, and glow that falls off into dark stems", "darker cap tops and pools of light on the ground".
-2. Ground: "smooth, bare, grey-green mounds. It needs moss, litter, roots, small fungi and rubble."
-3. "Stems meet the ground like posts pushed in. Add flared bases, soil collars and clustered young caps."
-4. Ceiling, worst top right: "stretched, banded texture on flat planes. It needs real rock relief, hanging roots and scattered glints", or darkness.
-5. "Stream is a flat pane with blocky pale reflections and hard edges. It needs wet banks, ripples and softer reflections", stones.
-Praised by all: the stream leads into depth; teal, violet and orange is richer than the reference.
+**Umbra'kor fungus deep, after round 3: 0 of 3, all narrow** (6-6.5 three times; round 2 6.5-6 won, 6.5-7, 6.3-7).
+1. Caps: "read as pleated skirts or torn paper. The gills are thick, stiff strips with ragged ends. They should be fine, dense radial gills under a smooth, closed cap rim", "thin, translucent gills with a soft inner glow". Round 2's caps were closer.
+2. Slopes: "smooth, airbrushed mounds" beyond the near ground: "broken relief, moss, roots, rock breaks and plants of varied height".
+3. Stream: "broad, hard pale bands that look painted on. Broken reflections of the glowing caps, fine ripples and a wet, dark bank edge."
+4. "A pale, slug-like shape floats at upper right with no visible support. Remove or anchor it."
+5. "Teal, violet and orange compete at similar strength. Let teal dominate, the others as small accents"; purple caps "flat saturated violet with little form". Backdrop: layered silhouettes in haze, glow points of varied size.
+Praised: the richer scene, stream, depth, plant variety, orange accents.
 
-**Lumeshire grain march, round 1** (5-9, 5-8.5, 6.5-8.5).
-1. "The crop is not grain. It is flat, plain yellow blades with no visible ears. It needs distinct bearded heads on stalks, some bent, catching light above darker stems."
-2. "Light is flat midday with no glow through leaves or straw. Use low backlight, bright rims and long shadows."
-3. "Poplars are thin, with clumpy leaf tufts and too much bare branch. They need dense, upswept columns with finer leaves, dark interiors and variation."
-4. "Clouds are hard-edged torn paper with stray scraps. They need soft, shaded volume."
-5. "Path is smooth tan with blotchy dark ovals and isolated blades. It needs ruts, stones, clods, straw and a ragged verge."
-Praised by all: path composition, depth, poppies and cornflowers.
+**Lumeshire grain march, after round 3** (4.5-8.5 three times): worse than round 2 (6-8, 5.5-8, 6.3-8.3), so its look was taken back.
+What failed: "one mustard yellow on near-black stems, like a cartoon", "ragged columns of coarse lime chips", "smooth orange plastic" road, "separate sticks on bare soil".
+Still open from round 2: light through ears and awns with stems grading "from gold to shaded brown" (never near black), fine dense poplars, soft cloud edges, a road with ruts, clods, stones and a ragged verge, bent stalks, straw and leaves at the base.
 
 **Frostgard fjord, round 1, against a photograph** (5-9, 5-9, 5.5-9).
 1. "The mountains are smooth, folded low-poly wedges with knife-straight edges. They need broken rock, ledges, gullies and snow caught only on the shallower faces."

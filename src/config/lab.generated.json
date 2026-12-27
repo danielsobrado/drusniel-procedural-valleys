@@ -611,6 +611,18 @@
       "max": 12,
       "step": 0.1,
       "default": 0
+    },
+    "step": {
+      "min": 0,
+      "max": 12,
+      "step": 0.1,
+      "default": 0
+    },
+    "stepAt": {
+      "min": -80,
+      "max": 80,
+      "step": 1,
+      "default": 0
     }
   },
   "planting": {
@@ -958,6 +970,12 @@
       "step": 1,
       "default": 0
     },
+    "lift": {
+      "min": 0,
+      "max": 0.1,
+      "step": 0.001,
+      "default": 0
+    },
     "haze": {
       "min": 0,
       "max": 3,
@@ -1085,6 +1103,12 @@
       "default": 0
     },
     "relief": {
+      "min": 0,
+      "max": 1.5,
+      "step": 0.01,
+      "default": 0
+    },
+    "crumbs": {
       "min": 0,
       "max": 1.5,
       "step": 0.01,
@@ -1273,6 +1297,7 @@
       "contrast": 1,
       "tint": 0,
       "steps": 0,
+      "lift": 0,
       "haze": 1
     },
     "painted": {
@@ -1283,6 +1308,7 @@
       "contrast": 1.08,
       "tint": 0.4,
       "steps": 7,
+      "lift": 0,
       "haze": 1.1
     },
     "storybook": {
@@ -1293,6 +1319,7 @@
       "contrast": 0.88,
       "tint": 0.35,
       "steps": 5,
+      "lift": 0,
       "haze": 0.8
     },
     "deep_shade": {
@@ -1303,6 +1330,7 @@
       "contrast": 1.15,
       "tint": 0.34,
       "steps": 0,
+      "lift": 0,
       "haze": 1
     },
     "storm": {
@@ -1313,6 +1341,7 @@
       "contrast": 1.1,
       "tint": 0.34,
       "steps": 0,
+      "lift": 0,
       "haze": 1.1
     },
     "grim": {
@@ -1323,7 +1352,19 @@
       "contrast": 1.22,
       "tint": 0.4,
       "steps": 0,
+      "lift": 0,
       "haze": 1.25
+    },
+    "amber_wood": {
+      "label": "Amber wood",
+      "shadow": "#747f88",
+      "light": "#97836a",
+      "saturation": 0.97,
+      "contrast": 1.08,
+      "tint": 0.4,
+      "steps": 0,
+      "lift": 0.013,
+      "haze": 1
     }
   },
   "leafPalettes": {

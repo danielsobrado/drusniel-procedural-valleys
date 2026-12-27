@@ -139,6 +139,8 @@ export class VegetationKit {
     });
     const crown = leaves as BufferGeometry | null;
     setCrown(crown?.boundingBox?.min.y ?? 0, crown?.boundingBox?.max.y ?? shape.height);
+    // Cushions of leaves down to the soil shade more than the thin stems within.
+    const hidesWood = crown !== null && species.group === 'shrub' && shape.massing > 0;
     const picture = this.billboardLevel(tree, meshes);
     const layer = new VegetationLayer({
       name: species.id,
@@ -147,7 +149,7 @@ export class VegetationKit {
       foot: 0.4 + shape.height * 0.06,
       levels: picture === null ? meshes : [...meshes, picture.level],
       silhouette: {
-        geometry: silhouetteGeometry(species.id, [meshes[meshes.length - 1].parts[0].geometry], crown === null ? null : crownShadowGeometry(crown, species.id)),
+        geometry: silhouetteGeometry(species.id, hidesWood ? [] : [meshes[meshes.length - 1].parts[0].geometry], crown === null ? null : crownShadowGeometry(crown, species.id)),
         material: this.shadowMaterial(species.palette.autumn !== undefined),
         castShadow: true
       },
