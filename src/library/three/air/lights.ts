@@ -30,6 +30,8 @@ export interface LightTone extends SkyColors {
   readonly spores?: number;
   /** Small lights on the roof of a cavern. */
   readonly glints?: number;
+  /** 0 for a light too faint to throw shadows. */
+  readonly shadows?: number;
 }
 
 /** The lights scenes name in `ValleyLight.preset`. */

@@ -81,6 +81,7 @@ export class SunRig {
     const [turn, height] = [(azimuth * Math.PI) / 180, (elevation * Math.PI) / 180];
     this.direction.set(Math.cos(height) * Math.sin(turn), Math.sin(height), Math.cos(height) * Math.cos(turn));
     this.environment.sunDirection.value.copy(this.direction);
+    this.sun.castShadow = tone.shadows !== 0;
     this.sun.color.set(tone.sun);
     this.sun.intensity = tone.sunPower * intensity;
     this.fill.color.set(tone.zenith).lerp(new Color(tone.horizon), 0.3);

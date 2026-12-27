@@ -285,6 +285,7 @@
     "clouds": 0,
     "disc": 0,
     "spores": 0.8,
-    "glints": 1
+    "glints": 1,
+    "shadows": 0
   }
 }

@@ -41,7 +41,7 @@ const sprouts = (b: OrganicMeshBuilder): void => {
     const top: Point = [x + Math.cos(turn) * lean, tall, z + Math.sin(turn) * lean];
     const wide = lerp(0.016, 0.04, chance(6)) * (0.6 + tall * 2.4);
     b.addTube([[x, -0.02, z], [x + Math.cos(turn) * lean * 0.3, tall * 0.55, z + Math.sin(turn) * lean * 0.3], top], [wide * 0.24, wide * 0.17, wide * 0.15], 4, { colorBase: STEM[0], colorTip: STEM[1], capEnd: false });
-    b.addBlob({ center: [top[0], top[1], top[2]], radiusX: wide, radiusY: wide * lerp(0.6, 1.1, chance(7)), radiusZ: wide, rings: 4, sides: 8, colorBase: CAP[1], colorTop: CAP[0] });
+    b.addBlob({ center: [top[0], top[1], top[2]], radiusX: wide, radiusY: wide * lerp(0.6, 1.1, chance(7)), radiusZ: wide, rings: 5, sides: 13, colorBase: CAP[1], colorTop: CAP[0] });
   }
 };
 

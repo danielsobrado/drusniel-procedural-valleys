@@ -103,7 +103,7 @@ function writeBody(writer: MeshWriter, { foot, heading, height, radius, cap, thr
   const onCap = (angle: number, out: number, down: number): Vec3 => add(top, add(scale(up, -down), add(scale(right, Math.cos(angle) * out), scale(ahead, Math.sin(angle) * out))));
   const droop = (share: number, angle: number): number => leafDroop * cap * 0.55 * share ** 4 * (1 + 0.5 * Math.cos(angle * 5 + draw(6) * TAU) * gnarl);
   const domeAt = (angle: number, share: number): Vec3 => onCap(angle, rimAt(angle) * Math.sin(share * Math.PI * 0.5), deep * (1 - Math.cos(share * Math.PI * 0.5)) * 0.8 + (droop(share, angle) + torn(angle) * cap * share ** 6));
-  writeSkin(writer, detail.dome, detail.sides, 'cap', (angle, share) => ({ place: domeAt(angle, share), tones: [lerp(0.8, 1, share), draw(7), 0.03 + 0.36 * smoothstep(0.62, 1, share) ** 3] }), bend);
+  writeSkin(writer, detail.dome, detail.sides, 'cap', (angle, share) => ({ place: domeAt(angle, share), tones: [lerp(0.8, 1, share), draw(7), 0.02 + 0.3 * smoothstep(0.7, 1, share) ** 3] }), bend);
   // Gills from the rim back to the stem; a shader draws the single folds.
   writeSkin(writer, detail.gills, detail.sides, 'gills', (angle, share) => {
     const rim = domeAt(angle, 1);

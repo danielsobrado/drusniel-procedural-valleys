@@ -5,10 +5,10 @@ import { ROOF_REACH, roofHeight } from '../../valley/roof';
 import type { ValleyRecipe } from '../../valley/ValleyRecipe';
 import type { VegetationEnvironment } from './environment';
 import { LOOK_VALUES } from './looks/values';
-import { dFdx, dFdy, cross, mix, normalize, normalView, normalWorldGeometry, positionView, positionWorld, smoothstep as ease, vec2, vec3, type ShaderNode } from './tsl';
+import { dFdx, dFdy, cross, mix, normalize, normalView, normalWorldGeometry, positionView, positionWorld, pow, smoothstep as ease, vec2, vec3, type ShaderNode } from './tsl';
 
 /** Points across the roof and how much closer they lie in its middle; stones that hang from it: how many, their sides and the rings of each. */
-const ROOF = { across: 58, closer: 1.5, stones: 120, sides: 6, rings: 3 } as const;
+const ROOF = { across: 40, closer: 1.6, stones: 76, sides: 6, rings: 3 } as const;
 
 /** Broken rock in the dark: masses with ledges, lit only by what glows below. */
 function createRockMaterial(environment: VegetationEnvironment): MeshStandardNodeMaterial {
@@ -16,10 +16,14 @@ function createRockMaterial(environment: VegetationEnvironment): MeshStandardNod
   const { tones, metres, depth, shine } = LOOK_VALUES.cavernRock;
   const material = new MeshStandardNodeMaterial({ roughness: 0.8, metalness: 0 });
   material.name = 'cavern-rock';
-  // Slanted planes, so that hanging sides are not drawn out into bands.
-  const across = vec2(positionWorld.x.add(positionWorld.y.mul(0.83)), positionWorld.z.sub(positionWorld.y.mul(0.71)));
-  const ridged = (size: number): ShaderNode => noise(across.div(size)).sub(0.5).abs().mul(-2).add(1);
-  const height = noise(across.div(metres[0])).mul(0.5).add(ridged(metres[1]).mul(0.32)).add(ridged(metres[2]).mul(0.12)).toVar();
+  const relief = (across: ShaderNode): ShaderNode => {
+    const ridged = (size: number): ShaderNode => noise(across.div(size)).sub(0.5).abs().mul(-2).add(1);
+    return noise(across.div(metres[0])).mul(0.5).add(ridged(metres[1]).mul(0.32)).add(ridged(metres[2]).mul(0.12));
+  };
+  // Seen from three sides, so that no hanging face is drawn out into bands.
+  const sides = pow(normalWorldGeometry.abs(), vec3(5)).toVar();
+  const { x, y, z } = positionWorld;
+  const height = relief(vec2(x, z)).mul(sides.y).add(relief(vec2(z, y)).mul(sides.x)).add(relief(vec2(x, y)).mul(sides.z)).div(sides.x.add(sides.y).add(sides.z)).toVar();
   const [dx, dy] = [dFdx(positionView), dFdy(positionView)];
   const [r1, r2] = [cross(dy, normalView), cross(normalView, dx)];
   const area = dx.dot(r1).toVar();

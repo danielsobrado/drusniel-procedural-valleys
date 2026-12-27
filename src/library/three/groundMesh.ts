@@ -10,7 +10,7 @@ import { farFields } from './looks/fields';
 import { gustWaves, meadowPatches } from './looks/meadow';
 import { applyShadowLooks } from './looks/shadows';
 import { LOOK_VALUES } from './looks/values';
-import { cameraPosition, float, max, mix, normalize, normalWorldGeometry, oneMinus, positionWorld, smoothstep, texture, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
+import { cameraPosition, float, max, mix, normalize, normalWorldGeometry, oneMinus, positionWorld, pow, smoothstep, texture, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
 import type { SurfaceTextures } from './textures';
 
 /** Bumps of the ground in the world, as a slope along x and z. */
@@ -159,7 +159,11 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const bright = environment.snowColor.mul(feet === undefined ? float(1) : oneMinus(feet.x.mul(hollow)));
     const settled = mix(bright, vec3(...specks.color), dropped.mul(specks.share));
     material.colorNode = vec4(mix(paved, settled, lying).mul(dim), 1);
-    material.emissiveNode = environment.glowOn(mix(paved, settled, lying));
+    // Wet banks mirror what shines above them, in glints and more of it from a low eye.
+    const { strength, least } = LOOK_VALUES.wetGlow;
+    const low = pow(oneMinus(cameraPosition.sub(positionWorld).normalize().dot(normalWorldGeometry).clamp()), 4).add(least);
+    const shining = environment.glowAt(positionWorld).mul(oneMinus(shore)).mul(low).mul(smoothstep(0.35, 0.8, fine)).mul(strength);
+    material.emissiveNode = environment.glowOn(mix(paved, settled, lying)).add(shining);
     applyShadowLooks(material, environment, false);
   });
   return {
