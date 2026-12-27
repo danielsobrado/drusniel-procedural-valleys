@@ -31,7 +31,7 @@ const hedge = ([x0, z0]: readonly [number, number], [x1, z1]: readonly [number, 
 export const LUMESHIRE: readonly ValleyDefinition[] = [
   valley('lumeshire-grain-march', 'Grain march', 'A road through ripe wheat, poplars and hedges under fair-weather clouds', 'summer', {
     seed: SEED,
-    light: ['fair', 142, 21, 0.3],
+    light: ['fair', 142, 21, 0.12],
     land: LAND,
     planting: { treeDensity: 0.3, groves: 0.7, clearing: 60, shrubDensity: 0, understoryDensity: 40, grassCover: 1, backdrop: 1, stoneDensity: 0 },
     trees: [{ species: 'poplar', weight: 2, scale: 0.8, shape: POPLAR }, { species: 'oak', weight: 3, scale: 0.6 }],
@@ -47,5 +47,5 @@ export const LUMESHIRE: readonly ValleyDefinition[] = [
     fields: 62,
     grass: 'wheat',
     soil: ['#9a7a45', '#7b6038', '#86693c']
-  }, { realm: 'lumeshire', style: 'storybook', wind: { bearing: 160, strength: 0.95, gusts: 1.1, speed: 1 }, leaf: { flecks: 0, transmission: 1.25, canopy: 0.3 }, start: { x: road.centre(52), z: 52, yaw: 0, pitch: 0.03 } })
+  }, { realm: 'lumeshire', style: 'storybook', wind: { bearing: 160, strength: 0.95, gusts: 1.1, speed: 1 }, leaf: { flecks: 0, transmission: 1.1, canopy: 0.3 }, start: { x: road.centre(52), z: 52, yaw: 0, pitch: 0.03 } })
 ];

@@ -3,10 +3,10 @@ import { PLUME_COLORS, type BladePalette, type BladeSettings, type BladeShape } 
 import { findGrass } from '../../blades/grasses';
 import { OUTLINE_CODES } from '../../blades/silhouette';
 import { createPlumeTemplate, PLUME, PLUME_DETAILS, simplerPlume } from '../../blades/plume';
-import { createEarTemplate, EAR, EAR_DETAILS } from '../../blades/ears';
+import { createEarTemplate, createStandTemplate, EAR, EAR_DETAILS, STAND } from '../../blades/ears';
 import { createBladeTemplate, drawnStems, TILE_SIZE, type BladeReach } from '../../blades/stems';
 import { createBladeMaterial, grassField, MAX_PRESSES, type BladeMaterial } from './bladeMaterial';
-import { createEarMaterial } from './earMaterial';
+import { createEarMaterial, createStandMaterial } from './earMaterial';
 import type { VegetationEnvironment } from './environment';
 import type { FoliageMaterial } from './FoliageMaterial';
 import { GrassFieldMap } from './GrassFieldMap';
@@ -69,6 +69,9 @@ export class BladeField {
   /** Made with the first ear. */
   private ears: TileLayer | null = null;
   private earMaterial: FoliageMaterial | null = null;
+  /** Strips that stand for single stems far off. */
+  private stands: TileLayer | null = null;
+  private standMaterial: FoliageMaterial | null = null;
   private readonly extent: readonly [number, number];
   private readonly heights: readonly [number, number];
   private readonly heightsNear: BladeFieldOptions['heightsNear'];
@@ -97,6 +100,7 @@ export class BladeField {
       reach: this.shown
     }, this.map);
     this.tiles = new TileLayer(this.object, 'blade-tile', this.blades.material);
+    this.blades.uniforms.bladesTo.value = this.bladesTo;
     this.grow();
   }
 
@@ -106,9 +110,15 @@ export class BladeField {
     return { near, far: far * this.settings.reach };
   }
 
+  /** Metres single blades reach; far grain is drawn by the strip. */
+  private get bladesTo(): number {
+    const { near, far } = this.shown;
+    return this.settings.ears > 0 ? Math.min(far, near * STAND.from[1] * 1.15) : far;
+  }
+
   /** Stems drawn at the moment. */
   public get stemCount(): number {
-    return this.tiles.drawn + (this.plumes?.drawn ?? 0) + (this.ears?.drawn ?? 0);
+    return this.tiles.drawn + (this.plumes?.drawn ?? 0) + (this.ears?.drawn ?? 0) + (this.stands?.drawn ?? 0);
   }
 
   /** Metres its tall patches reach. */
@@ -137,6 +147,7 @@ export class BladeField {
     }
     uniforms.near.value = this.shown.near;
     uniforms.far.value = this.shown.far;
+    uniforms.bladesTo.value = this.bladesTo;
     if (shape !== undefined) {
       uniforms.outline.value = OUTLINE_CODES[shape];
     }
@@ -173,6 +184,7 @@ export class BladeField {
       this.map?.update(x, z, far, String(this.settings.patchMeters));
     }
     const wanted = new Set<string>();
+    const near = new Set<string>();
     const [column, row] = [Math.round(x / TILE_SIZE), Math.round(z / TILE_SIZE)];
     const rings = Math.ceil(far / TILE_SIZE) + 1;
     const [lastColumn, lastRow] = this.extent.map((metres) => Math.floor((metres + TILE_SIZE / 2 - 0.01) / TILE_SIZE));
@@ -187,12 +199,16 @@ export class BladeField {
         }
         const key = `${i}:${j}`;
         wanted.add(key);
+        if (nearest <= this.bladesTo) {
+          near.add(key);
+        }
         this.place(key, i, j, nearest);
       }
     }
-    this.tiles.keep(wanted);
+    this.tiles.keep(near);
     this.plumes?.keep(wanted);
-    this.ears?.keep(wanted);
+    this.ears?.keep(near);
+    this.stands?.keep(wanted);
   }
 
   public dispose(): void {
@@ -201,6 +217,8 @@ export class BladeField {
     this.plumeMaterial?.dispose();
     this.ears?.clear();
     this.earMaterial?.dispose();
+    this.stands?.clear();
+    this.standMaterial?.dispose();
     this.blades.material.dispose();
     this.map?.dispose();
     this.object.removeFromParent();
@@ -222,8 +240,13 @@ export class BladeField {
       this.earMaterial ??= createEarMaterial(this.environment, this.ground, this.blades.uniforms);
       this.ears ??= new TileLayer(this.object, 'ear-tile', this.earMaterial);
       this.ears.grow(EAR_DETAILS.map((detail) => ({ from: detail.from, ...createEarTemplate(detail) })), Math.max(1, Math.round(stems * ears)));
+      const { tallHeight, seedHeight, earLength } = this.settings;
+      this.standMaterial ??= createStandMaterial(this.environment, this.ground, this.blades.uniforms, (earLength * 0.95) / ((tallHeight * seedHeight + earLength * 0.7) * STAND.tall));
+      this.stands ??= new TileLayer(this.object, 'stand-tile', this.standMaterial);
+      this.stands.grow([{ from: 0, ...createStandTemplate() }], Math.round(STAND.dense * TILE_SIZE * TILE_SIZE));
     } else {
       this.ears?.clear();
+      this.stands?.clear();
     }
   }
 
@@ -234,12 +257,18 @@ export class BladeField {
     const heights = tight && this.heightsNear !== undefined ? this.heightsNear(x, z, TILE_SIZE / 2) : this.heights;
     const { tallHeight, seedHeight, plumes, plumeLength, ears, earLength } = this.settings;
     const tall = Math.max(1.5, tallHeight * seedHeight);
-    this.tiles.place(key, x, z, distance, drawnStems(this.tiles.count, distance, this.shown), heights, tall);
+    const single = distance <= this.bladesTo;
+    if (single) {
+      this.tiles.place(key, x, z, distance, drawnStems(this.tiles.count, distance, this.shown), heights, tall);
+    }
     if (plumes > 0) {
       const reach = { near: this.reach.near * PLUME.nearShare, far: this.shown.far };
       this.plumes?.place(key, x, z, distance, drawnStems(this.plumes.count, distance, reach, PLUME.thinning), heights, tall + plumeLength * PLUME.largest);
     }
-    if (ears > 0) {
+    if (ears > 0 && distance + TILE_SIZE * 1.5 > this.reach.near * STAND.from[0]) {
+      this.stands?.place(key, x, z, distance, this.stands.count, heights, tall + earLength);
+    }
+    if (ears > 0 && single) {
       const reach = { near: this.reach.near * EAR.nearShare, far: this.shown.far };
       this.ears?.place(key, x, z, distance, drawnStems(this.ears.count, distance, reach, EAR.thinning), heights, tall + earLength * EAR.largest);
     }

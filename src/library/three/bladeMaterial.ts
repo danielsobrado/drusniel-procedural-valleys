@@ -63,6 +63,8 @@ export interface BladeUniforms {
   readonly plumeAged: { value: Color };
   readonly near: NumberUniform;
   readonly far: NumberUniform;
+  /** Metres where single blades end, where something else takes over before `far`. */
+  readonly bladesTo: NumberUniform;
   readonly focus: { value: Vector2 };
   /** World x, y, z and radius of each press; radius 0 is none. */
   readonly presses: readonly Vector4[];
@@ -161,6 +163,7 @@ function createUniforms(settings: BladeSettings, palette: BladePalette, shape: B
     plumeAged: uniform(new Color(palette.plumeAged ?? PLUME_COLORS.plumeAged)),
     near: uniform(reach.near),
     far: uniform(reach.far),
+    bladesTo: uniform(reach.far),
     focus: uniform(new Vector2()),
     presses,
     pressNodes: uniformArray(presses, 'vec4')
@@ -201,7 +204,7 @@ export function createBladeMaterial(
 
     const distance = place.sub(uniforms.focus as ShaderNode).length().toVar();
     const kept = min(float(1), pow(uniforms.near.div(distance.max(0.01)), THINNING)).toVar();
-    const edge = oneMinus(smoothstep(uniforms.far.mul(0.8), uniforms.far, distance));
+    const edge = oneMinus(smoothstep(uniforms.bladesTo.mul(0.8), uniforms.bladesTo, distance));
     const coverage = smoothstep(rank, rank.add(0.1), kept.mul(1.1)).mul(edge).toVar();
     // Out of sight until the stem turns out to be drawn; most of the work is behind these tests.
     const result = vec3(stem.x, HIDDEN, stem.y).toVar();

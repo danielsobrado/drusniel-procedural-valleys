@@ -30,7 +30,7 @@ export function cartRoad(environment: VegetationEnvironment, { place, color, wor
   const earth = color.mul(patch.mul(0.35).add(0.8)).mul(mix(crumbled.sub(0.5).mul(crumbs * 2).add(1.04), vec3(...packed).mul(fine.mul(0.2).add(0.9)), inRut));
   const strewn = smoothstep(0.42, 0.75, patch.add(oneMinus(inRut).mul(0.2))).mul(loose).mul(oneMinus(inRut.mul(0.6)));
   const line = oneMinus(strewn.mul(stones));
-  const gravel = mix(earth, vec3(0.42, 0.37, 0.3).mul(found.z.mul(1.5).add(0.25)), smoothstep(line, line.add(0.1), found.w).mul(smoothstep(0, 0.05, strewn)));
+  const gravel = mix(earth, vec3(0.46, 0.36, 0.25).mul(found.z.mul(1.5).add(0.25)), smoothstep(line, line.add(0.1), found.w).mul(smoothstep(0, 0.05, strewn)));
   // Stalks lie in every direction: thin strokes in a few of them.
   const stroke = (turn: number, shift: number): ShaderNode => {
     const [c, s] = [Math.cos(turn), Math.sin(turn)];
