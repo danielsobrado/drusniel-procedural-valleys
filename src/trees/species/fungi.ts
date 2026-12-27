@@ -12,7 +12,7 @@ export const FUNGI: readonly TreeSpeciesRow[] = [
     form: 'umbrella',
     leaf: 'heather',
     bark: 'fungus',
-    palette: { shade: '#1d3f4a', light: '#14c2c4', bark: '#24383a' },
+    palette: { shade: '#1d3f4a', light: '#14c2c4', bark: '#1b2c2f' },
     shape: { ...FUNGUS, height: 13, trunkRadius: 0.4, flare: 1.7, flutes: 6, fluteDepth: 0.7, stems: 1, young: 7, lean: 0.06, sweep: 1.45, crownBase: 0.72, crownWidth: 0.36, lopsided: 0.35, leafDroop: 0.4, tiers: 2, vines: 40, vineLength: 0.55 }
   },
   {

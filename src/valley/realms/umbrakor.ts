@@ -28,7 +28,7 @@ const GIANTS = [
 ] as const;
 
 /** Undergrowth of the near half: what grows there, its share and its size. */
-const GROWN = [['umbrakor_frond', 0.34, 0.85], ['umbrakor_moss_cushion', 0.62, 1], ['umbrakor_sprouts', 0.76, 1.5], ['umbrakor_drape', 0.88, 0.9], ['umbrakor_rubble', 1, 0.7]] as const;
+const GROWN = [['umbrakor_frond', 0.46, 1], ['umbrakor_moss_cushion', 0.68, 0.9], ['umbrakor_sprouts', 0.8, 1.5], ['umbrakor_drape', 0.9, 0.9], ['umbrakor_rubble', 1, 0.7]] as const;
 
 /** Plants over both banks, densest along the river and round the feet of the giants. */
 const undergrowth = (count: number): PlacedPlant[] =>
@@ -41,12 +41,12 @@ const undergrowth = (count: number): PlacedPlant[] =>
     const kind = GROWN.findIndex(([, share]) => pick <= share);
     const [id, , size] = GROWN[kind];
     const common = { kind: 'plant', id, size: size * (0.65 + 0.8 * chance(5) ** 1.6), turn: chance(6) * Math.PI * 2 } as const;
-    if (place < 0.22) {
+    if (place < 0.2) {
       const [, x, at, large] = GIANTS[Math.floor(chance(7) * GIANTS.length)];
       const [angle, out] = [chance(8) * Math.PI * 2, large * (0.7 + 1.5 * chance(9))];
       return { ...common, x: x + Math.cos(angle) * out, z: at + Math.sin(angle) * out };
     }
-    const beside = place < 0.62 ? 0.5 + 2.6 * chance(7) ** 1.5 : 3 + 15 * chance(7);
+    const beside = place < 0.5 ? 0.5 + 2.6 * chance(7) ** 1.5 : 3 + 19 * chance(7);
     return { ...common, x: river.centre(z) + side * (LAND.stream * 0.5 + beside), z };
   }).filter(({ x, z }) => Math.hypot(x, z - 52) > 2.6);
 
@@ -62,10 +62,10 @@ export const UMBRAKOR: readonly ValleyDefinition[] = [
     stones: plants(['stone_boulder', 1.5], ['stone_slab', 1.5], ['umbrakor_rubble', 5], ['stone_cobbles', 6, 'water', 1.2]),
     placed: [
       ...banks(50, -10, 1.7),
-      ...undergrowth(420),
+      ...undergrowth(620),
       ...placed('tree', ...GIANTS),
       ...placed('shrub', ['lantern_cap', -4.9, 45.4, 0.17, 1, 0], ['lantern_cap', -5.8, 44.6, 0.11, 3, 1], ['veil_bell', 8.6, 43.4, 0.24, 2, 1], ['ember_cup', 5.4, 46.2, 1, 1], ['ember_cup', 6.2, 44.2, 0.8, 3, 1], ['ember_cup', -6.4, 42.6, 0.9, 2]),
-      ...placed('plant', ['stone_boulder', 7.4, 46.6, 1, 1], ['stone_crag', -8.4, 45.2, 1.1, 2.4], ['umbrakor_sprouts', -3.2, 46.6, 1.7, 1], ['umbrakor_sprouts', -4.6, 44.8, 2, 2], ['umbrakor_sprouts', -2.9, 43.4, 1.5, 3], ['umbrakor_sprouts', 4.3, 43.6, 1.8, 4], ['umbrakor_sprouts', -7.2, 41.5, 2, 5], ['umbrakor_rubble', -2.5, 45.2, 1, 1], ['umbrakor_rubble', 3.6, 45.4, 0.8, 2], ['umbrakor_rubble', 4.9, 43.6, 1.25, 1.1], ['umbrakor_rubble', 5.5, 42.5, 1, 0.4], ['umbrakor_rubble', 7.2, 41.2, 1.3, 2.2], ['stone_boulder', 4, 40.6, 0.95, 0.7], ['stone_cobbles', 4.9, 44.9, 1.1, 2], ['umbrakor_rubble', 1.2, 45.7, 0.8, 2.4], ['stone_cobbles', 1.2, 46.8, 1.2, 1.3], ['umbrakor_rubble', 0.8, 44, 1, 0.2], ['umbrakor_rubble', 0.2, 42.6, 1.1, 2.7], ['stone_boulder', -1.2, 40.8, 0.8, 1.9], ['stone_cobbles', -1.9, 44, 1.2, 1], ['stone_cobbles', 2.6, 42.8, 1.2, 2])
+      ...placed('plant', ['stone_boulder', 7.4, 46.6, 1, 1], ['stone_crag', -8.4, 45.2, 1.1, 2.4], ['umbrakor_sprouts', -3.2, 46.6, 1.7, 1], ['umbrakor_sprouts', -4.6, 44.8, 2, 2], ['umbrakor_sprouts', -2.9, 43.4, 1.5, 3], ['umbrakor_sprouts', 4.3, 43.6, 1.8, 4], ['umbrakor_sprouts', -7.2, 41.5, 2, 5], ['floor_leaf_litter', 5.6, 45.9, 1.1, 1], ['floor_leaf_litter', 6.3, 44.5, 1, 2], ['floor_leaf_litter', -6.3, 42.9, 1, 3], ['umbrakor_rubble', -2.5, 45.2, 1, 1], ['umbrakor_rubble', 3.6, 45.4, 0.8, 2], ['umbrakor_rubble', 4.9, 43.6, 1.25, 1.1], ['umbrakor_rubble', 5.5, 42.5, 1, 0.4], ['umbrakor_rubble', 7.2, 41.2, 1.3, 2.2], ['stone_boulder', 4, 40.6, 0.95, 0.7], ['stone_cobbles', 4.9, 44.9, 1.1, 2], ['umbrakor_rubble', 1.2, 45.7, 0.8, 2.4], ['stone_cobbles', 1.2, 46.8, 1.2, 1.3], ['umbrakor_rubble', 0.8, 44, 1, 0.2], ['umbrakor_rubble', 0.2, 42.6, 1.1, 2.7], ['stone_boulder', -1.2, 40.8, 0.8, 1.9], ['stone_cobbles', -1.9, 44, 1.2, 1], ['stone_cobbles', 2.6, 42.8, 1.2, 2])
     ],
     grass: 'cave_moss',
     soil: ['#475550', '#2c3638', '#1b2124']

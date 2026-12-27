@@ -49,7 +49,7 @@ function mirrored(environment: VegetationEnvironment, towards: ShaderNode, open:
 function capsInWater(environment: VegetationEnvironment, ground: GroundNodes, place: ShaderNode, way: ShaderNode, climb: ShaderNode): ShaderNode {
   const { noise, glowMap } = environment;
   const { steps, first, growth, haze } = LOOK_VALUES.mirror;
-  const { seat, soft, spread, broken, calm } = LOOK_VALUES.capMirror;
+  const { seat, soft, spread, broken, calm, low } = LOOK_VALUES.capMirror;
   return Fn(() => {
     const light = vec3(0).toVar();
     If(glowMap.lit.greaterThan(0), () => {
@@ -59,9 +59,9 @@ function capsInWater(environment: VegetationEnvironment, ground: GroundNodes, pl
       for (let step = 0, reach = first; step < steps; step += 1, reach *= growth) {
         const walked = ripple.sub(0.5).mul(broken).add(1).mul(reach).toVar();
         const spot = place.add(way.mul(walked)).toVar();
-        const top = (ground.canopy?.(spot) ?? vec2(0, 0)).y.toVar();
+        const top = (ground.canopy?.(spot) ?? vec2(0, 0)).y.max(low).toVar();
         const off = climb.mul(walked).sub(top.mul(seat)).div(top.mul(soft).add(reach * spread));
-        light.addAssign(environment.glowAt(vec3(spot.x, 0, spot.y)).mul(exp(off.mul(off).negate())).mul(smoothstep(0.5, 3, top)).mul(Math.exp(-reach / haze) / (1 + step * 0.25)));
+        light.addAssign(environment.glowAt(vec3(spot.x, 0, spot.y)).mul(exp(off.mul(off).negate())).mul(Math.exp(-reach / haze) / (1 + step * 0.25)));
       }
       light.mulAssign(ripple.mul(0.9).add(0.5).mul(rough.mul(0.72).add(0.28)));
     });

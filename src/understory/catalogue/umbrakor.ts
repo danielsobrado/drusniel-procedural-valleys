@@ -57,7 +57,7 @@ const frond = (b: OrganicMeshBuilder): void => {
     const chance = (salt: number): number => hashUnit(641, index, salt);
     const yaw = index * GOLDEN_ANGLE + chance(1) * 0.8;
     const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
-    const [reach, rise, twist] = [lerp(0.4, 0.8, chance(2)), lerp(0.45, 0.95, chance(3)), (chance(4) - 0.5) * 0.5];
+    const [reach, rise, twist] = [lerp(0.45, 0.95, chance(2)), lerp(0.4, 0.85, chance(3)), (chance(4) - 0.5) * 0.5];
     const at = (t: number): Point => [cos * reach * t ** 1.3 - sin * twist * t * t, rise * Math.sin(t * lerp(1.7, 2.3, chance(5))), sin * reach * t ** 1.3 + cos * twist * t * t];
     b.addTube([at(0), at(0.35), at(0.7), at(1)], [0.011, 0.008, 0.005, 0.002], 3, { colorBase: FROND[0], colorTip: FROND[1], capEnd: false });
     const pairs = b.keepsSmall ? 10 : 6;
@@ -65,7 +65,7 @@ const frond = (b: OrganicMeshBuilder): void => {
       const t = lerp(0.22, 0.97, pair / (pairs - 1));
       const size = 0.24 * Math.sin(Math.min(1, (1 - t) * 1.2 + 0.14) * 1.5) * lerp(0.75, 1.2, chance(20 + pair));
       for (const side of [-1, 1]) {
-        b.addSculptedLeaf({ origin: at(t), yaw: yaw + side * lerp(1.4, 0.7, t), pitch: lerp(0.1, -0.7, t), roll: side * 0.3, length: size, width: size * 0.27 * b.grown, arch: size * 0.12, segments: 1, colorBase: FROND[0].clone().lerp(FROND[1], t * 0.6), colorTip: FROND[1].clone().multiplyScalar(lerp(0.8, 1.35, t)) });
+        b.addSculptedLeaf({ origin: at(t), yaw: yaw + side * lerp(1.4, 0.7, t), pitch: lerp(0.1, -0.7, t), roll: side * 0.3, length: size, width: size * 0.4 * b.grown, arch: size * 0.12, segments: 1, colorBase: FROND[0].clone().lerp(FROND[1], t * 0.6), colorTip: FROND[1].clone().multiplyScalar(lerp(0.8, 1.35, t)) });
       }
     }
   }
@@ -78,7 +78,7 @@ const cushion = (b: OrganicMeshBuilder): void => {
     const angle = index * GOLDEN_ANGLE;
     const out = index === 0 ? 0 : lerp(0.26, 0.6, chance(1));
     const size = lerp(0.36, 0.16, index / 5) * lerp(0.8, 1.2, chance(2));
-    b.addBlob({ center: [Math.cos(angle) * out, size * 0.1, Math.sin(angle) * out], radiusX: size, radiusY: size * lerp(0.5, 0.85, chance(3)), radiusZ: size * lerp(0.75, 1, chance(4)), rings: 6, sides: 12, ribAmp: 0.13, colorBase: CUSHION[0], colorTop: CUSHION[1] });
+    addStone(b, { seed: 680 + index, center: [Math.cos(angle) * out, size * 0.12, Math.sin(angle) * out], size: [size, size * lerp(0.5, 0.85, chance(3)), size * lerp(0.75, 1, chance(4))], turn: angle, faces: 12, worn: 0.9, moss: 1.6, tones: CUSHION, rows: 8, sides: 13 });
   }
   for (let index = 0; index < 34; index += 1) {
     if (!b.keeps(index)) {
@@ -111,6 +111,6 @@ export const UMBRAKOR_FLORA: readonly PlantDefinition[] = [
   { id: 'umbrakor_rubble', biome: 11, kind: 'stone', motionProfile: 'rigid', height: 0.9, weight: 0.6, conform: true, build: rubble },
   { id: 'umbrakor_sprouts', biome: 11, kind: 'floor', motionProfile: 'rigid', height: 0.22, weight: 1, conform: true, build: sprouts },
   { id: 'umbrakor_frond', biome: 11, kind: 'understory', motionProfile: 'fern-frond', height: 1.7, weight: 1, conform: false, build: frond },
-  { id: 'umbrakor_moss_cushion', biome: 11, kind: 'floor', motionProfile: 'rigid', height: 1.1, weight: 1, conform: true, build: cushion },
+  { id: 'umbrakor_moss_cushion', biome: 11, kind: 'stone', motionProfile: 'rigid', height: 1.1, weight: 1, conform: true, build: cushion },
   { id: 'umbrakor_drape', biome: 11, kind: 'understory', motionProfile: 'grass-tuft', height: 1.3, weight: 1, conform: false, build: drape }
 ];

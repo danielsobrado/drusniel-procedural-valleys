@@ -48,12 +48,12 @@ export function paintFungus(material: MeshStandardNodeMaterial, environment: Veg
   const out = length(round).toVar();
   const place = vec2(positionGeometry.x.add(positionGeometry.y.mul(0.4)), positionGeometry.z.sub(positionGeometry.y.mul(0.3))).add(seed.x.mul(31));
   const mottle = noise(place.mul(1.1)).mul(0.6).add(noise(place.mul(4.3)).mul(0.4)).toVar();
-  const fibre = noise(vec2(uv().x.mul(21), uv().y.mul(2.6))).mul(0.65).add(noise(vec2(uv().x.mul(57), uv().y.mul(9))).mul(0.35)).toVar();
+  const fibre = noise(vec2(uv().x.mul(21), uv().y.mul(2.6))).mul(0.65).add(noise(vec2(uv().x.mul(83), uv().y.mul(37))).mul(0.35)).toVar();
   const own = seed.x.mul(31).add(seed.y.mul(17)).toVar();
   // Fine lines run down a cap towards its rim; each begins at its own height.
   const way = round.div(out.max(0.02)).toVar();
-  const lines = noise(way.mul(13).add(out.mul(0.9)).add(own)).mul(0.5).add(noise(way.mul(47).add(out.mul(3)).add(own)).mul(0.5)).toVar();
-  const begins = noise(way.mul(19).add(own.mul(2.3))).mul(0.75).add(0.15).toVar();
+  const lines = noise(way.mul(21).add(out.mul(0.9)).add(own)).mul(0.45).add(noise(way.mul(79).add(out.mul(3)).add(own)).mul(0.55)).toVar();
+  const begins = noise(way.mul(33).add(own.mul(2.3))).mul(0.75).add(0.15).toVar();
   const patches = smoothstep(0.36, 0.62, noise(round.mul(2.7).add(own)).mul(0.65).add(noise(round.mul(8.3).add(own)).mul(0.35))).toVar();
   const upward = smoothstep(0.1, 0.5, normalWorldGeometry.y);
   const spots = smoothstep(0.62, 0.8, noise(round.mul(vec2(17, 19)).add(own))).mul(upward).mul(onCap).mul(patches).mul(bright);
@@ -65,14 +65,14 @@ export function paintFungus(material: MeshStandardNodeMaterial, environment: Veg
   const combed = blades.add(gaps).mul(mix(float(core), float(1), pow(out, 1.6))).mul(worn);
   const stalk = baked.z.mul(smoothstep(0.35, 0.7, fibre));
   const share = mix(mix(mix(stalk, seeping.max(spots).max(float(faint)), onCap), combed, onGills), baked.z, thread).toVar();
-  const flesh = mix(stem.mul(fibre.mul(1.3).add(0.25)), cap.mul(mottle.mul(0.7).add(0.3)).mul(lines.mul(0.8).add(0.5)).mul(patches.mul(0.6).add(0.4)).mul(smoothstep(-0.1, 1, out)), aboveStem).mul(baked.x);
+  const flesh = mix(stem.mul(smoothstep(0.25, 0.8, fibre).mul(1.15).add(0.12)), cap.mul(mottle.mul(0.7).add(0.3)).mul(lines.mul(0.8).add(0.5)).mul(patches.mul(0.6).add(0.4)).mul(smoothstep(-0.1, 1, out)), aboveStem).mul(baked.x);
   const footed = environment.features.has('footSoil') ? soiledFoot(environment, flesh) : flesh;
   // Moss climbs the foot of a stem in tongues.
   const climbed = noise(vec2(uv().x.mul(3.3).add(own), positionGeometry.y.mul(1.4))).mul(collar * 1.6);
   const mossy = oneMinus(smoothstep(climbed.mul(0.45), climbed.add(0.08), positionGeometry.y)).mul(environment.floor.moss.min(1)).mul(oneMinus(aboveStem));
   const skin = mix(mix(footed, flesh, aboveStem), MOSS.mul(fibre.mul(1.6).add(0.4)), mossy).toVar();
   // Light from behind runs along the outline of flesh.
-  const outline = pow(oneMinus(normalView.dot(positionViewDirection).abs()).clamp(), 3).mul(sheen).mul(oneMinus(under)).mul(oneMinus(aboveStem.mul(0.85)));
+  const outline = fibre.mul(1.2).add(0.2).mul(pow(oneMinus(normalView.dot(positionViewDirection).abs()).clamp(), 3).mul(sheen).mul(oneMinus(under)).mul(oneMinus(aboveStem.mul(0.85))));
   material.colorNode = tintLevel(environment, skin, seed.w);
   // The rim is torn: cap and gills lack the same pieces of it.
   const lost = smoothstep(0.52, 0.74, noise(way.mul(3.1).add(own))).mul(torn).add(smoothstep(0.45, 0.8, noise(way.mul(17).add(own))).mul(torn * 0.4));

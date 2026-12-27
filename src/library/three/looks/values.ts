@@ -37,8 +37,8 @@ export const LOOK_VALUES = {
   mirror: { steps: 8, first: 2.5, growth: 1.7, crownFrom: 0.36, trunks: 26, haze: 34, tone: [0.2, 0.26, 0.17] },
   /** Light of fungi on wet ground beside water: its strength, and the least of it seen from above. */
   wetGlow: { strength: 0.8, least: 0.15 },
-  /** Caps of fungi in water: the share of their height where they shine, how softly that ends against it and against the metres to them, and how far ripples break it, and where in the noise calm water ends. */
-  capMirror: { seat: 0.72, soft: 0.26, spread: 0.1, broken: 0.7, calm: [0.36, 0.6] },
+  /** Caps of fungi in water: the share of their height where they shine, how softly that ends against it and against the metres to them, and how far ripples break it, where in the noise calm water ends, and the least height in metres they are looked for. */
+  capMirror: { seat: 0.72, soft: 0.26, spread: 0.1, broken: 0.7, calm: [0.36, 0.6], low: 5 },
   /** `share` is of the reach of the shadow map, and limits the metres. */
   shadowEdge: { metres: 0.3, breakup: 3.4, share: 0.012 },
   /** Metres of a heap and share of its crumbs, the line above which leaves are covered without and in full snow, the softness of its edge, and the metres a trunk is blown white from its foot. */
@@ -95,13 +95,13 @@ export const LOOK_VALUES = {
    * Light of fungi: cells of its map across the land, how many cap radii it reaches, its strength, the share of a cap's height that spreads its light, the height above
    * which it fades and over how many metres; brightness of gills, of spots on a cap and of its skin, and of the air round it.
    */
-  glow: { cells: 192, reach: 3.6, strength: 2.3, high: 0.42, below: 9, fades: 9, pale: 0.12, gills: 2, spots: 0.3, skin: 0.02, halo: 0.1, mirror: 1.5 },
+  glow: { cells: 192, reach: 3.6, strength: 2.3, high: 0.42, below: 9, fades: 9, pale: 0.12, gills: 2.5, spots: 0.3, skin: 0.02, halo: 0.1, mirror: 0.8 },
   /** Gills of a fungus: long blades round a cap, how thin they are and their mean tone, light between them, what is left of it at the stem, how far they waver in radians and where in the noise dark gaps end; light that seeps through a cap in lines, and along the outline of its flesh; the share of a rim that is torn away, and metres of moss round a foot. */
-  gills: { folds: 84, thin: 2.4, mean: 0.42, gaps: 0.04, core: 0.08, waver: 0.24, gapsFrom: [0.34, 0.56], streaks: 0.26, sheen: 0.38, torn: 0.07, collar: 0.9 },
+  gills: { folds: 84, thin: 2.4, mean: 0.42, gaps: 0.04, core: 0.08, waver: 0.24, gapsFrom: [0.34, 0.56], streaks: 0.4, sheen: 0.38, torn: 0.07, collar: 0.9 },
   /** Motes: how many, the metres they fill, their size and pace. */
   spores: { count: 520, box: [26, 9, 26], size: 0.035, pace: 0.35 },
   /** Lights of small fungi on a cavern's roof: how many, metres across the fields they gather in and where in the noise one begins, how far they hang, their size, how much longer than wide they are, their least size against the metres to them, and the share of large ones with their size. */
-  roofLights: { count: 5000, field: 17, from: [0.4, 0.6], hang: 4.5, size: [0.035, 0.1], long: 2.6, large: 0.05, wide: [0.16, 0.4], least: 0.0042 },
+  roofLights: { count: 5600, field: 17, from: [0.44, 0.62], hang: 4.5, size: [0.03, 0.11], long: 2.6, large: 0.05, wide: [0.18, 0.5], least: 0.0036 },
   /** Rock over a cavern: its dark and pale tones, the metres of its masses and of its breaks, the depth of both, and the share of its height that counts against light from below. */
   cavernRock: { shine: 0.55, tones: [[0.012, 0.017, 0.02], [0.075, 0.09, 0.095]], metres: [5.5, 1.5, 0.42], depth: 1.5 },
   /** A cart road: where in its wear ruts begin, their tone, the contrast of crumbs beside them, how many of the pebbles lie there, the share of straw with its tone and where in the noise a stalk begins; depth of ruts and of clods in metres. */
