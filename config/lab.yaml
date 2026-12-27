@@ -53,6 +53,7 @@ shape:
   flutes: { min: 0, max: 16, step: 1, default: 0 }
   fluteDepth: { min: 0, max: 2, step: 0.05, default: 0.8 }
   flareHeight: { min: 0.3, max: 3, step: 0.05, default: 1 }
+  young: { min: 0, max: 16, step: 1, default: 0 }
 
 grass:
   shortHeight: { min: 0.02, max: 2, step: 0.01, default: 0.24 }
@@ -176,6 +177,7 @@ light:
   aurora: { min: 0, max: 2, step: 0.01, default: 0 }
   stars: { min: 0, max: 2, step: 0.01, default: 0 }
   spores: { min: 0, max: 1, step: 0.01, default: 0 }
+  glints: { min: 0, max: 2, step: 0.01, default: 0 }
   cumulus: { min: 0, max: 1, step: 0.01, default: 0 }
   cloudShade: { min: 0, max: 1, step: 0.01, default: 0 }
   rays: { min: 0, max: 3, step: 0.05, default: 1 }

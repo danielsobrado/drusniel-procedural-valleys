@@ -1,22 +1,53 @@
-import { BufferAttribute, BufferGeometry, Mesh } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, Mesh, MeshStandardNodeMaterial } from 'three/webgpu';
 import { smoothstep, TAU } from '../../core/math';
 import { createRandom } from '../../core/random';
 import { ROOF_REACH, roofHeight } from '../../valley/roof';
 import type { ValleyRecipe } from '../../valley/ValleyRecipe';
+import type { VegetationEnvironment } from './environment';
+import { LOOK_VALUES } from './looks/values';
+import { dFdx, dFdy, cross, mix, normalize, normalView, normalWorldGeometry, positionView, positionWorld, smoothstep as ease, vec2, vec3, type ShaderNode } from './tsl';
 
-/** Points across the roof, and stones that hang from it: how many, their sides and the rings of each. */
-const ROOF = { across: 46, stones: 140, sides: 6, rings: 3 } as const;
+/** Points across the roof and how much closer they lie in its middle; stones that hang from it: how many, their sides and the rings of each. */
+const ROOF = { across: 58, closer: 1.5, stones: 120, sides: 6, rings: 3 } as const;
 
-/** The rock over a cavern with stones that hang from it, seen from below. It wears the ground's material, which is bare rock where it is steep. */
-export function createRoof(recipe: ValleyRecipe, material: Mesh['material']): Mesh {
+/** Broken rock in the dark: masses with ledges, lit only by what glows below. */
+function createRockMaterial(environment: VegetationEnvironment): MeshStandardNodeMaterial {
+  const { noise } = environment;
+  const { tones, metres, depth, shine } = LOOK_VALUES.cavernRock;
+  const material = new MeshStandardNodeMaterial({ roughness: 0.8, metalness: 0 });
+  material.name = 'cavern-rock';
+  // Slanted planes, so that hanging sides are not drawn out into bands.
+  const across = vec2(positionWorld.x.add(positionWorld.y.mul(0.83)), positionWorld.z.sub(positionWorld.y.mul(0.71)));
+  const ridged = (size: number): ShaderNode => noise(across.div(size)).sub(0.5).abs().mul(-2).add(1);
+  const height = noise(across.div(metres[0])).mul(0.5).add(ridged(metres[1]).mul(0.32)).add(ridged(metres[2]).mul(0.12)).toVar();
+  const [dx, dy] = [dFdx(positionView), dFdy(positionView)];
+  const [r1, r2] = [cross(dy, normalView), cross(normalView, dx)];
+  const area = dx.dot(r1).toVar();
+  const slope = area.sign().mul(dFdx(height).mul(r1).add(dFdy(height).mul(r2))).mul(depth);
+  material.normalNode = normalize(area.abs().mul(normalView).sub(slope));
+  const rock = mix(vec3(...tones[0]), vec3(...tones[1]), ease(0.45, 0.85, height)).toVar();
+  environment.features.shade(material, () => {
+    material.colorNode = rock;
+    // Light comes from below: what faces down has all of it.
+    material.emissiveNode = rock.mul(environment.glowAt(vec3(positionWorld.x, positionWorld.y.mul(shine), positionWorld.z))).mul(normalWorldGeometry.y.mul(-0.5).add(0.6)).mul(ease(0.3, 0.75, height));
+  });
+  return material;
+}
+
+/** The rock over a cavern with stones that hang from it, seen from below. */
+export function createRoof(environment: VegetationEnvironment, recipe: ValleyRecipe): Mesh {
   const { size, length = size, roof = 0 } = recipe.land;
   const positions: number[] = [];
   const indices: number[] = [];
-  const { across, stones, sides, rings } = ROOF;
+  const { across, closer, stones, sides, rings } = ROOF;
+  const seat = (index: number): number => {
+    const side = (index / across) * 2 - 1;
+    return Math.sign(side) * Math.abs(side) ** closer;
+  };
   const [halfX, halfZ] = [(size / 2) * ROOF_REACH, (length / 2) * ROOF_REACH];
   for (let row = 0; row <= across; row += 1) {
     for (let column = 0; column <= across; column += 1) {
-      const [x, z] = [((column / across) * 2 - 1) * halfX, ((row / across) * 2 - 1) * halfZ];
+      const [x, z] = [seat(column) * halfX, seat(row) * halfZ];
       positions.push(x, roofHeight(recipe, x, z), z);
       if (row < across && column < across) {
         const at = row * (across + 1) + column;
@@ -50,7 +81,7 @@ export function createRoof(recipe: ValleyRecipe, material: Mesh['material']): Me
   geometry.setAttribute('position', new BufferAttribute(Float32Array.from(positions), 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  const mesh = new Mesh(geometry, material);
+  const mesh = new Mesh(geometry, createRockMaterial(environment));
   mesh.name = 'cavern-roof';
   mesh.receiveShadow = false;
   return mesh;

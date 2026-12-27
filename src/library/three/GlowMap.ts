@@ -38,6 +38,8 @@ const WHITE = new Color('#c8d4dc');
 export class GlowMap {
   private readonly frame = uniform(new Vector4(0, 0, 0, 0));
   private readonly on = uniform(0);
+  /** 1 where something shines, 0 in all other valleys. */
+  public readonly lit: ShaderNode = this.on;
   private readonly picture: ShaderNode = texture(blank(1, 1));
 
   public set({ placements, recipe, ground }: Pick<GeneratedValley, 'placements' | 'recipe' | 'ground'>): readonly Glower[] {

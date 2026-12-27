@@ -90,7 +90,7 @@ export class ValleyScene {
       this.object.add(this.hills);
     }
     if ((recipe.land.roof ?? 0) > 0) {
-      this.roof = createRoof(recipe, this.soil.material);
+      this.roof = createRoof(environment, recipe);
       this.object.add(this.roof);
     }
     this.lights = new GlowSprites(environment, recipe, environment.glowMap.set(valley));
@@ -194,6 +194,7 @@ export class ValleyScene {
     this.land.dispose();
     [this.water, this.hills, this.roof].forEach((mesh) => mesh?.geometry.dispose());
     this.soil.material.dispose();
+    (this.roof?.material as MeshStandardNodeMaterial | undefined)?.dispose();
     this.spray?.dispose();
     this.lights.dispose();
     (this.water?.material as MeshStandardNodeMaterial | undefined)?.dispose();

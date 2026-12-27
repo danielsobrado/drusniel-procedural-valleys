@@ -7,7 +7,7 @@ import type { ValleyLand } from '../../valley/ValleyRecipe';
 import { darkIce } from './looks/ice';
 import { foamAt, swellAt } from './looks/swell';
 import { LOOK_VALUES } from './looks/values';
-import { cameraPosition, float, Fn, If, length, max, mix, normalize, oneMinus, positionLocal, positionWorld, pow, smoothstep, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
+import { cameraPosition, exp, float, Fn, If, length, max, mix, normalize, oneMinus, positionLocal, positionWorld, pow, smoothstep, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
 
 /** What silt and leaves take out of a stream's mirror, blue most of all. */
 const MURK = vec3(0.86, 0.88, 0.78);
@@ -45,6 +45,28 @@ function mirrored(environment: VegetationEnvironment, towards: ShaderNode, open:
   return mix(woods, sky, smoothstep(skyline.sub(0.16), skyline.add(0.24), towards.y));
 }
 
+/** Shining caps in water: soft pools of their light, drawn out towards the eye and broken by ripples. */
+function capsInWater(environment: VegetationEnvironment, ground: GroundNodes, place: ShaderNode, way: ShaderNode, climb: ShaderNode): ShaderNode {
+  const { noise, glowMap } = environment;
+  const { steps, first, growth, haze } = LOOK_VALUES.mirror;
+  const { seat, soft, spread, broken } = LOOK_VALUES.capMirror;
+  return Fn(() => {
+    const light = vec3(0).toVar();
+    If(glowMap.lit.greaterThan(0), () => {
+      const ripple = noise(place.mul(vec2(1.6, 6.5))).mul(0.6).add(noise(place.mul(vec2(4.1, 17))).mul(0.4)).toVar();
+      for (let step = 0, reach = first; step < steps; step += 1, reach *= growth) {
+        const walked = ripple.sub(0.5).mul(broken).add(1).mul(reach).toVar();
+        const spot = place.add(way.mul(walked)).toVar();
+        const top = (ground.canopy?.(spot) ?? vec2(0, 0)).y.toVar();
+        const off = climb.mul(walked).sub(top.mul(seat)).div(top.mul(soft).add(reach * spread));
+        light.addAssign(environment.glowAt(vec3(spot.x, 0, spot.y)).mul(exp(off.mul(off).negate())).mul(smoothstep(0.5, 3, top)).mul(Math.exp(-reach / haze) / (1 + step * 0.25)));
+      }
+      light.mulAssign(ripple.mul(0.9).add(0.5));
+    });
+    return light;
+  })();
+}
+
 /**
  * What a mirrored ray meets of banks and woods: the light of fungi there (xyz), how much of the sky they hide (w of
  * the first), and how much of that lies far off in the haze. The ray walks over the maps of the ground and its
@@ -61,7 +83,6 @@ function standingWoods(environment: VegetationEnvironment, ground: GroundNodes, 
   const trunk = smoothstep(0.54, 0.64, noise(way.mul(trunks))).toVar();
   let open: ShaderNode = float(1);
   let far: ShaderNode = float(0);
-  let glow: ShaderNode = vec3(0);
   for (let step = 0, reach = first; step < steps; step += 1, reach *= growth) {
     const spot = place.add(way.mul(reach)).toVar();
     const crown = ground.canopy?.(spot) ?? vec2(0, 0);
@@ -71,10 +92,9 @@ function standingWoods(environment: VegetationEnvironment, ground: GroundNodes, 
       .mul(mix(trunk, float(0.92), smoothstep(crownFrom * 0.6, crownFrom, height.div(crown.y.max(0.5)))));
     const met = max(wood, smoothstep(environment.water.ice.mul(-0.22 * reach), environment.water.ice.mul(0.22 * reach).add(0.3), bank.sub(height))).mul(open).toVar();
     far = far.add(met.mul(1 - Math.exp(-reach / haze)));
-    glow = glow.add(environment.glowAt(vec3(spot.x, 0, spot.y)).mul(wood.mul(open)).mul(Math.exp(-reach / (haze * 2))));
     open = open.mul(oneMinus(met.div(open.max(1e-3)))).toVar();
   }
-  return { glow, hidden: oneMinus(open), far };
+  return { glow: capsInWater(environment, ground, place, way, climb), hidden: oneMinus(open), far };
 }
 
 /** Sky with the trunks, crowns and banks of the maps before it. */

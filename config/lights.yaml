@@ -3,7 +3,7 @@
 # what is far, and `layers` lets it thicken in steps of so many metres, so that lines of trees stand apart. `cloud` lights the clouds, which are white without it.
 # `deck: 1` closes the clouds to a dark deck over a pale break at the horizon.
 # `cumulus` heaps up fair-weather clouds, and `cloudShade` lets clouds take that share of the sun from the land in passing.
-# `spores` lets motes drift in the air.
+# `spores` lets motes drift in the air; `glints` lights small growths on the roof of a cavern.
 # `disc: 0` hides the disc of a sun that stands for other light; `aurora` and `stars` light a night sky.
 morning: { label: Morning, sun: '#ffe2b8', sunPower: 4.0, zenith: '#3f78b8', horizon: '#cfdce0', glow: '#ffd9a0', bounce: '#6d6a48', fillPower: 1.5, exposure: 1.0, azimuth: 58, elevation: 24, haze: 0.24, clouds: 0.35 }
 noon: { label: Noon, sun: '#fff3dd', sunPower: 4.4, zenith: '#3f79bd', horizon: '#bcd3e2', glow: '#fff0cf', bounce: '#75724c', fillPower: 1.5, exposure: 1.0, azimuth: 36, elevation: 46, haze: 0.16, clouds: 0.5 }
@@ -21,4 +21,4 @@ murk: { label: Bog murk, sun: '#e9c98c', sunPower: 2.6, zenith: '#87907e', horiz
 polar: { label: Northern lights, sun: '#a6e8d2', sunPower: 1.25, zenith: '#08132e', horizon: '#1c3f5c', glow: '#0a2028', cloud: '#2a4a5a', air: '#173650', bounce: '#1a2848', fillPower: 7, exposure: 1.1, azimuth: 168, elevation: 36, haze: 0.3, clouds: 0, disc: 0, aurora: 1, stars: 1 }
 storm: { label: Storm at sea, sun: '#dbe0da', sunPower: 0.8, zenith: '#2c353c', horizon: '#6f7b7f', glow: '#e4e6d8', cloud: '#59646a', air: '#6a767a', fog: 0.6, bounce: '#5c5f4e', fillPower: 9, exposure: 1.05, azimuth: 172, elevation: 7, haze: 0.45, clouds: 0.8, disc: 0, deck: 1 }
 fair: { label: Fair weather, sun: '#fff0cf', sunPower: 4.7, zenith: '#1f66c4', horizon: '#bfe0f4', glow: '#fff0cc', cloud: '#ffffff', bounce: '#8a7440', fillPower: 1.7, exposure: 1.0, azimuth: 62, elevation: 38, haze: 0.16, clouds: 0, cumulus: 0.75, cloudShade: 0.6 }
-depths: { label: Glow of the deep, sun: '#a8c4e8', sunPower: 0.7, zenith: '#16243a', horizon: '#1b3346', glow: '#0a1c22', air: '#10222f', fog: 1, bounce: '#1c2a34', fillPower: 9, exposure: 1.1, azimuth: 150, elevation: 64, haze: 0.85, clouds: 0, disc: 0, spores: 0.8 }
+depths: { label: Glow of the deep, sun: '#a8c4e8', sunPower: 0.35, zenith: '#10273c', horizon: '#15323f', glow: '#0a1c22', air: '#07222e', fog: 1, bounce: '#14242c', fillPower: 5, exposure: 1.15, azimuth: 150, elevation: 64, haze: 0.95, clouds: 0, disc: 0, spores: 0.8, glints: 1 }

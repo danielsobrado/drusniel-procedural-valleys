@@ -270,20 +270,21 @@
   "depths": {
     "label": "Glow of the deep",
     "sun": "#a8c4e8",
-    "sunPower": 0.7,
-    "zenith": "#16243a",
-    "horizon": "#1b3346",
+    "sunPower": 0.35,
+    "zenith": "#10273c",
+    "horizon": "#15323f",
     "glow": "#0a1c22",
-    "air": "#10222f",
+    "air": "#07222e",
     "fog": 1,
-    "bounce": "#1c2a34",
-    "fillPower": 9,
-    "exposure": 1.1,
+    "bounce": "#14242c",
+    "fillPower": 5,
+    "exposure": 1.15,
     "azimuth": 150,
     "elevation": 64,
-    "haze": 0.85,
+    "haze": 0.95,
     "clouds": 0,
     "disc": 0,
-    "spores": 0.8
+    "spores": 0.8,
+    "glints": 1
   }
 }

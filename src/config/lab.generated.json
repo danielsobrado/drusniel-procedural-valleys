@@ -259,6 +259,12 @@
       "max": 3,
       "step": 0.05,
       "default": 1
+    },
+    "young": {
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "default": 0
     }
   },
   "grass": {
@@ -857,6 +863,12 @@
     "spores": {
       "min": 0,
       "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
+    "glints": {
+      "min": 0,
+      "max": 2,
       "step": 0.01,
       "default": 0
     },

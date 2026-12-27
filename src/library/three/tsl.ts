@@ -2,6 +2,7 @@ import {
   Fn as $Fn,
   If as $If,
   abs as $abs,
+  atan as $atan,
   attribute as $attribute,
   cameraPosition as $cameraPosition,
   cameraViewMatrix as $cameraViewMatrix,
@@ -85,6 +86,7 @@ type NodeFunction = (...values: ShaderNode[]) => ShaderNode;
 export const Fn: NodeFunction = $Fn;
 export const If: NodeFunction = $If;
 export const abs: NodeFunction = $abs;
+export const atan: NodeFunction = $atan;
 export const attribute: NodeFunction = $attribute;
 export const cameraPosition: ShaderNode = $cameraPosition;
 export const cameraViewMatrix: ShaderNode = $cameraViewMatrix;

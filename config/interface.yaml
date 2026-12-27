@@ -62,6 +62,7 @@ labels:
     flutes: Ribs of the trunk
     fluteDepth: Depth of the ribs
     flareHeight: Height of the flare
+    young: Young caps at the foot
   grass:
     shortHeight: Short patches (m)
     tallHeight: Tall patches (m)
@@ -161,6 +162,7 @@ labels:
     cumulus: Heaped clouds
     cloudShade: Shadows of clouds
     spores: Drifting spores
+    glints: Lights on a cavern's roof
     blur: Lens blur
   style:
     tint: Tinted shadows and lights

@@ -41,6 +41,7 @@ export interface LightState {
   cumulus: number;
   cloudShade: number;
   spores: number;
+  glints: number;
   rays: number;
   /** 0 lights the whole air of a wood, 1 leaves shafts with shade between. */
   shafts: number;
@@ -114,8 +115,8 @@ const defaults = (section: RangeSection): Record<string, number> =>
   Object.fromEntries(Object.entries(LAB_CONFIG[section]).map(([key, range]) => [key, range.default]));
 
 export const lightState = (preset: LightId): LightState => {
-  const { azimuth, elevation, haze, clouds, aurora = 0, stars = 0, cumulus = 0, cloudShade = 0, spores = 0 } = LAB_CONFIG.lights[preset];
-  return { ...(defaults('light') as unknown as LightState), preset, azimuth, elevation, haze, clouds, aurora, stars, cumulus, cloudShade, spores };
+  const { azimuth, elevation, haze, clouds, aurora = 0, stars = 0, cumulus = 0, cloudShade = 0, spores = 0, glints = 0 } = LAB_CONFIG.lights[preset];
+  return { ...(defaults('light') as unknown as LightState), preset, azimuth, elevation, haze, clouds, aurora, stars, cumulus, cloudShade, spores, glints };
 };
 
 export const styleState = (id: StyleId): StyleState => {

@@ -216,7 +216,7 @@ const seedOf = (section: RangeSection): RangeControl => range(section, 'seed', {
 
 const TREE_GROUPS: readonly ControlGroup[] = [
   { id: 'individual', tab: 'plant', label: 'This tree', controls: [seedOf('subject'), range('subject', 'age')] },
-  { id: 'trunk', tab: 'plant', label: 'Trunk', controls: ranges('shape', ['height', 'trunkRadius', 'flare', 'flareHeight', 'flutes', 'fluteDepth', 'stems', 'lean', 'sweep', 'gnarl', 'crook', 'forks', 'forkHeight']) },
+  { id: 'trunk', tab: 'plant', label: 'Trunk', controls: ranges('shape', ['height', 'trunkRadius', 'flare', 'flareHeight', 'flutes', 'fluteDepth', 'stems', 'young', 'lean', 'sweep', 'gnarl', 'crook', 'forks', 'forkHeight']) },
   { id: 'crown', tab: 'plant', label: 'Crown', controls: ranges('shape', ['crownBase', 'crownWidth', 'lopsided', 'tiers', 'plates']) },
   { id: 'branches', tab: 'plant', label: 'Branches', controls: ranges('shape', ['branches', 'branchAngle', 'topAngle', 'rise', 'twigs', 'twigLength', 'weep', 'deadwood']) },
   { id: 'climbers', tab: 'plant', label: 'Climbers and moss', controls: ranges('shape', ['climbers', 'vines', 'vineLength', 'moss', 'mossLength', 'snowLoad']) },
@@ -242,7 +242,7 @@ const COMMON: readonly ControlGroup[] = [
   { id: 'wind', tab: 'season', label: 'Wind', controls: ranges('wind', ['strength', 'gusts', 'speed', 'bearing']) },
   { id: 'sky', tab: 'light', label: 'Time of day', controls: [LIGHT] },
   { id: 'sun', tab: 'light', label: 'Sun', controls: ranges('light', ['azimuth', 'elevation', 'intensity']) },
-  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'cumulus', 'cloudShade', 'spores', 'stars', 'aurora', 'haze', 'glow', 'rays', 'shafts', 'blur', 'exposure']) },
+  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'cumulus', 'cloudShade', 'spores', 'glints', 'stars', 'aurora', 'haze', 'glow', 'rays', 'shafts', 'blur', 'exposure']) },
   { id: 'style', tab: 'light', label: 'Picture style', controls: [STYLE, ...ranges('style', ['saturation', 'contrast', 'tint', 'steps', 'haze'])] }
 ];
 

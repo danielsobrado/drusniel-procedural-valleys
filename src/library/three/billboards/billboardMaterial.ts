@@ -7,7 +7,7 @@ import { airLight, barkGrade } from '../looks/tone';
 import { besidePads, frost, leafSnow, padColour, PAD_BRIGHT } from '../looks/snow';
 import { LOOK_VALUES } from '../looks/values';
 import { crownLight, glossOf, gradeLeaf, leafColour, leafKindOf, MOSS, type LeafPalette } from '../leafColour';
-import { isDrawn, tintLevel } from '../levels';
+import { AT_ONCE, isDrawn, tintLevel } from '../levels';
 import { instanceSeed, leanOf } from '../plantMotion';
 import {
   attribute,
@@ -155,7 +155,7 @@ export function createBillboardMaterial(environment: VegetationEnvironment, pale
   });
 
   // Clumps of the picture come and go as sprays of the mesh do.
-  const order = smoothstep(0.24, 0.76, environment.noise(positionGeometry.xy.mul(vec2(11, 17)).add(seed.x.mul(31)))).mul(0.98).add(0.01);
+  const order = isFungus(species) ? float(AT_ONCE) : smoothstep(0.24, 0.76, environment.noise(positionGeometry.xy.mul(vec2(11, 17)).add(seed.x.mul(31)))).mul(0.98).add(0.01);
   const solid = isDrawn(seed.z, order).and(cover.greaterThan(CUT));
   material.maskNode = solid;
   if (softEdges) {
