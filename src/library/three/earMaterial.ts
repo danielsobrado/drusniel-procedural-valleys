@@ -115,7 +115,7 @@ export function createEarMaterial(environment: VegetationEnvironment, ground: Gr
     const thin = isEar.select(mix(edge.mul(1.5).add(0.35), float(2.6), grains.z), float(0.5));
     material.leafLight = {
       wrap: environment.wrap.mul(1.2),
-      transmission: environment.transmission.mul(thin).mul(vec3(1.25, 1.05, 0.6)),
+      transmission: environment.transmission.mul(thin).mul(vec3(1.24, 1.08, 0.75)),
       sky: isEar.select(mix(float(0.7), float(1), max(edge, grains.z)), toneOut.w.mul(0.65).add(0.35)),
       sun: isEar.select(float(1), toneOut.w.mul(0.6).add(0.4)),
       gloss: isEar.select(float(0.35), s.gloss),
@@ -184,7 +184,7 @@ export function createStandMaterial(environment: VegetationEnvironment, ground: 
   environment.features.shade(material, () => {
     material.leafLight = {
       wrap: environment.wrap.mul(1.2),
-      transmission: environment.transmission.mul(mix(smoothstep(0.35, 0.85, found.y.sub(0.5).abs().mul(2)).mul(1.4).add(0.55), float(0.45), found.z)).mul(vec3(1.25, 1.05, 0.6)),
+      transmission: environment.transmission.mul(mix(smoothstep(0.35, 0.85, found.y.sub(0.5).abs().mul(2)).mul(1.4).add(0.55), float(0.45), found.z)).mul(vec3(1.24, 1.08, 0.75)),
       sky: deep.mul(0.7).add(0.3),
       sun: deep.mul(0.7).add(0.3),
       gloss: float(0.1),

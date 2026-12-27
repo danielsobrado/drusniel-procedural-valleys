@@ -49,7 +49,7 @@ const grass = (
 ): GrassDefinition => ({ id, label, biome, shape, palette: { base, tip, dry, ...heads }, settings: { ...MEADOW, ...changes } });
 
 const STRAW = '#93865a';
-const GRAIN = { stem: '#b89a5c', plume: '#d2a759', plumeAged: '#e2c68c' } as const;
+const GRAIN = { stem: '#b39d6c', plume: '#d3ac66', plumeAged: '#e6cf9a' } as const;
 
 export const GRASSES: readonly GrassDefinition[] = [
   grass('meadow', 'Meadow', 4, 'slender', ['#3b4c23', '#88904f', STRAW], {}),
@@ -72,7 +72,7 @@ export const GRASSES: readonly GrassDefinition[] = [
   grass('violet_grass', 'Violet grass', 1, 'slender', ['#34186a', '#a850d8', '#e04ab4'], {
     shortHeight: 0.24, tallHeight: 0.7, width: 0.036, density: 95, patchMeters: 9, patchwork: 0, bend: 0.95, splay: 0.6, tufts: 0.5, lean: 0.75, gaps: 0.4, reach: 0.85, seedHeads: 0.03, joints: 5, roll: 0.5, gloss: 0.5, variety: 0.7, rootLight: 0.25, dryPatches: 0.75
   }),
-  grass('wheat', 'Ripe wheat', 14, 'slender', ['#544a30', '#b5975a', '#b99a5c'], {
+  grass('wheat', 'Ripe wheat', 14, 'slender', ['#4d4936', '#b09a68', '#b59d6a'], {
     shortHeight: 0.5, tallHeight: 0.84, width: 0.036, density: 50, patchMeters: 14, patchwork: 0, bend: 0.75, splay: 0.6, twist: 0.7, tufts: 0, lean: 0.1, mounds: 0, gaps: 0,
     seedHeads: 0, seedHeight: 1.06, variety: 0.45, rootLight: 0.32, dryPatches: 0.15, reach: 0.78, joints: 5, gloss: 0.3, waves: 1, ears: 0.8, earLength: 0.25, earNod: 0.6
   }, GRAIN),
