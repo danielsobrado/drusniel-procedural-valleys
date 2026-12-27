@@ -8,6 +8,17 @@ import { ValleyTerrain } from '../src/valley/ValleyTerrain';
 
 const COASTS = ['frostgard-fjord', 'wyrmreach-storm-coast'] as const;
 
+describe('a step across the valley', () => {
+  it('leaves the land before it alone and lifts what lies behind', () => {
+    const { land, seed } = findValley('oak-vale').recipe;
+    const [plain, stepped] = [new ValleyTerrain(land, seed), new ValleyTerrain({ ...land, step: 2, stepAt: 10 }, seed)];
+    for (const x of [-30, 0, 30]) {
+      expect(stepped.height(x, 20)).toBe(plain.height(x, 20));
+      expect(stepped.height(x, -20) - plain.height(x, -20)).toBeCloseTo(2);
+    }
+  });
+});
+
 describe('a sea', () => {
   it('leaves valleys without one as they were', () => {
     const { land, seed } = findValley('oak-vale').recipe;

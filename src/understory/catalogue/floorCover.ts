@@ -8,7 +8,7 @@ import { addFlower, addRosette, around, mixed, type Tones } from '../parts';
 
 /** Creeping stems with pairs of small, round, waxy leaves and a few pale flowers. */
 export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
-  const green: Tones = [C('#24401a'), C('#98b256')];
+  const green: Tones = [C('#1c3416'), C('#6d8742')];
   const stemTones: Tones = [C('#5c5a30'), C('#8a9c50')];
   const stems = 26;
   for (let stem = 0; stem < stems; stem += 1) {
@@ -20,7 +20,7 @@ export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
     const lean = yaw + (own(3) - 0.5) * 1.6;
     const run = lerp(0.03, 0.12, share) * (0.6 + 0.8 * own(4));
     const at = (t: number): Vec3 => [root[0] + Math.cos(lean) * run * t * t, height * (t - 0.12 * t * t) - 0.01, root[2] + Math.sin(lean) * run * t * t];
-    b.addTube([at(0), at(0.5), at(1)], [0.004, 0.0032, 0.002], 3, { colorBase: stemTones[0], colorTip: stemTones[1], capEnd: false });
+    b.addTube([at(0), at(0.55), at(1)], [0.004, 0.0032, 0.002], 3, { colorBase: stemTones[0], colorTip: stemTones[1], capEnd: false });
     const pairs = 3;
     for (let pair = 0; pair < pairs; pair += 1) {
       const t = lerp(0.3, 1, pair / (pairs - 1));
@@ -50,7 +50,7 @@ export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
 export function createLeafDrift(b: OrganicMeshBuilder): void {
   const tones = ['#7a5742', '#a07a5c', '#5a4234', '#b99a7c', '#6a5142', '#927458', '#4a392e'].map(C);
   const shade = C('#2c2018');
-  const leaves = 46;
+  const leaves = 40;
   for (let leaf = 0; leaf < leaves; leaf += 1) {
     const random = (key: number): number => hashUnit(144, leaf, key);
     const tone = tones[leaf % tones.length];
