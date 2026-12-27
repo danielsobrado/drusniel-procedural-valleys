@@ -26,7 +26,7 @@ export const UMBRAKOR: readonly ValleyDefinition[] = [
     seed: SEED,
     light: ['depths', 150, 64],
     land: LAND,
-    planting: { treeDensity: 4.2, groves: 0.5, clearing: 15, shrubDensity: 3.2, understoryDensity: 22, grassCover: 0.95, backdrop: 0, stoneDensity: 9 },
+    planting: { treeDensity: 4.2, groves: 0.5, clearing: 15, shrubDensity: 3, understoryDensity: 22, grassCover: 0.95, backdrop: 0, stoneDensity: 9 },
     trees: [{ species: 'lantern_cap', weight: 2 }, { species: 'veil_bell', weight: 3 }],
     shrubs: [{ species: 'ember_cup', weight: 2.2 }, { species: 'veil_bell', weight: 2, scale: 0.13 }, { species: 'lantern_cap', weight: 2, scale: 0.08 }],
     understory: plants(['umbrakor_sprouts', 5, 'any', 1.7], ['floor_moss_cushions', 2.5], ['umbrakor_rubble', 2]),

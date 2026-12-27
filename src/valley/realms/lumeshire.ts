@@ -18,6 +18,10 @@ const avenue = (beside: number, from: number, to: number, step: number): PlacedP
     return { kind: 'tree', id: 'poplar', x: road.centre(z) + beside + (chance(2) - 0.5) * 0.7, z, size: 0.62 + 0.2 * chance(3), turn: chance(4) * Math.PI * 2, variant: Math.floor(chance(5) * 3) };
   });
 
+/** Flowers where a walk begins: metres beside the middle of the road, and z. */
+const posy = (id: string, ...spots: (readonly [number, number, number])[]): PlacedPlant[] =>
+  spots.map(([beside, z, size]): PlacedPlant => ({ kind: 'plant', id, x: road.centre(z) + beside, z, size, turn: z * 5 }));
+
 /** A hedge between two fields. */
 const hedge = ([x0, z0]: readonly [number, number], [x1, z1]: readonly [number, number], step = 2.6): PlacedPlant[] => {
   const count = Math.round(Math.hypot(x1 - x0, z1 - z0) / step);
@@ -40,6 +44,8 @@ export const LUMESHIRE: readonly ValleyDefinition[] = [
     placed: [
       ...avenue(5.6, 37, -84, 8.6), ...avenue(-6, 33, -84, 8.6),
       ...hedge([-88, 6], [-11, 14]), ...hedge([12, -14], [88, -4]), ...hedge([-88, -46], [-16, -38], 3), ...hedge([10, -52], [88, -60], 3),
+      ...posy('grassland_poppy_tuft', [2.7, 48.6, 1.5], [3.4, 47.7, 1.6], [-2.9, 45.6, 1.5], [3.1, 45.2, 1.5], [2.5, 42.8, 1.4]),
+      ...posy('farm_cornflower_tuft', [3.3, 49.3, 1.35], [-2.6, 44.4, 1.3]),
       ...placed('plant', ['farm_windmill', 62, -34, 1.1, -0.9]),
       ...placed('tree', ['oak', -24, 15, 0.62, 1], ['oak', 38, -8, 0.7, 3, 1], ['oak', -52, -42, 0.75, 2, 2])
     ],
