@@ -105,11 +105,13 @@ export const LOOK_VALUES = {
   /** Rock over a cavern: its dark and pale tones, the metres of its masses and of its breaks, the depth of both, and the share of its height that counts against light from below. */
   cavernRock: { shine: 0.55, tones: [[0.012, 0.017, 0.02], [0.075, 0.09, 0.095]], metres: [5.5, 1.5, 0.42], depth: 1.5 },
   /** A cart road: where in its wear ruts begin, their tone, the contrast of crumbs beside them, how many of the pebbles lie there, the share of straw with its tone and where in the noise a stalk begins; depth of ruts and of clods in metres. */
-  road: { rut: [0.6, 0.8], packed: [0.6, 0.55, 0.5], crumbs: 0.55, stones: 0.48, straw: 0.85, strawTone: [0.78, 0.58, 0.26], strawLine: [0.735, 0.785], relief: [0.09, 0.035] },
+  road: { rut: [0.6, 0.8], packed: [0.6, 0.55, 0.5], crumbs: 0.55, stones: 0.7, straw: 0.5, strawTone: [0.78, 0.58, 0.26], strawLine: [0.735, 0.785], relief: [0.09, 0.035] },
+  /** A field of grain: swells on a metre, its least and greatest height against the common one, and where in the noise it lies flat; how dark its shadow is on open ground beside it, and how many gaps on a metre let light through. */
+  grain: { rate: 0.085, low: 0.8, high: 1.13, laid: [0.66, 0.78], shade: [0.5, 0.54, 0.66], gaps: 7 },
   /** Shadows of clouds: metres of a cloud, their pace against the wind, and where in the noise one begins and is whole. */
   cloudShade: { metres: 60, pace: 5, edge: [0.5, 0.6] },
   /** Heaped clouds in rows: height of their base in radians, their greatest height, how many places for one stand round the sky and the share that is taken; the tones of base and top, the softness of their edges, and how ragged they are. */
-  cumulus: { rows: [[0.29, 0.26, 8, 0.7], [0.12, 0.17, 13, 0.85], [0.055, 0.065, 27, 0.8]], base: 0.6, top: 1.35, soft: 0.16, ragged: 0.4 },
+  cumulus: { rows: [[0.29, 0.26, 8, 0.7], [0.12, 0.17, 13, 0.85], [0.055, 0.065, 27, 0.8]], base: 0.6, top: 1.35, soft: 0.34, ragged: 0.42 },
   /** Share of the sky in a crystal seen from the front, and what a flat angle adds. */
   facets: { straight: 0.07, glancing: 0.6 },
   barkRelief: { depth: 0.025, near: 4, far: 14 }

@@ -7,7 +7,8 @@ import type { GroundNodes } from './ground';
 import { lightExtras } from './leafColour';
 import { gustWaves } from './looks/meadow';
 import { applyShadowLooks } from './looks/shadows';
-import { attribute, cameraPosition, cos, cross, float, floor, Fn, fract, If, min, mix, modelWorldMatrix, normalize, oneMinus, positionGeometry, pow, select, sin, smoothstep, step, texture, transformNormalToView, varyingProperty, vec2, vec3, vec4, type ShaderNode } from './tsl';
+import { LOOK_VALUES } from './looks/values';
+import { attribute, cameraPosition, cos, cross, float, floor, Fn, fract, If, max, min, mix, modelWorldMatrix, normalize, oneMinus, positionGeometry, pow, select, sin, smoothstep, step, texture, transformNormalToView, varyingProperty, vec2, vec3, vec4, type ShaderNode } from './tsl';
 
 const HIDDEN = -1e4;
 
@@ -16,6 +17,12 @@ function pictureOf(name: string, { data, width, height }: EarPixels): DataTextur
   Object.assign(picture, { name, colorSpace: NoColorSpace, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
   return picture;
 }
+
+/** How tall grain has grown at a place (x), and how far wind and rain have laid it (y). */
+const standing = ({ noise }: VegetationEnvironment, place: ShaderNode): ShaderNode => {
+  const { rate, low, high, laid } = LOOK_VALUES.grain;
+  return vec2(mix(float(low), float(high), smoothstep(0.3, 0.7, noise(place.mul(rate)).mul(0.7).add(noise(place.mul(rate * 3.7).add(9)).mul(0.3)))), smoothstep(...laid, noise(place.mul(rate * 1.7).add(41))));
+};
 
 /** Ears of grain on their stalks, which stand among the blades and bow with the same wind. */
 export function createEarMaterial(environment: VegetationEnvironment, ground: GroundNodes, uniforms: BladeUniforms): FoliageMaterial {
@@ -55,11 +62,12 @@ export function createEarMaterial(environment: VegetationEnvironment, ground: Gr
       const { windDirection: wind, time } = environment;
       const { force, gust } = environment.windAt(place);
       const clear = smoothstep(EAR.clear[0], EAR.clear[1], distance);
-      const size = min(float(EAR.largest), pow(kept, -EAR.growth)).mul(coverage).mul(clear).mul(mix(float(0.82), 1.16, second)).toVar();
-      const height = s.tallHeight.mul(s.seedHeight).mul(mix(0.8, 1.12, variation)).mul(clear).toVar();
+      const size = min(float(EAR.largest), pow(kept, -EAR.growth)).mul(coverage).mul(clear).mul(mix(float(0.68), 1.26, second)).toVar();
+      const lie = standing(environment, place).toVar();
+      const height = s.tallHeight.mul(s.seedHeight).mul(mix(0.8, 1.12, variation)).mul(lie.x).mul(clear).toVar();
       const heading = normalize(facing.add(wind.mul(force.mul(1.1).add(0.25)))).toVar();
       const sway = sin(time.mul(1.7).add(variation.mul(6.28)).sub(place.dot(wind).mul(0.9))).mul(0.05).mul(force.min(1.5));
-      const bow = mix(float(0.05), 0.3, second.mul(second)).add(force.mul(0.2)).add(gust.mul(0.12)).add(sway).toVar();
+      const bow = mix(float(0.05), 0.3, second.mul(second)).add(force.mul(0.2)).add(gust.mul(0.12)).add(sway).add(lie.y.mul(mix(0.5, 0.95, variation))).toVar();
       // Ripe ears hang over, a few of them right down.
       const nod = s.earNod.mul(mix(float(0.12), 1.9, pow(fract(second.mul(7.7)), 2.2))).toVar();
       const isEar = part.greaterThan(0.5);
@@ -88,6 +96,8 @@ export function createEarMaterial(environment: VegetationEnvironment, ground: Gr
   const { x: along, y: across, z: pattern, w: distance } = spotOut;
   const grains = texture(picture, vec2(along, across.mul(0.98).add(0.01).add(pattern).div(EAR_PATTERNS))).bias(-0.9).toVar();
   const ripe = mix(uniforms.plume as ShaderNode, uniforms.plumeAged as ShaderNode, toneOut.y);
+  // Grains stand solid before a low sun; their edges and the bristles let it through.
+  const edge = smoothstep(0.35, 0.85, grains.y.sub(0.5).abs().mul(2)).toVar();
   const kernel = ripe.mul(pow(grains.x, 1.7).mul(1.55).add(0.05)).mul(mix(float(0.8), 1.1, along));
   const bristle = ripe.mul(vec3(1.22, 1.16, 0.98)).mul(grains.x.mul(0.7).add(0.35));
   const head = mix(kernel, bristle, grains.z);
@@ -102,11 +112,11 @@ export function createEarMaterial(environment: VegetationEnvironment, ground: Gr
   const slope = isEar.select(grains.y.sub(0.5).mul(1.9), sideOut.w.mul(0.8));
   material.normalNode = transformNormalToView(normalize(faceOut.xyz.add(sideOut.xyz.mul(slope)).add(vec3(0, 0.25, 0))));
   environment.features.shade(material, () => {
-    const thin = isEar.select(mix(float(0.75), float(1.35), grains.z), float(0.5));
+    const thin = isEar.select(mix(edge.mul(1.5).add(0.35), float(2.6), grains.z), float(0.5));
     material.leafLight = {
       wrap: environment.wrap.mul(1.2),
       transmission: environment.transmission.mul(thin).mul(vec3(1.25, 1.05, 0.6)),
-      sky: isEar.select(float(1), toneOut.w.mul(0.65).add(0.35)),
+      sky: isEar.select(mix(float(0.7), float(1), max(edge, grains.z)), toneOut.w.mul(0.65).add(0.35)),
       sun: isEar.select(float(1), toneOut.w.mul(0.6).add(0.4)),
       gloss: isEar.select(float(0.35), s.gloss),
       extra: lightExtras(environment, 'plant', isEar.select(float(1.4), toneOut.w), float(1))
@@ -146,7 +156,8 @@ export function createStandMaterial(environment: VegetationEnvironment, ground: 
       If(cover.greaterThan(0.35), () => {
         const { windDirection: wind, time } = environment;
         const { force, gust } = environment.windAt(place);
-        const height = s.tallHeight.mul(s.seedHeight).add(s.earLength.mul(0.7)).mul(STAND.tall).mul(mix(0.86, 1.1, variation)).mul(grown);
+        const lie = standing(environment, place).toVar();
+        const height = s.tallHeight.mul(s.seedHeight).add(s.earLength.mul(0.7)).mul(STAND.tall).mul(mix(0.8, 1.12, variation)).mul(lie.x).mul(oneMinus(lie.y.mul(0.3))).mul(grown);
         const lean = force.mul(0.12).add(gust.mul(0.08)).add(sin(time.mul(1.7).add(variation.mul(6.28)).sub(place.dot(wind).mul(0.9))).mul(0.03)).mul(up.mul(up)).mul(height);
         const at = beside.mul(across.mul(STAND.wide)).add(wind.mul(lean)).toVar();
         const y = ground.height(place.add(beside.mul(across.mul(STAND.wide))));
@@ -173,7 +184,7 @@ export function createStandMaterial(environment: VegetationEnvironment, ground: 
   environment.features.shade(material, () => {
     material.leafLight = {
       wrap: environment.wrap.mul(1.2),
-      transmission: environment.transmission.mul(mix(float(0.95), float(0.5), found.z)).mul(vec3(1.25, 1.05, 0.6)),
+      transmission: environment.transmission.mul(mix(smoothstep(0.35, 0.85, found.y.sub(0.5).abs().mul(2)).mul(1.4).add(0.55), float(0.45), found.z)).mul(vec3(1.25, 1.05, 0.6)),
       sky: deep.mul(0.7).add(0.3),
       sun: deep.mul(0.7).add(0.3),
       gloss: float(0.1),

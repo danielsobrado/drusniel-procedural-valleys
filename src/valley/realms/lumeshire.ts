@@ -5,7 +5,7 @@ import { placed, plants, valley, type ValleyDefinition } from '../sketch';
 
 const SEED = 31;
 const LAND: ValleyLand = { size: 180, relief: 15, floorWidth: 64, meander: 13, roughness: 0.42, stream: 0, streamDepth: 0.4 };
-const POPLAR = { crownWidth: 0.105, crownBase: 0.05, branches: 84, branchAngle: 17, topAngle: 9, twigs: 5, twigLength: 0.34, leafDensity: 12, leafSize: 0.44 } as const;
+const POPLAR = { crownWidth: 0.105, crownBase: 0.05, branches: 66, branchAngle: 19, topAngle: 6, twigs: 5, twigLength: 0.42, leafDensity: 14, leafSize: 0.36, lopsided: 0.4, gnarl: 0.45, sweep: 0.35, lean: 0.035 } as const;
 const HEDGE = { height: 1.9, stems: 6, crownWidth: 0.62, crownBase: 0.02, leafSize: 0.34 } as const;
 
 const road = new ValleyTerrain(LAND, SEED);
@@ -15,12 +15,23 @@ const avenue = (beside: number, from: number, to: number, step: number): PlacedP
   Array.from({ length: Math.floor((from - to) / step) }, (_, index): PlacedPlant => {
     const chance = (key: number): number => hashUnit(SEED, index, key, Math.round(beside));
     const z = from - (index + (chance(1) - 0.5) * 0.2) * step;
-    return { kind: 'tree', id: 'poplar', x: road.centre(z) + beside + (chance(2) - 0.5) * 0.7, z, size: 0.62 + 0.2 * chance(3), turn: chance(4) * Math.PI * 2, variant: Math.floor(chance(5) * 3) };
+    return { kind: 'tree', id: 'poplar', x: road.centre(z) + beside + (chance(2) - 0.5) * 0.7, z, size: 0.5 + 0.42 * chance(3), turn: chance(4) * Math.PI * 2, variant: Math.floor(chance(5) * 3) };
   });
 
 /** Flowers where a walk begins: metres beside the middle of the road, and z. */
 const posy = (id: string, ...spots: (readonly [number, number, number])[]): PlacedPlant[] =>
   spots.map(([beside, z, size]): PlacedPlant => ({ kind: 'plant', id, x: road.centre(z) + beside, z, size, turn: z * 5 }));
+
+/** Grass, stones and fallen straw along both edges of the road, thicker the nearer a walk begins. */
+const verge = (count: number): PlacedPlant[] =>
+  Array.from({ length: count }, (_, index): PlacedPlant => {
+    const chance = (key: number): number => hashUnit(SEED, index, key, 211);
+    const z = 50.5 - 46 * chance(1) ** 1.6;
+    const pick = chance(2);
+    const id = pick < 0.66 ? 'lumeshire_verge_grass' : pick < 0.86 ? 'stone_cobbles' : 'frostgard_fallen_straw';
+    const out = id === 'stone_cobbles' ? 0.4 + 0.9 * chance(3) : 1.05 + 0.75 * chance(3);
+    return { kind: 'plant', id, x: road.centre(z) + (chance(4) < 0.5 ? -out : out), z, size: id === 'stone_cobbles' ? 0.25 + 0.3 * chance(5) : 0.6 + 0.7 * chance(5), turn: chance(6) * Math.PI * 2 };
+  });
 
 /** A hedge between two fields. */
 const hedge = ([x0, z0]: readonly [number, number], [x1, z1]: readonly [number, number], step = 2.6): PlacedPlant[] => {
@@ -37,13 +48,14 @@ export const LUMESHIRE: readonly ValleyDefinition[] = [
     seed: SEED,
     light: ['fair', 142, 21, 0.05, 0.3],
     land: LAND,
-    planting: { treeDensity: 0.3, groves: 0.7, clearing: 60, shrubDensity: 0, understoryDensity: 25, grassCover: 1, backdrop: 1, stoneDensity: 0 },
+    planting: { treeDensity: 0.3, groves: 0.7, clearing: 60, shrubDensity: 0, understoryDensity: 34, grassCover: 1, backdrop: 1, stoneDensity: 0 },
     trees: [{ species: 'poplar', weight: 2, scale: 0.8, shape: POPLAR }, { species: 'oak', weight: 3, scale: 0.6 }],
     shrubs: [{ species: 'bush', weight: 1, shape: HEDGE }],
-    understory: plants(['grassland_poppy_tuft', 5, 'verge', 1.5], ['farm_cornflower_tuft', 3.4, 'verge', 1.35], ['frostgard_fallen_straw', 3.5, 'verge', 1.3], ['road_plantain_wheel', 2, 'verge'], ['grassland_yarrow_clump', 0.4, 'verge', 1.1]),
+    understory: plants(['grassland_poppy_tuft', 5, 'verge', 1.5], ['farm_cornflower_tuft', 3.4, 'verge', 1.35], ['frostgard_fallen_straw', 3.5, 'verge', 1.3], ['lumeshire_verge_grass', 9, 'verge', 1.1], ['road_plantain_wheel', 2, 'verge'], ['grassland_yarrow_clump', 0.4, 'verge', 1.1]),
     placed: [
       ...avenue(5.6, 37, -84, 8.6), ...avenue(-6, 33, -84, 8.6),
       ...hedge([-88, 6], [-11, 14]), ...hedge([12, -14], [88, -4]), ...hedge([-88, -46], [-16, -38], 3), ...hedge([10, -52], [88, -60], 3),
+      ...verge(150),
       ...posy('grassland_poppy_tuft', [2.1, 48.3, 1.6], [2.9, 48.7, 1.75], [-2, 45.4, 1.6], [2.1, 44.9, 1.6], [1.9, 40.8, 1.5], [-2, 38.5, 1.5]),
       ...posy('farm_cornflower_tuft', [2.6, 49.5, 1.4], [-1.9, 43.6, 1.3]),
       ...placed('plant', ['farm_windmill', 62, -34, 1.1, -0.9]),

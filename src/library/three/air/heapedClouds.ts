@@ -61,7 +61,9 @@ export function heapedClouds({ noise }: VegetationEnvironment, direction: Shader
             });
           });
         }
-        const cover = smoothstep(0, soft, ball.w).mul(smoothstep(0, 0.07, height)).toVar();
+        // Rims thin out into wisps.
+        const wisp = noise(vec2(round.mul(count * 9), rise.mul(57))).mul(0.6).add(noise(vec2(round.mul(count * 23), rise.mul(131))).mul(0.4)).toVar();
+        const cover = smoothstep(0, soft, ball.w.sub(wisp.mul(soft * 0.45))).mul(smoothstep(0, 0.2, height.add(wisp.mul(0.1)))).toVar();
         const turned = ball.xyz.dot(from);
         const lit = smoothstep(-0.7, 0.95, turned.add(height.mul(0.75))).toVar();
         const thin = oneMinus(smoothstep(0, 0.22, ball.w));
