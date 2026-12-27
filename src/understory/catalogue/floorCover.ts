@@ -48,24 +48,26 @@ export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
 
 /** Dry leaves heaped by the wind, large ones among small, that curl up from the soil over their own shade. */
 export function createLeafDrift(b: OrganicMeshBuilder): void {
-  const tones = ['#9a6f52', '#b98c6a', '#735240', '#caa382', '#866654', '#a98a6c', '#644c3e'].map(C);
+  const tones = ['#80553c', '#a5744f', '#5e4030', '#b98e6a', '#6e4e3c', '#94704f', '#4e382b'].map(C);
   const shade = C('#2c2018');
   const leaves = 62;
   for (let leaf = 0; leaf < leaves; leaf += 1) {
     const random = (key: number): number => hashUnit(144, leaf, key);
     const tone = tones[leaf % tones.length];
     const share = (leaf + 0.5) / leaves;
-    const length = lerp(0.055, 0.17, random(1) ** 1.8);
+    const length = lerp(0.05, 0.145, random(1) ** 1.8);
     const width = length * lerp(0.4, 0.68, random(7));
     const yaw = random(4) * TAU;
     // The heap is close in its middle and frays outwards.
     const [x, , z] = around(leaf * GOLDEN_ANGLE + random(2) * 0.9, 0.7 * share ** 0.8);
-    const lift = 0.008 + 0.05 * (1 - share) * random(3);
+    // Both ends curl up, so the middle needs room above the soil.
+    const arch = length * lerp(-0.32, 0.06, random(8));
+    const lift = 0.014 + Math.max(0, -arch) * 0.8 + 0.05 * (1 - share) * random(3);
     if (b.keepsSmall) {
-      b.addSculptedLeaf({ origin: [x + 0.012, 0.003, z + 0.012], yaw, pitch: 0, length: length * 1.04, width: width * 1.15, arch: 0, cup: 0, segments: 2, colorBase: shade });
+      b.addSculptedLeaf({ origin: [x + 0.012, 0.007, z + 0.012], yaw, pitch: 0, length: length * 1.04, width: width * 1.15, arch: 0, cup: 0, segments: 2, colorBase: shade });
     }
     b.addSculptedLeaf({
-      origin: [x, lift, z], yaw, pitch: (random(5) - 0.3) * (b.keepsSmall ? 0.55 : 0.2), roll: (random(6) - 0.5) * (b.keepsSmall ? 1.1 : 0.3), length, width, arch: length * lerp(-0.16, 0.4, random(8)), cup: width * lerp(0.04, 0.16, random(9)),
+      origin: [x, lift, z], yaw, pitch: (random(5) - 0.25) * (b.keepsSmall ? 0.36 : 0.12), roll: (random(6) - 0.5) * (b.keepsSmall ? 0.8 : 0.2), length, width, arch, cup: width * lerp(0.04, 0.16, random(9)),
       serration: random(10) > 0.6 ? 0.22 : 0, segments: 4, colorBase: tone.clone().multiplyScalar(0.8), colorTip: tone.clone().multiplyScalar(0.75 + 0.6 * random(11))
     });
   }

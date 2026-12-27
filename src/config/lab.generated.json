@@ -1316,9 +1316,9 @@
     "amber_wood": {
       "label": "Amber wood",
       "shadow": "#7c8078",
-      "light": "#93826c",
-      "saturation": 0.86,
-      "contrast": 0.96,
+      "light": "#958467",
+      "saturation": 0.96,
+      "contrast": 1,
       "tint": 0.4,
       "steps": 0,
       "lift": 0.012,

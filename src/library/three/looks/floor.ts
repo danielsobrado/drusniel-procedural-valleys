@@ -50,11 +50,11 @@ export function floorCover({ noise, floor }: VegetationEnvironment, heap: { read
       for (const [along, down, step, tall, reach] of crumb.rows) {
         shift += 11.3;
         If(distance.lessThan(reach), () => {
-          const height = (at: ShaderNode): ShaderNode => noise(at.mul(vec2(along, down)).add(shift));
+          const height = (at: ShaderNode): ShaderNode => smoothstep(0.34, 0.62, noise(at.mul(vec2(along, down)).add(shift)));
           const here = height(place).toVar();
           const kept = oneMinus(smoothstep(reach * 0.4, reach, distance)).mul(floor.crumbs).toVar();
           const slope = vec2(here.sub(height(place.add(vec2(step, 0)))), here.sub(height(place.add(vec2(0, step))))).mul(tall / step);
-          found.addAssign(vec3(slope, here.sub(0.5).mul(tall / crumb.rows[0][3]).mul(1.6)).mul(kept));
+          found.addAssign(vec3(slope, here.sub(0.5).mul(tall / crumb.rows[0][3]).mul(0.8)).mul(kept));
         });
       }
     });
