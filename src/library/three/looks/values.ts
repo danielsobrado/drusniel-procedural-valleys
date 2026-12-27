@@ -37,8 +37,8 @@ export const LOOK_VALUES = {
   mirror: { steps: 8, first: 2.5, growth: 1.7, crownFrom: 0.36, trunks: 26, haze: 34, tone: [0.2, 0.26, 0.17] },
   /** Light of fungi on wet ground beside water: its strength, and the least of it seen from above. */
   wetGlow: { strength: 0.35, least: 0.08 },
-  /** Caps of fungi in water: the share of their height where they shine, how softly that ends against it and against the metres to them, and how far ripples break it, where in the noise calm water ends, and the least height in metres they are looked for. */
-  capMirror: { seat: 0.72, soft: 0.26, spread: 0.1, broken: 0.7, calm: [0.36, 0.6], low: 5 },
+  /** Caps of fungi in water: the share of their height where they shine, how softly that ends against it and against the metres to them, and how far ripples break it, how much weak light sinks against strong, and ripples on a metre across and along. */
+  capMirror: { seat: 0.72, soft: 0.42, spread: 0.1, broken: 0.5, narrow: 1.2, fine: [[2.6, 27], [6.5, 61]] },
   /** `share` is of the reach of the shadow map, and limits the metres. */
   shadowEdge: { metres: 0.3, breakup: 3.4, share: 0.012 },
   /** Metres of a heap and share of its crumbs, the line above which leaves are covered without and in full snow, the softness of its edge, and the metres a trunk is blown white from its foot. */
@@ -97,7 +97,7 @@ export const LOOK_VALUES = {
    */
   glow: { cells: 192, reach: 3.6, strength: 2.3, high: 0.42, below: 9, fades: 9, pale: 0.12, gills: 2.5, spots: 0.3, skin: 0.02, halo: 0.1, mirror: 0.8 },
   /** Gills of a fungus: long blades round a cap, how thin they are and their mean tone, light between them, what is left of it at the rim and how evenly it falls off, how far blades waver in radians; light that seeps through a cap in fibres, and along the outline of its flesh; metres of moss round a foot. */
-  gills: { folds: 190, thin: 1.7, mean: 0.46, gaps: 0.16, rim: 0.34, fall: 1.25, waver: 0.03, streaks: 0.17, sheen: 0.38, collar: 0.9 },
+  gills: { folds: 168, thin: 1.5, mean: 0.36, gaps: 0.2, rim: 0.3, fall: 0.9, waver: 0.035, streaks: 0.17, sheen: 0.38, collar: 0.9 },
   /** Motes: how many, the metres they fill, their size and pace. */
   spores: { count: 520, box: [26, 9, 26], size: 0.035, pace: 0.35 },
   /** Lights of small fungi on a cavern's roof: how many, metres across the fields they gather in and where in the noise one begins, how far they hang, their size, how much longer than wide they are, their least size against the metres to them, and the share of large ones with their size. */

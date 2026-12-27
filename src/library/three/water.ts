@@ -49,21 +49,23 @@ function mirrored(environment: VegetationEnvironment, towards: ShaderNode, open:
 function capsInWater(environment: VegetationEnvironment, ground: GroundNodes, place: ShaderNode, way: ShaderNode, climb: ShaderNode): ShaderNode {
   const { noise, glowMap } = environment;
   const { steps, first, growth, haze } = LOOK_VALUES.mirror;
-  const { seat, soft, spread, broken, calm, low } = LOOK_VALUES.capMirror;
+  const { seat, soft, spread, broken, narrow, fine } = LOOK_VALUES.capMirror;
   return Fn(() => {
     const light = vec3(0).toVar();
     If(glowMap.lit.greaterThan(0), () => {
-      const ripple = noise(place.mul(vec2(1.6, 6.5))).mul(0.6).add(noise(place.mul(vec2(4.1, 17))).mul(0.4)).toVar();
-      const rough = smoothstep(...calm, noise(place.mul(vec2(0.42, 0.75)).add(3))).toVar();
-      ripple.assign(mix(ripple.sub(0.5).mul(0.22).add(0.5), ripple, rough));
+      // Fine ripples near by; far off they run together.
+      const seen = oneMinus(smoothstep(6, 34, place.sub(cameraPosition.xz).length()));
+      const drift = vec2(0, environment.time.mul(0.12));
+      const ripple = mix(float(0.5), noise(place.mul(vec2(...fine[0])).sub(drift.mul(3))).mul(0.55).add(noise(place.mul(vec2(...fine[1])).sub(drift.mul(5))).mul(0.45)), seen.mul(0.85).add(0.15)).toVar();
       for (let step = 0, reach = first; step < steps; step += 1, reach *= growth) {
         const walked = ripple.sub(0.5).mul(broken).add(1).mul(reach).toVar();
         const spot = place.add(way.mul(walked)).toVar();
-        const top = (ground.canopy?.(spot) ?? vec2(0, 0)).y.max(low).toVar();
+        const top = (ground.canopy?.(spot) ?? vec2(0, 0)).y.toVar();
         const off = climb.mul(walked).sub(top.mul(seat)).div(top.mul(soft).add(reach * spread));
-        light.addAssign(environment.glowAt(vec3(spot.x, 0, spot.y)).mul(exp(off.mul(off).negate())).mul(Math.exp(-reach / haze) / (1 + step * 0.25)));
+        light.addAssign(environment.glowAt(vec3(spot.x, 0, spot.y)).mul(exp(off.mul(off).negate())).mul(smoothstep(0.5, 3, top)).mul(Math.exp(-reach / haze) / (1 + step * 0.25)));
       }
-      light.mulAssign(ripple.mul(0.9).add(0.5).mul(rough.mul(0.72).add(0.28)));
+      // Columns under the caps stand out from what the whole cavern sheds on the water, broken where a ripple turns away.
+      light.mulAssign(light.length().mul(narrow).clamp(0.12, 1.5).mul(smoothstep(0.3, 0.62, ripple).mul(1.15).add(0.3)));
     });
     return light;
   })();
@@ -157,7 +159,7 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
     noise(vec2(p.x.mul(1.7), p.y.mul(0.9).sub(flow))).add(noise(vec2(p.x.mul(4.2).add(7), p.y.mul(2.6).sub(flow.mul(1.7)))).mul(0.45));
   const here = wave(place).toVar();
   const step = 0.09;
-  const lapping = vec2(here.sub(wave(place.add(vec2(step, 0)))), here.sub(wave(place.add(vec2(0, step))))).mul(0.017 / step).mul(near.mul(0.8).add(0.2)).mul(water.ripples).mul(mix(float(1), smoothstep(...LOOK_VALUES.capMirror.calm, noise(place.mul(vec2(0.42, 0.75)).add(3))).mul(0.8).add(0.2), environment.glowMap.lit)).mul(oneMinus(water.ice.mul(0.94)));
+  const lapping = vec2(here.sub(wave(place.add(vec2(step, 0)))), here.sub(wave(place.add(vec2(0, step))))).mul(0.017 / step).mul(near.mul(0.8).add(0.2)).mul(water.ripples).mul(oneMinus(water.ice.mul(0.94)));
   const slope = waves === null ? lapping : lapping.mul(water.swell.mul(4).add(1)).add(vec2(waves.x.sub(swellAt(environment, place.add(vec2(0.4, 0)), still).x), waves.x.sub(swellAt(environment, place.add(vec2(0, 0.4)), still).x)).div(0.4));
   const tone = (value: string): ShaderNode => uniform(new Color(value));
   const shallow = mix(tone(sea === undefined ? TONES.shallow : TONES.seaShallow), tone(TONES.peatShallow), water.murk);
@@ -199,7 +201,9 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
     });
     return picture;
   })();
-  material.emissiveNode = image.mul(MURK).mul(rim).mul(oneMinus(weed)).mul(oneMinus(snowed)).mul(oneMinus(foam)).add(environment.skyHorizon.mul(foam).mul(0.45));
+  // Under a cavern's bank the water is dark.
+  const banked = mix(float(1), smoothstep(0.03, 0.34, depth), environment.glowMap.lit);
+  material.emissiveNode = image.mul(banked).mul(MURK).mul(rim).mul(oneMinus(weed)).mul(oneMinus(snowed)).mul(oneMinus(foam)).add(environment.skyHorizon.mul(foam).mul(0.45));
   // Its bed shows through at the edge, so there is no line where it begins.
   const clear = mix(float(0.3), float(0.97), smoothstep(0.02, mix(float(0.42), float(0.22), water.murk), depth));
   material.opacityNode = smoothstep(0, 0.07, depth).mul(mix(clear.add(rim), float(0.95), max(ice, weed)).max(water.ice).max(foam)).clamp();
