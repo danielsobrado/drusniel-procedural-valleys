@@ -32,6 +32,7 @@ const BY_ID = new Map(PLANTS.map((plant) => [plant.id, plant]));
 /** Metres a plant's top may lean in full wind, per metre of its height. */
 const FLEX: Readonly<Record<PlantMotion, number>> = {
   rigid: 0,
+  'fallen-leaf': 0.06,
   'woody-shrub': 0.35,
   broadleaf: 0.5,
   'fern-frond': 0.75,
