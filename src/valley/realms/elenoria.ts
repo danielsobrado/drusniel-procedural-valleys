@@ -28,9 +28,8 @@ export const ELENORIA: readonly ValleyDefinition[] = [
         ...strewn('fern_lady', 26, [-6, 7], [36.5, 42], [0.5, 0.85], 11), ...strewn('floor_round_leaf_carpet', 16, [-6, 6.5], [38, 42.6], [1.3, 2], 12),
         ['fern_lady', -3.2, 43.2, 0.6, 4.1], ['floor_round_leaf_carpet', -3, 43.8, 1.8, 1], ['floor_round_leaf_carpet', -3.5, 44.4, 1.7, 2],
         // The near corner: creepers whose edge frays into the leaves, and leaves in heaps with earth between.
-        ...strewn('floor_round_leaf_carpet', 11, [-1.5, 0.2], [49.1, 50.2], [1.45, 2.05], 21), ['floor_round_leaf_carpet', 0.55, 50, 1.3, 5.3], ['floor_round_leaf_carpet', -0.1, 48.7, 1.1, 1.3], ['floor_round_leaf_carpet', -1.6, 48.4, 1.2, 2.3],
-        ...strewn('floor_leaf_drift', 7, [0.3, 1.8], [48.6, 50.6], [1.3, 1.9], 22), ['floor_leaf_drift', -0.9, 47.5, 1.3, 5.1], ['floor_leaf_drift', -0.3, 47.1, 1.2, 1.2], ['floor_leaf_drift', -1.7, 46.7, 1.4, 2], ['floor_leaf_drift', 1.9, 47.3, 1.3, 3],
-        ['floor_leaf_drift', 0.5, 45.7, 1.3, 4.6], ['floor_leaf_drift', 2.7, 46.4, 1.4, 5.8], ['floor_leaf_drift', -1.8, 45, 1.4, 2.9], ['floor_leaf_drift', 1.4, 44.6, 1.4, 0.2], ['floor_leaf_drift', -0.4, 43.9, 1.3, 0.9],
+        ...strewn('floor_round_leaf_carpet', 12, [-1.5, 0.3], [49, 50.3], [1.5, 2.1], 21), ['floor_round_leaf_carpet', 0.55, 50, 1.3, 5.3], ['floor_round_leaf_carpet', -0.1, 48.7, 1.1, 1.3], ['floor_round_leaf_carpet', -1.6, 48.4, 1.2, 2.3],
+        ...strewn('floor_leaf_drift', 11, [0.3, 2], [48.5, 50.6], [1, 1.6], 22), ...strewn('floor_leaf_drift', 7, [-2.6, -0.2], [46.2, 47.6], [1, 1.5], 23), ...strewn('floor_leaf_drift', 5, [1.6, 3.4], [46.2, 47.4], [1, 1.5], 24), ...strewn('floor_leaf_drift', 8, [-2.5, 3.6], [43.6, 45.2], [1, 1.5], 25),
         ['floor_surface_roots', 4.6, 42.6, 1.5, 2.9],
         ['stone_boulder', 3.1, 39.4, 1.05, 0.7], ['stone_boulder', 1.5, 40.8, 0.4, 2.2], ['stone_slab', -2.6, 38.6, 0.8, 1])
     ],
