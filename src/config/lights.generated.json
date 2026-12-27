@@ -178,10 +178,10 @@
   "ancient": {
     "label": "Ancient wood",
     "sun": "#ffd4a6",
-    "sunPower": 12.5,
-    "zenith": "#8f9896",
-    "horizon": "#e6cfae",
-    "glow": "#ffbe7c",
+    "sunPower": 13.5,
+    "zenith": "#a89880",
+    "horizon": "#dfbd90",
+    "glow": "#ffb468",
     "air": "#7d6a54",
     "fog": 0.5,
     "bounce": "#6e5a42",
@@ -192,7 +192,7 @@
     "haze": 0.62,
     "clouds": 0,
     "disc": 0,
-    "halo": 14
+    "halo": 9
   },
   "murk": {
     "label": "Bog murk",

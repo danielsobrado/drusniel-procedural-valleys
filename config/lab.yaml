@@ -270,7 +270,7 @@ styles:
   deep_shade: { label: Deep shade, shadow: '#587078', light: '#8f8260', saturation: 1.08, contrast: 1.15, tint: 0.34, steps: 0, lift: 0, haze: 1 }
   storm: { label: Storm gray, shadow: '#5d6f7b', light: '#8f918a', saturation: 0.7, contrast: 1.1, tint: 0.34, steps: 0, lift: 0, haze: 1.1 }
   grim: { label: Grim, shadow: '#67727f', light: '#8f8878', saturation: 0.6, contrast: 1.22, tint: 0.4, steps: 0, lift: 0, haze: 1.25 }
-  amber_wood: { label: Amber wood, shadow: '#7c8078', light: '#958467', saturation: 0.96, contrast: 1, tint: 0.4, steps: 0, lift: 0.012, haze: 1 }
+  amber_wood: { label: Amber wood, shadow: '#7c8078', light: '#958467', saturation: 1.04, contrast: 1.08, tint: 0.4, steps: 0, lift: 0.013, haze: 1 }
 
 leafPalettes:
   fresh: { label: Fresh, shade: '#3f7a2c', light: '#a5c94f' }

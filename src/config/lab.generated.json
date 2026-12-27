@@ -1317,11 +1317,11 @@
       "label": "Amber wood",
       "shadow": "#7c8078",
       "light": "#958467",
-      "saturation": 0.96,
-      "contrast": 1,
+      "saturation": 1.04,
+      "contrast": 1.08,
       "tint": 0.4,
       "steps": 0,
-      "lift": 0.012,
+      "lift": 0.013,
       "haze": 1
     }
   },

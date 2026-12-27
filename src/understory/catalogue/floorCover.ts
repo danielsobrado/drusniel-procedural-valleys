@@ -8,8 +8,8 @@ import { addFlower, addRosette, around, mixed, type Tones } from '../parts';
 
 /** Creeping stems with pairs of small, round, waxy leaves and a few pale flowers. */
 export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
-  const green: Tones = [C('#2f4720'), C('#94a860')];
-  const stemTones: Tones = [C('#6a5238'), C('#8a9458')];
+  const green: Tones = [C('#24401a'), C('#98b256')];
+  const stemTones: Tones = [C('#5c5a30'), C('#8a9c50')];
   const stems = 26;
   for (let stem = 0; stem < stems; stem += 1) {
     const own = (key: number): number => hashUnit(141, stem, key);
@@ -20,7 +20,7 @@ export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
     const lean = yaw + (own(3) - 0.5) * 1.6;
     const run = lerp(0.03, 0.12, share) * (0.6 + 0.8 * own(4));
     const at = (t: number): Vec3 => [root[0] + Math.cos(lean) * run * t * t, height * (t - 0.12 * t * t) - 0.01, root[2] + Math.sin(lean) * run * t * t];
-    b.addTube([at(0), at(0.5), at(1)], [0.0028, 0.0022, 0.0014], 3, { colorBase: stemTones[0], colorTip: stemTones[1], capEnd: false });
+    b.addTube([at(0), at(0.5), at(1)], [0.004, 0.0032, 0.002], 3, { colorBase: stemTones[0], colorTip: stemTones[1], capEnd: false });
     const pairs = 3;
     for (let pair = 0; pair < pairs; pair += 1) {
       const t = lerp(0.3, 1, pair / (pairs - 1));
@@ -28,12 +28,12 @@ export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
       for (const side of [0, 1]) {
         const random = (key: number): number => hashUnit(142, stem, pair * 2 + side, key);
         const length = lerp(0.074, 0.046, pair / (pairs - 1)) * (0.55 + 0.75 * random(1));
-        const light = lerp(0.62, 1.12, t) * (0.85 + 0.3 * random(2));
+        const light = lerp(0.42, 1.15, t) * (0.85 + 0.3 * random(2));
         // A leaf here and there has begun to turn.
         const aged = random(3) > 0.9 ? C(random(8) > 0.5 ? '#b8a05c' : '#a87e50') : green[1];
         b.addSculptedLeaf({
-          origin: at(t), yaw: turn + side * Math.PI + (random(4) - 0.5) * 0.5, pitch: lerp(0.05, 0.6, pair / pairs) + (random(5) - 0.5) * 0.7, roll: (random(6) - 0.5) * 1.1,
-          length, width: length * lerp(0.52, 0.72, random(9)), arch: length * lerp(0.08, 0.34, random(10)), cup: length * 0.09, segments: 4, colorBase: mixed([green[0], aged], 0.25, light), colorTip: mixed([green[0], aged], 0.62 + 0.38 * random(7), light)
+          origin: at(t), yaw: turn + side * Math.PI + (random(4) - 0.5) * 0.5, pitch: lerp(0.05, 0.6, pair / pairs) + (random(5) - 0.5) * 0.7, roll: (random(6) - 0.5) * 0.7,
+          length, width: length * lerp(0.6, 0.8, random(9)), arch: length * lerp(0.03, 0.15, random(10)), cup: length * 0.05, segments: 4, colorBase: mixed([green[0], aged], 0.25, light), colorTip: mixed([green[0], aged], 0.62 + 0.38 * random(7), light)
         });
       }
     }
@@ -48,7 +48,7 @@ export function createRoundLeafCarpet(b: OrganicMeshBuilder): void {
 
 /** Dry leaves heaped by the wind, large ones among small, that curl up from the soil over their own shade. */
 export function createLeafDrift(b: OrganicMeshBuilder): void {
-  const tones = ['#80553c', '#a5744f', '#5e4030', '#b98e6a', '#6e4e3c', '#94704f', '#4e382b'].map(C);
+  const tones = ['#7a5742', '#a07a5c', '#5a4234', '#b99a7c', '#6a5142', '#927458', '#4a392e'].map(C);
   const shade = C('#2c2018');
   const leaves = 46;
   for (let leaf = 0; leaf < leaves; leaf += 1) {
