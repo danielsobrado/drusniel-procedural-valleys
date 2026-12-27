@@ -94,21 +94,21 @@ Praised by all: receding trunks in mist, lily pads.
 5. "A nearly flat floor, with small firs repeating one shape": a slope, varied heights, overlapping stands; snow on firs as rounded loads.
 Praised: the snowy firs in the middle and the path give depth, trunks frame it.
 
-**Umbra'kor fungus deep, round 1** (5-7, 5.5-7.5, 5.5-8).
-1. "The gills on the big teal cap are wide, wavy zebra bands that read as a stretched texture. They should be hundreds of fine radial blades, dark between and brighter at the rim." "Mushrooms look like smooth plastic lamps": "fine, irregular gills, translucent rims, and glow that falls off into dark stems", "darker cap tops and pools of light on the ground".
-2. Ground: "smooth, bare, grey-green mounds. It needs moss, litter, roots, small fungi and rubble."
-3. "Stems meet the ground like posts pushed in. Add flared bases, soil collars and clustered young caps."
-4. Ceiling, worst top right: "stretched, banded texture on flat planes. It needs real rock relief, hanging roots and scattered glints", or darkness.
-5. "Stream is a flat pane with blocky pale reflections and hard edges. It needs wet banks, ripples and softer reflections", stones.
-Praised by all: the stream leads into depth; teal, violet and orange is richer than the reference.
+**Umbra'kor fungus deep, after round 2: 1 of 3** (6.5-6 won, 6.5-7, 6.3-7; all "narrow"; round 1 5-7, 5.5-7.5, 5.5-8).
+1. Caps: "smooth plastic lampshades with evenly ruled stripes. They need fine irregular fibres, torn rims, dark patches, translucency and uneven glow." All three.
+2. Ground: "both banks are smooth, blurry green slopes with almost no plants. They need ferns, moss clumps and litter with broken silhouettes." All three.
+3. "Glow does not light its surroundings convincingly: ground beneath the big caps barely brightens. Add falloff pools and stem rim light." "Stems meet the soil abruptly, mainly the left-centre giant and the purple pair. Add root flare, moss collars and contact shadow."
+4. Stream: "hard, repeated ripple streaks and a bare edge. Calm patches, cap reflections, wet stones, overhanging plants."
+5. "Drips are short, thick, evenly spaced white sticks. Make them hair-thin, long and varied." Lights: vary size and clusters; layered haze with fading silhouettes behind. "Orange caps at lower right look pasted in."
+Praised: "a far richer place", the stream leads in, depth, orange and violet against teal. The winner's slender curved stems and overlapping caps are "more organic than ours".
 
-**Lumeshire grain march, round 1** (5-9, 5-8.5, 6.5-8.5).
-1. "The crop is not grain. It is flat, plain yellow blades with no visible ears. It needs distinct bearded heads on stalks, some bent, catching light above darker stems."
-2. "Light is flat midday with no glow through leaves or straw. Use low backlight, bright rims and long shadows."
-3. "Poplars are thin, with clumpy leaf tufts and too much bare branch. They need dense, upswept columns with finer leaves, dark interiors and variation."
-4. "Clouds are hard-edged torn paper with stray scraps. They need soft, shaded volume."
-5. "Path is smooth tan with blotchy dark ovals and isolated blades. It needs ruts, stones, clods, straw and a ragged verge."
-Praised by all: path composition, depth, poppies and cornflowers.
+**Lumeshire grain march, after round 2** (6-8, 5.5-8, 6.3-8.3; round 1 5-9, 5-8.5, 6.5-8.5).
+1. Light, first in all three: "The wheat is a flat, saturated orange-yellow with little shading or translucency. It needs low backlight, glowing ear edges and dark, cooler stem bases."
+2. Poplars: "near-identical fuzzy columns with chopped tops and leaf tufts stuck on the outline. Vary taper, lean, gaps and leaf size; visible branching, interior shadow."
+3. Clouds: "hard cut-out edges and flat bases. Soften and thin the edges, wisps, internal shading."
+4. Path: "smeared tan and brown blotches with straw like scratched lines. Needs ruts, clods, pebbles and a ragged grassy verge."
+5. "Mid-field wheat merges into a grainy orange carpet, hills are smooth blobs": height variation, lodged patches, hedgerows, haze. Ears "chunky, repeated": awns, bend, size variety.
+Praised: composition, depth, poppies and cornflowers.
 
 **Frostgard fjord, round 1, against a photograph** (5-9, 5-9, 5.5-9).
 1. "The mountains are smooth, folded low-poly wedges with knife-straight edges. They need broken rock, ledges, gullies and snow caught only on the shallower faces."
