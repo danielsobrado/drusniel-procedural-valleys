@@ -41,6 +41,7 @@ export interface LightState {
   cumulus: number;
   cloudShade: number;
   spores: number;
+  glints: number;
   rays: number;
   /** 0 lights the whole air of a wood, 1 leaves shafts with shade between. */
   shafts: number;
@@ -88,7 +89,7 @@ export interface ProjectState {
   land: Mutable<Required<Omit<ValleyLand, 'size'>>>;
   planting: Mutable<Required<ValleyPlanting>>;
   /** Path and crust of the ground. */
-  surface: { pathWidth: number; pathWear: number; pathDepth: number; pathRidge: number; crust: number; crustPlate: number; fields: number };
+  surface: { pathWidth: number; pathWear: number; pathDepth: number; pathRidge: number; pathLoose: number; crust: number; crustPlate: number; fields: number };
   detail: {
     reach: number;
     billboards: boolean;
@@ -116,8 +117,8 @@ const defaults = (section: RangeSection): Record<string, number> =>
   Object.fromEntries(Object.entries(LAB_CONFIG[section]).map(([key, range]) => [key, range.default]));
 
 export const lightState = (preset: LightId): LightState => {
-  const { azimuth, elevation, haze, clouds, aurora = 0, stars = 0, cumulus = 0, cloudShade = 0, spores = 0 } = LAB_CONFIG.lights[preset];
-  return { ...(defaults('light') as unknown as LightState), preset, azimuth, elevation, haze, clouds, aurora, stars, cumulus, cloudShade, spores };
+  const { azimuth, elevation, haze, clouds, aurora = 0, stars = 0, cumulus = 0, cloudShade = 0, spores = 0, glints = 0 } = LAB_CONFIG.lights[preset];
+  return { ...(defaults('light') as unknown as LightState), preset, azimuth, elevation, haze, clouds, aurora, stars, cumulus, cloudShade, spores, glints };
 };
 
 export const styleState = (id: StyleId): StyleState => {
@@ -133,7 +134,7 @@ function valleyParts(id: string): Pick<ProjectState, 'valley' | 'land' | 'planti
   const { size, length = size, ...land } = recipe.land;
   const surface = defaults('surface') as unknown as ProjectState['surface'];
   if (recipe.path !== undefined) {
-    Object.assign(surface, { pathWidth: recipe.path.width, pathWear: recipe.path.wear, pathDepth: recipe.path.depth ?? 0, pathRidge: recipe.path.ridge ?? COMMON_RIDGE });
+    Object.assign(surface, { pathWidth: recipe.path.width, pathWear: recipe.path.wear, pathDepth: recipe.path.depth ?? 0, pathRidge: recipe.path.ridge ?? COMMON_RIDGE, pathLoose: recipe.path.loose ?? 0 });
   }
   if (recipe.crust !== undefined) {
     Object.assign(surface, { crust: recipe.crust.amount, crustPlate: recipe.crust.plate });

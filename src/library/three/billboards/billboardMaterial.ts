@@ -7,7 +7,7 @@ import { airLight, barkGrade } from '../looks/tone';
 import { besidePads, frost, leafSnow, padColour, PAD_BRIGHT } from '../looks/snow';
 import { LOOK_VALUES } from '../looks/values';
 import { crownLight, glossOf, gradeLeaf, leafColour, leafKindOf, MOSS, type LeafPalette } from '../leafColour';
-import { isDrawn, tintLevel } from '../levels';
+import { AT_ONCE, isDrawn, tintLevel } from '../levels';
 import { instanceSeed, leanOf } from '../plantMotion';
 import {
   attribute,
@@ -151,11 +151,11 @@ export function createBillboardMaterial(environment: VegetationEnvironment, pale
     material.normalNode = transformNormalToView(normal);
     // A billboard takes no shadows, not even its own.
     material.leafLight = crownLight(environment, { kind: leafKindOf(species), skyLight, leafy: oneMinus(wood).mul(oneMinus(snow)), gloss: glossOf(species), unshaded: float(1) });
-    material.emissiveNode = isFungus(species) ? fungusLight(environment, palette.light, tone, seed.x) : features.has('airLight') ? airLight(environment) : null;
+    material.emissiveNode = isFungus(species) ? fungusLight(environment, palette.light, tone.mul(environment.noise(vec2(across.x.mul(19).add(seed.x.mul(31)), across.y.mul(1.7))).mul(0.95).add(0.2)), seed.x) : features.has('airLight') ? airLight(environment) : null;
   });
 
   // Clumps of the picture come and go as sprays of the mesh do.
-  const order = smoothstep(0.24, 0.76, environment.noise(positionGeometry.xy.mul(vec2(11, 17)).add(seed.x.mul(31)))).mul(0.98).add(0.01);
+  const order = isFungus(species) ? float(AT_ONCE) : smoothstep(0.24, 0.76, environment.noise(positionGeometry.xy.mul(vec2(11, 17)).add(seed.x.mul(31)))).mul(0.98).add(0.01);
   const solid = isDrawn(seed.z, order).and(cover.greaterThan(CUT));
   material.maskNode = solid;
   if (softEdges) {

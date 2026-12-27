@@ -53,6 +53,7 @@ shape:
   flutes: { min: 0, max: 16, step: 1, default: 0 }
   fluteDepth: { min: 0, max: 2, step: 0.05, default: 0.8 }
   flareHeight: { min: 0.3, max: 3, step: 0.05, default: 1 }
+  young: { min: 0, max: 16, step: 1, default: 0 }
 
 grass:
   shortHeight: { min: 0.02, max: 2, step: 0.01, default: 0.24 }
@@ -85,6 +86,10 @@ grass:
   plumeDroop: { min: 0, max: 2.5, step: 0.01, default: 1 }
   plumeSoftness: { min: 0, max: 1, step: 0.01, default: 0.5 }
   plumeTone: { min: 0, max: 1, step: 0.01, default: 0.15 }
+  ears: { min: 0, max: 1, step: 0.01, default: 0 }
+  earLength: { min: 0.05, max: 0.6, step: 0.01, default: 0.2 }
+  earNod: { min: 0, max: 1.5, step: 0.01, default: 0.6 }
+  awns: { min: 0, max: 1, step: 0.01, default: 1 }
 
 # The ground a grass is shown on: a slope up to a crest on either side of a level strip.
 plot:
@@ -137,6 +142,7 @@ surface:
   pathWear: { min: 0, max: 1, step: 0.01, default: 0.9 }
   pathDepth: { min: 0, max: 0.8, step: 0.01, default: 0 }
   pathRidge: { min: 0, max: 1, step: 0.01, default: 0.3 }
+  pathLoose: { min: 0, max: 1, step: 0.01, default: 0 }
   crust: { min: 0, max: 1, step: 0.01, default: 0 }
   crustPlate: { min: 0.3, max: 6, step: 0.05, default: 1.4 }
   fields: { min: 0, max: 200, step: 1, default: 0 }
@@ -178,6 +184,7 @@ light:
   aurora: { min: 0, max: 2, step: 0.01, default: 0 }
   stars: { min: 0, max: 2, step: 0.01, default: 0 }
   spores: { min: 0, max: 1, step: 0.01, default: 0 }
+  glints: { min: 0, max: 2, step: 0.01, default: 0 }
   cumulus: { min: 0, max: 1, step: 0.01, default: 0 }
   cloudShade: { min: 0, max: 1, step: 0.01, default: 0 }
   rays: { min: 0, max: 3, step: 0.05, default: 1 }

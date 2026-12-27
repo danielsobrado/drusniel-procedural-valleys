@@ -40,7 +40,8 @@ export function createStoneMaterial(environment: VegetationEnvironment): MeshSta
     const soil = oneMinus(smoothstep(0, 0.16, p.y.add(grain.mul(0.1)))).mul(0.5);
     const rooted: ShaderNode = mix(stone, soilOf(environment).mul(0.8), soil);
     material.colorNode = tintLevel(environment, mix(rooted, environment.snowColor, cover), seed.w);
-    material.emissiveNode = environment.glowOn(rooted);
+    // Damp stones in a cavern catch more of its light than soil does.
+    material.emissiveNode = environment.glowOn(rooted.mul(broad.mul(1.1).add(0.65)));
     material.roughnessNode = mix(float(0.92), float(0.5), environment.wet);
     applyShadowLooks(material, environment, false);
   });

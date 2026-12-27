@@ -7,6 +7,7 @@ import { findPlant } from '../understory/plants';
 import { pathShare } from './path';
 import { plantBackdrop } from './plantBackdrop';
 import { plantStones } from './plantStones';
+import { roofHeight } from './roof';
 import { choose, groveAt, MIRE_DEPTH, PlacementBook, SHRUB_VARIANTS, TREE_VARIANTS } from './planting';
 import { SpacingGrid } from './SpacingGrid';
 import type { Habitat, Placements, TreeShare, ValleyRecipe } from './ValleyRecipe';
@@ -55,6 +56,10 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
     return findPlant(id).floats !== true ? height : terrain.water !== null && height < terrain.water - 0.08 ? terrain.water : null;
   };
 
+  /** Whether a crown clears the rock of a cavern on all sides. */
+  const underRoof = (x: number, z: number, crown: number, tall: number): boolean =>
+    (land.roof ?? 0) <= 0 || [[0, 0], [crown, 0], [-crown, 0], [0, crown], [0, -crown]].every(([dx, dz]) => roofHeight(recipe, x + dx, z + dz) > terrain.height(x, z) + tall * 1.08);
+
   const { swept = 0, sweptTo = 0 } = planting;
   const [sweptX, sweptZ] = [Math.cos((sweptTo * Math.PI) / 180) * swept, Math.sin((sweptTo * Math.PI) / 180) * swept];
 
@@ -81,7 +86,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
       const size = (share.scale ?? 1) * (isTree ? 0.58 + 0.78 * random() ** 1.5 : 0.62 + 0.7 * random());
       const crown = shape.crownWidth * shape.height * size;
       const room = isTree ? crown * 0.62 : crown * 0.55;
-      if (!trunks.isFree(x, z, room)) {
+      if (!trunks.isFree(x, z, room) || !underRoof(x, z, crown, shape.height * size)) {
         continue;
       }
       trunks.add(x, z, isTree ? room : crown * 0.4);

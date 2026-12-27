@@ -106,6 +106,8 @@ export class VegetationEnvironment {
   public readonly glow = uniform(1);
   /** Motes that drift in the air, 0 for none. */
   public readonly spores = uniform(0);
+  /** Small lights on the roof of a cavern, 0 for none. */
+  public readonly glints = uniform(0);
   /** What glowing growths throw on the land round them; see `GlowMap`. */
   public readonly glowMap = new GlowMap();
   public readonly water = uniformsOf(PLAIN_WATER);

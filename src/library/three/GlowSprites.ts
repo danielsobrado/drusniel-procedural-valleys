@@ -1,5 +1,6 @@
 import { AdditiveBlending, BufferAttribute, Color, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
-import { TAU } from '../../core/math';
+import { smoothstep as ease } from '../../core/math';
+import { gradientNoise } from '../../core/noise';
 import { createRandom } from '../../core/random';
 import { roofHeight } from '../../valley/roof';
 import type { ValleyRecipe } from '../../valley/ValleyRecipe';
@@ -10,6 +11,9 @@ import { attribute, cameraPosition, cross, exp, float, fract, length, mix, norma
 
 /** Caps smaller than this throw no halo of their own, and the most halos there are. */
 const HALO = { least: 0.9, most: 150, wide: 2.6 } as const;
+
+/** What large lights on the roof lean to. */
+const PALE = new Color('#cfeaff');
 
 function squares(count: number, attributes: Readonly<Record<string, Float32Array>>): InstancedBufferGeometry {
   const geometry = new InstancedBufferGeometry();
@@ -22,11 +26,11 @@ function squares(count: number, attributes: Readonly<Record<string, Float32Array
   return geometry;
 }
 
-/** A corner of a square that turns to the eye. */
-function facing(middle: ShaderNode, size: ShaderNode): ShaderNode {
+/** A corner of a square that turns to the eye, or of an upright one that is `tall` times as high as wide. */
+function facing(middle: ShaderNode, size: ShaderNode, tall: ShaderNode = float(1)): ShaderNode {
   const towards = normalize(cameraPosition.sub(middle)).toVar();
   const right = normalize(cross(vec3(0, 1, 0), towards)).toVar();
-  return middle.add(right.mul(positionGeometry.x.mul(size))).add(cross(towards, right).mul(positionGeometry.y.mul(size)));
+  return middle.add(right.mul(positionGeometry.x.mul(size))).add(cross(towards, right).mul(positionGeometry.y.mul(size).mul(tall)));
 }
 
 function shining(name: string, position: ShaderNode, color: ShaderNode): MeshBasicNodeMaterial {
@@ -39,7 +43,7 @@ function shining(name: string, position: ShaderNode, color: ShaderNode): MeshBas
 
 /** Light in the mist round large caps, and small fungi on the rock above, as soft round lights in one draw. */
 function halos(environment: VegetationEnvironment, recipe: ValleyRecipe, glowers: readonly Glower[]): Mesh {
-  const { clusters, each, spread, size } = LOOK_VALUES.roofLights;
+  const { count: lights, field, from, hang, size, long, large: largeShare, wide } = LOOK_VALUES.roofLights;
   const large = glowers.filter(({ radius }) => radius > HALO.least).sort((a, b) => b.radius - a.radius).slice(0, HALO.most);
   const spots: number[] = [];
   const tones: number[] = [];
@@ -51,15 +55,17 @@ function halos(environment: VegetationEnvironment, recipe: ValleyRecipe, glowers
     const random = createRandom(recipe.seed + 5);
     const colors = [...new Map(large.map(({ color }) => [color.getHex(), color])).values()];
     const span = [recipe.land.size, recipe.land.length ?? recipe.land.size];
-    for (let cluster = 0; cluster < clusters && colors.length > 0; cluster += 1) {
-      const [cx, cz] = [(random() - 0.5) * span[0], (random() - 0.5) * span[1]];
-      const color = colors[Math.floor(random() ** 1.6 * colors.length)] ?? new Color();
-      for (let light = 0; light < each; light += 1) {
-        const [angle, out] = [random() * TAU, random() ** 0.7 * spread];
-        const [x, z] = [cx + Math.cos(angle) * out, cz + Math.sin(angle) * out];
-        spots.push(x, roofHeight(recipe, x, z) - 0.15, z, size[0] + (size[1] - size[0]) * random() ** 2);
-        tones.push(color.r, color.g, color.b, 1);
+    for (let attempt = 0, left = lights; attempt < lights * 8 && left > 0 && colors.length > 0; attempt += 1) {
+      const [x, z] = [(random() - 0.5) * span[0], (random() - 0.5) * span[1]];
+      if (random() > ease(...from, gradientNoise(x / field + recipe.seed, z / field)) + 0.04) {
+        continue;
       }
+      left -= 1;
+      const grand = random() < largeShare;
+      const [least, most] = grand ? wide : size;
+      const color = (colors[Math.floor(random() ** 2.4 * colors.length)] ?? new Color()).clone().lerp(PALE, grand ? 0.7 : 0.25 * random()).multiplyScalar(0.35 + 0.9 * random() ** 2);
+      spots.push(x, roofHeight(recipe, x, z) - 0.5 - random() ** 1.6 * hang, z, least + (most - least) * random() ** 2);
+      tones.push(color.r, color.g, color.b, 1);
     }
   }
   const spot = attribute('spot', 'vec4');
@@ -68,10 +74,10 @@ function halos(environment: VegetationEnvironment, recipe: ValleyRecipe, glowers
   const soft = exp(ball.dot(ball).mul(-3.6)).sub(0.027).max(0);
   const core = exp(ball.dot(ball).mul(-9));
   const metres = positionWorld.sub(cameraPosition).length();
-  const thin = exp(metres.div(-70)).mul(smoothstep(1, 7, metres));
-  const strength = mix(soft.mul(LOOK_VALUES.glow.halo), core.mul(1.3), tone.w).mul(thin).mul(environment.glow);
+  const thin = exp(metres.div(-60)).mul(smoothstep(1, 7, metres));
+  const strength = mix(soft.mul(LOOK_VALUES.glow.halo), core.mul(2.6).mul(environment.glints), tone.w).mul(thin).mul(environment.glow);
   const count = spots.length / 4;
-  const mesh = new Mesh(squares(count, { spot: Float32Array.from(spots), tone: Float32Array.from(tones) }), shining('fungus-halos', facing(spot.xyz, spot.w), tone.rgb.mul(strength)));
+  const mesh = new Mesh(squares(count, { spot: Float32Array.from(spots), tone: Float32Array.from(tones) }), shining('fungus-halos', facing(spot.xyz, spot.w.max(spot.xyz.sub(cameraPosition).length().mul(LOOK_VALUES.roofLights.least).mul(tone.w)), tone.w.mul(long - 1).add(1)), tone.rgb.mul(strength)));
   mesh.visible = count > 0;
   return mesh;
 }

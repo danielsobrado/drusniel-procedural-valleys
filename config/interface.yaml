@@ -62,6 +62,7 @@ labels:
     flutes: Ribs of the trunk
     fluteDepth: Depth of the ribs
     flareHeight: Height of the flare
+    young: Young caps at the foot
   grass:
     shortHeight: Short patches (m)
     tallHeight: Tall patches (m)
@@ -93,6 +94,10 @@ labels:
     plumeDroop: Threads bow over
     plumeSoftness: Soft threads
     plumeTone: Silver to gold
+    ears: Share of stems with an ear
+    earLength: Length of an ear
+    earNod: How far ears hang
+    awns: Awns
   plot:
     relief: Height of the slope (m)
     floorWidth: Level strip (m)
@@ -135,6 +140,7 @@ labels:
     pathWear: How far it is worn
     pathDepth: Sunk below its banks (m)
     pathRidge: Ridge between its ruts
+    pathLoose: Stones and straw on it
     crust: Cracked crust
     crustPlate: Size of a plate (m)
     fields: Fields on the hills (m, 0 = none)
@@ -163,6 +169,7 @@ labels:
     cumulus: Heaped clouds
     cloudShade: Shadows of clouds
     spores: Drifting spores
+    glints: Lights on a cavern's roof
     blur: Lens blur
   style:
     tint: Tinted shadows and lights

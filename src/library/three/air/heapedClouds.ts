@@ -1,6 +1,7 @@
+import { TAU } from '../../../core/math';
 import type { VegetationEnvironment } from '../environment';
 import { LOOK_VALUES } from '../looks/values';
-import { float, Fn, If, mix, oneMinus, smoothstep, vec3, vec4, type ShaderNode } from '../tsl';
+import { atan, float, Fn, fract, If, mix, oneMinus, pow, sin, smoothstep, vec2, vec3, vec4, type ShaderNode } from '../tsl';
 
 export interface HeapedSky {
   /** Towards the sun. */
@@ -14,38 +15,60 @@ export interface HeapedSky {
   readonly light: ShaderNode;
 }
 
-/** Fair-weather clouds in rows, the far ones lower and smaller: flat below, heaped above, lit from the side of the sun. Colour (rgb) and cover (a). */
+/** Balls that make up one cloud: across, up and their radius, against its height. */
+const HEAP = [[-1.3, 0.1, 0.27], [-0.8, 0.24, 0.4], [-0.1, 0.4, 0.55], [0.62, 0.3, 0.45], [1.18, 0.12, 0.3], [0.24, 0.74, 0.36], [-0.42, 0.62, 0.33]] as const;
+
+const chanceOf = (cell: ShaderNode, salt: number): ShaderNode => fract(sin(cell.mul(12.9898).add(salt * 78.233)).mul(43758.5453));
+
+/** Fair-weather clouds in rows, the far ones lower and smaller: balls heaped on a flat base, each lit as a body from the side of the sun. Colour (rgb) and cover (a). */
 export function heapedClouds({ noise }: VegetationEnvironment, direction: ShaderNode, { sun, amount, drift, horizon, zenith, light }: HeapedSky): ShaderNode {
-  const { rows, base: shaded, top } = LOOK_VALUES.cumulus;
+  const { rows, base: shaded, top, soft, ragged } = LOOK_VALUES.cumulus;
   return Fn(() => {
     const seen = vec4(0).toVar();
     If(amount.greaterThan(0), () => {
-      const up = direction.y;
       const flat = direction.xz.div(direction.xz.length().max(0.001)).toVar();
-      const sunward = sun.xz.div(sun.xz.length().max(0.001)).sub(flat).mul(0.5).toVar();
-      rows.forEach(([foot, tall, count, sparse], row) => {
-        // Rings round the viewer unroll the sky without a seam.
-        const spot = (ring: ShaderNode): ShaderNode => flat.mul(ring.add(count)).add(row * 19.3).add(drift.mul(row === 0 ? 2.2 : 1.4));
-        const rise = up.sub(foot).div(tall).toVar();
-        const ring = rise.mul(count * tall * 1.1).toVar();
-        const across = spot(float(0)).toVar();
-        const body = noise(across).mul(0.8).add(noise(across.mul(2.7).add(3.3)).mul(0.2));
-        // A dome over the middle of each cloud, with smaller heaps on its back.
-        const dome = body.sub(float(sparse).add(oneMinus(amount).mul(0.16))).div(0.2).clamp().sqrt().toVar();
-        const here = across.add(flat.mul(ring)).toVar();
-        const puffs = (at: ShaderNode): ShaderNode => {
-          const heap = (scale: number, shift: number): ShaderNode => oneMinus(noise(at.mul(scale).add(shift)).sub(0.5).abs().mul(3.2)).clamp();
-          return heap(2.1, 1.7).mul(0.55).add(heap(5.3, 5.9).mul(0.3)).add(heap(12, 2.1).mul(0.15));
-        };
-        const lump = puffs(here).toVar();
-        const thick = dome.mul(lump.mul(0.68).add(0.42)).sub(rise.max(0)).toVar();
-        const cover = smoothstep(0.01, 0.06, thick).mul(smoothstep(-0.03, 0.03, rise.add(lump.sub(0.6).mul(0.1)))).toVar();
-        // Heaps that bulge towards the sun shine, their undersides are gray.
-        const lit = smoothstep(-0.15, 0.6, lump.sub(puffs(here.add(sunward.mul(0.16)))).mul(0.9).add(rise.div(dome.max(0.25)).mul(0.8))).toVar();
-        const gray = mix(horizon, zenith, 0.35).mul(shaded).add(vec3(0.16));
-        const tone = mix(gray, light.mul(top), lit);
+      const round = atan(flat.x, flat.y).div(TAU).add(0.5).toVar();
+      const rise = direction.y.clamp(-1, 1).asin().toVar();
+      // The sun as a cloud here has it: to its right, above it, and before it.
+      const from = vec3(sun.x.mul(flat.y).sub(sun.z.mul(flat.x)), sun.y, sun.dot(direction).negate()).toVar();
+      const through = pow(sun.dot(direction).clamp(), 3).toVar();
+      rows.forEach(([foot, tall, count, share], row) => {
+        const along = round.add(drift.mul(0.03 / (row + 1))).mul(count).toVar();
+        // The nearest ball of all clouds that reach here: its outward direction (xyz) and how deep the cloud is (w).
+        const ball = vec4(0, 0, 1, 0).toVar();
+        const height = float(0).toVar();
+        for (const beside of [-1, 0, 1]) {
+          const place = along.floor().add(beside).toVar();
+          const cell = place.sub(place.div(count).floor().mul(count)).add(row * 37).toVar();
+          If(chanceOf(cell, 1).lessThan(amount.mul(share)), () => {
+            const size = mix(float(0.55), 1.1, chanceOf(cell, 2)).mul(tall).toVar();
+            const middle = place.add(chanceOf(cell, 3).mul(0.5).add(0.25));
+            const spot = vec2(along.sub(middle).mul(TAU / count).mul(direction.y.mul(direction.y).oneMinus().sqrt()), rise.sub(foot)).div(size).toVar();
+            If(spot.x.abs().lessThan(1.9).and(spot.y.greaterThan(-0.15)).and(spot.y.lessThan(1.4)), () => {
+              const own = spot.add(cell.mul(3.17)).toVar();
+              const puff = vec2(noise(own.mul(2.6)), noise(own.mul(2.6).add(17))).sub(0.5).mul(0.6).add(vec2(noise(own.mul(6.7)), noise(own.mul(6.7).add(31))).sub(0.5).mul(0.27)).add(vec2(noise(own.mul(15)), noise(own.mul(15).add(5))).sub(0.5).mul(0.11));
+              const at = spot.add(puff.mul(ragged)).toVar();
+              HEAP.forEach(([x, y, radius], index) => {
+                const swollen = chanceOf(cell, 10 + index).mul(0.5).add(0.9).mul(radius);
+                const off = at.sub(vec2(chanceOf(cell, 20 + index).sub(0.5).mul(0.3).add(x), y)).div(swollen).toVar();
+                const depth = oneMinus(off.dot(off)).toVar();
+                const front = depth.max(0).sqrt().mul(swollen).toVar();
+                If(depth.greaterThan(0).and(front.greaterThan(ball.w)), () => {
+                  ball.assign(vec4(off, depth.sqrt(), front));
+                  height.assign(spot.y);
+                });
+              });
+            });
+          });
+        }
+        const cover = smoothstep(0, soft, ball.w).mul(smoothstep(0, 0.07, height)).toVar();
+        const turned = ball.xyz.dot(from);
+        const lit = smoothstep(-0.7, 0.95, turned.add(height.mul(0.75))).toVar();
+        const thin = oneMinus(smoothstep(0, 0.22, ball.w));
+        const gray = mix(horizon, zenith, 0.3).mul(shaded).add(vec3(0.1, 0.1, 0.13));
+        const tone = mix(gray, light.mul(top), lit.max(thin.mul(through.mul(0.7).add(0.3))));
         // Far rows stand in more air.
-        const own = mix(tone, horizon, row * 0.22);
+        const own = mix(tone, horizon, row * 0.17);
         seen.assign(mix(seen, vec4(own, 1), cover.mul(oneMinus(seen.w))));
       });
     });

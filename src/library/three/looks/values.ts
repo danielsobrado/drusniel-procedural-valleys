@@ -35,6 +35,10 @@ export const LOOK_VALUES = {
   floor: { fade: [18, 40], open: 0.72, tufts: 23, stray: { rate: 0.13, share: 0.55 }, hollow: { rate: 0.85, step: 0.12, depth: 0.55 }, crumb: { rows: [[2.3, 2.3, 0.06, 0.05, 20], [7.1, 7.1, 0.025, 0.018, 12], [23, 23, 0.008, 0.006, 6]], edge: [0.4, 0.74], leaves: [0.78, 0.7, 0.72], dark: 0.6, light: 1.14, moss: [0.62, 0.52, 0.5] } },
   /** Trees and banks in water: steps along the mirrored ray, the first in metres and how they grow; the share of a tree's height where crowns begin, trunks round the horizon, metres of haze, and their tone. */
   mirror: { steps: 8, first: 2.5, growth: 1.7, crownFrom: 0.36, trunks: 26, haze: 34, tone: [0.2, 0.26, 0.17] },
+  /** Light of fungi on wet ground beside water: its strength, and the least of it seen from above. */
+  wetGlow: { strength: 0.35, least: 0.08 },
+  /** Caps of fungi in water: the share of their height where they shine, how softly that ends against it and against the metres to them, and how far ripples break it, how much weak light sinks against strong, and ripples on a metre across and along, from the closest to the farthest. */
+  capMirror: { seat: 0.72, soft: 0.42, spread: 0.1, broken: 0.5, narrow: 1.2, fine: [[2.6, 27], [6.5, 61], [1.9, 9.5], [1.1, 3.6]] },
   /** `share` is of the reach of the shadow map, and limits the metres. */
   shadowEdge: { metres: 0.3, breakup: 3.4, share: 0.012 },
   /** Metres of a heap and share of its crumbs, the line above which leaves are covered without and in full snow, the softness of its edge, and the metres a trunk is blown white from its foot. */
@@ -86,20 +90,26 @@ export const LOOK_VALUES = {
   /** Gusts in tall grain: the gust at which its tone stays as it is, and how far crest and trough differ. */
   gustWaves: { rest: 0.3, depth: 0.95 },
   /** Fields on far hills: their turn, width of a hedge between two, colours of pasture, stubble, ploughed earth and hedge, where in chance each begins, and metres over which they set in. */
-  fields: { turn: 0.42, hedge: 3.2, pasture: [0.16, 0.24, 0.07], stubble: [0.62, 0.5, 0.26], plough: [0.2, 0.125, 0.075], line: [0.05, 0.085, 0.03], shares: [0.42, 0.7, 0.86], sets: 14 },
+  fields: { turn: 0.42, hedge: 3.2, pasture: [0.2, 0.33, 0.08], stubble: [0.72, 0.56, 0.24], plough: [0.3, 0.19, 0.1], line: [0.05, 0.085, 0.03], shares: [0.42, 0.7, 0.86], sets: 14 },
   /**
-   * Light of fungi: cells of its map across the land, how many cap radii it reaches, its strength, the height above
+   * Light of fungi: cells of its map across the land, how many cap radii it reaches, its strength, the share of a cap's height that spreads its light, the height above
    * which it fades and over how many metres; brightness of gills, of spots on a cap and of its skin, and of the air round it.
    */
-  glow: { cells: 128, reach: 6, strength: 0.85, below: 13, fades: 14, pale: 0.3, gills: 1.35, spots: 0.7, skin: 0.03, halo: 0.12, mirror: 1 },
+  glow: { cells: 192, reach: 3.6, strength: 2.3, high: 0.42, below: 9, fades: 9, pale: 0.12, gills: 2.5, spots: 0.3, skin: 0.02, halo: 0.1, mirror: 0.8 },
+  /** Gills of a fungus: long blades round a cap, how thin they are and their mean tone, light between them, what is left of it at the rim and how evenly it falls off, how far blades waver in radians; light that seeps through a cap in fibres, and along the outline of its flesh; metres of moss round a foot. */
+  gills: { folds: 168, thin: 1.5, mean: 0.36, gaps: 0.2, rim: 0.3, fall: 0.9, waver: 0.035, streaks: 0.17, sheen: 0.38, collar: 0.9 },
   /** Motes: how many, the metres they fill, their size and pace. */
   spores: { count: 520, box: [26, 9, 26], size: 0.035, pace: 0.35 },
-  /** Lights of small fungi on a cavern's roof: clusters, lights in one, metres a cluster spreads and the size of a light. */
-  roofLights: { clusters: 34, each: 13, spread: 5, size: [0.1, 0.32] },
+  /** Lights of small fungi on a cavern's roof: how many, metres across the fields they gather in and where in the noise one begins, how far they hang, their size, how much longer than wide they are, their least size against the metres to them, and the share of large ones with their size. */
+  roofLights: { count: 5600, field: 17, from: [0.44, 0.62], hang: 4.5, size: [0.03, 0.11], long: 2.6, large: 0.05, wide: [0.18, 0.5], least: 0.0036 },
+  /** Rock over a cavern: its dark and pale tones, the metres of its masses and of its breaks, the depth of both, and the share of its height that counts against light from below. */
+  cavernRock: { shine: 0.55, tones: [[0.012, 0.017, 0.02], [0.075, 0.09, 0.095]], metres: [5.5, 1.5, 0.42], depth: 1.5 },
+  /** A cart road: where in its wear ruts begin, their tone, the contrast of crumbs beside them, how many of the pebbles lie there, the share of straw with its tone and where in the noise a stalk begins; depth of ruts and of clods in metres. */
+  road: { rut: [0.6, 0.8], packed: [0.6, 0.55, 0.5], crumbs: 0.55, stones: 0.48, straw: 0.85, strawTone: [0.78, 0.58, 0.26], strawLine: [0.735, 0.785], relief: [0.09, 0.035] },
   /** Shadows of clouds: metres of a cloud, their pace against the wind, and where in the noise one begins and is whole. */
   cloudShade: { metres: 60, pace: 5, edge: [0.5, 0.6] },
-  /** Heaped clouds: rows by height of their base, their greatest height and how many stand round the sky; how ragged they are, and the tones of base and top. */
-  cumulus: { rows: [[0.27, 0.34, 1.9, 0.5], [0.12, 0.17, 3.7, 0.48], [0.05, 0.075, 7.5, 0.46]], base: 0.7, top: 1.9 },
+  /** Heaped clouds in rows: height of their base in radians, their greatest height, how many places for one stand round the sky and the share that is taken; the tones of base and top, the softness of their edges, and how ragged they are. */
+  cumulus: { rows: [[0.29, 0.26, 8, 0.7], [0.12, 0.17, 13, 0.85], [0.055, 0.065, 27, 0.8]], base: 0.6, top: 1.35, soft: 0.16, ragged: 0.4 },
   /** Share of the sky in a crystal seen from the front, and what a flat angle adds. */
   facets: { straight: 0.07, glancing: 0.6 },
   barkRelief: { depth: 0.025, near: 4, far: 14 }

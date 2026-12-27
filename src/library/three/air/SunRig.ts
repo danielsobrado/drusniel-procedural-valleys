@@ -28,6 +28,8 @@ export interface SunState {
   readonly cloudShade?: number;
   /** Motes that drift in the air. */
   readonly spores?: number;
+  /** Small lights on the roof of a cavern. */
+  readonly glints?: number;
 }
 
 const DISTANCE = 160;
@@ -75,10 +77,11 @@ export class SunRig {
 
   public configure({ preset, intensity = 1, fill = 1, glow = 0, ...own }: SunState): void {
     const tone = findLight(preset);
-    const { azimuth = tone.azimuth, elevation = tone.elevation, haze = tone.haze, clouds = tone.clouds, aurora = tone.aurora ?? 0, stars = tone.stars ?? 0, cumulus = tone.cumulus ?? 0, cloudShade = tone.cloudShade ?? 0, spores = tone.spores ?? 0 } = own;
+    const { azimuth = tone.azimuth, elevation = tone.elevation, haze = tone.haze, clouds = tone.clouds, aurora = tone.aurora ?? 0, stars = tone.stars ?? 0, cumulus = tone.cumulus ?? 0, cloudShade = tone.cloudShade ?? 0, spores = tone.spores ?? 0, glints = tone.glints ?? 0 } = own;
     const [turn, height] = [(azimuth * Math.PI) / 180, (elevation * Math.PI) / 180];
     this.direction.set(Math.cos(height) * Math.sin(turn), Math.sin(height), Math.cos(height) * Math.cos(turn));
     this.environment.sunDirection.value.copy(this.direction);
+    this.sun.castShadow = tone.shadows !== 0;
     this.sun.color.set(tone.sun);
     this.sun.intensity = tone.sunPower * intensity;
     this.fill.color.set(tone.zenith).lerp(new Color(tone.horizon), 0.3);
@@ -101,6 +104,7 @@ export class SunRig {
     this.environment.stars.value = stars;
     this.environment.cloudShade.value = cloudShade;
     this.environment.spores.value = spores;
+    this.environment.glints.value = glints;
     this.environment.skyHorizon.value.set(tone.horizon);
     this.environment.skyZenith.value.set(tone.zenith);
     this.centre.setX(Infinity);

@@ -101,6 +101,8 @@ export interface ValleyPath {
   readonly depth?: number;
   /** How much of its middle stays unworn between two ruts, 0..1. */
   readonly ridge?: number;
+  /** Stones, clods and straw that lie on it, 0..1; none when left out. */
+  readonly loose?: number;
 }
 
 /** Ground broken into plates. */

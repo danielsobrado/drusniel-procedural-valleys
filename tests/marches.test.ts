@@ -4,6 +4,8 @@ import { sceneRecipe } from '../src/app/sceneRecipes';
 import { findSpecies, findValley, generateTree, generateValley, groundHeight, VALLEYS } from '../src/library';
 import { LIGHTS } from '../src/library/three';
 import { GlowMap, glowersOf } from '../src/library/three/GlowMap';
+import { createEarPixels, createEarTemplate, createStandPixels, EAR_DETAILS } from '../src/blades/ears';
+import { GRASSES } from '../src/blades/grasses';
 import { isFungus } from '../src/trees/fungusMesh';
 import { controlGroups } from '../src/ui/ParameterCatalog';
 import { hillHeight } from '../src/valley/hills';
@@ -43,6 +45,7 @@ describe('fungi', () => {
     expect(isFungus(findSpecies('split_crystal'))).toBe(false);
     expect(top('lantern_cap', { vines: 40 })).toBeGreaterThan(top('lantern_cap', { vines: 0 }));
     expect(top('lantern_cap', { tiers: 4 })).toBeGreaterThan(top('lantern_cap', { tiers: 0 }));
+    expect(top('lantern_cap', { young: 9 })).toBeGreaterThan(top('lantern_cap', { young: 0 }));
     expect(top('ember_cup', { stems: 9 })).toBeGreaterThan(top('ember_cup', { stems: 2 }));
     const wide = (crownWidth: number): number => generateTree({ species: 'veil_bell', seed: 2, shape: { crownWidth, stems: 1 } }, [0]).metrics[0].wood.max[0];
     expect(wide(0.4)).toBeGreaterThan(wide(0.2));
@@ -59,10 +62,10 @@ describe('fungi', () => {
 
 describe('fair weather, waves and spores', () => {
   it('stay off where nobody asks for them', () => {
-    const asks = (key: 'cumulus' | 'cloudShade' | 'spores'): string[] => Object.entries(LIGHTS).filter(([, light]) => (light[key] ?? 0) > 0).map(([id]) => id);
-    expect([asks('cumulus'), asks('cloudShade'), asks('spores')]).toEqual([['fair'], ['fair'], ['depths']]);
+    const asks = (key: 'cumulus' | 'cloudShade' | 'spores' | 'glints'): string[] => Object.entries(LIGHTS).filter(([, light]) => (light[key] ?? 0) > 0).map(([id]) => id);
+    expect([asks('cumulus'), asks('cloudShade'), asks('spores'), asks('glints')]).toEqual([['fair'], ['fair'], ['depths'], ['depths']]);
     VALLEYS.filter(({ id }) => !['lumeshire-grain-march', 'umbrakor-fungus-deep'].includes(id)).forEach(({ id }) => {
-      expect(projectFrom({ kind: 'scene', id })).toMatchObject({ light: { cumulus: 0, cloudShade: 0, spores: 0 }, grass: { waves: 0 }, land: { roof: 0 }, surface: { fields: 0 } });
+      expect(projectFrom({ kind: 'scene', id })).toMatchObject({ light: { cumulus: 0, cloudShade: 0, spores: 0, glints: 0 }, grass: { waves: 0, ears: 0 }, land: { roof: 0 }, surface: { fields: 0, pathLoose: 0 } });
     });
   });
 
@@ -71,9 +74,37 @@ describe('fair weather, waves and spores', () => {
       const project = projectFrom({ kind: 'scene', id });
       expect(normalizeProject(JSON.parse(JSON.stringify(project)))).toEqual(project);
       const ids = controlGroups(project).flatMap(({ controls }) => controls.map((control) => control.id));
-      expect(ids).toEqual(expect.arrayContaining(['light.cumulus', 'light.cloudShade', 'light.spores', 'grass.waves', 'land.roof', 'surface.fields', 'leaf.glow']));
+      expect(ids).toEqual(expect.arrayContaining(['light.cumulus', 'light.cloudShade', 'light.spores', 'light.glints', 'grass.ears', 'surface.pathLoose', 'grass.waves', 'land.roof', 'surface.fields', 'leaf.glow']));
     }
     expect(sceneRecipe(projectFrom({ kind: 'scene', id: 'lumeshire-grain-march' })).fields).toBe(62);
+    expect(sceneRecipe(projectFrom({ kind: 'scene', id: 'lumeshire-grain-march' })).path?.loose).toBe(0.85);
     expect(sceneRecipe(projectFrom({ kind: 'scene', id: 'umbrakor-fungus-deep' })).land.roof).toBe(27);
+  });
+});
+
+describe('ears of grain', () => {
+  const covered = ({ data }: { readonly data: Uint8Array }): number => data.filter((value, index) => index % 4 === 3 && value > 100).length / (data.length / 4);
+
+  it('grow on wheat alone', () => {
+    expect(GRASSES.filter(({ settings }) => settings.ears > 0).map(({ id }) => id)).toEqual(['wheat']);
+  });
+
+  it('cost less the farther they stand', () => {
+    const triangles = EAR_DETAILS.map((detail) => createEarTemplate(detail).indices.length / 3);
+    expect(triangles).toEqual([...triangles].sort((a, b) => b - a));
+    expect(triangles[triangles.length - 1]).toBe(2);
+    EAR_DETAILS.forEach((detail) => {
+      const { positions, indices } = createEarTemplate(detail);
+      expect(Math.max(...indices)).toBeLessThan(positions.length / 3);
+    });
+  });
+
+  it('are drawn alike each time, with air round their awns and between far stalks', () => {
+    expect(createEarPixels().data).toEqual(createEarPixels().data);
+    expect(createStandPixels(0.2).data).toEqual(createStandPixels(0.2).data);
+    for (const picture of [createEarPixels(), createStandPixels(0.2)]) {
+      expect(covered(picture)).toBeGreaterThan(0.15);
+      expect(covered(picture)).toBeLessThan(0.85);
+    }
   });
 });

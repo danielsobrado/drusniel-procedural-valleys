@@ -99,6 +99,9 @@ its settings: `plumes` is the share of stems, and `plumeLength`, `plumeWidth`, `
 `plumeTone` shape and colour them. `joints` sets how finely near blades bend, `roll` lays bent blades broadside with the
 wind, and `gloss` makes them shine. Plumes need multisampling for soft edges.
 
+`wheat` carries ears of grain in the same way: `ears` is the share of stems, and `earLength`, `earNod` and `awns` shape them.
+Far off, upright strips of a whole stand take the place of single stems.
+
 ## A world to walk through
 
 `ValleyWorld` does for a game what the Lab does: it grows a scene, lights it, and changes to another when asked. The scene

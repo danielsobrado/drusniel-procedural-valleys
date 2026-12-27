@@ -7,10 +7,11 @@ import type { GroundNodes } from './ground';
 import { crackedCrust } from './looks/crust';
 import { floorCover, slush, trackColour, trodden } from './looks/floor';
 import { farFields } from './looks/fields';
+import { cartRoad, clods } from './looks/road';
 import { gustWaves, meadowPatches } from './looks/meadow';
 import { applyShadowLooks } from './looks/shadows';
 import { LOOK_VALUES } from './looks/values';
-import { cameraPosition, float, max, mix, normalize, normalWorldGeometry, oneMinus, positionWorld, smoothstep, texture, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
+import { cameraPosition, float, max, mix, normalize, normalWorldGeometry, oneMinus, positionWorld, pow, smoothstep, texture, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
 import type { SurfaceTextures } from './textures';
 
 /** Bumps of the ground in the world, as a slope along x and z. */
@@ -36,6 +37,8 @@ export interface GroundLook {
   readonly water?: number | null;
   /** Plates the ground is broken into. */
   readonly crust?: CrackedCrust;
+  /** Stones, clods and straw on its path, 0..1; plain earth when left out. */
+  readonly loose?: number;
   /** Fields of so many metres beyond the borders of the land. */
   readonly fields?: { readonly metres: number; readonly half: readonly [number, number] };
 }
@@ -125,7 +128,8 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const path = ground.path?.(place).toVar();
     const snowy = smoothstep(0, 0.2, environment.snow);
     const churned = path === undefined ? null : slush(environment, path.w, place, coarse);
-    const dug = path === undefined ? null : trodden(environment, path.w, { place, fine, coarse });
+    const { loose = 0 } = look;
+    const dug = path === undefined ? null : loose > 0 ? smoothstep(0.16, 0.5, path.w.add(fine.sub(0.5).mul(0.34)).add(noise(place.mul(13)).sub(0.5).mul(0.3)).add(coarse.sub(0.5).mul(0.25))).mul(smoothstep(0, 0.1, path.w)) : trodden(environment, path.w, { place, fine, coarse });
     const walked = churned === null || dug === null ? float(0) : mix(dug, oneMinus(churned.x), snowy).toVar();
     const lying = white.mul(oneMinus(walked)).toVar();
     const bare = dressed(environment, look, { place, soil, fine, coarse, litter: feet === undefined ? float(0) : feet.y.mul(1.5).clamp() });
@@ -139,11 +143,16 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     // Where no shadow map reaches, crowns still keep the sun from what lies below them.
     const dim = oneMinus(canopy.mul(environment.canopy).mul(environment.beyondShadows(positionWorld)).mul(LOOK_VALUES.canopyShade.far));
     const broken = plates === null ? shaded : shaded.mul(plates.z);
-    const track = path === undefined ? null : trackColour(environment, path.xyz, place, fine);
+    const track = path === undefined ? null : loose > 0 && look.picture !== undefined
+      ? cartRoad(environment, { place, color: path.xyz, worn: path.w, fine, near, found: texture(look.picture, place.div(GROUND_PICTURE_METERS)).toVar(), loose })
+      : trackColour(environment, path.xyz, place, fine);
     const mire = track === null || churned === null ? null : mix(track, mix(environment.snowColor.mul(vec3(...LOOK_VALUES.slush.wet)), track.mul(noise(place.mul(vec2(41, 53))).mul(1.1).add(0.45)).mul(LOOK_VALUES.slush.mud), churned.y), snowy);
     const paved = mire === null ? broken : mix(broken, mire, walked);
     // Ruts and prints that light picks out.
-    const sunk = (p: ShaderNode): ShaderNode => (ground.path?.(p).w ?? float(0)).mul(0.55).add(noise(p.mul(vec2(3.1, 5.7))).mul(0.5));
+    const [deep, crumbs] = LOOK_VALUES.road.relief;
+    const sunk = (p: ShaderNode): ShaderNode => loose > 0
+      ? (ground.path?.(p).w ?? float(0)).mul(deep).sub(clods(environment, p).mul(crumbs * loose)).div(LOOK_VALUES.slush.depth)
+      : (ground.path?.(p).w ?? float(0)).mul(0.55).add(noise(p.mul(vec2(3.1, 5.7))).mul(0.5));
     const step = LOOK_VALUES.slush.step;
     const rutted = path === undefined ? vec2(0) : vec2(sunk(place.add(vec2(step, 0))).sub(sunk(place)), sunk(place.add(vec2(0, step))).sub(sunk(place))).mul(LOOK_VALUES.slush.depth / step).mul(walked.mul(0.8).add(0.2).mul(smoothstep(0, 0.1, path.w))).mul(near);
     const level = bumps(environment, place, 0.05).mul(near);
@@ -159,7 +168,11 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const bright = environment.snowColor.mul(feet === undefined ? float(1) : oneMinus(feet.x.mul(hollow)));
     const settled = mix(bright, vec3(...specks.color), dropped.mul(specks.share));
     material.colorNode = vec4(mix(paved, settled, lying).mul(dim), 1);
-    material.emissiveNode = environment.glowOn(mix(paved, settled, lying));
+    // Wet banks mirror what shines above them, in glints and more of it from a low eye.
+    const { strength, least } = LOOK_VALUES.wetGlow;
+    const low = pow(oneMinus(cameraPosition.sub(positionWorld).normalize().dot(normalWorldGeometry).clamp()), 4).add(least);
+    const shining = environment.glowAt(positionWorld).mul(oneMinus(shore)).mul(low).mul(smoothstep(0.35, 0.8, fine)).mul(strength);
+    material.emissiveNode = environment.glowOn(mix(paved, settled, lying)).add(shining);
     applyShadowLooks(material, environment, false);
   });
   return {
