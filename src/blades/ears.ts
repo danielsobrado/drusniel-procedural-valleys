@@ -95,7 +95,7 @@ export function createEarPixels(width = 256, height = 512): EarPixels {
         const [cx, cy] = [px * width, middle + py * across];
         for (let iy = Math.floor(cy - 1); iy <= cy + 1; iy += 1) {
           const cover = clamp(thick - Math.abs(iy + 0.5 - cy));
-          put(pattern, Math.floor(cx), iy, light, Math.sign(angle) * 0.4, 1, cover * lerp(0.95, 0.6, step / steps));
+          put(pattern, Math.floor(cx), iy, light, Math.sign(angle) * 0.4, 1, cover * lerp(1, 0.75, step / steps));
         }
       }
     };

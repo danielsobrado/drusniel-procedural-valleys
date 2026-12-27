@@ -74,7 +74,7 @@ export const GRASSES: readonly GrassDefinition[] = [
   }),
   grass('wheat', 'Ripe wheat', 14, 'slender', ['#6b5222', '#c0913e', '#c39a4c'], {
     shortHeight: 0.5, tallHeight: 0.84, width: 0.036, density: 50, patchMeters: 14, patchwork: 0, bend: 0.75, splay: 0.6, twist: 0.7, tufts: 0, lean: 0.1, mounds: 0, gaps: 0,
-    seedHeads: 0, seedHeight: 1.06, variety: 0.45, rootLight: 0.32, dryPatches: 0.15, reach: 0.85, joints: 5, gloss: 0.3, waves: 1, ears: 0.8, earLength: 0.25, earNod: 0.6
+    seedHeads: 0, seedHeight: 1.06, variety: 0.45, rootLight: 0.32, dryPatches: 0.15, reach: 0.78, joints: 5, gloss: 0.3, waves: 1, ears: 0.8, earLength: 0.25, earNod: 0.6
   }, GRAIN),
   grass('cave_moss', 'Pale moss', 11, 'slender', ['#51665f', '#a9c4b4', '#8c9c8a'], {
     shortHeight: 0.05, tallHeight: 0.26, width: 0.025, density: 92, patchMeters: 4, patchwork: 0, bend: 0.8, splay: 1.2, tufts: 0.85, lean: 0.2, mounds: 0.9, gaps: 0.75, reach: 0.65, seedHeads: 0.08, seedHeight: 1.8, joints: 3, dryPatches: 0.1

@@ -88,14 +88,14 @@ export function createEarMaterial(environment: VegetationEnvironment, ground: Gr
   const { x: along, y: across, z: pattern, w: distance } = spotOut;
   const grains = texture(picture, vec2(along, across.mul(0.98).add(0.01).add(pattern).div(EAR_PATTERNS))).bias(-0.9).toVar();
   const ripe = mix(uniforms.plume as ShaderNode, uniforms.plumeAged as ShaderNode, toneOut.y);
-  const kernel = ripe.mul(grains.x.mul(1.25).add(0.05)).mul(mix(float(0.8), 1.1, along));
+  const kernel = ripe.mul(pow(grains.x, 1.7).mul(1.55).add(0.05)).mul(mix(float(0.8), 1.1, along));
   const bristle = ripe.mul(vec3(1.22, 1.16, 0.98)).mul(grains.x.mul(0.7).add(0.35));
   const head = mix(kernel, bristle, grains.z);
   const stalk = mix((uniforms.base as ShaderNode), uniforms.stem as ShaderNode, smoothstep(0.05, 0.7, toneOut.w)).mul(mix(s.rootLight.mul(1.4), float(1), smoothstep(0, 0.7, toneOut.w)));
   material.colorNode = vec4(isEar.select(head, stalk).mul(toneOut.x).mul(gustWaves(toneOut.z, s.waves.mul(0.7))), 1);
   // Far away the bristles are a thin veil round the grains.
   const cut = mix(float(0.45), float(0.36), smoothstep(3, 24, distance));
-  const bristles = s.awns.mul(mix(float(1), float(0.75), smoothstep(4, 20, distance)));
+  const bristles = s.awns.mul(mix(float(1), float(0.45), smoothstep(2, 8, distance)));
   const opacity = smoothstep(cut.mul(0.5), cut.mul(1.5), grains.w.mul(mix(float(1), bristles, grains.z)));
   material.opacityNode = isEar.select(opacity, float(1));
   material.maskNode = isEar.not().or(opacity.greaterThan(0.3));
@@ -163,7 +163,7 @@ export function createStandMaterial(environment: VegetationEnvironment, ground: 
   const { x: along, y: up, z: pattern } = spotOut;
   const found = texture(picture, vec2(along.mul(0.98).add(0.01).add(pattern).div(STAND.patterns), up)).toVar();
   const ripe = mix(uniforms.plume as ShaderNode, uniforms.plumeAged as ShaderNode, toneOut.y);
-  const grains = ripe.mul(found.x.mul(1.25).add(0.05));
+  const grains = ripe.mul(pow(found.x, 1.6).mul(1.5).add(0.05));
   const stalks = mix(uniforms.base as ShaderNode, uniforms.stem as ShaderNode, up).mul(found.x.mul(1.1).add(0.1));
   const deep = smoothstep(0.05, 0.75, up).toVar();
   material.colorNode = vec4(mix(grains, stalks, found.z).mul(toneOut.x).mul(gustWaves(faceOut.w, s.waves.mul(0.7))), 1);
