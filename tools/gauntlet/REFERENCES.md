@@ -36,6 +36,12 @@ Capture with `python3 tools/gauntlet/capture.py PORT OUT.png KIND ID --size 1200
 |---|---|---|
 | elenoria-eternal-woods | enshrouded-forest | Deep shade, gold gap, dense near ground cover, litter |
 | frostgard-pine-road | tsushima-snow | Pale leaning trunks, snow on upper sides, reeds, a trodden road |
+| elenoria-eternal-woods, second | sons-clearing | Mossy uneven floor with paths, shrubs as solid masses with stems, dark frame round a lit clearing |
+| frostgard-fjord | photo-aurora-fjord | One bright curtain with a sharp lower edge, deep blue sky; a photograph, shows progress |
+| wyrmreach-storm-coast | esther-coast; second: sons-shore | Torn layered clouds, wet dark rock, thin foam lines, muted colour |
+| lumeshire-grain-march | rapture-wheat | Wheat ears with readable grains, bright rims against dark stems; the light is warmer than ours |
+| umbrakor-fungus-deep | blackreach-ue5 | Dark caps lit from below, fine gills, stems nearly black, countless small lights far away |
+| coastal-jungle, second | green-hell | Three depths split by blue haze, fronds with glossy ribs, ivy on fallen trunks |
 | wyrmreach-black-garden | dragonwilds-blight | Tone only: violet and blue grass, black bare trees, teal air, ember light |
 | wyrmreach-gray-crust | none; the lore decides | Bone-gray crust, crystals, a wrong horizon |
 | grukmar-bog-marches | photo-cypress | Plants and water; the fog and murk are ours |
@@ -87,6 +93,30 @@ Format: name | source | what makes it convincing | what to crop.
 
 - dragonwilds-blight | https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1374490/b2897e311de35e03ec34d9c60db0f7cc6334e30b/ss_b2897e311de35e03ec34d9c60db0f7cc6334e30b.1920x1080.jpg | Lit grass from magenta to deep blue, thorny black trees, dark teal air. | Full of characters, so for tone only, never for a pair.
 
+- dragonwilds-bushes | https://room8group.com/cases/runescape-dragonwilds-bringing-ashenfall-to-life/ | Shrubs with visible stems, leaves only in clusters at the ends, bright berries. | Everything but the two bushes.
+
+**Sons of the Forest**, (c) Endnight Games
+
+- sons-clearing | https://twinfinite.net/wp-content/uploads/2023/03/20230226221807_1.jpg | A dark frame of crowns round a lit clearing; solid shrubs; moss that follows the ground. | Interface at the lower right.
+- sons-shore | https://twinfinite.net/wp-content/uploads/2023/03/20230226220808_1.jpg | Thin overlapping sheets of foam, sun track, one hue. | Interface, hand lamp at the bottom.
+
+**Green Hell**, (c) Creepy Jar
+
+- green-hell | https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/815370/ss_03df9d85a2b92dd13a0c66d122582ed8c0002f55.1920x1080.jpg | Blue haze parts three depths; glossy fronds; ivy on a trunk leads the eye. | Logo, hand; keep the right half.
+
+**Everybody's Gone to the Rapture** and **Dear Esther**, (c) The Chinese Room
+
+- rapture-wheat | https://thechineseroom.co.uk/games/everybodys-gone-to-the-rapture (3rd picture) | Each ear shows its grains; sun behind; dark earth between the rows. | Light trail; keep the right part.
+- esther-coast | https://thechineseroom.co.uk/games/dear-esther (1st picture) | A torn cloud deck in three tones, wet rock, thin foam. | Boat, hut; keep the upper left.
+
+**Skyrim's Blackreach, rebuilt in Unreal Engine 5 by Leo Torres**
+
+- blackreach-ue5 | https://l_torres.artstation.com/projects/RyrARX (1st picture) | Caps dark above and lit below, fine gills, hanging threads, points of light in the depth. | Black bars.
+
+**Ghost of Tsushima**, land by Blake Mead, (c) Sony Interactive Entertainment
+
+- tsushima-snow-river | https://blakeovitch.artstation.com/projects/0nl2DK (14th picture) | Rounded snow on boulders, dark water between, dense fields of snowy straw. | Logos, railing.
+
 **Photographs**, Wikimedia Commons. Authors and licences as given on Commons.
 
 - photo-rainforest | https://commons.wikimedia.org/wiki/File:Chiapas_Rainforest.jpg ; CC0, via Pixabay | No bare ground and no clean trunk; leaves of five or more shapes; mossy lianas cross the view; the light is behind.
@@ -135,3 +165,4 @@ At high quality and eye height (`--mode walk`, 1200x675), counted by `capture.py
 | autumn-maple (preset) | 620,971 | 65 |
 
 Drawn in software with WebGL 2. The counts say nothing about frame rate on a real device.
+- photo-aurora-fjord | https://pixabay.com/p-2387773/ ; Pixabay licence | One curtain with a sharp lower edge that fades upward; deep blue, not black; warm straw against snow. | Town lights.
