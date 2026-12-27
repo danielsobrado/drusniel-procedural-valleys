@@ -50,7 +50,7 @@ export class SkyDome {
     const up = direction.y;
     const base = mix(this.horizon, this.zenith, pow(up.clamp(), 0.52));
     const towards = direction.dot(this.sun).clamp().toVar();
-    const halo = pow(towards, 6).mul(0.28).add(pow(towards, 90).mul(0.55).mul(this.disc.mul(0.85).add(0.15))).add(pow(towards, 30).mul(this.halo));
+    const halo = pow(towards, 6).mul(0.28).add(pow(towards, 90).mul(0.55).mul(this.disc.mul(0.85).add(0.15))).add(pow(towards, 70).mul(this.halo));
     const disc = smoothstep(0.99955, 0.99975, towards).mul(this.disc).mul(9);
     const plane = direction.xz.div(up.max(0.03).add(0.12)).mul(1.15).add(vec2(this.drift, this.drift.mul(0.35))).toVar();
     const heap = (at: ShaderNode): ShaderNode => noise(at).mul(0.52).add(noise(at.mul(2.3).add(5.1)).mul(0.27));

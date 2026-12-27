@@ -50,7 +50,7 @@ export function floorCover({ noise, floor }: VegetationEnvironment, heap: { read
       for (const [along, down, step, tall, reach] of crumb.rows) {
         shift += 11.3;
         If(distance.lessThan(reach), () => {
-          const height = (at: ShaderNode): ShaderNode => smoothstep(0.34, 0.62, noise(at.mul(vec2(along, down)).add(shift)));
+          const height = (at: ShaderNode): ShaderNode => smoothstep(...crumb.edge, noise(at.mul(vec2(along, down)).add(shift)));
           const here = height(place).toVar();
           const kept = oneMinus(smoothstep(reach * 0.4, reach, distance)).mul(floor.crumbs).toVar();
           const slope = vec2(here.sub(height(place.add(vec2(step, 0)))), here.sub(height(place.add(vec2(0, step))))).mul(tall / step);
@@ -89,12 +89,12 @@ export function floorCover({ noise, floor }: VegetationEnvironment, heap: { read
     leaves,
     slope: swell.xy.add(crumbs.xy.mul(oneMinus(leaves.mul(0.75)))).add(cushions.mul(oneMinus(leaves))).add(form.xy.sub(128 / 255).mul(-2).mul(leaves)),
     over(soil) {
-      const worked = mix(float(1), mix(float(crumb.dark), float(crumb.light), smoothstep(0.3, 0.66, crumbs.z)), floor.crumbs.min(1));
+      const worked = mix(float(1), mix(float(crumb.dark), float(crumb.light), smoothstep(0.32, 0.62, crumbs.z)), floor.crumbs.min(1));
       const green = MOSS.mul(mix(vec3(1), vec3(...crumb.moss).mul(3), floor.crumbs.min(1)));
       const covered = mix(soil, green.mul(tuft.mul(1.7).add(0.72)), moss).mul(worked);
       const shown = mix(leaves, fallen.mul(0.8), smoothstep(...fade, distance));
       const sunk = mix(float(1), smoothstep(0.18, 0.55, swell.z).mul(0.5).add(0.5), floor.relief.min(1));
-      return mix(covered, picture.rgb.mul(picture.rgb), shown).mul(mix(float(1), form.z, oneMinus(leaves).mul(near).mul(smoothstep(0, 0.3, fallen)))).mul(sunk);
+      return mix(covered, picture.rgb.mul(picture.rgb).mul(mix(vec3(1), vec3(...crumb.leaves), floor.crumbs.min(1))), shown).mul(mix(float(1), form.z, oneMinus(leaves).mul(near).mul(smoothstep(0, 0.3, fallen)))).mul(sunk);
     }
   };
 }

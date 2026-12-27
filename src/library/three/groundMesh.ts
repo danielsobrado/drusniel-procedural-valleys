@@ -53,7 +53,7 @@ interface Layers {
 }
 
 /** Leaves, pebbles and wet earth over bare soil; each lies where its own height in the picture reaches above the rest. */
-function dressed({ noise, autumn, water: { margin } }: VegetationEnvironment, { picture, water = null }: GroundLook, { place, soil, fine, coarse, litter }: Layers): ShaderNode {
+function dressed({ noise, autumn, water: { margin }, floor: { crumbs } }: VegetationEnvironment, { picture, water = null }: GroundLook, { place, soil, fine, coarse, litter }: Layers): ShaderNode {
   if (picture === undefined) {
     return soil;
   }
@@ -62,7 +62,7 @@ function dressed({ noise, autumn, water: { margin } }: VegetationEnvironment, { 
   const patch = noise(place.mul(0.34).add(5.3)).toVar();
   const bank = oneMinus(smoothstep(0.12, 0.72, above.add(patch.sub(0.5).mul(0.7))));
   const steep = smoothstep(0.24, 0.42, oneMinus(normalWorldGeometry.y).add(patch.sub(0.5).mul(0.4)));
-  const stony = max(bank.mul(0.95), max(steep.mul(0.75), smoothstep(0.62, 0.8, patch).mul(0.45)));
+  const stony = max(bank.mul(0.95), max(steep.mul(0.75), max(smoothstep(0.62, 0.8, patch).mul(0.45), crumbs.mul(smoothstep(0.44, 0.66, patch)).mul(0.3))));
   const fallen = max(litter, smoothstep(0.42, 0.7, coarse.mul(0.6).add(patch.mul(0.4))).mul(autumn.mul(0.4).add(0.5))).mul(oneMinus(bank));
   const leaves = mix(vec3(...LITTER[0].toArray()), vec3(...LITTER[1].toArray()), found.x.mul(1.25).sub(0.12).clamp()).mul(coarse.mul(0.6).add(0.62));
   const stones = mix(vec3(...PEBBLES[0].toArray()), vec3(...PEBBLES[1].toArray()), found.z).mul(fine.mul(0.4).add(0.8));
