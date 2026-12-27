@@ -96,8 +96,8 @@ export const LOOK_VALUES = {
    * which it fades and over how many metres; brightness of gills, of spots on a cap and of its skin, and of the air round it.
    */
   glow: { cells: 192, reach: 4.5, strength: 2.3, below: 9, fades: 9, pale: 0.12, gills: 2, spots: 0.3, skin: 0.02, halo: 0.1, mirror: 2.6 },
-  /** Gills of a fungus: long blades round a cap, how thin they are and their mean tone, light between them, what is left of it at the stem; light that seeps through a cap in lines, and along the outline of its flesh. */
-  gills: { folds: 84, thin: 2.6, mean: 0.42, gaps: 0.05, core: 0.1, streaks: 0.1, sheen: 0.5 },
+  /** Gills of a fungus: long blades round a cap, how thin they are and their mean tone, light between them, what is left of it at the stem, how far they waver in radians and where in the noise dark gaps end; light that seeps through a cap in lines, and along the outline of its flesh; the share of a rim that is torn away, and metres of moss round a foot. */
+  gills: { folds: 84, thin: 2.4, mean: 0.42, gaps: 0.04, core: 0.08, waver: 0.24, gapsFrom: [0.34, 0.56], streaks: 0.16, sheen: 1.5, torn: 0.13, collar: 0.9 },
   /** Motes: how many, the metres they fill, their size and pace. */
   spores: { count: 520, box: [26, 9, 26], size: 0.035, pace: 0.35 },
   /** Lights of small fungi on a cavern's roof: how many, metres across the fields they gather in and where in the noise one begins, how far they hang, their size, how much longer than wide they are, their least size against the metres to them, and the share of large ones with their size. */

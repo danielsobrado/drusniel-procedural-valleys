@@ -98,7 +98,7 @@ function writeBody(writer: MeshWriter, { foot, heading, height, radius, cap, thr
   const ahead = cross(right, up);
   const top = middle(1);
   const waves = [3, 5, 8].map((count, index) => ({ count, shift: draw(5, index) * TAU, size: gnarl * [0.07, 0.05, 0.03][index] }));
-  const torn = (angle: number): number => (hashUnit(seed, 722, key, Math.round((angle / TAU) * detail.sides) % detail.sides) - 0.5) * gnarl * 0.07;
+  const torn = (angle: number): number => (hashUnit(seed, 722, key, Math.round((angle / TAU) * detail.sides) % detail.sides) - 0.5) * gnarl * 0.13;
   const rimAt = (angle: number): number => cap * waves.reduce((sum, { count, shift, size }) => sum + Math.cos(angle * count + shift) * size, 1);
   const onCap = (angle: number, out: number, down: number): Vec3 => add(top, add(scale(up, -down), add(scale(right, Math.cos(angle) * out), scale(ahead, Math.sin(angle) * out))));
   const droop = (share: number, angle: number): number => leafDroop * cap * 0.55 * share ** 4 * (1 + 0.5 * Math.cos(angle * 5 + draw(6) * TAU) * gnarl);
@@ -119,11 +119,11 @@ function writeBody(writer: MeshWriter, { foot, heading, height, radius, cap, thr
     const rim = domeAt(angle, 1);
     const centre = middle(seat);
     const from: Vec3 = [lerp(centre[0], rim[0], inside), lerp(centre[1], rim[1], inside) + deep * 0.1, lerp(centre[2], rim[2], inside)];
-    const length = Math.min(from[1] * 0.8, shape.vineLength * height * (0.35 + 0.65 * draw(11, thread)));
-    const thick = Math.max(0.004, cap * 0.0045);
+    const length = Math.min(from[1] * 0.8, shape.vineLength * height * (0.08 + 0.92 * draw(11, thread) ** 2.2));
+    const thick = Math.max(0.0025, cap * 0.0022) * lerp(0.7, 1.3, draw(14, thread));
     writeSkin(writer, 2, 3, 'thread', (at, share) => {
-      const bead = share > 0.9 ? 2.4 : 1 - share * 0.5;
-      return { place: [from[0] + Math.cos(at) * thick * bead, from[1] - length * share, from[2] + Math.sin(at) * thick * bead], tones: [1, 0.5, 0.25 + 0.6 * share] };
+      const bead = share > 0.9 ? 1.7 : 1 - share * 0.4;
+      return { place: [from[0] + Math.cos(at) * thick * bead, from[1] - length * share, from[2] + Math.sin(at) * thick * bead], tones: [1, 0.5, (0.2 + 0.6 * share) * lerp(0.5, 1.1, draw(15, thread))] };
     }, bend);
   }
 }
