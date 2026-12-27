@@ -151,7 +151,7 @@ export function createBillboardMaterial(environment: VegetationEnvironment, pale
     material.normalNode = transformNormalToView(normal);
     // A billboard takes no shadows, not even its own.
     material.leafLight = crownLight(environment, { kind: leafKindOf(species), skyLight, leafy: oneMinus(wood).mul(oneMinus(snow)), gloss: glossOf(species), unshaded: float(1) });
-    material.emissiveNode = isFungus(species) ? fungusLight(environment, palette.light, tone, seed.x) : features.has('airLight') ? airLight(environment) : null;
+    material.emissiveNode = isFungus(species) ? fungusLight(environment, palette.light, tone.mul(environment.noise(vec2(across.x.mul(19).add(seed.x.mul(31)), across.y.mul(1.7))).mul(0.95).add(0.2)), seed.x) : features.has('airLight') ? airLight(environment) : null;
   });
 
   // Clumps of the picture come and go as sprays of the mesh do.

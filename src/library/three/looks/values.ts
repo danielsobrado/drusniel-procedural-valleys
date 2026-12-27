@@ -37,8 +37,8 @@ export const LOOK_VALUES = {
   mirror: { steps: 8, first: 2.5, growth: 1.7, crownFrom: 0.36, trunks: 26, haze: 34, tone: [0.2, 0.26, 0.17] },
   /** Light of fungi on wet ground beside water: its strength, and the least of it seen from above. */
   wetGlow: { strength: 0.35, least: 0.08 },
-  /** Caps of fungi in water: the share of their height where they shine, how softly that ends against it and against the metres to them, and how far ripples break it, how much weak light sinks against strong, and ripples on a metre across and along. */
-  capMirror: { seat: 0.72, soft: 0.42, spread: 0.1, broken: 0.5, narrow: 1.2, fine: [[2.6, 27], [6.5, 61]] },
+  /** Caps of fungi in water: the share of their height where they shine, how softly that ends against it and against the metres to them, and how far ripples break it, how much weak light sinks against strong, and ripples on a metre across and along, from the closest to the farthest. */
+  capMirror: { seat: 0.72, soft: 0.42, spread: 0.1, broken: 0.5, narrow: 1.2, fine: [[2.6, 27], [6.5, 61], [1.9, 9.5], [1.1, 3.6]] },
   /** `share` is of the reach of the shadow map, and limits the metres. */
   shadowEdge: { metres: 0.3, breakup: 3.4, share: 0.012 },
   /** Metres of a heap and share of its crumbs, the line above which leaves are covered without and in full snow, the softness of its edge, and the metres a trunk is blown white from its foot. */

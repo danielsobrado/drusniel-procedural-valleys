@@ -29,7 +29,7 @@ function gillBlades({ noise }: VegetationEnvironment, round: ShaderNode, out: Sh
   const seen = mix(inner, outer, smoothstep(0.4, 0.62, out)).mul(single.mul(0.6).add(0.72));
   const width = dense.mul(folds / TAU).div(out.max(0.05)).mul(smoothstep(0.4, 0.62, out).mul(0.5).add(0.5));
   // One tone where a pixel holds several.
-  return mix(seen, float(mean).mul(single.mul(0.4).add(0.8)), smoothstep(0.45, 1, width));
+  return mix(seen, float(mean).mul(single.mul(1.1).add(0.45)), smoothstep(0.45, 1, width));
 }
 
 /** A dark fibrous stem, a dark cap whose light seeps through towards its rim, and gills that shine. */

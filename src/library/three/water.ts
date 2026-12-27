@@ -53,19 +53,21 @@ function capsInWater(environment: VegetationEnvironment, ground: GroundNodes, pl
   return Fn(() => {
     const light = vec3(0).toVar();
     If(glowMap.lit.greaterThan(0), () => {
-      // Fine ripples near by; far off they run together.
-      const seen = oneMinus(smoothstep(6, 34, place.sub(cameraPosition.xz).length()));
-      const drift = vec2(0, environment.time.mul(0.12));
-      const ripple = mix(float(0.5), noise(place.mul(vec2(...fine[0])).sub(drift.mul(3))).mul(0.55).add(noise(place.mul(vec2(...fine[1])).sub(drift.mul(5))).mul(0.45)), seen.mul(0.85).add(0.15)).toVar();
+      // Ripples are drawn no finer than the eye can part them at their distance.
+      const metres = place.sub(cameraPosition.xz).length().toVar();
+      const drift = environment.time.mul(0.36);
+      const waves = ([across, along]: readonly [number, number]): ShaderNode => noise(vec2(place.x.mul(across), place.y.sub(drift).mul(along)));
+      const close = waves(fine[0]).mul(0.5).add(waves(fine[1]).mul(0.5));
+      const ripple = mix(mix(close, waves(fine[2]), smoothstep(5, 11, metres)), waves(fine[3]), smoothstep(14, 26, metres)).toVar();
       for (let step = 0, reach = first; step < steps; step += 1, reach *= growth) {
         const walked = ripple.sub(0.5).mul(broken).add(1).mul(reach).toVar();
         const spot = place.add(way.mul(walked)).toVar();
         const top = (ground.canopy?.(spot) ?? vec2(0, 0)).y.toVar();
         const off = climb.mul(walked).sub(top.mul(seat)).div(top.mul(soft).add(reach * spread));
-        light.addAssign(environment.glowAt(vec3(spot.x, 0, spot.y)).mul(exp(off.mul(off).negate())).mul(smoothstep(0.5, 3, top)).mul(Math.exp(-reach / haze) / (1 + step * 0.25)));
+        light.addAssign(environment.glowAt(vec3(spot.x, 0, spot.y)).mul(exp(off.mul(off).negate())).mul(smoothstep(-0.5, 5, top)).mul(Math.exp(-reach / haze) / (1 + step * 0.25)));
       }
       // Columns under the caps stand out from what the whole cavern sheds on the water, broken where a ripple turns away.
-      light.mulAssign(light.length().mul(narrow).clamp(0.12, 1.5).mul(smoothstep(0.3, 0.62, ripple).mul(1.15).add(0.3)));
+      light.mulAssign(light.length().mul(narrow).clamp(0.12, 0.95).mul(smoothstep(0.34, 0.64, ripple).mul(1.35).add(0.14)));
     });
     return light;
   })();

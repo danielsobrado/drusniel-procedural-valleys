@@ -91,7 +91,8 @@ export function createEarMaterial(environment: VegetationEnvironment, ground: Gr
   const kernel = ripe.mul(pow(grains.x, 1.7).mul(1.55).add(0.05)).mul(mix(float(0.8), 1.1, along));
   const bristle = ripe.mul(vec3(1.22, 1.16, 0.98)).mul(grains.x.mul(0.7).add(0.35));
   const head = mix(kernel, bristle, grains.z);
-  const stalk = mix((uniforms.base as ShaderNode), uniforms.stem as ShaderNode, smoothstep(0.05, 0.7, toneOut.w)).mul(mix(s.rootLight.mul(1.4), float(1), smoothstep(0, 0.7, toneOut.w)));
+  const shaded = (uniforms.stem as ShaderNode).mul(vec3(0.56, 0.5, 0.44));
+  const stalk = mix(shaded, uniforms.stem as ShaderNode, smoothstep(0.1, 0.85, toneOut.w)).mul(mix(float(0.85), float(1), toneOut.w));
   material.colorNode = vec4(isEar.select(head, stalk).mul(toneOut.x).mul(gustWaves(toneOut.z, s.waves.mul(0.7))), 1);
   // Far away the bristles are a thin veil round the grains.
   const cut = mix(float(0.45), float(0.36), smoothstep(3, 24, distance));
@@ -102,12 +103,12 @@ export function createEarMaterial(environment: VegetationEnvironment, ground: Gr
   const slope = isEar.select(grains.y.sub(0.5).mul(1.9), sideOut.w.mul(0.8));
   material.normalNode = transformNormalToView(normalize(faceOut.xyz.add(sideOut.xyz.mul(slope)).add(vec3(0, 0.25, 0))));
   environment.features.shade(material, () => {
-    const thin = isEar.select(mix(float(0.75), float(1.35), grains.z), float(0.5));
+    const thin = isEar.select(mix(float(1), float(1.8), grains.z), float(0.8));
     material.leafLight = {
       wrap: environment.wrap.mul(1.2),
       transmission: environment.transmission.mul(thin).mul(vec3(1.25, 1.05, 0.6)),
-      sky: isEar.select(float(1), toneOut.w.mul(0.65).add(0.35)),
-      sun: isEar.select(float(1), toneOut.w.mul(0.6).add(0.4)),
+      sky: isEar.select(float(1), toneOut.w.mul(0.4).add(0.6)),
+      sun: isEar.select(float(1), toneOut.w.mul(0.45).add(0.55)),
       gloss: isEar.select(float(0.35), s.gloss),
       extra: lightExtras(environment, 'plant', isEar.select(float(1.4), toneOut.w), float(1))
     };
