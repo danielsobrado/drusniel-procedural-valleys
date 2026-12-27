@@ -5,6 +5,11 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 
 **[Open the Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/)** in your browser.
 
+## V0.6.1 kept budgets and light of fungi
+
+- **Grain march:** stays below 100,000 triangles at low quality also in frames that redraw shadows; a thin seam in its clouds is closed.
+- **Fungi:** two new sliders, light inside their caps and light they throw around, in the Lab and in `setLeafLight({ gills, pools })`.
+
 ## V0.6 a living cavern, ripe grain and warm woods
 
 - **Fungus deep of Umbra'kor:** dark caps lit from below with fine gills and hanging threads, slender stems, banks of fronds, moss and

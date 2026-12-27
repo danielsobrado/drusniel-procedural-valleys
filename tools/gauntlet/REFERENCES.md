@@ -46,6 +46,23 @@ Capture with `python3 tools/gauntlet/capture.py PORT OUT.png KIND ID --size 1200
 | wyrmreach-gray-crust | none; the lore decides | Bone-gray crust, crystals, a wrong horizon |
 | grukmar-bog-marches | photo-cypress | Plants and water; the fog and murk are ours |
 
+## Crops of the newest pictures
+
+Left, top, right and bottom in percent of the source picture, as used for judging.
+
+| Picture | Crop |
+|---|---|
+| sons-clearing | 0, 0, 85, 100 |
+| sons-shore | 0, 0, 85, 81 |
+| green-hell | 43, 6, 100, 100 |
+| rapture-wheat | 55, 0, 100, 100 |
+| blackreach-ue5 | 0, 13, 100, 87 |
+| esther-coast | 0, 0, 59, 63 |
+| photo-aurora-fjord | 44, 0, 96, 100 |
+| tsushima-snow-river | 0, 0, 81, 80 |
+
+Older crops carry their side in STATUS.md ("right part"); a new crop of the same part is close enough, but judge both pictures again with it.
+
 ## Pictures
 
 Format: name | source | what makes it convincing | what to crop.

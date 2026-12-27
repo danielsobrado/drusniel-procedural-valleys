@@ -192,6 +192,7 @@ kit.environment.setFeatures(every);                   // the looks; before the f
 kit.environment.setFeatures({ sunFlecks: false });    // one of them
 kit.environment.sunDirection.value.copy(towardsSun);  // sun flecks fall along it
 kit.environment.setLeafLight({ wet: 0.8 });           // rain, for `leafSheen` and `barkGrade`
+kit.environment.setLeafLight({ gills: 1.2, pools: 0.8 }); // fungi: light inside their caps, light they throw around
 
 receiveCrownShadows(sun);                             // lets this light draw the simple crown shadows
 valley.setDetail({ crownShadows: true, screenHeight: renderer.domElement.clientHeight, hazeReach: 640 });

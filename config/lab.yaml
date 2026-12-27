@@ -208,6 +208,8 @@ leaf:
   flecks: { min: 0, max: 1, step: 0.01, default: 1 }
   canopy: { min: 0, max: 1, step: 0.01, default: 0 }
   glow: { min: 0, max: 3, step: 0.01, default: 1 }
+  gills: { min: 0, max: 3, step: 0.01, default: 1 }
+  pools: { min: 0, max: 3, step: 0.01, default: 1 }
 
 water:
   margin: { min: 0, max: 1, step: 0.01, default: 0.22 }

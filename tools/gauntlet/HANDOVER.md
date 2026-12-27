@@ -29,8 +29,11 @@ phone: short updates, result first, and say what was not verified. Never announc
 
 ## Where things stand
 
-- V0.6 is on `main` and deployed: nine scenes of Drusniel. The fungus deep is the first piece won; STATUS.md has all scores.
-- Tags `v0.2.0-beta.0`, `v0.3.0-beta.0`, `v0.4.0-beta.0`, `v0.5.0-beta.0` and `v0.6.0-beta.0` belong on the commits named "Release V0.2...", "Release V0.3..." "Release V0.4...", "Release V0.5..." and "Release V0.6...". The session that made them was
+- V0.6.1 is on `main` and deployed: nine scenes of Drusniel. The fungus deep is the first piece won (5 of 6 critics, narrowly); every other judged
+  piece is behind, 0 of 3. STATUS.md has all scores, judging shots, counts and the critics' words, largest gap first.
+- No builder is running and no branch waits to be merged. The remote branch `realms-v0.3` is an old backup the owner may delete.
+- The reference crops are not in the repository and stay with the session that made them: fetch them again with REFERENCES.md (sources and crops).
+- Tags `v0.2.0-beta.0`, `v0.3.0-beta.0`, `v0.4.0-beta.0`, `v0.5.0-beta.0`, `v0.6.0-beta.0` and `v0.6.1-beta.0` belong on the commits named "Release V0.2...", "Release V0.3..." "Release V0.4...", "Release V0.5..." "Release V0.6:..." and "Release V0.6.1:...". The session that made them was
   refused when pushing tags; if `git ls-remote --tags origin` lacks them, push them.
 - Scenes of Drusniel: plan and state in docs/world-scenes.md. Each realm has a file in src/valley/realms/.
 
@@ -43,7 +46,18 @@ phone: short updates, result first, and say what was not verified. Never announc
 4. Budget: oak vale, birch water and spruce gorge draw about a million triangles at eye height; the limit is 500,000 and 200 draw calls.
 5. Alder is a bundle of poles with a few leaf lumps; cattails are fat and glossy; both show in several scenes.
 6. Editor: picture pickers for grass, ground, sky and leaf colours; a performance screen that can be read on phones.
-7. A short checklist for the owner to read out frame times on a phone and a laptop. Nothing was ever measured on a real device.
+7. Fine strengths of looks live in src/library/three/looks/values.ts; the owner wants what shapes a picture in config/*.yaml and the Inspector.
+   Candidates: folds and gaps of gills, lights on the roof, straw and ruts of the cart road, raggedness of heaped clouds.
+8. A short checklist for the owner to read out frame times on a phone and a laptop. Nothing was ever measured on a real device.
+
+## A round, step by step
+
+1. `git worktree add -b build/NAME ../wt-NAME main`, link node_modules, give the builder BRIEF.md, the critique, picture and reference side by side.
+2. Capture ours with the judging shot from STATUS.md, then `tools/gauntlet/round.sh PIECE rN OURS.png REF.png`.
+3. Three fresh critics, one pair each: "Read JUDGE.md and follow it exactly. Judge one pair: ... Open no other file or folder. Judge the pixels only."
+   Read the keys under $GAUNTLET_DIR/keys (default /tmp/gauntlet/keys) only after their verdicts.
+4. Write scores and quotes into STATUS.md, send them back, or merge. Count triangles in several frames: shadows are redrawn only in some.
+5. Wait for the builder's report before merging and removing its worktree: V0.6 went out without a last fix because that was skipped.
 
 ## Working without a graphics card
 

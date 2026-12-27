@@ -108,3 +108,12 @@ describe('ears of grain', () => {
     }
   });
 });
+
+describe('light of fungi', () => {
+  it('leaves scenes and projects from before its shares as they were', () => {
+    const project = projectFrom({ kind: 'scene', id: 'umbrakor-fungus-deep' });
+    expect(project.leaf).toMatchObject({ gills: 1, pools: 1 });
+    const { gills: _gills, pools: _pools, ...older } = project.leaf;
+    expect(normalizeProject({ ...project, leaf: older }).leaf).toEqual(project.leaf);
+  });
+});

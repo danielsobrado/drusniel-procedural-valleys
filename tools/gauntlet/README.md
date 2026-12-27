@@ -9,7 +9,7 @@ compare it with reference images until ours win. The method comes from drusniel-
    cause, captures, and hands back a capture command and an honest list of weaknesses. It never judges itself and never pushes.
 3. **Capture.** `python3 tools/gauntlet/capture.py PORT OUT.png KIND ID ...` renders a clean frame. It needs
    Playwright for Python with Chromium.
-4. **Pair.** `python3 tools/gauntlet/pair.py ID OURS.png REFERENCE` matches size and compression, letters the two
+4. **Pair.** `tools/gauntlet/round.sh PIECE ROUND OURS.png REFERENCE` makes three; `python3 tools/gauntlet/pair.py ID OURS.png REFERENCE` matches size and compression, letters the two
    pictures at random and keeps the key apart.
 5. **Critic.** A new agent each time, given only [JUDGE.md](JUDGE.md) and the pair. A critic who recognises a picture
    does not count.

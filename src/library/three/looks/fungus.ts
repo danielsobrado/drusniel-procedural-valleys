@@ -14,7 +14,7 @@ const breathing = ({ time }: VegetationEnvironment, own: ShaderNode): ShaderNode
 
 /** Light that a part of a fungus gives; `share` is baked into its mesh and its billboard. */
 export const fungusLight = (environment: VegetationEnvironment, color: ShaderNode, share: ShaderNode, own: ShaderNode): ShaderNode =>
-  color.mul(share.mul(share).mul(0.75).add(share.mul(0.25))).mul(environment.glow).mul(breathing(environment, own)).mul(LOOK_VALUES.glow.gills);
+  color.mul(share.mul(share).mul(0.75).add(share.mul(0.25))).mul(environment.glow).mul(environment.gills).mul(breathing(environment, own)).mul(LOOK_VALUES.glow.gills);
 
 /** Hundreds of thin blades round the stem, each a little wider or brighter than the next; a shorter one begins between two long ones further out. */
 function gillBlades({ noise }: VegetationEnvironment, round: ShaderNode, out: ShaderNode, dense: ShaderNode, own: ShaderNode): ShaderNode {

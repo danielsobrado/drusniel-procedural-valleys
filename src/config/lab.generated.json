@@ -1025,6 +1025,18 @@
       "max": 3,
       "step": 0.01,
       "default": 1
+    },
+    "gills": {
+      "min": 0,
+      "max": 3,
+      "step": 0.01,
+      "default": 1
+    },
+    "pools": {
+      "min": 0,
+      "max": 3,
+      "step": 0.01,
+      "default": 1
     }
   },
   "water": {

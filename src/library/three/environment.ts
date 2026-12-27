@@ -53,6 +53,10 @@ export interface LeafLightSettings {
   readonly canopy: number;
   /** Light that fungi give. */
   readonly glow: number;
+  /** Share of it that shines inside their caps. */
+  readonly gills: number;
+  /** Share of it that falls on what stands round them. */
+  readonly pools: number;
 }
 
 export interface WindNodes {
@@ -104,6 +108,9 @@ export class VegetationEnvironment {
   public readonly flecks = uniform(1);
   public readonly canopy = uniform(0);
   public readonly glow = uniform(1);
+  /** Shares of that glow: inside the caps of fungi, and on what stands round them. */
+  public readonly gills = uniform(1);
+  public readonly pools = uniform(1);
   /** Motes that drift in the air, 0 for none. */
   public readonly spores = uniform(0);
   /** Small lights on the roof of a cavern, 0 for none. */
@@ -148,7 +155,7 @@ export class VegetationEnvironment {
 
   /** Coloured light from fungi at a place in the world, less of it high above them. */
   public glowAt(place: ShaderNode): ShaderNode {
-    return this.glowMap.at(place).mul(this.glow);
+    return this.glowMap.at(place).mul(this.glow).mul(this.pools);
   }
 
   /** The same thrown back by the surface that is drawn. */

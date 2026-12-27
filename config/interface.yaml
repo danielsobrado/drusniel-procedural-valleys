@@ -184,6 +184,8 @@ labels:
     flecks: Sun through gaps in crowns
     canopy: Shade below crowns
     glow: Glow of fungi
+    gills: Light inside their caps
+    pools: Light they throw around
   water:
     margin: Wet bank (m)
     ripples: Ripples

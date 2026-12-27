@@ -81,7 +81,7 @@ export class ValleyWorld {
     const { environment } = this.kit;
     this.close();
     environment.setSeason({ ...SEASONS[definition.season], ...definition.weather });
-    environment.setLeafLight({ transmission: 0.75, wrap: 0.45, flecks: 1, canopy: 0, glow: 1, ...definition.leaf });
+    environment.setLeafLight({ transmission: 0.75, wrap: 0.45, flecks: 1, canopy: 0, glow: 1, gills: 1, pools: 1, ...definition.leaf });
     environment.setWater({ ...PLAIN_WATER, ...definition.water });
     environment.setFloor({ ...PLAIN_FLOOR, ...definition.floor });
     this.calm ??= environment.wind;
