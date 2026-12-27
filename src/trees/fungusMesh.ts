@@ -98,7 +98,7 @@ function writeBody(writer: MeshWriter, { foot, heading, height, radius, cap, thr
   const ahead = cross(right, up);
   const top = middle(1);
   const waves = [3, 5, 8].map((count, index) => ({ count, shift: draw(5, index) * TAU, size: gnarl * [0.07, 0.05, 0.03][index] }));
-  const torn = (angle: number): number => (hashUnit(seed, 722, key, Math.round((angle / TAU) * detail.sides) % detail.sides) - 0.5) * gnarl * 0.13;
+  const torn = (angle: number): number => (hashUnit(seed, 722, key, Math.round((angle / TAU) * detail.sides) % detail.sides) - 0.5) * gnarl * 0.02;
   const rimAt = (angle: number): number => cap * waves.reduce((sum, { count, shift, size }) => sum + Math.cos(angle * count + shift) * size, 1);
   const onCap = (angle: number, out: number, down: number): Vec3 => add(top, add(scale(up, -down), add(scale(right, Math.cos(angle) * out), scale(ahead, Math.sin(angle) * out))));
   const droop = (share: number, angle: number): number => leafDroop * cap * 0.55 * share ** 4 * (1 + 0.5 * Math.cos(angle * 5 + draw(6) * TAU) * gnarl);
@@ -109,7 +109,7 @@ function writeBody(writer: MeshWriter, { foot, heading, height, radius, cap, thr
     const rim = domeAt(angle, 1);
     const inner = middle(seat);
     const lift = Math.sin(share * Math.PI * 0.5) * deep * 0.32;
-    return { place: [lerp(rim[0], inner[0], share * 0.96), lerp(rim[1], inner[1], share) + lift * (1 - share), lerp(rim[2], inner[2], share * 0.96)], tones: [0.9, draw(8), lerp(1, 0.3, share)] };
+    return { place: [lerp(rim[0], inner[0], share * 0.96), lerp(rim[1], inner[1], share) + lift * (1 - share), lerp(rim[2], inner[2], share * 0.96)], tones: [0.9, draw(8), lerp(0.45, 1, smoothstep(0, 0.6, share))] };
   }, bend, (share) => 1 - share * 0.96);
 
   const count = Math.round(threads * detail.keep);

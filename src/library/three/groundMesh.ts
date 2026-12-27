@@ -147,16 +147,7 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
       ? cartRoad(environment, { place, color: path.xyz, worn: path.w, fine, near, found: texture(look.picture, place.div(GROUND_PICTURE_METERS)).toVar(), loose })
       : trackColour(environment, path.xyz, place, fine);
     const mire = track === null || churned === null ? null : mix(track, mix(environment.snowColor.mul(vec3(...LOOK_VALUES.slush.wet)), track.mul(noise(place.mul(vec2(41, 53))).mul(1.1).add(0.45)).mul(LOOK_VALUES.slush.mud), churned.y), snowy);
-    // Tall grain beside a road throws its shadow over it, with light between the stalks.
-    const beside = (): ShaderNode => {
-      const { shade: dark, gaps } = LOOK_VALUES.grain;
-      const sun = environment.sunDirection;
-      const cast = sun.xz.div(sun.y.max(0.2)).toVar();
-      const across = place.x.mul(cast.y).sub(place.y.mul(cast.x)).div(cast.length().max(0.01)).toVar();
-      const covered = [0.25, 0.5, 0.75].reduce((all: ShaderNode, height) => max(all, smoothstep(0.3, 0.6, ground.cover(place.add(cast.mul(height)))).mul(smoothstep(height * 0.62, height * 0.62 + 0.2, noise(vec2(across.mul(gaps), 3.7)).mul(0.7).add(noise(vec2(across.mul(gaps * 3.1), height)).mul(0.3)).add(0.18)))), float(0));
-      return mix(vec3(1), vec3(...dark), covered);
-    };
-    const paved = mire === null ? broken : mix(broken, loose > 0 ? mire.mul(beside()) : mire, walked);
+    const paved = mire === null ? broken : mix(broken, mire, walked);
     // Ruts and prints that light picks out.
     const [deep, crumbs] = LOOK_VALUES.road.relief;
     const sunk = (p: ShaderNode): ShaderNode => loose > 0

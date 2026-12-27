@@ -23,7 +23,7 @@ export const FUNGI: readonly TreeSpeciesRow[] = [
     form: 'dome',
     leaf: 'heather',
     bark: 'fungus',
-    palette: { shade: '#2a2258', light: '#6440ff', bark: '#2b2844' },
+    palette: { shade: '#2b2748', light: '#6f5ad0', bark: '#262536' },
     shape: { ...FUNGUS, height: 8, trunkRadius: 0.21, flare: 1.5, flutes: 5, fluteDepth: 0.6, stems: 2, young: 5, lean: 0.09, sweep: 1.4, crownBase: 0.58, crownWidth: 0.23, lopsided: 0.4, leafDroop: 0.85, vines: 40, vineLength: 0.34 }
   },
   {

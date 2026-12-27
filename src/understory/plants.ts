@@ -8,7 +8,6 @@ import { SAVANNA_BADLANDS_BIOME_FLORA } from './catalogue/savannaBadlands';
 import { STONES } from './catalogue/stones';
 import { TEMPERATE_ROAD_FARM_BIOME_FLORA } from './catalogue/temperateFarm';
 import { TROPICAL_BIOME_FLORA } from './catalogue/tropical';
-import { LUMESHIRE_FLORA } from './catalogue/lumeshire';
 import { UMBRAKOR_FLORA } from './catalogue/umbrakor';
 import { WETLAND_RAINFOREST_BIOME_FLORA } from './catalogue/wetlandRainforest';
 import { WYRMREACH_FLORA } from './catalogue/wyrmreach';
@@ -27,8 +26,7 @@ export const PLANTS: readonly PlantDefinition[] = [
   ...STONES,
   ...WYRMREACH_FLORA,
   ...FROSTGARD_FLORA,
-  ...UMBRAKOR_FLORA,
-  ...LUMESHIRE_FLORA
+  ...UMBRAKOR_FLORA
 ];
 
 const BY_ID = new Map(PLANTS.map((plant) => [plant.id, plant]));
