@@ -167,7 +167,7 @@ it('draws a heap of leaves with soil between', () => {
 
 it('lets a scene bring its water, its floor and its snow', () => {
   expect(projectFrom({ kind: 'scene', id: 'grukmar-bog-marches' })).toMatchObject({ water: { murk: 0.9 }, light: { preset: 'murk' } });
-  expect(projectFrom({ kind: 'scene', id: 'elenoria-eternal-woods' })).toMatchObject({ floor: { litter: 0.5 } });
+  expect(projectFrom({ kind: 'scene', id: 'elenoria-eternal-woods' })).toMatchObject({ floor: { litter: 0.4 } });
   expect(projectFrom({ kind: 'scene', id: 'frostgard-pine-road' }).season).toMatchObject({ name: 'winter', snow: 0.85, snowClumps: 0.6 });
   expect(projectFrom({ kind: 'scene', id: 'snow-pass' }).season.snowClumps).toBe(0);
   expect(projectFrom({ kind: 'scene', id: 'oak-vale' })).toMatchObject({ water: { ...PLAIN_WATER }, floor: { ...PLAIN_FLOOR } });

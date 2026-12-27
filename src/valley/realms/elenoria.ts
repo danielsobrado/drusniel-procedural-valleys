@@ -33,15 +33,15 @@ export const ELENORIA: readonly ValleyDefinition[] = [
         ['fern_lady', -3.2, 43.2, 0.6, 4.1], ['floor_round_leaf_carpet', -3.1, 43.9, 1.8, 1],
         // The near corner: creepers whose edge frays into the leaves, and leaves in heaps with earth between.
         ...strewn('floor_round_leaf_carpet', 10, [-1.45, 0.05], [49.3, 50.2], [1.9, 2.4], 21), ['floor_round_leaf_carpet', 0.4, 50, 1.5, 5.3], ['floor_round_leaf_carpet', -0.5, 48.9, 1.3, 1.3],
-        ...strewn('floor_leaf_drift', 12, [0.2, 2], [48.2, 50.6], [0.95, 1.35], 22), ...strewn('floor_leaf_drift', 6, [-2.4, -0.2], [46.4, 47.4], [0.9, 1.3], 23), ...strewn('floor_leaf_drift', 5, [1.4, 3], [46.2, 47.3], [0.9, 1.3], 24), ...strewn('floor_leaf_drift', 5, [-2.5, 3.6], [43.6, 45.2], [0.9, 1.3], 25),
+        ...strewn('floor_leaf_drift', 12, [0.2, 2], [48.2, 50.6], [0.95, 1.35], 22), ...strewn('floor_leaf_drift', 5, [-1.9, -0.8], [46.6, 47.3], [1, 1.5], 23), ...strewn('floor_leaf_drift', 3, [0.3, 0.9], [45.9, 46.4], [1, 1.4], 24), ...strewn('floor_leaf_drift', 5, [1.6, 2.7], [45.4, 46.4], [1, 1.5], 25), ...strewn('floor_leaf_drift', 3, [-0.6, 0.6], [43.8, 44.6], [1.1, 1.5], 26),
         // Stones that lie deep in the earth.
-        ['stone_boulder', 1.7, 45.6, 0.2, 1], ['stone_boulder', -1.5, 45.3, 0.16, 3],
+        ['stone_boulder', 1.25, 46.7, 0.17, 1], ['stone_boulder', -1.2, 45.4, 0.2, 3], ['stone_boulder', 0.6, 44.7, 0.14, 5], ['floor_surface_roots', 2.7, 44.4, 1.2, 2.9],
         ['stone_boulder', 3.1, 39.4, 1.05, 0.7], ['stone_boulder', 1.5, 40.8, 0.4, 2.2], ['stone_boulder', -2.6, 38.6, 0.5, 1])
     ],
     grass: 'woodland',
     soil: ['#86725a', '#4a3e2e', '#5a4a38']
   }, {
-    realm: 'elenoria', style: 'amber_wood', leaf: { transmission: 0.45, wet: 0.02, wrap: 0.12, flecks: 0.4, canopy: 0.8 }, floor: { litter: 0.5, moss: 0.45, relief: 0.2, crumbs: 1 },
+    realm: 'elenoria', style: 'amber_wood', leaf: { transmission: 0.45, wet: 0.02, wrap: 0.12, flecks: 0.4, canopy: 0.8 }, floor: { litter: 0.4, moss: 0.45, relief: 0.2, crumbs: 1 },
     blades: { density: 20, shortHeight: 0.09, tallHeight: 0.32, width: 0.011 }, start: { x: 0, z: 52, yaw: 0, pitch: -0.085 }
   })
 ];
