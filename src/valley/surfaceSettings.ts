@@ -29,7 +29,9 @@ export interface FloorSettings {
   readonly moss: number;
   /** Hollows and swells a step wide, where leaves gather and light rakes over the rims. */
   readonly relief: number;
+  /** Crumbs and small shelves of dry earth, which rake a low sun; moss keeps to the hollows between them. */
+  readonly crumbs: number;
 }
 
 export const PLAIN_WATER: WaterSettings = { margin: 0.22, ripples: 1, mirror: 1, woods: 0, murk: 0, duckweed: 0, ice: 0, swell: 0, foam: 0, spray: 0 };
-export const PLAIN_FLOOR: FloorSettings = { litter: 0, moss: 0, relief: 0 };
+export const PLAIN_FLOOR: FloorSettings = { litter: 0, moss: 0, relief: 0, crumbs: 0 };

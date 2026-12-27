@@ -246,7 +246,7 @@ const COMMON: readonly ControlGroup[] = [
   { id: 'style', tab: 'light', label: 'Picture style', controls: [STYLE, ...ranges('style', ['saturation', 'contrast', 'tint', 'steps', 'lift', 'haze'])] }
 ];
 
-const FLOOR: ControlGroup = { id: 'floor', tab: 'scene', label: 'Forest floor', controls: ranges('floor', ['litter', 'moss', 'relief'], true) };
+const FLOOR: ControlGroup = { id: 'floor', tab: 'scene', label: 'Forest floor', controls: ranges('floor', ['litter', 'moss', 'relief', 'crumbs'], true) };
 
 const GROVE: ControlGroup = {
   id: 'grove',

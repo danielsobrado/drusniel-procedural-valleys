@@ -211,9 +211,9 @@ export const SHRUBS: readonly TreeSpeciesRow[] = [
     description: 'Many crooked stems, small leaves down to the soil',
     group: 'shrub',
     form: 'dome',
-    leaf: 'spray',
+    leaf: 'bough',
     bark: 'snag',
-    palette: { shade: '#222d18', light: '#58653a', autumn: ['#7a4a1e', '#b88434'], bark: '#6b5b48' },
+    palette: { shade: '#1c2615', light: '#4c5934', autumn: ['#7a4a1e', '#b88434'], bark: '#6b5b48' },
     shape: {
       height: 1.9,
       trunkRadius: 0.03,
@@ -240,7 +240,7 @@ export const SHRUBS: readonly TreeSpeciesRow[] = [
       massSize: 0.24,
       massHeight: 0.62,
       massShade: 0.8,
-      leafSize: 0.4,
+      leafSize: 0.5,
       leafTurn: 0.85,
       leafDroop: 0.2
     }

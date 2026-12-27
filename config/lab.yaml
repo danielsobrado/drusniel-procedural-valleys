@@ -218,6 +218,7 @@ floor:
   litter: { min: 0, max: 1, step: 0.01, default: 0 }
   moss: { min: 0, max: 1, step: 0.01, default: 0 }
   relief: { min: 0, max: 1.5, step: 0.01, default: 0 }
+  crumbs: { min: 0, max: 1.5, step: 0.01, default: 0 }
 
 # Light, crown and performance features of the world builder's vegetation. `on`
 # is what a new project starts with; the Lab switches each one. Looks that are

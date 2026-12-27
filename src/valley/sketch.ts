@@ -1,3 +1,5 @@
+import { lerp, TAU } from '../core/math';
+import { hashUnit } from '../core/random';
 import type { BladeSettings } from '../blades/BladeSettings';
 import type { FloorSettings, WaterSettings } from './surfaceSettings';
 import type { CrackedCrust, Habitat, PlacedPlant, PlantShare, TreeShare, ValleyLand, ValleyPath, ValleyPlanting, ValleyRecipe } from './ValleyRecipe';
@@ -87,6 +89,15 @@ type Spot = readonly [string, number, number, number?, number?, number?];
 /** Rows of id, x, z, size, turn and variant. */
 export const placed = (kind: PlacedPlant['kind'], ...rows: Spot[]): PlacedPlant[] =>
   rows.map(([id, x, z, size = 1, turn = 0, variant = 0]) => ({ kind, id, x, z, size, turn, variant }));
+
+/** `count` rows for `placed`, spread evenly over a rectangle and moved about in it, between two sizes. */
+export const strewn = (id: string, count: number, x: readonly [number, number], z: readonly [number, number], size: readonly [number, number], seed: number): Spot[] =>
+  Array.from({ length: count }, (_, index): Spot => {
+    const draw = (key: number): number => hashUnit(seed, index, key);
+    // Golden steps leave neither heaps nor rows.
+    const [across, along] = [(index * 0.7548776662 + draw(1) * 0.3) % 1, (index * 0.5698402911 + draw(2) * 0.3) % 1];
+    return [id, lerp(...x, across), lerp(...z, along), lerp(...size, draw(3)), draw(4) * TAU, Math.floor(draw(5) * 2)];
+  });
 
 const STONES = plants(['stone_boulder', 4], ['stone_slab', 2.5], ['stone_crag', 1.2], ['stone_cobbles', 3]);
 

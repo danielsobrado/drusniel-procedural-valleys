@@ -31,8 +31,8 @@ export const LOOK_VALUES = {
   canopyShade: { sky: 0.5, sunk: 0.35, reach: 0.7, far: 0.85 },
   /** Lines on leaves of the understory: half widths against the leaf, how much lighter they are, and the metres where they end; patches of wax on a metre. */
   veins: { midrib: 0.045, side: 0.05, blade: 0.3, tone: 0.65, near: 3, far: 11, gloss: 0.42, patches: 7 },
-  /** Fallen leaves: metres to where they are only a tone, and their share in the open against that below crowns. Tufts of moss on a metre, how far the picture of the leaves is pushed about, and hollows: how many on a metre, the step that measures their slope, and their depth in metres. */
-  floor: { fade: [18, 40], open: 0.72, tufts: 23, stray: { rate: 0.13, share: 0.55 }, hollow: { rate: 0.85, step: 0.12, depth: 0.55 } },
+  /** Fallen leaves: metres to where they are only a tone, and their share in the open against that below crowns. Tufts of moss on a metre, how far the picture of the leaves is pushed about, and hollows: how many on a metre, the step that measures their slope, and their depth in metres. Crumbs: how many on a metre along x and z, the step that measures their slope, their height and the metres where they end; the tone between and on them, and the tint of dry moss. */
+  floor: { fade: [18, 40], open: 0.72, tufts: 23, stray: { rate: 0.13, share: 0.55 }, hollow: { rate: 0.85, step: 0.12, depth: 0.55 }, crumb: { rows: [[3.7, 4.6, 0.06, 0.045, 26], [10, 13, 0.025, 0.022, 13], [27, 34, 0.01, 0.011, 7]], dark: 0.66, light: 1.16, moss: [0.62, 0.52, 0.5] } },
   /** Trees and banks in water: steps along the mirrored ray, the first in metres and how they grow; the share of a tree's height where crowns begin, trunks round the horizon, metres of haze, and their tone. */
   mirror: { steps: 8, first: 2.5, growth: 1.7, crownFrom: 0.36, trunks: 26, haze: 34, tone: [0.2, 0.26, 0.17] },
   /** `share` is of the reach of the shadow map, and limits the metres. */

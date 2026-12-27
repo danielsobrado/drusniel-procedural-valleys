@@ -224,6 +224,7 @@
     "floor": {
       "litter": "Fallen leaves",
       "relief": "Hollows and swells",
+      "crumbs": "Crumbs of earth",
       "moss": "Moss on soil and roots"
     }
   },
