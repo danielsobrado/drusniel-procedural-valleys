@@ -15,6 +15,8 @@ export interface SkyColors {
   readonly bank?: number;
   /** Light of the sun's own disc; 0 where it stands for moonlight or northern lights. */
   readonly disc?: number;
+  /** How bright the air round the sun is, 1 when left out. */
+  readonly halo?: number;
   /** 0 lets clouds drift apart as they like, 1 closes them to a dark torn deck above a pale break over the horizon. */
   readonly deck?: number;
   /** Heaped fair-weather clouds with flat bases, 0 for none. */
@@ -37,6 +39,7 @@ export class SkyDome {
   private readonly air = uniform(new Color());
   private readonly bank = uniform(0);
   private readonly disc = uniform(1);
+  private readonly halo = uniform(1);
   private readonly deck = uniform(0);
   private readonly cumulus = uniform(0);
   private readonly drift: ShaderNode = uniform(0);
@@ -47,7 +50,7 @@ export class SkyDome {
     const up = direction.y;
     const base = mix(this.horizon, this.zenith, pow(up.clamp(), 0.52));
     const towards = direction.dot(this.sun).clamp().toVar();
-    const halo = pow(towards, 6).mul(0.28).add(pow(towards, 90).mul(0.55).mul(this.disc.mul(0.85).add(0.15)));
+    const halo = pow(towards, 6).mul(0.28).add(pow(towards, 90).mul(0.55).mul(this.disc.mul(0.85).add(0.15))).mul(this.halo);
     const disc = smoothstep(0.99955, 0.99975, towards).mul(this.disc).mul(9);
     const plane = direction.xz.div(up.max(0.03).add(0.12)).mul(1.15).add(vec2(this.drift, this.drift.mul(0.35))).toVar();
     const heap = (at: ShaderNode): ShaderNode => noise(at).mul(0.52).add(noise(at.mul(2.3).add(5.1)).mul(0.27));
@@ -77,7 +80,7 @@ export class SkyDome {
     this.mesh.frustumCulled = false;
   }
 
-  public configure({ zenith, horizon, glow, cloud = '#ffffff', air = horizon, bank = 0, disc = 1, deck = 0, cumulus = 0 }: SkyColors, sun: Vector3, clouds: number): void {
+  public configure({ zenith, horizon, glow, cloud = '#ffffff', air = horizon, bank = 0, disc = 1, halo = 1, deck = 0, cumulus = 0 }: SkyColors, sun: Vector3, clouds: number): void {
     this.zenith.value.set(zenith);
     this.horizon.value.set(horizon);
     this.glow.value.set(glow);
@@ -85,6 +88,7 @@ export class SkyDome {
     this.air.value.set(air);
     this.bank.value = bank;
     this.disc.value = disc;
+    this.halo.value = halo;
     this.deck.value = deck;
     this.cumulus.value = cumulus;
     this.sun.value.copy(sun);
