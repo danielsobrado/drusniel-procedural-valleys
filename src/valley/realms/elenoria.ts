@@ -14,7 +14,7 @@ export const ELENORIA: readonly ValleyDefinition[] = [
     placed: [
       ...placed('tree',
         // The dark mass on the right, whose crowns hang down to the bank.
-        ['shade_beech', 5.2, 34.6, 0.95, 2, 2], ['eternal_oak', 9.6, 36.6, 0.86, 0.4, 0], ['shade_beech', 7.6, 34.6, 0.95, 4.4, 1], ['shade_beech', 3.4, 31.6, 0.9, 1, 0], ['shade_beech', 7, 27, 1.15, 2.2, 1], ['shade_beech', 11, 29, 1.2, 0, 2],
+        ['shade_beech', 5.2, 34.6, 0.95, 2, 2], ['eternal_oak', 9.6, 36.6, 0.86, 0.4, 0], ['shade_beech', 7.6, 34.6, 0.95, 4.4, 1], ['shade_beech', 3.4, 31.6, 0.9, 3, 0], ['shade_beech', 7, 27, 1.15, 2.2, 1], ['shade_beech', 11, 29, 1.2, 0, 2],
         // Young ones below them, in leaf from the soil on.
         ['shade_beech', 3.3, 37.2, 0.42, 1.2, 0], ['shade_beech', 5.7, 38, 0.46, 3.4, 1], ['shade_beech', 4.2, 32.8, 0.62, 0.4, 1], ['shade_beech', 8, 36, 0.6, 2.6, 0],
         // A sapling, and hazy crowns below the sun, which leave its light a way to the near ground.
@@ -34,7 +34,7 @@ export const ELENORIA: readonly ValleyDefinition[] = [
         // The near corner: creepers whose edge frays into the leaves, and leaves in heaps with earth between.
         ...strewn('floor_round_leaf_carpet', 8, [-1.45, 0.05], [49.3, 50.2], [1.9, 2.4], 21), ['floor_round_leaf_carpet', 0.4, 50, 1.5, 5.3], ['floor_round_leaf_carpet', -0.5, 48.9, 1.3, 1.3],
         ...strewn('floor_leaf_drift', 12, [0.2, 2], [48.2, 50.6], [0.95, 1.35], 22), ...strewn('floor_leaf_drift', 5, [-1.9, -0.8], [46.6, 47.3], [1, 1.5], 23), ...strewn('floor_leaf_drift', 3, [0.3, 0.9], [45.9, 46.4], [1, 1.4], 24), ...strewn('floor_leaf_drift', 5, [1.6, 2.7], [45.4, 46.4], [1, 1.5], 25), ...strewn('floor_leaf_drift', 3, [-0.6, 0.6], [43.8, 44.6], [1.1, 1.5], 26),
-        ['floor_surface_roots', 2.7, 44.4, 1.2, 2.9],
+
         ['stone_boulder', 3.1, 39.4, 1.05, 0.7], ['stone_boulder', 1.5, 40.8, 0.4, 2.2], ['stone_boulder', -2.6, 38.6, 0.5, 1])
     ],
     grass: 'woodland',
