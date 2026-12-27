@@ -1,6 +1,6 @@
 import { Color, Vector3 } from 'three/webgpu';
 import { styles } from '../../../config/lab.generated.json';
-import { dot, exp, float, floor, Fn, fract, log, max, mix, pow, smoothstep, uniform, vec3, vec4, type ShaderNode } from '../tsl';
+import { dot, exp, float, floor, Fn, fract, log, max, mix, oneMinus, pow, smoothstep, uniform, vec3, vec4, type ShaderNode } from '../tsl';
 
 /** A few numbers laid over the finished picture and its haze. */
 export interface PictureStyle {
@@ -12,6 +12,8 @@ export interface PictureStyle {
   readonly tint: number;
   /** Soft bands of light, 0 for none. */
   readonly steps: number;
+  /** Light the lens leaves in the darkest parts, in the hue of `shadow`; none when left out. */
+  readonly lift?: number;
   /** Factor for the density of your fog. The picture cannot apply it, as haze belongs to the scene. */
   readonly haze: number;
 }
@@ -28,7 +30,7 @@ export function findStyle(id: string): PictureStyle {
 }
 
 /** Whether a style leaves every pixel alone. */
-export const isPlainStyle = ({ saturation, contrast, tint, steps }: PictureStyle): boolean => saturation === 1 && contrast === 1 && tint === 0 && steps === 0;
+export const isPlainStyle = ({ saturation, contrast, tint, steps, lift = 0 }: PictureStyle): boolean => saturation === 1 && contrast === 1 && tint === 0 && steps === 0 && lift === 0;
 
 const LUMA = [0.2126, 0.7152, 0.0722] as const;
 /** Linear light that contrast turns about. */
@@ -52,19 +54,21 @@ export class StyleGrade {
   private readonly light = uniform(new Vector3(1, 1, 1));
   private readonly tint = uniform(0);
   private readonly steps = uniform(0);
+  private readonly lift = uniform(0);
 
-  public configure({ saturation, contrast, shadow, light, tint, steps }: PictureStyle): void {
+  public configure({ saturation, contrast, shadow, light, tint, steps, lift = 0 }: PictureStyle): void {
     this.saturation.value = saturation;
     this.contrast.value = contrast;
     hueOf(shadow, this.shadow.value);
     hueOf(light, this.light.value);
     this.tint.value = tint;
     this.steps.value = steps;
+    this.lift.value = lift;
   }
 
   /** A node for the picture as this style shows it, such as one from `withShafts`. */
   public apply(picture: ShaderNode): ShaderNode {
-    const { saturation, contrast, shadow, light, tint, steps } = this;
+    const { saturation, contrast, shadow, light, tint, steps, lift } = this;
     return Fn(() => {
       const seen = max(picture.rgb, vec3(0)).toVar();
       const luma = max(dot(seen, vec3(...LUMA)), 1e-4).toVar();
@@ -75,7 +79,7 @@ export class StyleGrade {
       const graded = pow(lit.div(PIVOT), contrast).mul(PIVOT);
       const hue = mix(vec3(1), mix(shadow, light, smoothstep(0.02, 0.6, lit)), tint);
       const color = mix(vec3(luma), seen, saturation).max(0).div(luma);
-      return vec4(color.mul(hue).mul(graded), float(1));
+      return vec4(color.mul(hue).mul(graded).mul(oneMinus(lift)).add(shadow.mul(lift)), float(1));
     })();
   }
 }

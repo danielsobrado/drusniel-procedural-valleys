@@ -10,6 +10,9 @@ const BANK = { width: 1.5, lip: 0.45 } as const;
 /** Metres of water before a mouth of the sea is as wide as it gets, those over which its bed falls, those of the beach, its depth, the metres behind the shore where a bluff has its height, and the steepest slope above a shore. */
 const SEA = { opens: 60, bed: [8, 34], bedShare: 0.1, beach: 5, depth: 2.6, climb: 24, steep: 1.05 } as const;
 
+/** Metres of run for each metre a step climbs, and how far its foot wanders in bays and in small notches. */
+const STEP = { run: 3.4, bays: 7, notches: 1.6 } as const;
+
 /** The shape of a valley as a function, so nothing has to agree with a stored grid. */
 export class ValleyTerrain {
   private readonly offset: number;
@@ -43,7 +46,7 @@ export class ValleyTerrain {
   }
 
   public height(x: number, z: number): number {
-    const land = this.bare(x, z) + this.blown(x, z) - this.sunken(x, z);
+    const land = this.bare(x, z) + this.stepped(x, z) + this.blown(x, z) - this.sunken(x, z);
     const { sea = 0, bluff = 0 } = this.land;
     if (sea <= 0) {
       return land;
@@ -76,6 +79,17 @@ export class ValleyTerrain {
   public drowned(x: number, z: number): number {
     const { sea = 0 } = this.land;
     return sea <= 0 ? 0 : smoothstep(-SEA.beach, clamp(sea * SEA.bedShare, SEA.bed[0], SEA.bed[1]), this.offshore(x, z));
+  }
+
+  /** Height of the step across the valley, with a foot that wanders. */
+  private stepped(x: number, z: number): number {
+    const { step = 0, stepAt = 0 } = this.land;
+    if (step <= 0) {
+      return 0;
+    }
+    const [u, v] = [x + this.offset, z - this.offset];
+    const foot = stepAt + (gradientNoise(u * 0.09, v * 0.05) - 0.5) * STEP.bays + (gradientNoise(u * 0.42, v * 0.42) - 0.5) * STEP.notches;
+    return step * smoothstep(0, step * STEP.run, foot - z);
   }
 
   /** Mounds as the wind leaves them: long, with uneven crests. */
