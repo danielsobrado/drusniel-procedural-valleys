@@ -262,7 +262,7 @@ const VALLEY: readonly ControlGroup[] = [
   { id: 'land', tab: 'scene', label: 'Land', controls: [seedOf('valley'), range('land', 'length', { fixed: true }), ...ranges('land', ['relief', 'floorWidth', 'meander', 'roughness', 'stream', 'streamDepth', 'drifts', 'roof', 'sea', 'shore', 'bluff', 'headland', 'headlandWidth', 'headlandFrom', 'headlandTo', 'headlandReach', 'rocks', 'step', 'stepAt'])] },
   { id: 'water', tab: 'scene', label: 'Water', controls: ranges('water', ['margin', 'ripples', 'mirror', 'woods', 'murk', 'duckweed', 'ice', 'swell', 'breakers', 'foam', 'spray'], true) },
   { id: 'planting', tab: 'scene', label: 'Planting', controls: ranges('planting', ['treeDensity', 'groves', 'clearing', 'shrubDensity', 'understoryDensity', 'grassCover', 'gathered', 'swept', 'sweptTo', 'backdrop', 'stoneDensity']) },
-  { id: 'surface', tab: 'scene', label: 'Path and crust', controls: ranges('surface', ['pathWidth', 'pathWear', 'pathDepth', 'pathRidge', 'pathLoose', 'crust', 'crustPlate', 'fields']) }
+  { id: 'surface', tab: 'scene', label: 'Path and crust', controls: ranges('surface', ['pathWidth', 'pathWear', 'pathDepth', 'pathRidge', 'pathLoose', 'pathPuddles', 'crust', 'crustPlate', 'fields']) }
 ];
 
 const VIEW: ControlGroup = {

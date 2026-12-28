@@ -170,6 +170,7 @@
       "pathDepth": "Sunk below its banks (m)",
       "pathRidge": "Ridge between its ruts",
       "pathLoose": "Stones and straw on it",
+      "pathPuddles": "Puddles on it",
       "crust": "Cracked crust",
       "crustPlate": "Size of a plate (m)",
       "fields": "Fields on the hills (m, 0 = none)"

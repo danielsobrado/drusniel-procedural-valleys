@@ -112,6 +112,8 @@ export interface ValleyPath {
   readonly ridge?: number;
   /** Stones, clods and straw that lie on it, 0..1; none when left out. */
   readonly loose?: number;
+  /** Rain that stands in its hollows and beside it, 0..1; none when left out. */
+  readonly puddles?: number;
 }
 
 /** Ground broken into plates. */
