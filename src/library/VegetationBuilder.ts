@@ -8,9 +8,10 @@ interface Waiting {
   reject(error: Error): void;
 }
 
-/** A worker and the number of jobs it has. */
+/** A worker, the end of listening to it, and the number of jobs it has. */
 interface Hand {
   readonly worker: Worker;
+  readonly heard: AbortController;
   jobs: number;
 }
 
@@ -30,18 +31,26 @@ export interface BuilderResults extends VegetationResults {
 /** Grows plants in workers, so the page keeps moving. Several share the plants of a valley. */
 export class VegetationBuilder {
   private readonly waiting = new Map<number, Waiting>();
-  private readonly hands: readonly Hand[];
+  /** Workers still fit for work. */
+  private hands: readonly Hand[];
+  /** Why no worker is left. */
+  private ending: Error | null = null;
   private readonly cacheBytes: number;
   private next = 0;
 
   /** Each worker runs the package's `worker` entry. */
   public constructor(workers: Worker | readonly Worker[], { cacheBytes = 0 }: BuilderOptions = {}) {
     this.cacheBytes = cacheBytes;
-    this.hands = (Array.isArray(workers) ? (workers as readonly Worker[]) : [workers as Worker]).map((worker) => ({ worker, jobs: 0 }));
+    this.hands = (Array.isArray(workers) ? (workers as readonly Worker[]) : [workers as Worker]).map((worker) => ({ worker, heard: new AbortController(), jobs: 0 }));
     if (this.hands.length === 0) {
       throw new Error('A vegetation builder needs at least one worker.');
     }
     this.hands.forEach((hand) => this.listen(hand));
+  }
+
+  /** No worker is left, so every build fails: make another builder, with new workers. */
+  public get stopped(): boolean {
+    return this.hands.length === 0;
   }
 
   public build<Kind extends keyof BuilderJobs>(kind: Kind, job: BuilderJobs[Kind]): Promise<BuilderResults[Kind]> {
@@ -50,8 +59,7 @@ export class VegetationBuilder {
   }
 
   public dispose(): void {
-    this.hands.forEach(({ worker }) => worker.terminate());
-    this.fail(new Error('The vegetation builder was disposed.'));
+    this.retire(this.hands, new Error('The vegetation builder was disposed.'));
   }
 
   private async growValley({ recipe }: BuilderJobs['valley']): Promise<ValleyMeshes> {
@@ -67,37 +75,68 @@ export class VegetationBuilder {
   }
 
   private send<Kind extends JobKind>(kind: Kind, job: VegetationJobs[Kind]): Promise<VegetationResults[Kind]> {
+    if (this.stopped) {
+      return Promise.reject(this.ending ?? new Error('No vegetation worker is left.'));
+    }
     const id = this.next;
     this.next += 1;
     const hand = this.hands.reduce((free, other) => (other.jobs < free.jobs ? other : free));
-    hand.jobs += 1;
     return new Promise((resolve, reject) => {
       this.waiting.set(id, { hand, resolve: resolve as Waiting['resolve'], reject });
-      hand.worker.postMessage({ id, kind, job, cacheBytes: this.cacheBytes });
+      hand.jobs += 1;
+      try {
+        hand.worker.postMessage({ id, kind, job, cacheBytes: this.cacheBytes });
+      } catch (error) {
+        // The job could not be copied; the worker never saw it and is fit for others.
+        this.settle(id, hand)?.reject(error instanceof Error ? error : new Error(String(error)));
+      }
     });
   }
 
   private listen(hand: Hand): void {
-    hand.worker.addEventListener('message', ({ data }: MessageEvent<VegetationReply>) => {
-      const job = this.waiting.get(data.id);
-      this.waiting.delete(data.id);
-      hand.jobs = Math.max(0, hand.jobs - 1);
-      if ('error' in data) {
-        job?.reject(new Error(data.error));
-      } else {
-        job?.resolve(data.result);
-      }
-    });
-    hand.worker.addEventListener('error', (event) => this.fail(new Error(event.message || 'A vegetation worker stopped.'), hand));
+    const { worker, heard } = hand;
+    const { signal } = heard;
+    worker.addEventListener(
+      'message',
+      ({ data }: MessageEvent<VegetationReply>) => {
+        const job = this.settle(data.id, hand);
+        if ('error' in data) {
+          job?.reject(new Error(data.error));
+        } else {
+          job?.resolve(data.result);
+        }
+      },
+      { signal }
+    );
+    worker.addEventListener('error', (event) => this.retire([hand], new Error(event.message || 'A vegetation worker stopped.')), { signal });
+    // Such a reply does not tell which job it was for.
+    worker.addEventListener('messageerror', () => this.retire([hand], new Error('A reply of a vegetation worker could not be read.')), { signal });
   }
 
-  /** Give up the jobs of one worker, or of all. */
-  private fail(error: Error, only?: Hand): void {
-    for (const [id, { hand, reject }] of this.waiting) {
-      if (only === undefined || hand === only) {
-        this.waiting.delete(id);
-        hand.jobs = 0;
-        reject(error);
+  /** Take a job off a worker, once: nothing for a job that is not the worker's, or no longer. */
+  private settle(id: number, hand: Hand): Waiting | null {
+    const job = this.waiting.get(id);
+    if (job?.hand !== hand) {
+      return null;
+    }
+    this.waiting.delete(id);
+    hand.jobs -= 1;
+    return job;
+  }
+
+  /** Stop workers for good and give up their jobs. */
+  private retire(leaving: readonly Hand[], error: Error): void {
+    this.hands = this.hands.filter((hand) => !leaving.includes(hand));
+    if (this.stopped) {
+      this.ending ??= error;
+    }
+    for (const hand of leaving) {
+      hand.heard.abort();
+      hand.worker.terminate();
+    }
+    for (const [id, { hand }] of this.waiting) {
+      if (leaving.includes(hand)) {
+        this.settle(id, hand)?.reject(error);
       }
     }
   }

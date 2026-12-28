@@ -73,6 +73,85 @@ describe('growing in several workers', () => {
     builder.dispose();
     expect(bad.stopped && good.stopped).toBe(true);
   });
+
+  /** Keeps its jobs until told to answer. */
+  class SlowWorker extends HandWorker {
+    public readonly asked: VegetationRequest[] = [];
+
+    public override postMessage(request: VegetationRequest): void {
+      this.jobs += 1;
+      this.asked.push(request);
+    }
+
+    public reply(id: number): void {
+      this.dispatchEvent(new MessageEvent('message', { data: { id, result: [] } }));
+    }
+  }
+
+  const fern = { id: small.understory[0].id, levels: [0] };
+
+  it.each(['error', 'messageerror'])('sends nothing more to a worker after its %s', async (event) => {
+    const [bad, good] = [new SlowWorker(), new SlowWorker()];
+    const builder = builderWith([bad, good]);
+    const lost = builder.build('plant', fern);
+    bad.dispatchEvent(new Event(event));
+    await expect(lost).rejects.toThrow();
+    expect(bad.stopped).toBe(true);
+    const kept = [builder.build('plant', fern), builder.build('plant', fern)];
+    expect([bad.jobs, good.jobs]).toEqual([1, 2]);
+    expect(builder.stopped).toBe(false);
+    good.asked.forEach(({ id }) => good.reply(id));
+    await expect(Promise.all(kept)).resolves.toHaveLength(2);
+  });
+
+  it('rejects at once when no worker is left', async () => {
+    const only = new SlowWorker();
+    const builder = builderWith([only]);
+    only.dispatchEvent(new Event('error'));
+    expect(builder.stopped).toBe(true);
+    await expect(builder.build('plant', fern)).rejects.toThrow('A vegetation worker stopped.');
+    expect(only.jobs).toBe(0);
+  });
+
+  it('rejects what is asked before and after it is disposed', async () => {
+    const only = new SlowWorker();
+    const builder = builderWith([only]);
+    const before = builder.build('plant', fern);
+    builder.dispose();
+    await expect(before).rejects.toThrow('disposed');
+    await expect(builder.build('valley', { recipe: small })).rejects.toThrow('disposed');
+    expect(only.jobs).toBe(1);
+  });
+
+  it('keeps a worker, and no trace of the job, when a job cannot be sent', async () => {
+    const [first, second] = [new SlowWorker(), new SlowWorker()];
+    const builder = builderWith([first, second]);
+    const post = first.postMessage.bind(first);
+    first.postMessage = () => {
+      throw new Error('could not be cloned');
+    };
+    await expect(builder.build('plant', fern)).rejects.toThrow('could not be cloned');
+    first.postMessage = post;
+    const next = builder.build('plant', fern);
+    expect([first.jobs, second.jobs]).toEqual([1, 0]);
+    first.reply(first.asked[0].id);
+    await expect(next).resolves.toEqual([]);
+  });
+
+  it('counts a job once, and only for the worker that has it', async () => {
+    const [first, second] = [new SlowWorker(), new SlowWorker()];
+    const builder = builderWith([first, second]);
+    const builds = [0, 1, 2].map(() => builder.build('plant', fern));
+    const [done, held] = first.asked;
+    first.reply(done.id);
+    first.reply(done.id);
+    second.reply(held.id);
+    // One job each: the next goes to the first, the one after to the second.
+    builds.push(builder.build('plant', fern), builder.build('plant', fern));
+    expect([first.jobs, second.jobs]).toEqual([3, 2]);
+    [first, second].forEach((worker) => worker.asked.forEach(({ id }) => worker.reply(id)));
+    await expect(Promise.all(builds)).resolves.toHaveLength(5);
+  });
 });
 
 describe('the growth cache', () => {
