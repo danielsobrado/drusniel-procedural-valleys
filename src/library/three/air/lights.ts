@@ -7,6 +7,8 @@ export interface LightTone extends SkyColors {
   readonly sun: string;
   readonly sunPower: number;
   readonly bounce: string;
+  /** Light of the sky on the land; mixed from the sky's colours when left out. */
+  readonly ambient?: string;
   /** Colour of the haze; mixed from the sky when left out. */
   readonly air?: string;
   /** 0 leaves the first metres clear and far ridges standing in the haze; 1 is fog of one colour from the eye on. */

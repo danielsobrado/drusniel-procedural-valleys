@@ -92,7 +92,9 @@ export class ValleyScene {
       this.hills = createSurroundings(recipe, this.soil.material);
       this.object.add(this.hills);
       this.range = createFarRange(recipe, this.soil.material);
-      this.object.add(...(this.range === null ? [] : [this.range]));
+      if (this.range !== null) {
+        this.object.add(this.range);
+      }
     }
     if ((recipe.land.roof ?? 0) > 0) {
       this.roof = createRoof(environment, recipe);

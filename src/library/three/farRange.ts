@@ -5,7 +5,7 @@ import { HILL_REACH } from '../../valley/hills';
 import type { ValleyRecipe } from '../../valley/ValleyRecipe';
 
 /** Points along the range and up its near side; metres it is wide and deep, and that it stands before the end of the sea. */
-const RANGE = { columns: 260, rows: 22, wide: 780, deep: 120, before: 135, foot: 6 } as const;
+const RANGE = { columns: 260, rows: 22, wide: 780, deep: 84, before: 120, foot: 6 } as const;
 
 /** Share of the full height at a place along and across the range: summits of uneven height with sharp ribs between them. */
 function summit(x: number, across: number, seed: number): number {
@@ -13,7 +13,7 @@ function summit(x: number, across: number, seed: number): number {
   const rib = (rate: number, shift: number): number => 1 - Math.abs(gradientNoise(u * rate + shift, across * rate * 1.6 - shift) * 2 - 1) * 2;
   const mass = 0.62 + (gradientNoise(u * 0.0075, 3.7) - 0.5) * 1.3;
   const up = smoothstep(0, 1, across / RANGE.deep) * 0.45 + (across / RANGE.deep) * 0.55;
-  return up * (mass + rib(0.021, 5.3) * 0.24 + rib(0.055, 19.1) * 0.13 + fractalNoise(u * 0.12, across * 0.12, 3) * 0.16);
+  return up * (mass + rib(0.017, 5.3) * 0.26 + rib(0.043, 19.1) * 0.12 + fractalNoise(u * 0.09, across * 0.09, 3) * 0.1);
 }
 
 /** Mountains on the far side of a sea, as high as its land asks; they share the ground's material. Only their near side is made. */

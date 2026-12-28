@@ -59,7 +59,7 @@ export function darkIce(environment: VegetationEnvironment, place: ShaderNode, d
   return Fn(() => {
     // Lines wander a little; one pixel far off covers more than a line is wide.
     const bent = place.add(vec2(noise(place.mul(0.9)), noise(place.mul(0.9).add(19))).sub(0.5).mul(1.3)).add(vec2(noise(place.mul(5.3)), noise(place.mul(5.3).add(7))).sub(0.5).mul(0.16)).toVar();
-    const wide = distance.mul(0.0014).add(line).toVar();
+    const wide = distance.mul(0.003).add(line).toVar();
     const large = toCrack(bent, plates[0]).toVar();
     const small = toCrack(bent.add(41), plates[1]).toVar();
     const least = toCrack(bent.mul(vec2(1, 0.7)).add(13), plates[2]).toVar();
@@ -80,7 +80,7 @@ export function darkIce(environment: VegetationEnvironment, place: ShaderNode, d
     // Frost feathers out from the rims of the snow.
     const feathers = smoothstep(drifts[0] - frost, drifts[0], blown).mul(smoothstep(0.35, 0.7, noise(place.mul(vec2(23, 9))).mul(0.5).add(noise(place.mul(7)).mul(0.5))));
     const clear = mix(vec3(...deep), vec3(...pale), cloud.mul(0.6).add(inside).clamp());
-    const color = mix(mix(clear, vec3(...crack).mul(0.7), feathers.mul(0.55)), vec3(...crack), lines.mul(0.8));
+    const color = mix(mix(clear, vec3(...crack).mul(0.7), feathers.mul(0.55)), vec3(...crack), lines.mul(0.8).mul(oneMinus(smoothstep(6, 40, distance).mul(0.6))));
     return vec4(color, smoothstep(drifts[0], drifts[1], blown));
   })();
 }

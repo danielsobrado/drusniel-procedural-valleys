@@ -85,7 +85,7 @@ export class SunRig {
     this.sun.castShadow = tone.shadows !== 0;
     this.sun.color.set(tone.sun);
     this.sun.intensity = tone.sunPower * intensity;
-    this.fill.color.set(tone.zenith).lerp(new Color(tone.horizon), 0.3);
+    this.fill.color.set(tone.ambient ?? tone.zenith).lerp(new Color(tone.ambient ?? tone.horizon), 0.3);
     this.fill.groundColor.set(tone.bounce);
     this.fill.intensity = tone.fillPower * fill;
     const horizon = new Color(tone.horizon);
