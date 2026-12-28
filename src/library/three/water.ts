@@ -5,6 +5,7 @@ import { northernLights } from './air/northernSky';
 import { HILL_REACH } from '../../valley/hills';
 import type { ValleyLand } from '../../valley/ValleyRecipe';
 import { darkIce } from './looks/ice';
+import { breakersAt } from './looks/breakers';
 import { foamAt, swellAt } from './looks/swell';
 import { LOOK_VALUES } from './looks/values';
 import { cameraPosition, exp, float, Fn, If, length, max, mix, normalize, oneMinus, positionLocal, positionWorld, pow, smoothstep, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
@@ -151,7 +152,9 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
   const { noise, water } = environment;
   const place = positionWorld.xz;
   const still = float(level).sub(ground.height(place)).toVar();
-  const waves = sea === undefined ? null : swellAt(environment, place, still).toVar();
+  const rolling = (p: ShaderNode): ShaderNode => swellAt(environment, p, still).x.add(breakersAt(environment, p, still).x);
+  const rows = sea === undefined ? null : breakersAt(environment, place, still).toVar();
+  const waves = rows === null ? null : swellAt(environment, place, still).add(vec2(rows.x, 0)).toVar();
   const depth = waves === null ? still : still.add(waves.x).toVar();
   const away = place.sub(cameraPosition.xz).length().toVar();
   // Bog water has hardly any current.
@@ -162,7 +165,7 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
   const here = wave(place).toVar();
   const step = 0.09;
   const lapping = vec2(here.sub(wave(place.add(vec2(step, 0)))), here.sub(wave(place.add(vec2(0, step))))).mul(0.017 / step).mul(near.mul(0.8).add(0.2)).mul(water.ripples).mul(oneMinus(water.ice.mul(0.94)));
-  const slope = waves === null ? lapping : lapping.mul(water.swell.mul(4).add(1)).add(vec2(waves.x.sub(swellAt(environment, place.add(vec2(0.4, 0)), still).x), waves.x.sub(swellAt(environment, place.add(vec2(0, 0.4)), still).x)).div(0.4));
+  const slope = waves === null ? lapping : lapping.mul(water.swell.mul(4).add(1)).add(vec2(waves.x.sub(rolling(place.add(vec2(0.4, 0)))), waves.x.sub(rolling(place.add(vec2(0, 0.4))))).div(0.4));
   const tone = (value: string): ShaderNode => uniform(new Color(value));
   const shallow = mix(tone(sea === undefined ? TONES.shallow : TONES.seaShallow), tone(TONES.peatShallow), water.murk);
   const deep = mix(tone(sea === undefined ? TONES.deep : TONES.seaDeep), tone(TONES.peatDeep), water.murk);
@@ -177,7 +180,7 @@ export function createWater(environment: VegetationEnvironment, ground: GroundNo
     return seen;
   })().toVar();
   const snowed = frozen.w.mul(water.ice).toVar();
-  const foam = waves === null ? float(0) : foamAt(environment, place, depth, waves.y, away).toVar();
+  const foam = waves === null || rows === null ? float(0) : foamAt(environment, place, depth, waves.y, away).max(rows.y).toVar();
   const ice = smoothstep(0.55, 0.9, environment.snow).mul(oneMinus(water.ice)).mul(smoothstep(0.3, 0.55, here.mul(0.35).add(oneMinus(smoothstep(0, 0.5, depth)).mul(0.4)).add(0.15)));
   // Duckweed drifts into wide rafts whose rims break up into single plants.
   const speck = noise(place.mul(38)).mul(0.55).add(noise(place.mul(97).add(3.7)).mul(0.45)).toVar();

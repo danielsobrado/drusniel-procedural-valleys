@@ -1,6 +1,7 @@
 import { BackSide, Color, Mesh, MeshBasicNodeMaterial, SphereGeometry, Vector3 } from 'three/webgpu';
 import type { VegetationEnvironment } from '../environment';
 import { heapedClouds } from './heapedClouds';
+import { tornClouds } from './tornClouds';
 import { northernLights, starlight } from './northernSky';
 import { mix, oneMinus, positionWorldDirection, pow, smoothstep, uniform, vec2, type ShaderNode } from '../tsl';
 
@@ -21,6 +22,9 @@ export interface SkyColors {
   readonly deck?: number;
   /** Heaped fair-weather clouds with flat bases, 0 for none. */
   readonly cumulus?: number;
+  /** Storm cloud torn into streaks that run towards the light, 0 for none, and the hue its thin parts take. */
+  readonly torn?: number;
+  readonly blush?: string;
 }
 
 /** Steps through a curtain of northern light. */
@@ -42,6 +46,8 @@ export class SkyDome {
   private readonly halo = uniform(0);
   private readonly deck = uniform(0);
   private readonly cumulus = uniform(0);
+  private readonly torn = uniform(0);
+  private readonly blush = uniform(new Color());
   private readonly drift: ShaderNode = uniform(0);
 
   public constructor(environment: VegetationEnvironment) {
@@ -70,9 +76,10 @@ export class SkyDome {
     const material = new MeshBasicNodeMaterial({ side: BackSide, depthWrite: false, fog: false });
     const veiled = mix(clear, cloud, cover.mul(0.94));
     const heaped = heapedClouds(direction, { sun: this.sun, amount: this.cumulus, drift: this.drift, horizon: this.horizon, zenith: this.zenith, light: this.cloud });
+    const streaks = tornClouds(environment, { direction, sun: this.sun, amount: this.torn, drift: this.drift, zenith: this.zenith, horizon: this.horizon, glow: this.glow, blush: this.blush });
     // Fog hides the horizon of the sky as it hides the far land, so no line parts them.
     const fogged = oneMinus(smoothstep(-0.02, 0.24, up)).mul(this.bank);
-    material.colorNode = mix(mix(veiled, heaped.xyz, heaped.w), this.air, fogged);
+    material.colorNode = mix(mix(mix(veiled, heaped.xyz, heaped.w), streaks.xyz, streaks.w), this.air, fogged);
     features.shade(material, () => undefined);
     this.mesh = new Mesh(new SphereGeometry(900, 48, 24), material);
     this.mesh.name = 'sky';
@@ -80,7 +87,7 @@ export class SkyDome {
     this.mesh.frustumCulled = false;
   }
 
-  public configure({ zenith, horizon, glow, cloud = '#ffffff', air = horizon, bank = 0, disc = 1, halo = 0, deck = 0, cumulus = 0 }: SkyColors, sun: Vector3, clouds: number): void {
+  public configure({ zenith, horizon, glow, cloud = '#ffffff', air = horizon, bank = 0, disc = 1, halo = 0, deck = 0, cumulus = 0, torn = 0, blush = horizon }: SkyColors, sun: Vector3, clouds: number): void {
     this.zenith.value.set(zenith);
     this.horizon.value.set(horizon);
     this.glow.value.set(glow);
@@ -91,6 +98,8 @@ export class SkyDome {
     this.halo.value = halo;
     this.deck.value = deck;
     this.cumulus.value = cumulus;
+    this.torn.value = torn;
+    this.blush.value.set(blush);
     this.sun.value.copy(sun);
     this.clouds.value = clouds;
   }

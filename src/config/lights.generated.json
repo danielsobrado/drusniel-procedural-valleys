@@ -251,6 +251,27 @@
     "disc": 0,
     "deck": 1
   },
+  "gale": {
+    "label": "Torn storm sky",
+    "sun": "#fff0dc",
+    "sunPower": 3,
+    "zenith": "#252d38",
+    "horizon": "#6d757f",
+    "glow": "#f7f1e2",
+    "cloud": "#59646a",
+    "air": "#656d77",
+    "fog": 0.35,
+    "bounce": "#4c4a46",
+    "fillPower": 4.6,
+    "exposure": 1.05,
+    "azimuth": 160,
+    "elevation": 11,
+    "haze": 0.4,
+    "clouds": 0.8,
+    "disc": 0,
+    "torn": 1,
+    "blush": "#b5756f"
+  },
   "fair": {
     "label": "Fair weather",
     "sun": "#ffd996",

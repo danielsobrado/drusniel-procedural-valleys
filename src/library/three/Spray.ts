@@ -28,10 +28,10 @@ function material(name: string, position: ShaderNode, color: ShaderNode, opacity
 
 /** Drops in a box that goes with the eye; each comes back on the other side when the wind has carried it out. */
 function drops({ time, windDirection, windStrength, skyHorizon, water }: VegetationEnvironment, seed: number): Mesh {
-  const { drops: count, box, streak, pace } = LOOK_VALUES.spray;
+  const { drops: count, box, streak, pace, fall, faint } = LOOK_VALUES.spray;
   const random = createRandom(seed);
   const size = vec3(...box);
-  const course = vec3(windDirection.x, float(-0.22), windDirection.y);
+  const course = vec3(windDirection.x, float(-fall), windDirection.y);
   const own = seat();
   const flown = course.mul(time.mul(pace).mul(windStrength.mul(0.5).add(0.5)).mul(own.w.mul(0.5).add(0.75)));
   const middle = fract(own.xyz.add(flown.sub(cameraPosition).div(size))).sub(0.5).mul(size).toVar();
@@ -40,13 +40,13 @@ function drops({ time, windDirection, windStrength, skyHorizon, water }: Vegetat
   const far = length(middle);
   const shown = varying(smoothstep(2, 5, far).mul(oneMinus(smoothstep(box[0] * 0.3, box[0] * 0.5, far))));
   const ends = smoothstep(0, 0.5, oneMinus(varying(positionGeometry.x).abs().mul(2)));
-  return new Mesh(squares(Float32Array.from({ length: count * 4 }, random)), material('sea-drops', place, skyHorizon.mul(1.9), ends.mul(shown).mul(water.spray).mul(0.38)));
+  return new Mesh(squares(Float32Array.from({ length: count * 4 }, random)), material('sea-drops', place, skyHorizon.mul(1.9), ends.mul(shown).mul(water.spray).mul(faint)));
 }
 
 /** Clouds of spray that rise where the swell meets the shore and drift off on the wind. */
 function clouds(environment: VegetationEnvironment, terrain: ValleyTerrain, seed: number): Mesh {
   const { time, windDirection, windStrength, skyHorizon, water, noise } = environment;
-  const { clouds: count, cloud, seconds } = LOOK_VALUES.spray;
+  const { clouds: count, cloud, seconds, veil } = LOOK_VALUES.spray;
   const random = createRandom(seed + 1);
   const { size, shore = 0 } = terrain.land;
   const seats = Array.from({ length: count }, () => {
@@ -69,7 +69,7 @@ function clouds(environment: VegetationEnvironment, terrain: ValleyTerrain, seed
   const torn = noise(spot.mul(vec2(4.5, 2.4)).add(form)).mul(0.65).add(noise(spot.mul(vec2(13, 7)).add(form)).mul(0.35));
   const round = smoothstep(0, 0.75, oneMinus(length(spot.mul(2))));
   const shown = varying(sin(age.mul(Math.PI))).mul(varying(smoothstep(5, 16, length(middle.sub(cameraPosition)))));
-  return new Mesh(squares(Float32Array.from(seats)), material('sea-spray', place, skyHorizon.mul(2), smoothstep(0.32, 0.72, torn.mul(round.mul(0.55).add(0.45))).mul(round).mul(shown).mul(water.spray).mul(0.6)));
+  return new Mesh(squares(Float32Array.from(seats)), material('sea-spray', place, skyHorizon.mul(2), smoothstep(0.32, 0.72, torn.mul(round.mul(0.55).add(0.45))).mul(round).mul(shown).mul(water.spray).mul(veil)));
 }
 
 /** Spray and rain on the shore of a sea. Nothing of it is drawn while `water.spray` is 0. */
