@@ -84,6 +84,26 @@ const createStraw = ({ key, stems, blades, foot, reach, lean, bend, swept, heade
   }
 };
 
+const HEATH = [hexColor('#4a2f16'), hexColor('#c98a42')] as const;
+const HEATH_BLADES = 130;
+
+/** A low mat of russet grass that the snow has pressed down one way and the wind has cleared. */
+function createHeath(b: OrganicMeshBuilder): void {
+  for (let blade = 0; blade < HEATH_BLADES; blade += 1) {
+    if (!b.keeps(blade)) {
+      continue;
+    }
+    const chance = (salt: number): number => hashUnit(blade, salt, 347);
+    const round = blade * 2.399963;
+    const away = Math.sqrt((blade + chance(1)) / HEATH_BLADES);
+    const tuft = 0.7 + 0.3 * Math.sin(round * 3 + away * 9);
+    b.addSculptedLeaf({
+      origin: [Math.cos(round) * away * 0.5, -0.02, Math.sin(round) * away * 0.42], yaw: 0.6 + (chance(2) - 0.5) * 2.6, pitch: lerp(1.25, 0.35, away * 0.6 + chance(3) * 0.4), length: lerp(0.2, 0.42, chance(4)) * tuft, width: 0.011, arch: 0.05, segments: 2,
+      colorBase: HEATH[0], colorTip: HEATH[1].clone().multiplyScalar(lerp(0.6, 1.15, chance(5)))
+    });
+  }
+}
+
 const BARK = [hexColor('#46372f'), hexColor('#77635a')] as const;
 const TWIGS = 9;
 
@@ -117,5 +137,6 @@ export const FROSTGARD_FLORA: readonly PlantDefinition[] = [
   { id: 'frostgard_straw_tussock', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.55, weight: 1, conform: false, build: createStraw({ key: 1, stems: 28, blades: 30, foot: 0.2, reach: [0.24, 0.62], lean: [0.02, 0.42], bend: 1.2, swept: 0.3, headed: 0.95, head: 0.155 }) },
   { id: 'frostgard_leaning_straw', biome: 9, kind: 'understory', motionProfile: 'grass-tuft', height: 0.4, weight: 1, conform: false, build: createStraw({ key: 2, stems: 18, blades: 18, foot: 0.16, reach: [0.2, 0.55], lean: [0.2, 0.8], bend: 1.1, swept: 0.6, headed: 0.8, head: 0.13 }) },
   { id: 'frostgard_fallen_straw', biome: 9, kind: 'smallPlant', motionProfile: 'grass-tuft', height: 0.16, weight: 1, conform: true, build: createStraw({ key: 3, stems: 12, blades: 20, foot: 0.18, reach: [0.2, 0.5], lean: [0.9, 1.45], bend: 0.35, swept: 0.75, headed: 0.12, head: 0.06 }) },
-  { id: 'frostgard_bare_twigs', biome: 9, kind: 'smallPlant', motionProfile: 'rigid', height: 0.34, weight: 1, conform: true, build: createBareTwigs }
+  { id: 'frostgard_bare_twigs', biome: 9, kind: 'smallPlant', motionProfile: 'rigid', height: 0.34, weight: 1, conform: true, build: createBareTwigs },
+  { id: 'frostgard_heath', biome: 9, kind: 'smallPlant', motionProfile: 'grass-tuft', height: 0.26, weight: 1, conform: true, build: createHeath }
 ];

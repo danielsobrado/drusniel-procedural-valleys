@@ -7,6 +7,8 @@ export interface LightTone extends SkyColors {
   readonly sun: string;
   readonly sunPower: number;
   readonly bounce: string;
+  /** Light of the sky on the land; mixed from the sky's colours when left out. */
+  readonly ambient?: string;
   /** Colour of the haze; mixed from the sky when left out. */
   readonly air?: string;
   /** 0 leaves the first metres clear and far ridges standing in the haze; 1 is fog of one colour from the eye on. */
@@ -22,6 +24,8 @@ export interface LightTone extends SkyColors {
   readonly clouds: number;
   /** Northern lights and stars; none when left out. */
   readonly aurora?: number;
+  /** 0 folds them in many curtains, 1 gathers them in one curling ribbon. */
+  readonly ribbon?: number;
   readonly stars?: number;
   /** Heaped clouds, and how much of the sun their shadows take from the land. */
   readonly cumulus?: number;

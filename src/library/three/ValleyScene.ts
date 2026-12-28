@@ -12,6 +12,7 @@ import { mappedGround, type MappedGround } from './ground';
 import { createGroundMaterial, type GroundMaterial } from './groundMesh';
 import { createWater } from './water';
 import { GroundTiles } from './GroundTiles';
+import { createFarRange } from './farRange';
 import { createSurroundings } from './surroundings';
 import { createRoof } from './cavern';
 import type { Glower } from './GlowMap';
@@ -58,6 +59,7 @@ export class ValleyScene {
   private readonly land: GroundTiles;
   private readonly water: Mesh | null = null;
   private readonly hills: Mesh | null = null;
+  private readonly range: Mesh | null = null;
   private readonly spray: Spray | null = null;
   private readonly roof: Mesh | null = null;
   private readonly lights: GlowSprites;
@@ -81,7 +83,7 @@ export class ValleyScene {
     this.view.turns = this.turns;
     this.ground = mappedGround(ground, valley.contacts, valley);
     this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64, {
-      picture: kit.textures.ground(), leaves: kit.textures.litter(), water: ground.water, crust: recipe.crust, loose: recipe.path?.loose ?? 0, ...(recipe.fields !== undefined && { fields: { metres: recipe.fields, half: [ground.size / 2, ground.length / 2] } })
+      picture: kit.textures.ground(), leaves: kit.textures.litter(), water: ground.water, crust: recipe.crust, crags: recipe.land.crags ?? 0, loose: recipe.path?.loose ?? 0, ...(recipe.fields !== undefined && { fields: { metres: recipe.fields, half: [ground.size / 2, ground.length / 2] } })
     });
     this.tone = meanSurface(ground.surface);
     this.land = new GroundTiles(ground, this.soil.material);
@@ -89,6 +91,10 @@ export class ValleyScene {
     if (surroundings) {
       this.hills = createSurroundings(recipe, this.soil.material);
       this.object.add(this.hills);
+      this.range = createFarRange(recipe, this.soil.material);
+      if (this.range !== null) {
+        this.object.add(this.range);
+      }
     }
     if ((recipe.land.roof ?? 0) > 0) {
       this.roof = createRoof(environment, recipe);
@@ -187,7 +193,7 @@ export class ValleyScene {
     Object.assign(this.view, settings);
     this.turns.forget();
     // The ground is dear to shade and mostly under grass, so it waits until that is drawn.
-    [...this.land.object.children, ...(this.hills === null ? [] : [this.hills]), ...(this.roof === null ? [] : [this.roof])].forEach((mesh) => (mesh.renderOrder = this.view.nearFirst ? 1 : 0));
+    [...this.land.object.children, ...(this.hills === null ? [] : [this.hills]), ...(this.range === null ? [] : [this.range]), ...(this.roof === null ? [] : [this.roof])].forEach((mesh) => (mesh.renderOrder = this.view.nearFirst ? 1 : 0));
     this.sorted.x = Infinity;
   }
 
@@ -205,7 +211,7 @@ export class ValleyScene {
     this.layers.forEach((layer) => layer.dispose());
     this.blades.dispose();
     this.land.dispose();
-    [this.water, this.hills, this.roof].forEach((mesh) => mesh?.geometry.dispose());
+    [this.water, this.hills, this.range, this.roof].forEach((mesh) => mesh?.geometry.dispose());
     this.soil.material.dispose();
     (this.roof?.material as MeshStandardNodeMaterial | undefined)?.dispose();
     this.spray?.dispose();

@@ -118,8 +118,10 @@ labels:
     stream: Stream width (m)
     streamDepth: Stream depth (m)
     drifts: Drifts and mounds (m)
+    crags: Broken rock on the sides
     roof: Rock roof of a cavern (m, 0 = none)
     sea: Width of the sea (m, 0 = none)
+    peaks: Mountains across the sea (m)
     shore: Place of the shore (m)
     bluff: Height behind the shore (m)
     step: Step across the valley (m)
@@ -166,6 +168,7 @@ labels:
     glow: Glow of a low sun
     shafts: Shafts stand apart
     aurora: Northern lights
+    ribbon: They stand as one ribbon
     cumulus: Heaped clouds
     cloudShade: Shadows of clouds
     spores: Drifting spores

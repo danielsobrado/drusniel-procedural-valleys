@@ -1,6 +1,7 @@
 import { clamp, lerp, smoothstep, TAU } from '../core/math';
 import { fractalNoise, gradientNoise } from '../core/noise';
 import { hashUnit } from '../core/random';
+import { broken } from './crags';
 import { pathShare } from './path';
 import type { ValleyLand, ValleyPath } from './ValleyRecipe';
 
@@ -9,6 +10,9 @@ const BANK = { width: 1.5, lip: 0.45 } as const;
 
 /** Metres of water before a mouth of the sea is as wide as it gets, those over which its bed falls, those of the beach, its depth, the metres behind the shore where a bluff has its height, and the steepest slope above a shore. */
 const SEA = { opens: 60, bed: [8, 34], bedShare: 0.1, beach: 5, depth: 2.6, climb: 24, steep: 1.05 } as const;
+
+/** Metres round a foot, and how far ground may rise or fall there for a plant to hold on broken rock. */
+const HOLD = { metres: 0.7, fall: 0.6 } as const;
 
 /** Metres of run for each metre a step climbs, and how far its foot wanders in bays and in small notches. */
 const STEP = { run: 3.4, bays: 7, notches: 1.6 } as const;
@@ -46,6 +50,26 @@ export class ValleyTerrain {
   }
 
   public height(x: number, z: number): number {
+    return this.weathered(this.smooth(x, z), x, z);
+  }
+
+  /** What frost has made of a height the land has here. */
+  public weathered(height: number, x: number, z: number): number {
+    const { crags = 0 } = this.land;
+    return crags > 0 ? broken(height, x, z, crags) : height;
+  }
+
+  /** Whether a place lies on the wall or the lip of a ledge, where nothing finds hold; never on land without crags. */
+  public sheer(x: number, z: number): boolean {
+    if ((this.land.crags ?? 0) <= 0) {
+      return false;
+    }
+    const height = this.height(x, z);
+    return [[-1, -1], [-1, 1], [1, -1], [1, 1]].some(([i, j]) => Math.abs(this.height(x + i * HOLD.metres, z + j * HOLD.metres) - height) > HOLD.fall);
+  }
+
+  /** Height of the land before frost has broken it. */
+  public smooth(x: number, z: number): number {
     const land = this.bare(x, z) + this.stepped(x, z) + this.blown(x, z) - this.sunken(x, z);
     const { sea = 0, bluff = 0 } = this.land;
     if (sea <= 0) {

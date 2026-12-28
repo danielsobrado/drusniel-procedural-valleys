@@ -73,7 +73,7 @@ it('leans all scrub of a windy coast the same way', () => {
 
 describe('northern lights, ice, swell and spray', () => {
   it('are off unless a light or a scene asks for them', () => {
-    expect(Object.entries(LIGHTS).filter(([, { aurora = 0, stars = 0 }]) => aurora + stars > 0).map(([id]) => id)).toEqual(['polar']);
+    expect(Object.entries(LIGHTS).filter(([, { aurora = 0, stars = 0 }]) => aurora + stars > 0).map(([id]) => id)).toEqual(['polar', 'boreal']);
     VALLEYS.filter(({ id }) => !(COASTS as readonly string[]).includes(id)).forEach(({ id }) => {
       expect(projectFrom({ kind: 'scene', id })).toMatchObject({ light: { aurora: 0, stars: 0 }, water: { ice: 0, swell: 0, foam: 0, spray: 0 }, land: { sea: 0 } });
     });
@@ -81,7 +81,7 @@ describe('northern lights, ice, swell and spray', () => {
 
   it('reach a project from its scene, survive saving and have controls', () => {
     const fjord = projectFrom({ kind: 'scene', id: 'frostgard-fjord' });
-    expect(fjord).toMatchObject({ light: { aurora: 1, stars: 1 }, water: { ice: 1 } });
+    expect(fjord).toMatchObject({ light: { aurora: 1, ribbon: 1, stars: 0.7 }, water: { ice: 1 } });
     const coast = projectFrom({ kind: 'scene', id: 'wyrmreach-storm-coast' });
     expect(coast).toMatchObject({ water: { foam: 1 }, wind: { bearing: 15 }, style: { id: 'storm' } });
     expect(normalizeProject(JSON.parse(JSON.stringify(coast)))).toEqual(coast);

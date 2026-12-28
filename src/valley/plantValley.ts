@@ -79,7 +79,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
       const open = smoothstep(planting.clearing * 0.5, planting.clearing * 0.5 + 9, Math.abs(terrain.fromCentre(x, z)));
       const chance = (1 - planting.groves * (1 - grove)) * (share?.habitat === 'water' || share?.habitat === 'mire' ? 1 : open);
       const steep = Math.hypot(...terrain.slope(x, z));
-      if (share === undefined || random() > chance || steep > 0.95 || !standsAt(x, z, share.habitat) || onPath(x, z, isTree ? 1 : 0.4)) {
+      if (share === undefined || random() > chance || steep > 0.95 || !standsAt(x, z, share.habitat) || onPath(x, z, isTree ? 1 : 0.4) || terrain.sheer(x, z)) {
         continue;
       }
       const shape = resolveTreeShape(share);
@@ -147,7 +147,7 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
     const size = (share.scale ?? 1) * (0.72 + 0.56 * random());
     const radius = plantRoom(share.id) * size;
     const level = levelAt(share.id, x, z);
-    if (level === null || (plant.floats !== true && !standsAt(x, z, share.habitat)) || onPath(x, z, 0) || !plants.isFree(x, z, radius) || !trunks.isFree(x, z, radius, 0.35)) {
+    if (level === null || (plant.floats !== true && !standsAt(x, z, share.habitat)) || onPath(x, z, 0) || !plants.isFree(x, z, radius) || !trunks.isFree(x, z, radius, 0.35) || terrain.sheer(x, z)) {
       continue;
     }
     plants.add(x, z, radius);
