@@ -8,7 +8,7 @@ import { LOOK_VALUES } from './looks/values';
 import { attribute, cameraPosition, Fn, float, mix, normalize, normalWorldGeometry, oneMinus, positionWorld, smoothstep, transformNormalToView, vec2, vec3, type ShaderNode } from './tsl';
 
 /** Steps of the mesh and the least detail each is for, the finest first. The last one throws no shadows. */
-const LEVELS = [{ from: 0.9, step: 1 }, { from: 0.5, step: 1.75 }, { from: 0, step: 3.2 }] as const;
+const LEVELS = [{ from: 0.9, step: 1 }, { from: 0.5, step: 2.3 }, { from: 0, step: 3.2 }] as const;
 
 const tone = (value: string): ShaderNode => vec3(...new Color(value).toArray());
 
