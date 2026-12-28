@@ -107,7 +107,7 @@ export interface ShoreRock {
 }
 
 /** Tries on 1000 square metres of shore, depths in which blocks lie, and metres of their groups. */
-const BLOCKS = { tries: 420, deepest: -1.5, highest: 1.5, group: 11, path: 3.4 } as const;
+const BLOCKS = { tries: 300, deepest: -1.5, highest: 1.5, group: 11, path: 3.4 } as const;
 
 /** Blocks that lie in groups along the shore and thick below the headland. They follow from the land, so nothing has to store them. */
 export function shoreRocks(terrain: ValleyTerrain, seed: number): ShoreRock[] {

@@ -14,9 +14,9 @@ export interface RockMesh {
 }
 
 /** Metres between points on the side of the land and on that of the open sea, before `step` is applied. */
-const CELL = { near: 0.5, far: 1.5 } as const;
+const CELL = { near: 0.72, far: 2 } as const;
 /** Slopes from which soil gives way to rock, metres rock lies below soil and stands out of the ground, and how far beds stand out of a face. */
-const BARE = { from: 0.5, to: 0.95, below: 0.7, above: 0.3, beds: 0.75 } as const;
+const BARE = { from: 0.72, to: 1.2, below: 0.7, above: 0.3, beds: 0.75 } as const;
 /** Metres below the water where nothing is drawn any more. */
 const SUNK = 1.4;
 

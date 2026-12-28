@@ -27,7 +27,7 @@ export function tornClouds({ noise }: VegetationEnvironment, { direction, sun, a
       const course = vec2(towards.x.mul(Math.cos(turn)).sub(towards.y.mul(Math.sin(turn))), towards.x.mul(Math.sin(turn)).add(towards.y.mul(Math.cos(turn)))).toVar();
       const bent = plane.add(vec2(noise(plane.mul(0.55).add(3)), noise(plane.mul(0.55).add(41))).sub(0.5).mul(warp)).toVar();
       const run = vec2(bent.dot(course).sub(drift).mul(stretch[0]), bent.x.mul(course.y).sub(bent.y.mul(course.x)).mul(stretch[1])).toVar();
-      const rags = noise(run.mul(2.7).add(8)).mul(0.25).add(noise(run.mul(vec2(7.5, 6.1)).add(2)).mul(0.13)).add(noise(run.mul(vec2(19, 14))).mul(0.06)).toVar();
+      const rags = noise(run.mul(2.7).add(8)).mul(0.25).add(noise(run.mul(vec2(7.5, 6.1)).add(2)).mul(0.13)).add(noise(run.mul(vec2(19, 14))).mul(0.07)).add(noise(run.mul(vec2(43, 31))).mul(0.035)).sub(0.022).toVar();
       const thick = noise(run).mul(0.56).add(rags).toVar();
       const lit = pow(direction.dot(sun).clamp(), 5).toVar();
       const open = smoothstep(thin[1], thin[0], thick.sub(lit.mul(0.07))).toVar();
