@@ -140,7 +140,7 @@ function valleyParts(id: string): Pick<ProjectState, 'valley' | 'land' | 'planti
     Object.assign(surface, { crust: recipe.crust.amount, crustPlate: recipe.crust.plate });
   }
   surface.fields = recipe.fields ?? 0;
-  return { valley: { id, seed: recipe.seed }, land: { drifts: 0, roof: 0, sea: 0, shore: 0, bluff: 0, step: 0, stepAt: 0, ...land, length }, planting: { backdrop: 0, stoneDensity: 0, gathered: 0, swept: 0, sweptTo: 0, ...recipe.planting }, surface };
+  return { valley: { id, seed: recipe.seed }, land: { drifts: 0, roof: 0, sea: 0, shore: 0, bluff: 0, headland: 0, headlandWidth: 0, headlandFrom: 0, headlandTo: 0, headlandReach: 0, rocks: 0, step: 0, stepAt: 0, ...land, length }, planting: { backdrop: 0, stoneDensity: 0, gathered: 0, swept: 0, sweptTo: 0, ...recipe.planting }, surface };
 }
 
 function subjectKind(id: string): ProjectState['subject']['kind'] | null {

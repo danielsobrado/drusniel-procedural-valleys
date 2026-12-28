@@ -85,6 +85,8 @@ export const LOOK_VALUES = {
   swell: { waves: [[34, 1.5, 0], [21, 0.75, 0.35], [9.5, 0.26, -0.5], [4.3, 0.1, 0.8]], sharp: 2.3, inshore: 0.7, shoal: 1.9 },
   /** Where crests break, the share of streaks between them, and surf: lines for each metre of depth, their pace, and the depths where they rise and where the last of them washes the sand. */
   foam: { breaks: [0.5, 0.66], streaks: 0.3, surf: { lines: 1.5, pace: 0.22, from: 2.3, wash: 0.35 } },
+  /** Rock by the sea: dark, middle and pale stone, warm and rose beds; metres above the water it is wet for sure and at most, how unevenly, what is left of its colour, its roughness and the weed at the waterline; metres of its relief; its finest step in metres and against the distance; turf and lichen on it and the metres above the water where they begin and are whole. */
+  seaRock: { tones: ['#2c2e33', '#64636a', '#a39c97', '#86694a', '#7d5a57'], wet: { low: 1, high: 3.4, uneven: 3, dark: 0.45, rough: 0.24, weed: '#1c1f16' }, relief: 0.34, reach: { least: 0.05, pixel: 0.0016 }, turf: { from: 3.5, to: 7.5, dark: '#2f3420', light: '#75743f' } },
   /** Drops the wind drives past the eye: how many, the metres they fill, their length and width and pace; clouds of spray over the surf: how many, their metres across and how long one lasts. */
   spray: { drops: 2200, box: [24, 10, 24], streak: [0.34, 0.006], pace: 7, clouds: 60, cloud: [9, 21], seconds: 6 },
   /** Gusts in tall grain: the gust at which its tone stays as it is, and how far crest and trough differ. */

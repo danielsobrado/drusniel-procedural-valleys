@@ -1,6 +1,7 @@
 import { clamp, lerp, smoothstep, TAU } from '../core/math';
 import { fractalNoise, gradientNoise } from '../core/noise';
 import { hashUnit } from '../core/random';
+import { Headland } from './headland';
 import { pathShare } from './path';
 import type { ValleyLand, ValleyPath } from './ValleyRecipe';
 
@@ -15,6 +16,8 @@ const STEP = { run: 3.4, bays: 7, notches: 1.6 } as const;
 
 /** The shape of a valley as a function, so nothing has to agree with a stored grid. */
 export class ValleyTerrain {
+  /** Rock that stands out into the sea, if the land has any. */
+  public readonly headland: Headland | null;
   private readonly offset: number;
   private readonly bends: readonly number[];
 
@@ -23,6 +26,7 @@ export class ValleyTerrain {
     private readonly seed: number,
     private readonly path?: ValleyPath
   ) {
+    this.headland = Headland.of(land, seed);
     this.offset = hashUnit(seed, 11) * 400;
     this.bends = [hashUnit(seed, 12) * TAU, hashUnit(seed, 13) * TAU];
   }
@@ -52,7 +56,8 @@ export class ValleyTerrain {
       return land;
     }
     const inland = -this.offshore(x, z);
-    return lerp(Math.min(land, SEA.steep * Math.max(0, inland) + 0.6) + bluff * smoothstep(0, SEA.climb, inland), -0.32 - SEA.depth, this.drowned(x, z));
+    const shore = lerp(Math.min(land, SEA.steep * Math.max(0, inland) + 0.6) + bluff * smoothstep(0, SEA.climb, inland), -0.32 - SEA.depth, this.drowned(x, z));
+    return this.headland === null ? shore : Math.max(shore, this.headland.height(x, z));
   }
 
   /** Metres from the shore out to sea, below 0 on land. */

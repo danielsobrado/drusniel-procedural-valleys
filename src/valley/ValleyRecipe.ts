@@ -49,6 +49,15 @@ export interface ValleyLand {
   readonly shore?: number;
   /** Metres the land climbs behind the shore. */
   readonly bluff?: number;
+  /** Height of a rocky headland that runs from the shore out into the sea, 0 for none. */
+  readonly headland?: number;
+  readonly headlandWidth?: number;
+  /** x of its root at the shore and of its point, and metres the point lies out at sea. */
+  readonly headlandFrom?: number;
+  readonly headlandTo?: number;
+  readonly headlandReach?: number;
+  /** Blocks of rock that lie along the shore, 0..1; none by default. */
+  readonly rocks?: number;
   /** Metres the land steps up across the valley, 0 for none, and z of the foot of that step. */
   readonly step?: number;
   readonly stepAt?: number;

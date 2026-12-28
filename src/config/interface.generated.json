@@ -143,6 +143,12 @@
       "sea": "Width of the sea (m, 0 = none)",
       "shore": "Place of the shore (m)",
       "bluff": "Height behind the shore (m)",
+      "headland": "Headland height (m)",
+      "headlandWidth": "Headland width (m)",
+      "headlandFrom": "Root of the headland (m)",
+      "headlandTo": "Point of the headland (m)",
+      "headlandReach": "Headland out to sea (m)",
+      "rocks": "Rocks on the shore",
       "step": "Step across the valley (m)",
       "stepAt": "Place of the step (m)"
     },
