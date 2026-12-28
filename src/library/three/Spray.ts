@@ -89,6 +89,12 @@ export class Spray {
     this.update();
   }
 
+  /** Fewer drops fall where details reach less far. */
+  public setDetail(detail: number): void {
+    const { drops: count, sparse } = LOOK_VALUES.spray;
+    (this.meshes[1].geometry as InstancedBufferGeometry).instanceCount = Math.round(count * (detail < sparse.below ? sparse.share : 1));
+  }
+
   public update(): void {
     this.object.visible = (this.environment.water.spray.value as number) > 0;
   }

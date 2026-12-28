@@ -7,7 +7,7 @@ const RINGS = 26;
 /** Metres between the points of the innermost ring. */
 const SPACING = 4.5;
 /** The same for sides of broken rock, whose ledges need closer points. */
-const CRAGS = { rings: 42, spacing: 3.9 } as const;
+const CRAGS = { rings: 40, spacing: 3.9 } as const;
 /** Metres the innermost ring lies inside the valley's own ground, and below it. */
 const TUCK = 1.2;
 

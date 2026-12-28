@@ -5,7 +5,7 @@ import { HILL_REACH } from '../../valley/hills';
 import type { ValleyRecipe } from '../../valley/ValleyRecipe';
 
 /** Points along the range and up its near side; metres it is wide and deep, and that it stands before the end of the sea. */
-const RANGE = { columns: 210, rows: 12, wide: 780, deep: 84, before: 120, foot: 6 } as const;
+const RANGE = { columns: 180, rows: 8, wide: 780, deep: 84, before: 120, foot: 6 } as const;
 
 /** Share of the full height at a place along and across the range: summits of uneven height with sharp ribs between them. */
 function summit(x: number, across: number, seed: number): number {

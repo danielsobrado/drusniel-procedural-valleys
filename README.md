@@ -5,6 +5,20 @@ realtime Three.js workshop for shaping them. Every leaf, bark and blade is drawn
 
 **[Open the Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/)** in your browser.
 
+## V0.6.2 a wilder coast, a clearer fjord and steadier loading
+
+- **Storm coast of Wyrmreach:** a banded cliff with ledges and rubble, rows of breakers, torn clouds round a bright break, slanted rain, tussocks
+  and a muddy path with puddles.
+- **Frozen fjord of Frostgard:** one curling ribbon of northern lights, craggy walls, far summits, deeper ice, and a bank of straw and heath.
+- **New to shape:** headland, shore rocks, breakers, puddles, crags, peaks and the aurora ribbon, each with a slider in the Lab.
+- **Steadier loading:** a failed worker is replaced and no longer leaves a build waiting; a scene you leave before it is ready is given up and
+  never appears late; land and plants change together; a shader that fails to compile names its part.
+- **Saved projects** of these two scenes, and any with the ice slider raised, will look different.
+
+![V0.6.2: the storm coast of Wyrmreach](docs/images/v0-6-2-storm-coast.jpg)
+
+![V0.6.2: northern lights over the frozen fjord of Frostgard](docs/images/v0-6-2-fjord.jpg)
+
 ## V0.6.1 kept budgets and light of fungi
 
 - **Grain march:** stays below 100,000 triangles at low quality also in frames that redraw shadows; a thin seam in its clouds is closed.

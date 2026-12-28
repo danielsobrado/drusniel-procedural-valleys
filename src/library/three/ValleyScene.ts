@@ -112,6 +112,7 @@ export class ValleyScene {
       if (coast !== undefined) {
         const terrain = new ValleyTerrain(recipe.land, recipe.seed);
         this.spray = new Spray(environment, terrain, recipe.seed);
+        this.spray.setDetail(detail);
         this.object.add(this.spray.object);
         if (hasSeaRocks(terrain)) {
           this.rocks = new SeaRocks(environment, terrain, recipe.seed);
@@ -200,6 +201,7 @@ export class ValleyScene {
   public setDetail(settings: Partial<DetailSettings>): void {
     Object.assign(this.view, settings);
     this.rocks?.setDetail(this.view.detail);
+    this.spray?.setDetail(this.view.detail);
     this.turns.forget();
     // The ground is dear to shade and mostly under grass, so it waits until that is drawn.
     [...this.land.object.children, ...(this.hills === null ? [] : [this.hills]), ...(this.range === null ? [] : [this.range]), ...(this.roof === null ? [] : [this.roof])].forEach((mesh) => (mesh.renderOrder = this.view.nearFirst ? 1 : 0));

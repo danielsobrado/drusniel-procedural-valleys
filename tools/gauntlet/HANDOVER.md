@@ -29,17 +29,17 @@ phone: short updates, result first, and say what was not verified. Never announc
 
 ## Where things stand
 
-- V0.6.1 is on `main` and deployed: nine scenes of Drusniel. The fungus deep is the first piece won (5 of 6 critics, narrowly); every other judged
-  piece is behind, 0 of 3. STATUS.md has all scores, judging shots, counts and the critics' words, largest gap first.
+- V0.6.2 is on `main` and deployed: nine scenes of Drusniel. The fungus deep is the first piece won (5 of 6 critics, narrowly). The storm coast is
+  level with its reference (4 of 6: 3 of 3, then 1 of 3), so not won; every other judged piece is behind, 0 of 3. STATUS.md has all scores, judging shots, counts and the critics' words, largest gap first.
 - No builder is running and no branch waits to be merged. The remote branch `realms-v0.3` is an old backup the owner may delete.
 - The reference crops are not in the repository and stay with the session that made them: fetch them again with REFERENCES.md (sources and crops).
-- Tags `v0.2.0-beta.0`, `v0.3.0-beta.0`, `v0.4.0-beta.0`, `v0.5.0-beta.0`, `v0.6.0-beta.0` and `v0.6.1-beta.0` belong on the commits named "Release V0.2...", "Release V0.3..." "Release V0.4...", "Release V0.5..." "Release V0.6:..." and "Release V0.6.1:...". The session that made them was
-  refused when pushing tags; if `git ls-remote --tags origin` lacks them, push them.
+- Tags `v0.2.0-beta.0`, `v0.3.0-beta.0`, `v0.4.0-beta.0`, `v0.5.0-beta.0`, `v0.6.0-beta.0`, `v0.6.1-beta.0` and `v0.6.2-beta.0` belong on the commits named "Release V0.2...", "Release V0.3..." "Release V0.4...", "Release V0.5..." "Release V0.6:..." "Release V0.6.1:..." and "Release V0.6.2:...". All of them
+  are on GitHub.
 - Scenes of Drusniel: plan and state in docs/world-scenes.md. Each realm has a file in src/valley/realms/.
 
 ## Next, in this order
 
-1. Storm coast and fjord, round 2: both were judged once and the critics name the same gaps. Then Lumeshire's light and Elenoria's lit ground.
+1. Storm coast, round 3: it is level, so its cliff and grass may win it. Fjord, round 3: mountains and snow first. Then Lumeshire's light and Elenoria's lit ground.
    Then Grukmar and Frostgard as whole pictures, and the three scenes still marked "Planned".
 2. Silver grass and coastal jungle (second reference: green-hell), round 2: STATUS.md lists the gaps, largest first.
 3. Green hills (reference zelda-hills), autumn grove, aspen path, bamboo grove, gold foothills, cedar slope, dusk forest.
@@ -68,6 +68,11 @@ phone: short updates, result first, and say what was not verified. Never announc
   screenshots are large enough. Store the crops outside the repository. Steam lists the addresses of a game's pictures at
   `https://store.steampowered.com/api/appdetails?appids=ID&filters=screenshots`.
 - `node_modules` in a worktree is a link to the main one; install only in the main checkout.
+
+## With a graphics card
+
+- On Windows `capture.py ... --gpu` draws with the installed Edge and the real card, about 25 seconds a picture. The picture counts for judging too.
+- A worktree's `node_modules` may be a junction: remove it with `cmd /c rmdir` before `git worktree remove`, or the real folder may be emptied.
 
 ## Lessons
 
