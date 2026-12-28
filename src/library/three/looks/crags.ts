@@ -24,7 +24,7 @@ export function brokenRock({ noise, snow }: VegetationEnvironment, metres: Shade
   const far = smoothstep(120, 380, metres).toVar();
   const height = (p: ShaderNode): ShaderNode =>
     layers.map(([along, up, share, shift], index) => {
-      const weight = index === 0 ? far.mul(0.45).add(share) : oneMinus(far.mul(0.85)).mul(share);
+      const weight = index === 0 ? far.mul(0.45).add(share) : oneMinus(far.mul(0.6)).mul(share);
       const seen = noise(vec2(p.x.mul(along).add(p.y.mul(up * 0.45)), p.y.mul(up).sub(p.x.mul(along * 0.35))).add(shift));
       // Sharp lips over round hollows.
       return oneMinus(abs(seen.sub(0.5)).mul(2.6)).mul(weight);

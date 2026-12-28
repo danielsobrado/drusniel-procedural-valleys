@@ -96,7 +96,7 @@ export const LOOK_VALUES = {
    * it, and where in the noise wind has bared level ground; dark and pale tones, turns on a metre of its bands, and scales in the crust of level snow with the step that measures them.
    */
   crags: {
-    layers: [[0.11, 0.07, 0.55, 3.1], [0.27, 0.3, 0.26, 11.7], [0.8, 0.95, 0.13, 23.9], [2.6, 2.9, 0.05, 41.3]], depth: 3.2, step: [0.22, 0.006], line: 0.56, soft: 0.1, lee: 0.45, bare: [0.6, 0.68],
+    layers: [[0.11, 0.07, 0.55, 3.1], [0.27, 0.3, 0.26, 11.7], [0.8, 0.95, 0.13, 23.9], [2.6, 2.9, 0.05, 41.3]], depth: 3.2, step: [0.22, 0.006], line: 0.55, soft: 0.13, lee: 0.45, bare: [0.6, 0.68],
     tones: [[0.018, 0.018, 0.021], [0.1, 0.088, 0.078]], bands: [0.23, 1.1], crust: [[0.35, 0.8, 0.5], [1.5, 3.1, 0.1], [6.2, 11, 0.016]], crustStep: 0.07
   },
   /** Cells of sky along a radius that hold a star each at most, its size in one, the share that do, and their light. */

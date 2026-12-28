@@ -31,14 +31,15 @@ export const FROSTGARD: readonly ValleyDefinition[] = [
     seed: 11,
     light: ['boreal', 48, 30],
     land: { relief: 52, floorWidth: 26, meander: 5, roughness: 0.5, stream: 15, streamDepth: 0.6, drifts: 0.35, crags: 1, sea: 150, peaks: 46, shore: 8 },
-    planting: { treeDensity: 6, groves: 1, clearing: 24, shrubDensity: 1.6, understoryDensity: 22, grassCover: 0.7, backdrop: 0.1, stoneDensity: 1.2 },
+    planting: { treeDensity: 4.6, groves: 1, clearing: 24, shrubDensity: 1.6, understoryDensity: 22, grassCover: 0, backdrop: 0.1, stoneDensity: 1.2 },
     trees: [{ species: 'fir', weight: 5, scale: 0.6, shape: FIR }],
     shrubs: [{ species: 'dwarf_birch', weight: 5, scale: 1.3, shape: DWARF }, { species: 'spruce', weight: 1, scale: 0.2, shape: { twigs: 5, branches: 40, leafSize: 0.8, leafDensity: 4, snowLoad: 0.8 } }],
     understory: [{ id: 'frostgard_bare_twigs', weight: 2 }, { id: 'frostgard_straw_tussock', weight: 3, habitat: 'water' }, { id: 'frostgard_leaning_straw', weight: 2, habitat: 'water' }],
     placed: [
-      ...placed('plant', ...strewn('frostgard_straw_tussock', 44, [-6.4, -3.5], [40.5, 47.6], [0.6, 1], 5), ...strewn('frostgard_leaning_straw', 30, [-6.4, -3.5], [40, 47.4], [0.75, 1.15], 6), ...strewn('frostgard_fallen_straw', 20, [-6, -3.4], [42, 47.6], [0.9, 1.4], 7),
+      ...placed('plant', ...strewn('frostgard_straw_tussock', 40, [-6.6, -3.9], [40.5, 47], [0.6, 1], 5), ...strewn('frostgard_leaning_straw', 28, [-6.6, -3.9], [40, 47], [0.75, 1.15], 6), ...strewn('frostgard_fallen_straw', 18, [-6.4, -4], [42, 47], [0.9, 1.4], 7),
+        ...strewn('frostgard_heath', 56, [-6.6, -4], [41.5, 47.2], [0.9, 1.6], 11), ...strewn('frostgard_heath', 50, [-6.5, -3.4], [23, 38], [1.2, 2.2], 12), ...strewn('frostgard_heath', 34, [6.4, 10], [28, 43], [1.1, 2], 13),
         ...strewn('frostgard_straw_tussock', 16, [6.4, 10], [34, 44], [0.7, 1.2], 8), ...strewn('frostgard_leaning_straw', 40, [-7, -3.4], [24, 38], [1, 1.6], 10), ...strewn('frostgard_leaning_straw', 14, [6.2, 10], [35, 46], [0.8, 1.3], 9)),
-      ...placed('tree', ['fir', -13.5, 33, 0.66, 0.4, 0], ['fir', -11.4, 30.6, 0.5, 2, 1], ['fir', -14.6, 29, 0.74, 5, 2], ['fir', -12.4, 26.6, 0.58, 3, 0], ['fir', -10.6, 27.6, 0.34, 1, 2], ['fir', 13, 24, 0.6, 1.2, 2], ['fir', 15.4, 25.6, 0.74, 4, 0], ['fir', 12.2, 20.6, 0.42, 2.6, 1], ['fir', 14.8, 20.8, 0.64, 0.3, 1]),
+      ...placed('tree', ['fir', -13.5, 33, 0.66, 0.4, 0], ['fir', -11.4, 30.6, 0.5, 2, 1], ['fir', -14.6, 29, 0.74, 5, 2], ['fir', -12.4, 26.6, 0.58, 3, 0], ['fir', 13, 24, 0.6, 1.2, 2], ['fir', 15.4, 25.6, 0.74, 4, 0], ['fir', 12.2, 20.6, 0.42, 2.6, 1], ['fir', 14.8, 20.8, 0.64, 0.3, 1]),
       ...placed('plant', ['stone_crag', -3.6, 43.6, 0.6, 0.6], ['stone_slab', -2.7, 42.6, 0.8, 2.2], ['stone_crag', -2.3, 38.6, 0.85, 4], ['stone_slab', -1, 37.6, 1, 1.1], ['stone_crag', 5.8, 40.6, 0.9, 2.4], ['stone_boulder', 4.7, 39.2, 0.95, 0.8], ['stone_boulder', 6.4, 37.4, 1.1, 3.3]),
       ...placed('shrub', ['dwarf_birch', 5.9, 47.4, 1.7, 0.4], ['dwarf_birch', 6.2, 45.9, 1.6, 2.2, 1], ['dwarf_birch', -5.2, 45, 1.5, 4], ['dwarf_birch', -6.2, 46.4, 1.3, 1, 1], ['dwarf_birch', 7.4, 43, 1.6, 1, 1])
     ],
