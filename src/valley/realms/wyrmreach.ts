@@ -26,10 +26,15 @@ const COAST = { sea: 460, shore: 33, bluff: 3.4, headland: 31, headlandWidth: 58
 const COAST_SEED = 27;
 
 /** Scrub in the turf along the crest of the headland, bent low. */
-const CREST_SCRUB: readonly PlacedPlant[] = Array.from({ length: 34 }, (_, index): PlacedPlant => {
+const CREST_SCRUB: readonly PlacedPlant[] = Array.from({ length: 150 }, (_, index) => index).flatMap((index): PlacedPlant[] => {
   const chance = (key: number): number => hashUnit(COAST_SEED, index, key);
-  const [x, z] = Headland.of(COAST, COAST_SEED)?.outward(6 + index * 2.1 + chance(1) * 3, 11 - chance(2) * 17) ?? [0, 0];
-  return { kind: 'shrub', id: chance(3) > 0.3 ? 'salt_thorn' : 'heath', x, z, size: 0.45 + 0.75 * chance(4), turn: chance(5) * Math.PI * 2, variant: Math.floor(chance(6) * 2) };
+  const ridge = Headland.of(COAST, COAST_SEED);
+  const [x, z] = ridge?.outward(6 + index * 0.5 + chance(1) * 3, 12 - chance(2) * 18) ?? [0, 0];
+  const level = (dx: number, dz: number): number => ridge?.footing(x + dx, z + dz) ?? 0;
+  if (Math.hypot(level(1, 0) - level(-1, 0), level(0, 1) - level(0, -1)) > 0.55) {
+    return [];
+  }
+  return [{ kind: 'shrub', id: chance(3) > 0.3 ? 'salt_thorn' : 'heath', x, z, size: 0.45 + 0.75 * chance(4), turn: chance(5) * Math.PI * 2, variant: Math.floor(chance(6) * 2) }];
 });
 
 export const WYRMREACH: readonly ValleyDefinition[] = [
@@ -68,7 +73,7 @@ export const WYRMREACH: readonly ValleyDefinition[] = [
     seed: COAST_SEED,
     light: ['gale', 160, 11, 0, 0.6],
     land: { relief: 7, floorWidth: 110, meander: 5, roughness: 0.6, stream: 0, ...COAST, rocks: 0.8 },
-    planting: { treeDensity: 2, groves: 0.5, clearing: 8, shrubDensity: 2, understoryDensity: 3, grassCover: 1, backdrop: 0, stoneDensity: 1.5, swept: 0.75, sweptTo: 15 },
+    planting: { treeDensity: 2, groves: 0.5, clearing: 8, shrubDensity: 2, understoryDensity: 3, grassCover: 1, backdrop: 0, stoneDensity: 0, swept: 0.75, sweptTo: 15 },
     trees: [{ species: 'salt_thorn', weight: 3, scale: 0.7 }, { species: 'split_crystal', weight: 0, shape: WRONG }],
     shrubs: [{ species: 'salt_thorn', weight: 3, scale: 0.4 }, { species: 'heath', weight: 2 }],
     understory: plants(['coastal_samphire_tuft', 1]),

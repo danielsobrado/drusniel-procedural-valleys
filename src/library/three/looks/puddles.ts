@@ -26,6 +26,6 @@ export function rainPuddles({ noise, skyHorizon, skyZenith }: VegetationEnvironm
     soaked,
     color: (ground) => mix(ground.mul(mix(float(1), float(damp), soaked)), vec3(...tone), water.mul(0.85)),
     mirror: mix(skyHorizon, skyZenith, facing.mul(0.8)).mul(pow(oneMinus(facing), 3).mul(0.85).add(0.05)).mul(water),
-    roughness: mix(mix(float(0.96), float(rough), soaked), float(0.06), water)
+    roughness: mix(mix(float(0.96), float(rough), soaked), float(0.16), water)
   };
 }

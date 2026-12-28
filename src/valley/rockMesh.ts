@@ -14,7 +14,7 @@ export interface RockMesh {
 }
 
 /** Metres between points on the side of the land and on that of the open sea, before `step` is applied. */
-const CELL = { near: 0.8, far: 2.6 } as const;
+const CELL = { near: 0.84, far: 3 } as const;
 /** Slopes from which soil gives way to rock, metres rock lies below soil and stands out of the ground, and how far beds stand out of a face. */
 const BARE = { from: 0.5, to: 0.85, below: 0.7, above: 0.3, beds: 0.75 } as const;
 /** Metres below the water where nothing is drawn any more. */
@@ -118,7 +118,7 @@ function blocks(rocks: readonly ShoreRock[], { up, along, across }: ReturnType<t
   const indices: number[] = [];
   for (const { center, size, turn, seed } of rocks) {
     const chance = (key: number): number => hashUnit(seed, key, 83);
-    const rows = Math.round((4 + 4.5 * Math.sqrt(size[0])) / step ** 0.7);
+    const rows = Math.round((2.5 + 5 * Math.sqrt(size[0])) / step ** 0.7);
     const sides = Math.round(rows * 1.7);
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     // Beds keep their tilt, blocks that rolled have a little of their own.

@@ -57,7 +57,7 @@ export class ValleyTerrain {
     }
     const inland = -this.offshore(x, z);
     const shore = lerp(Math.min(land, SEA.steep * Math.max(0, inland) + 0.6) + bluff * smoothstep(0, SEA.climb, inland), -0.32 - SEA.depth, this.drowned(x, z));
-    return this.headland === null ? shore : Math.max(shore, this.headland.height(x, z));
+    return this.headland === null ? shore : Math.max(shore, this.headland.footing(x, z));
   }
 
   /** Metres from the shore out to sea, below 0 on land. */

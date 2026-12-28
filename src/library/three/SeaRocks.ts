@@ -7,8 +7,8 @@ import { applyShadowLooks } from './looks/shadows';
 import { LOOK_VALUES } from './looks/values';
 import { attribute, cameraPosition, Fn, float, mix, normalize, normalWorldGeometry, oneMinus, positionWorld, smoothstep, transformNormalToView, vec2, vec3, type ShaderNode } from './tsl';
 
-/** Detail below which the coarser mesh is drawn, and the steps of both. */
-const LEVELS = { fineFrom: 0.9, fine: 1, coarse: 1.75 } as const;
+/** Steps of the mesh and the least detail each is for, the finest first. The last one throws no shadows. */
+const LEVELS = [{ from: 0.9, step: 1 }, { from: 0.5, step: 1.75 }, { from: 0, step: 3.2 }] as const;
 
 const tone = (value: string): ShaderNode => vec3(...new Color(value).toArray());
 
@@ -67,7 +67,7 @@ function createRockMaterial(environment: VegetationEnvironment, terrain: ValleyT
     const weed = oneMinus(smoothstep(0.1, 0.9, above.add(patch.sub(0.5).mul(1.2))));
     // Crystals and pits, seen from close by only.
     const fine = noise(vec2(bed.y.mul(23).add(bed.x.mul(17)), bed.z.mul(27).sub(bed.x.mul(13)))).mul(0.6).add(noise(vec2(bed.y.mul(61).sub(bed.x.mul(47)), bed.z.mul(67).add(bed.x.mul(41)))).mul(0.4));
-    const grainy = mix(float(1), smoothstep(0.25, 0.72, fine).mul(1.05).add(0.45), oneMinus(smoothstep(reach.grain[0], reach.grain[1], away)));
+    const grainy = mix(float(1), smoothstep(0.25, 0.72, fine).mul(0.6).add(0.68), oneMinus(smoothstep(reach.grain[0], reach.grain[1], away)));
     const dressed = mix(mix(veined.mul(cracks).mul(grainy), grown, green.mul(0.85)), tone(wet.weed), weed.mul(0.6));
     material.colorNode = dressed.mul(mix(float(1), float(wet.dark), splash)).mul(seen.mul(0.72).add(0.28));
     material.aoNode = seen;
@@ -94,7 +94,9 @@ export class SeaRocks {
 
   /** Choose the mesh for how far details reach. */
   public setDetail(detail: number): void {
-    this.mesh.geometry = this.geometry(detail >= LEVELS.fineFrom ? LEVELS.fine : LEVELS.coarse);
+    const level = LEVELS.find(({ from }) => detail >= from) ?? LEVELS[LEVELS.length - 1];
+    this.mesh.geometry = this.geometry(level.step);
+    this.mesh.castShadow = level !== LEVELS[LEVELS.length - 1];
   }
 
   private geometry(step: number): BufferGeometry {

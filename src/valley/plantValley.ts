@@ -45,7 +45,9 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
     land.stream <= 0 ? 0 : 1 - smoothstep(water * 0.85, water + 4.5, Math.abs(terrain.fromCentre(x, z)));
   /** Whether something `room` metres wide would stand on the path. */
   const onPath = (x: number, z: number, room: number): boolean => pathShare(recipe, terrain, x, z, room) > 0;
-  const isDry = (x: number, z: number): boolean => terrain.water === null || terrain.height(x, z) > terrain.water + 0.12;
+  /** Rock faces of a headland carry nothing. */
+  const isFace = (x: number, z: number): boolean => terrain.headland !== null && Math.hypot(...terrain.slope(x, z)) > 1;
+  const isDry = (x: number, z: number): boolean => terrain.water === null || (terrain.height(x, z) > terrain.water + 0.12 && !isFace(x, z));
   const onVerge = (x: number, z: number): boolean => onPath(x, z, VERGE.path) || feet.closeness(x, z, VERGE.trunk) > 0;
   const standsAt = (x: number, z: number, habitat?: Habitat): boolean =>
     habitat === 'verge' ? isDry(x, z) && onVerge(x, z) :

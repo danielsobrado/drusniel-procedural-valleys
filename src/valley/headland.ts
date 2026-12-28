@@ -19,6 +19,10 @@ export const BEDS = { metres: 3.4, along: 0.3, across: -0.16, ledge: 0.8 } as co
 /** Metres between gullies in the face, and their depth. */
 const GULLIES = { metres: 9, depth: 3.4 } as const;
 
+/** Metres round a place whose lowest rock the ground below follows. */
+const RECESS = 1.3;
+const AROUND = [[RECESS, 0], [-RECESS, 0], [0, RECESS], [0, -RECESS]] as const;
+
 /** How the land has it, with those that leave parts out. */
 type HeadlandLand = Pick<ValleyLand, 'headland' | 'headlandWidth' | 'headlandFrom' | 'headlandTo' | 'headlandReach' | 'shore' | 'sea'>;
 
@@ -73,6 +77,12 @@ export class Headland {
     }, ridge);
   }
 
+  /** Ground below the rock: it keeps under the face and out of the gullies, however coarsely it is drawn. */
+  public footing(x: number, z: number): number {
+    const here = this.height(x, z);
+    return here <= -60 ? here : Math.min(here, ...AROUND.map(([dx, dz]) => this.height(x + dx, z + dz)));
+  }
+
   private crest(share: number): number {
     const place = share * (CREST.length - 1);
     const index = Math.min(CREST.length - 2, Math.floor(place));
@@ -107,7 +117,7 @@ export interface ShoreRock {
 }
 
 /** Tries on 1000 square metres of shore, heights in which blocks lie, metres of their groups and beside a path, and the size of those that gather rubble. */
-const BLOCKS = { tries: 230, deepest: -1.5, highest: 1.5, group: 11, path: 3.4, rubble: 1.1 } as const;
+const BLOCKS = { tries: 190, deepest: -1.5, highest: 1.5, group: 11, path: 3.4, rubble: 1.1 } as const;
 
 /** Blocks that lie in groups along the shore and thick below the headland. They follow from the land, so nothing has to store them. */
 export function shoreRocks(terrain: ValleyTerrain, seed: number): ShoreRock[] {
