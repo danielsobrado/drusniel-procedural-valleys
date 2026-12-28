@@ -14,6 +14,7 @@ import { createWater } from './water';
 import { GroundTiles } from './GroundTiles';
 import { createSurroundings } from './surroundings';
 import { createRoof } from './cavern';
+import type { Glower } from './GlowMap';
 import { GlowSprites } from './GlowSprites';
 import { Spray } from './Spray';
 import { ValleyTerrain } from '../../valley/ValleyTerrain';
@@ -60,6 +61,7 @@ export class ValleyScene {
   private readonly spray: Spray | null = null;
   private readonly roof: Mesh | null = null;
   private readonly lights: GlowSprites;
+  private readonly tone: readonly [number, number, number];
   private readonly view = new ViewScope();
   private readonly turns = new ShadowTurns<VegetationLayer>();
   private readonly sorted = { x: Infinity, y: 0, z: 0, dx: 0, dy: 0, dz: 0, fov: 0 };
@@ -81,8 +83,7 @@ export class ValleyScene {
     this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64, {
       picture: kit.textures.ground(), leaves: kit.textures.litter(), water: ground.water, crust: recipe.crust, loose: recipe.path?.loose ?? 0, ...(recipe.fields !== undefined && { fields: { metres: recipe.fields, half: [ground.size / 2, ground.length / 2] } })
     });
-    kit.environment.waterLevel.value = ground.water ?? -1e4;
-    kit.environment.groundTone.value.setRGB(...meanSurface(ground.surface));
+    this.tone = meanSurface(ground.surface);
     this.land = new GroundTiles(ground, this.soil.material);
     this.object.add(this.land.object);
     if (surroundings) {
@@ -93,7 +94,7 @@ export class ValleyScene {
       this.roof = createRoof(environment, recipe);
       this.object.add(this.roof);
     }
-    this.lights = new GlowSprites(environment, recipe, environment.glowMap.set(valley));
+    this.lights = new GlowSprites(environment, recipe, this.claim());
     this.object.add(this.lights.object);
     if (ground.water !== null) {
       const { size, meander, stream, sea = 0 } = recipe.land;
@@ -125,6 +126,18 @@ export class ValleyScene {
         : kit.plantLayer(placements.id, plant ?? [], levels, placements.items, footing)
     );
     this.layers.forEach((layer) => this.object.add(layer.object));
+  }
+
+  /**
+   * Make the water level, the tone of the ground and the light of fungi, which all scenes of a kit share,
+   * those of this one. A new scene does so itself; call it when another was made and this is the one to be seen.
+   */
+  public claim(): readonly Glower[] {
+    const { environment } = this.kit;
+    const { valley } = this.meshes;
+    environment.waterLevel.value = valley.ground.water ?? -1e4;
+    environment.groundTone.value.setRGB(...this.tone);
+    return environment.glowMap.set(valley);
   }
 
   /** Bring grass and plants in step with the camera. Call it before each frame. */
