@@ -1,4 +1,5 @@
 import { hashUnit } from '../../core/random';
+import { Headland } from '../headland';
 import type { PlacedPlant } from '../ValleyRecipe';
 import { placed, plants, trees, valley, type ValleyDefinition } from '../sketch';
 
@@ -20,6 +21,16 @@ function rows(lanes: readonly number[], from: number, to: number, step: number):
     })
   );
 }
+
+const COAST = { sea: 460, shore: 33, bluff: 3.4, headland: 31, headlandWidth: 58, headlandFrom: -76, headlandTo: -10, headlandReach: 42 } as const;
+const COAST_SEED = 27;
+
+/** Scrub in the turf along the crest of the headland, bent low. */
+const CREST_SCRUB: readonly PlacedPlant[] = Array.from({ length: 34 }, (_, index): PlacedPlant => {
+  const chance = (key: number): number => hashUnit(COAST_SEED, index, key);
+  const [x, z] = Headland.of(COAST, COAST_SEED)?.outward(6 + index * 2.1 + chance(1) * 3, 11 - chance(2) * 17) ?? [0, 0];
+  return { kind: 'shrub', id: chance(3) > 0.3 ? 'salt_thorn' : 'heath', x, z, size: 0.45 + 0.75 * chance(4), turn: chance(5) * Math.PI * 2, variant: Math.floor(chance(6) * 2) };
+});
 
 export const WYRMREACH: readonly ValleyDefinition[] = [
   valley('wyrmreach-gray-crust', 'Gray crust', 'Broken bone-gray plain with cloven crystals and dead trees', 'summer', {
@@ -54,16 +65,17 @@ export const WYRMREACH: readonly ValleyDefinition[] = [
     soil: ['#2a1c30', '#1c1424', '#241a2a']
   }, { realm: 'wyrmreach', style: 'painted', leaf: { canopy: 0.6 }, start: { x: 0, z: 48, yaw: 0, pitch: 0.12 } }),
   valley('wyrmreach-storm-coast', 'Storm coast', 'Salt grass and leaning scrub on a headland before a storm sea', 'summer', {
-    seed: 27,
+    seed: COAST_SEED,
     light: ['gale', 160, 11, 0, 0.6],
-    land: { relief: 7, floorWidth: 110, meander: 5, roughness: 0.6, stream: 0, sea: 460, shore: 33, bluff: 3.4, headland: 31, headlandWidth: 58, headlandFrom: -76, headlandTo: -10, headlandReach: 42, rocks: 0.8 },
+    land: { relief: 7, floorWidth: 110, meander: 5, roughness: 0.6, stream: 0, ...COAST, rocks: 0.8 },
     planting: { treeDensity: 2, groves: 0.5, clearing: 8, shrubDensity: 2, understoryDensity: 3, grassCover: 1, backdrop: 0, stoneDensity: 1.5, swept: 0.75, sweptTo: 15 },
     trees: [{ species: 'salt_thorn', weight: 3, scale: 0.7 }, { species: 'split_crystal', weight: 0, shape: WRONG }],
     shrubs: [{ species: 'salt_thorn', weight: 3, scale: 0.4 }, { species: 'heath', weight: 2 }],
     understory: plants(['coastal_samphire_tuft', 1]),
     placed: [
       ...placed('tree', ['salt_thorn', -5, 44.4, 1.15, 0.4, 0], ['salt_thorn', -6.6, 42.6, 1.2, 3, 1], ['salt_thorn', -9.4, 39, 1.1, 4, 2], ['salt_thorn', -13, 35, 1, 1, 0], ['salt_thorn', 6.4, 40.6, 0.85, 2, 1], ['salt_thorn', 11, 38.5, 1, 5, 0], ['salt_thorn', 15, 35.5, 0.9, 1.5, 2], ['split_crystal', 56, -205, 1.9, 0.5, 0]),
-      ...placed('shrub', ['salt_thorn', 4.2, 45.6, 0.42, 2, 1], ['salt_thorn', -3, 45.8, 0.36, 1], ['heath', 2.6, 46.2, 1.2, 1], ['heath', -3.6, 44.6, 1.2, 3, 1])
+      ...placed('shrub', ['salt_thorn', 4.2, 45.6, 0.42, 2, 1], ['salt_thorn', -3, 45.8, 0.36, 1], ['heath', 2.6, 46.2, 1.2, 1], ['heath', -3.6, 44.6, 1.2, 3, 1]),
+      ...CREST_SCRUB
     ],
     path: { width: 1.5, color: '#5a5145', wear: 0.9, depth: 0.12, ridge: 0.35, puddles: 1 },
     grass: 'storm_tussock',

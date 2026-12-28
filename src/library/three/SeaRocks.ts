@@ -65,8 +65,11 @@ function createRockMaterial(environment: VegetationEnvironment, terrain: ValleyT
     const grown = mix(tone(turf.dark), tone(turf.light), noise(place.xz.mul(3.3)).mul(0.6).add(noise(place.xz.mul(11)).mul(0.4)));
     const splash = oneMinus(smoothstep(wet.low, wet.high, above.add(broad.sub(0.5).mul(wet.uneven)))).toVar();
     const weed = oneMinus(smoothstep(0.1, 0.9, above.add(patch.sub(0.5).mul(1.2))));
-    const dressed = mix(mix(veined.mul(cracks), grown, green.mul(0.85)), tone(wet.weed), weed.mul(0.6));
-    material.colorNode = dressed.mul(mix(float(1), float(wet.dark), splash)).mul(seen.mul(0.85).add(0.15));
+    // Crystals and pits, seen from close by only.
+    const fine = noise(vec2(bed.y.mul(23).add(bed.x.mul(17)), bed.z.mul(27).sub(bed.x.mul(13)))).mul(0.6).add(noise(vec2(bed.y.mul(61).sub(bed.x.mul(47)), bed.z.mul(67).add(bed.x.mul(41)))).mul(0.4));
+    const grainy = mix(float(1), smoothstep(0.25, 0.72, fine).mul(1.05).add(0.45), oneMinus(smoothstep(reach.grain[0], reach.grain[1], away)));
+    const dressed = mix(mix(veined.mul(cracks).mul(grainy), grown, green.mul(0.85)), tone(wet.weed), weed.mul(0.6));
+    material.colorNode = dressed.mul(mix(float(1), float(wet.dark), splash)).mul(seen.mul(0.72).add(0.28));
     material.aoNode = seen;
     material.roughnessNode = mix(mix(float(0.86), float(0.6), environment.wet), float(wet.rough), splash.mul(smoothstep(0.35, 0.6, here).mul(0.6).add(0.4))).max(green.mul(0.9));
     applyShadowLooks(material, environment, false);

@@ -16,7 +16,7 @@ export interface RockMesh {
 /** Metres between points on the side of the land and on that of the open sea, before `step` is applied. */
 const CELL = { near: 0.8, far: 2.6 } as const;
 /** Slopes from which soil gives way to rock, metres rock lies below soil and stands out of the ground, and how far beds stand out of a face. */
-const BARE = { from: 0.72, to: 1.2, below: 0.7, above: 0.3, beds: 0.75 } as const;
+const BARE = { from: 0.5, to: 0.85, below: 0.7, above: 0.3, beds: 0.75 } as const;
 /** Metres below the water where nothing is drawn any more. */
 const SUNK = 1.4;
 
@@ -69,7 +69,7 @@ function headlandRock(terrain: ValleyTerrain, headland: Headland, step: number):
       const patch = gradientNoise(x * 0.23, z * 0.23);
       // The foot of a cliff is washed bare.
       const washed = 1 - smoothstep(1.2, 3.4, height + (patch - 0.5) * 3);
-      const rocky = Math.max(washed, smoothstep(BARE.from, BARE.to, steep + (patch - 0.5) * 0.9));
+      const rocky = Math.max(washed, smoothstep(BARE.from, BARE.to, steep + (patch - 0.5) * 0.6));
       const bed = (height + along(column) * BEDS.along + across * BEDS.across) / 0.85 + fractalNoise(x * 0.09, z * 0.09, 2) * 2;
       const ledge = (smoothstep(0.1, 0.45, fract(bed)) - fract(bed)) * BARE.beds + (gradientNoise(bed * 1.7, along(column) * 0.12) - 0.5) * 1.3;
       const out = lerp(-BARE.below, BARE.above, rocky) + ledge * rocky * smoothstep(0.4, 1.4, steep);
