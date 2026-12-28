@@ -170,9 +170,21 @@ export class Stage {
     }
   }
 
-  /** Build shaders of new objects before they are first drawn. */
-  public async compile(object: Object3D): Promise<void> {
-    await this.picture.compile(object, this.camera, this.scene);
+  /**
+   * Make the shaders of what a group holds before it is first drawn, one child after another: the renderer cannot be stopped within
+   * one, so that is as long as it takes to give up. Children it did not come to get theirs when they are drawn.
+   */
+  public async compile(group: Object3D, signal: AbortSignal): Promise<void> {
+    for (const child of [...group.children]) {
+      signal.throwIfAborted();
+      try {
+        await this.picture.compile(child, this.camera, this.scene);
+      } catch (cause) {
+        const part = child.name || child.children[0]?.name || child.type;
+        throw new Error(`No shaders for "${part}" with ${this.isWebGPU ? 'WebGPU' : 'WebGL 2'}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+      }
+    }
+    signal.throwIfAborted();
   }
 
   private get scale(): number {

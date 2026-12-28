@@ -1,8 +1,8 @@
-import { PerspectiveCamera, Scene, type Object3D, type WebGPURenderer } from 'three/webgpu';
+import { Group, Object3D, PerspectiveCamera, Scene, type WebGPURenderer } from 'three/webgpu';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { projectFrom, type ProjectState } from '../src/app/ProjectState';
 import { SceneDirector } from '../src/app/SceneDirector';
-import type { Stage } from '../src/engine/Stage';
+import { Stage } from '../src/engine/Stage';
 import { buildValley, findValley, VegetationBuilder, type ValleyRecipe } from '../src/library';
 import { ValleyScene } from '../src/library/three/ValleyScene';
 import { ValleyWorld } from '../src/library/three/ValleyWorld';
@@ -55,7 +55,7 @@ function lab() {
     setLight: () => undefined,
     setQuality: () => undefined,
     renewShaders: () => Promise.resolve(),
-    compile: (object: Object3D) => new Promise<void>((resolve, reject) => compiles.push({ name: object.name, signal: undefined, done: () => resolve(), fail: reject }))
+    compile: (object: Object3D, signal: AbortSignal) => new Promise<void>((resolve, reject) => compiles.push({ name: object.name, signal, done: () => resolve(), fail: reject }))
   };
   const director = new SceneDirector(stage as unknown as Stage, kit);
   const errors: unknown[] = [];
@@ -123,6 +123,7 @@ describe('changing scenes in the Lab', () => {
     expect(here.compiles).toHaveLength(2);
     expect(here.water()).toBeCloseTo(wet);
     void here.director.show(A);
+    expect(last(here.compiles).signal?.aborted).toBe(true);
     last(here.compiles).done();
     await shown;
     expect(here.valleys()).toEqual([first]);
@@ -192,6 +193,28 @@ describe('changing scenes in the Lab', () => {
     expect([here.valleys().length, stands.length]).toEqual([1, 1]);
   });
 
+  it('keeps the scene that stands, and says so, when shaders cannot be made', async () => {
+    const here = lab();
+    void here.director.show(A);
+    await settle(here);
+    await soon();
+    const [first] = here.valleys();
+    const shown = here.director.show(B);
+    await soon();
+    last(builds).done(dry);
+    await soon();
+    last(here.compiles).fail(new Error('no shaders'));
+    await shown;
+    expect(here.errors).toEqual([new Error('no shaders')]);
+    expect(here.valleys()).toEqual([first]);
+    expect(here.water()).toBeCloseTo(wet);
+    // It is not taken for shown, so it can be tried again.
+    void here.director.show(B);
+    await settle(here, dry);
+    await soon();
+    expect(here.valleys()[0]).not.toBe(first);
+  });
+
   it('hears a wish made at the very end of the one before', async () => {
     const here = lab();
     let next: Promise<void> | null = null;
@@ -207,6 +230,32 @@ describe('changing scenes in the Lab', () => {
     await settle(here);
     await next;
     expect(here.valleys()).toHaveLength(1);
+  });
+});
+
+describe('making shaders', () => {
+  const group = new Group().add(...['ground', 'grass', 'water'].map((name) => Object.assign(new Object3D(), { name })));
+  const compile = (one: (child: Object3D) => Promise<void>, signal: AbortSignal): Promise<void> =>
+    Stage.prototype.compile.call({ isWebGPU: true, picture: { compile: one } } as unknown as Stage, group, signal);
+
+  it('stops after the part it is at when they are no longer wanted', async () => {
+    const end = new AbortController();
+    const made: string[] = [];
+    const work = compile(async ({ name }) => {
+      made.push(name);
+      if (name === 'grass') {
+        end.abort();
+      }
+    }, end.signal);
+    const error: unknown = await work.catch((reason: unknown) => reason);
+    expect(end.signal.aborted).toBe(true);
+    expect(error).toBe(end.signal.reason);
+    expect(made).toEqual(['ground', 'grass']);
+  });
+
+  it('tells which part failed, and where', async () => {
+    const work = compile(({ name }) => (name === 'water' ? Promise.reject(new Error('too many textures')) : Promise.resolve()), new AbortController().signal);
+    await expect(work).rejects.toThrow('No shaders for "water" with WebGPU: too many textures');
   });
 });
 

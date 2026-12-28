@@ -203,13 +203,12 @@ export class SceneDirector {
       }
       if (grown.value !== null) {
         land = this.stageLand(grown.value, state);
-        await this.warm(land.object);
-        signal.throwIfAborted();
+        await this.stage.compile(this.withHidden(land.object), signal);
       }
       if (stand !== null) {
-        await this.warm(new Group().add(...stand.layers.map(({ object }) => object)));
-        signal.throwIfAborted();
+        await this.stage.compile(this.withHidden(new Group().add(...stand.layers.map(({ object }) => object))), signal);
       }
+      signal.throwIfAborted();
     } catch (error) {
       land?.dispose();
       stand?.layers.forEach((layer) => layer.dispose());
@@ -266,11 +265,6 @@ export class SceneDirector {
     this.grassKey = '';
     land.claim();
     this.stage.scene.add(land.object);
-  }
-
-  /** Make the shaders of what is not on stage yet. Without them it is still drawn, after a pause. */
-  private async warm(object: Object3D): Promise<void> {
-    await this.stage.compile(this.withHidden(object)).catch(() => undefined);
   }
 
   /** Layers hide meshes that draw nothing yet; shaders are made for those too. */
