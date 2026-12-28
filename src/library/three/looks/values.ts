@@ -90,9 +90,9 @@ export const LOOK_VALUES = {
   /** Breakers: metres from one to the next, how many of them pass in a second, their height in metres, the share of one that is its steep face, the depths where they begin and are whole with the z to seaward where they fade, and how far their rows bend. */
   breakers: { metres: 11.5, pace: 0.16, tall: 1.5, face: 0.2, reach: [0.15, 1.7, 45, 110], bend: [22, 5] },
   /** Torn storm cloud: how far its streaks turn from the light in radians, noise along and across them, how far they are bent, how flat the layer lies, the thickness where light comes through and where none does, where in the noise the second hue sets in, and showers below it. */
-  tornSky: { turn: 0.42, stretch: [0.7, 2.3], warp: 1.1, flat: 0.17, thin: [0.29, 0.57], blushFrom: [0.42, 0.62], light: 0.5, showers: { wide: 3.1, fine: 34, slant: 0.7, high: 0.3, dark: 0.26 } },
+  tornSky: { turn: 0.42, stretch: [0.7, 2.3], warp: 1.1, flat: 0.17, thin: [0.29, 0.57], blushFrom: [0.42, 0.62], light: 0.43, showers: { wide: 3.1, fine: 34, slant: 0.7, high: 0.3, dark: 0.26 } },
   /** Puddles: where in the noise one begins, how soft its rim is, how much sooner a worn path fills, the tone of its bed, what soaked soil keeps of its colour and its roughness, and the metres above the water between which a beach dries. */
-  puddles: { from: 0.655, soft: 0.03, path: 0.17, tone: [0.016, 0.017, 0.018], damp: 0.62, rough: 0.78, shore: [0.2, 0.75] },
+  puddles: { from: 0.655, soft: 0.03, path: 0.09, tone: [0.016, 0.017, 0.018], damp: 0.62, rough: 0.78, shore: [0.2, 0.75] },
   /** Drops the wind drives past the eye: how many, the metres they fill, their length and width, metres they fall for each one sideways, how much of them is seen, that of the clouds, and their pace; clouds of spray over the surf: how many, their metres across and how long one lasts. */
   spray: { drops: 5200, box: [22, 11, 22], streak: [0.95, 0.0042], fall: 1.15, faint: 0.17, veil: 0.22, pace: 9, clouds: 60, cloud: [9, 21], seconds: 6 },
   /** Gusts in tall grain: the gust at which its tone stays as it is, and how far crest and trough differ. */

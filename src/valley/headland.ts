@@ -106,8 +106,8 @@ export interface ShoreRock {
   readonly seed: number;
 }
 
-/** Tries on 1000 square metres of shore, depths in which blocks lie, and metres of their groups. */
-const BLOCKS = { tries: 300, deepest: -1.5, highest: 1.5, group: 11, path: 3.4 } as const;
+/** Tries on 1000 square metres of shore, heights in which blocks lie, metres of their groups and beside a path, and the size of those that gather rubble. */
+const BLOCKS = { tries: 230, deepest: -1.5, highest: 1.5, group: 11, path: 3.4, rubble: 1.1 } as const;
 
 /** Blocks that lie in groups along the shore and thick below the headland. They follow from the land, so nothing has to store them. */
 export function shoreRocks(terrain: ValleyTerrain, seed: number): ShoreRock[] {
@@ -135,6 +135,13 @@ export function shoreRocks(terrain: ValleyTerrain, seed: number): ShoreRock[] {
       continue;
     }
     found.push({ center: [x, y + metres * 0.14, z], size: [metres, metres * lerp(0.42, 0.8, flat), metres * lerp(0.6, 0.95, 1 - flat)], turn: turn * TAU, seed: index });
+    // What broke off a large block lies against it.
+    const pieces = metres < BLOCKS.rubble ? 0 : 3 + Math.floor(random() * 4);
+    for (let piece = 0; piece < pieces; piece += 1) {
+      const [round, own, out] = [random() * TAU, metres * lerp(0.16, 0.5, random() ** 1.6), metres * lerp(0.85, 1.3, random())];
+      const [px, pz] = [x + Math.cos(round) * out, z + Math.sin(round) * out];
+      found.push({ center: [px, terrain.height(px, pz) + own * 0.2, pz], size: [own, own * 0.62, own * 0.8], turn: random() * TAU, seed: index * 11 + piece });
+    }
   }
   return found;
 }
