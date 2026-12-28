@@ -3,7 +3,9 @@ import { normalizeProject, projectFrom } from '../src/app/ProjectState';
 import { findValley, generateValley, groundHeight, PLACEMENT_STRIDE, VALLEYS } from '../src/library';
 import { LIGHTS } from '../src/library/three';
 import { controlGroups } from '../src/ui/ParameterCatalog';
+import { shoreRocks } from '../src/valley/headland';
 import { hillHeight } from '../src/valley/hills';
+import { buildRocks } from '../src/valley/rockMesh';
 import { ValleyTerrain } from '../src/valley/ValleyTerrain';
 
 const COASTS = ['frostgard-fjord', 'wyrmreach-storm-coast'] as const;
@@ -64,6 +66,36 @@ describe('a sea', () => {
   });
 });
 
+describe('a headland', () => {
+  const { land, seed } = findValley('wyrmreach-storm-coast').recipe;
+  const terrain = new ValleyTerrain(land, seed);
+
+  it('is left out of land that has none', () => {
+    const plain = new ValleyTerrain({ ...land, headland: 0, rocks: 0 }, seed);
+    expect(plain.headland).toBeNull();
+    expect(shoreRocks(plain, seed)).toEqual([]);
+    expect(terrain.height(60, 10)).toBe(plain.height(60, 10));
+  });
+
+  it('rises out of the sea and keeps the ground below its rock', () => {
+    const headland = terrain.headland as NonNullable<typeof terrain.headland>;
+    const [x, z] = headland.outward(headland.length * 0.4, 0);
+    expect(headland.height(x, z)).toBeGreaterThan(15);
+    expect(headland.footing(x, z)).toBeLessThanOrEqual(headland.height(x, z));
+    const [along, across] = headland.inward(...headland.outward(12, -7));
+    expect([along, across]).toEqual([expect.closeTo(12), expect.closeTo(-7)]);
+  });
+
+  it('has a sound mesh that is the same every time, and a lighter one', () => {
+    const rocks = shoreRocks(terrain, seed);
+    expect(shoreRocks(new ValleyTerrain(land, seed), seed)).toEqual(rocks);
+    const [fine, coarse] = [buildRocks(terrain, rocks), buildRocks(terrain, rocks, 1.75)];
+    expect(coarse.indices.length).toBeLessThan(fine.indices.length * 0.6);
+    expect(fine.positions.every(Number.isFinite) && fine.normals.every(Number.isFinite)).toBe(true);
+    expect(fine.indices.reduce((most, index) => Math.max(most, index), 0)).toBe(fine.shades.length - 1);
+  });
+});
+
 it('leans all scrub of a windy coast the same way', () => {
   const { placements } = generateValley(findValley('wyrmreach-storm-coast').recipe, 65);
   const leans = placements.filter(({ id }) => id === 'salt_thorn').flatMap(({ items }) => Array.from({ length: items.length / PLACEMENT_STRIDE }, (_, index) => items[index * PLACEMENT_STRIDE + 7]));
@@ -75,7 +107,7 @@ describe('northern lights, ice, swell and spray', () => {
   it('are off unless a light or a scene asks for them', () => {
     expect(Object.entries(LIGHTS).filter(([, { aurora = 0, stars = 0 }]) => aurora + stars > 0).map(([id]) => id)).toEqual(['polar', 'boreal']);
     VALLEYS.filter(({ id }) => !(COASTS as readonly string[]).includes(id)).forEach(({ id }) => {
-      expect(projectFrom({ kind: 'scene', id })).toMatchObject({ light: { aurora: 0, stars: 0 }, water: { ice: 0, swell: 0, foam: 0, spray: 0 }, land: { sea: 0 } });
+      expect(projectFrom({ kind: 'scene', id })).toMatchObject({ light: { aurora: 0, stars: 0 }, water: { ice: 0, swell: 0, breakers: 0, foam: 0, spray: 0 }, land: { sea: 0, headland: 0, rocks: 0 }, surface: { pathPuddles: 0 } });
     });
   });
 
@@ -83,7 +115,7 @@ describe('northern lights, ice, swell and spray', () => {
     const fjord = projectFrom({ kind: 'scene', id: 'frostgard-fjord' });
     expect(fjord).toMatchObject({ light: { aurora: 1, ribbon: 1, stars: 0.7 }, water: { ice: 1 } });
     const coast = projectFrom({ kind: 'scene', id: 'wyrmreach-storm-coast' });
-    expect(coast).toMatchObject({ water: { foam: 1 }, wind: { bearing: 15 }, style: { id: 'storm' } });
+    expect(coast).toMatchObject({ water: { foam: 0.7, breakers: 1 }, wind: { bearing: 15 }, style: { id: 'storm' } });
     expect(normalizeProject(JSON.parse(JSON.stringify(coast)))).toEqual(coast);
     const ids = controlGroups(coast).flatMap(({ controls }) => controls.map(({ id }) => id));
     expect(ids).toEqual(expect.arrayContaining(['light.aurora', 'light.stars', 'water.ice', 'water.swell', 'water.foam', 'water.spray', 'land.sea', 'planting.swept']));

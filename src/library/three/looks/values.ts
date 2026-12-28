@@ -107,8 +107,16 @@ export const LOOK_VALUES = {
   swell: { waves: [[34, 1.5, 0], [21, 0.75, 0.35], [9.5, 0.26, -0.5], [4.3, 0.1, 0.8]], sharp: 2.3, inshore: 0.7, shoal: 1.9 },
   /** Where crests break, the share of streaks between them, and surf: lines for each metre of depth, their pace, and the depths where they rise and where the last of them washes the sand. */
   foam: { breaks: [0.5, 0.66], streaks: 0.3, surf: { lines: 1.5, pace: 0.22, from: 2.3, wash: 0.35 } },
-  /** Drops the wind drives past the eye: how many, the metres they fill, their length and width and pace; clouds of spray over the surf: how many, their metres across and how long one lasts. */
-  spray: { drops: 2200, box: [24, 10, 24], streak: [0.34, 0.006], pace: 7, clouds: 60, cloud: [9, 21], seconds: 6 },
+  /** Rock by the sea: dark, middle and pale stone, warm and rose beds; metres above the water it is wet for sure and at most, how unevenly, what is left of its colour, its roughness and the weed at the waterline; metres of its relief; its finest step in metres and against the distance, and the metres where grain fades; turf and lichen on it and the metres above the water where they begin and are whole. */
+  seaRock: { tones: ['#34383f', '#7b7b85', '#bcb5ae', '#a67a4c', '#96605a'], wet: { low: 1, high: 3.4, uneven: 3, dark: 0.66, rough: 0.55, weed: '#1c1f16' }, relief: 0.34, reach: { least: 0.05, pixel: 0.0016, grain: [12, 45] }, turf: { from: 3, to: 6.5, dark: '#30371c', light: '#808044' } },
+  /** Breakers: metres from one to the next, how many of them pass in a second, their height in metres, the share of one that is its steep face, the depths where they begin and are whole with the z to seaward where they fade, and how far their rows bend. */
+  breakers: { metres: 11.5, pace: 0.16, tall: 1.5, face: 0.2, reach: [0.15, 1.7, 45, 110], bend: [22, 5] },
+  /** Torn storm cloud: how far its streaks turn from the light in radians, noise along and across them, how far they are bent, how flat the layer lies, the thickness where light comes through and where none does, where in the noise the second hue sets in, and showers below it. */
+  tornSky: { turn: 0.42, stretch: [0.7, 2.3], warp: 1.1, flat: 0.17, thin: [0.29, 0.57], blushFrom: [0.42, 0.62], light: 0.43, showers: { wide: 3.1, fine: 34, slant: 0.7, high: 0.3, dark: 0.26 } },
+  /** Puddles: where in the noise one begins, how soft its rim is, how much sooner a worn path fills, the tone of its bed, what soaked soil keeps of its colour and its roughness, and the metres above the water between which a beach dries. */
+  puddles: { from: 0.655, soft: 0.03, path: 0.09, tone: [0.016, 0.017, 0.018], damp: 0.62, rough: 0.78, shore: [0.2, 0.75] },
+  /** Drops the wind drives past the eye: how many, the metres they fill, their length and width, metres they fall for each one sideways, how much of them is seen, that of the clouds, and their pace; clouds of spray over the surf: how many, their metres across and how long one lasts. */
+  spray: { drops: 5200, box: [22, 11, 22], streak: [0.95, 0.0042], fall: 1.15, faint: 0.17, veil: 0.22, pace: 9, clouds: 60, cloud: [9, 21], seconds: 6 },
   /** Gusts in tall grain: the gust at which its tone stays as it is, and how far crest and trough differ. */
   gustWaves: { rest: 0.3, depth: 0.95 },
   /** Fields on far hills: their turn, width of a hedge between two, colours of pasture, stubble, ploughed earth and hedge, where in chance each begins, and metres over which they set in. */

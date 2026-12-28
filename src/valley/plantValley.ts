@@ -19,6 +19,9 @@ const START_ROOM = 2.6;
 /** Metres beside a path and round a trunk where plants of the verge stand. */
 const VERGE = { path: 1.7, trunk: 1.6 } as const;
 
+/** Places in metres round a plant on a headland, and how much higher or lower the ground may lie there. */
+const LEDGE = { around: [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]], most: 0.5 } as const;
+
 export interface PlantedValley {
   readonly placements: readonly Placements[];
   /** Crowns, to shade the grass and the soil. */
@@ -45,7 +48,12 @@ export function plantValley(recipe: ValleyRecipe, terrain: ValleyTerrain): Plant
     land.stream <= 0 ? 0 : 1 - smoothstep(water * 0.85, water + 4.5, Math.abs(terrain.fromCentre(x, z)));
   /** Whether something `room` metres wide would stand on the path. */
   const onPath = (x: number, z: number, room: number): boolean => pathShare(recipe, terrain, x, z, room) > 0;
-  const isDry = (x: number, z: number): boolean => terrain.water === null || terrain.height(x, z) > terrain.water + 0.12;
+  /** Faces and ledges of a headland carry nothing. */
+  const isFace = (x: number, z: number): boolean => {
+    const here = terrain.headland === null ? 0 : terrain.height(x, z);
+    return terrain.headland !== null && LEDGE.around.some(([dx, dz]) => Math.abs(terrain.height(x + dx, z + dz) - here) > LEDGE.most);
+  };
+  const isDry = (x: number, z: number): boolean => terrain.water === null || (terrain.height(x, z) > terrain.water + 0.12 && !isFace(x, z));
   const onVerge = (x: number, z: number): boolean => onPath(x, z, VERGE.path) || feet.closeness(x, z, VERGE.trunk) > 0;
   const standsAt = (x: number, z: number, habitat?: Habitat): boolean =>
     habitat === 'verge' ? isDry(x, z) && onVerge(x, z) :

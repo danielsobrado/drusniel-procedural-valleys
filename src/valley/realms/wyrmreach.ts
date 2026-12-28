@@ -1,4 +1,5 @@
 import { hashUnit } from '../../core/random';
+import { Headland } from '../headland';
 import type { PlacedPlant } from '../ValleyRecipe';
 import { placed, plants, trees, valley, type ValleyDefinition } from '../sketch';
 
@@ -20,6 +21,21 @@ function rows(lanes: readonly number[], from: number, to: number, step: number):
     })
   );
 }
+
+const COAST = { sea: 460, shore: 33, bluff: 3.4, headland: 31, headlandWidth: 58, headlandFrom: -76, headlandTo: -10, headlandReach: 42 } as const;
+const COAST_SEED = 27;
+
+/** Scrub in the turf along the crest of the headland, bent low. */
+const CREST_SCRUB: readonly PlacedPlant[] = Array.from({ length: 150 }, (_, index) => index).flatMap((index): PlacedPlant[] => {
+  const chance = (key: number): number => hashUnit(COAST_SEED, index, key);
+  const ridge = Headland.of(COAST, COAST_SEED);
+  const [x, z] = ridge?.outward(6 + index * 0.5 + chance(1) * 3, 12 - chance(2) * 18) ?? [0, 0];
+  const level = (dx: number, dz: number): number => ridge?.footing(x + dx, z + dz) ?? 0;
+  if (Math.hypot(level(1, 0) - level(-1, 0), level(0, 1) - level(0, -1)) > 0.55) {
+    return [];
+  }
+  return [{ kind: 'shrub', id: chance(3) > 0.3 ? 'salt_thorn' : 'heath', x, z, size: 0.45 + 0.75 * chance(4), turn: chance(5) * Math.PI * 2, variant: Math.floor(chance(6) * 2) }];
+});
 
 export const WYRMREACH: readonly ValleyDefinition[] = [
   valley('wyrmreach-gray-crust', 'Gray crust', 'Broken bone-gray plain with cloven crystals and dead trees', 'summer', {
@@ -54,20 +70,20 @@ export const WYRMREACH: readonly ValleyDefinition[] = [
     soil: ['#2a1c30', '#1c1424', '#241a2a']
   }, { realm: 'wyrmreach', style: 'painted', leaf: { canopy: 0.6 }, start: { x: 0, z: 48, yaw: 0, pitch: 0.12 } }),
   valley('wyrmreach-storm-coast', 'Storm coast', 'Salt grass and leaning scrub on a headland before a storm sea', 'summer', {
-    seed: 27,
-    light: ['storm', 168, 7],
-    land: { relief: 7, floorWidth: 110, meander: 5, roughness: 0.6, stream: 0, sea: 460, shore: 33, bluff: 3.4 },
-    planting: { treeDensity: 2, groves: 0.5, clearing: 8, shrubDensity: 2, understoryDensity: 3, grassCover: 1, backdrop: 0, stoneDensity: 1.5, swept: 0.75, sweptTo: 15 },
+    seed: COAST_SEED,
+    light: ['gale', 160, 11, 0, 0.6],
+    land: { relief: 7, floorWidth: 110, meander: 5, roughness: 0.6, stream: 0, ...COAST, rocks: 0.8 },
+    planting: { treeDensity: 2, groves: 0.5, clearing: 8, shrubDensity: 2, understoryDensity: 3, grassCover: 1, backdrop: 0, stoneDensity: 0, swept: 0.75, sweptTo: 15 },
     trees: [{ species: 'salt_thorn', weight: 3, scale: 0.7 }, { species: 'split_crystal', weight: 0, shape: WRONG }],
     shrubs: [{ species: 'salt_thorn', weight: 3, scale: 0.4 }, { species: 'heath', weight: 2 }],
-    understory: plants(['coastal_samphire_tuft', 2], ['coastal_sea_buckthorn', 1]),
+    understory: plants(['coastal_samphire_tuft', 1]),
     placed: [
-      ...placed('tree', ['salt_thorn', -5, 44.4, 1.15, 0.4, 0], ['salt_thorn', -6.6, 42.6, 1.2, 3, 1], ['salt_thorn', -9.4, 39, 1.1, 4, 2], ['salt_thorn', -13, 35, 1, 1, 0], ['salt_thorn', 6.4, 40.6, 0.85, 2, 1], ['salt_thorn', 11, 38.5, 1, 5, 0], ['salt_thorn', 15, 35.5, 0.9, 1.5, 2], ['split_crystal', -46, -205, 1, 0.5, 0]),
+      ...placed('tree', ['salt_thorn', -5, 44.4, 1.15, 0.4, 0], ['salt_thorn', -6.6, 42.6, 1.2, 3, 1], ['salt_thorn', -9.4, 39, 1.1, 4, 2], ['salt_thorn', -13, 35, 1, 1, 0], ['salt_thorn', 6.4, 40.6, 0.85, 2, 1], ['salt_thorn', 11, 38.5, 1, 5, 0], ['salt_thorn', 15, 35.5, 0.9, 1.5, 2], ['split_crystal', 56, -205, 1.9, 0.5, 0]),
       ...placed('shrub', ['salt_thorn', 4.2, 45.6, 0.42, 2, 1], ['salt_thorn', -3, 45.8, 0.36, 1], ['heath', 2.6, 46.2, 1.2, 1], ['heath', -3.6, 44.6, 1.2, 3, 1]),
-      ...placed('plant', ['stone_crag', -9, 25, 1.7, 0.5], ['stone_crag', 12, 20, 2.1, 2.5], ['stone_boulder', 8.5, 24, 1.6, 1], ['stone_slab', -6, 27, 1.8, 3], ['stone_boulder', -13, 21, 1.9, 4])
+      ...CREST_SCRUB
     ],
-    path: { width: 0.7, color: '#948c79', wear: 0.55 },
-    grass: 'salt_grass',
-    soil: ['#6d6858', '#4c483c', '#5b594f']
-  }, { realm: 'wyrmreach', style: 'storm', wind: { bearing: 15, strength: 2.3, gusts: 0.7, speed: 1.5 }, water: { swell: 1.6, foam: 1, spray: 1, ripples: 1.3 }, leaf: { transmission: 0.25, canopy: 0.4 }, start: { x: 0, z: 49, yaw: 0, pitch: -0.02 } })
+    path: { width: 1.5, color: '#5a5145', wear: 0.9, depth: 0.12, ridge: 0.35, puddles: 1 },
+    grass: 'storm_tussock',
+    soil: ['#4f493c', '#343028', '#45423b']
+  }, { realm: 'wyrmreach', style: 'storm', wind: { bearing: 15, strength: 2.3, gusts: 0.7, speed: 1.5 }, water: { swell: 0.9, breakers: 1, foam: 0.7, spray: 1, ripples: 1.3 }, leaf: { transmission: 0.25, canopy: 0.4 }, start: { x: 0, z: 43, yaw: 0, pitch: 0.03 } })
 ];

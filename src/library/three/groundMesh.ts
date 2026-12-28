@@ -10,6 +10,7 @@ import { floorCover, slush, trackColour, trodden } from './looks/floor';
 import { farFields } from './looks/fields';
 import { cartRoad, clods } from './looks/road';
 import { gustWaves, meadowPatches } from './looks/meadow';
+import { rainPuddles } from './looks/puddles';
 import { applyShadowLooks } from './looks/shadows';
 import { LOOK_VALUES } from './looks/values';
 import { cameraPosition, float, max, mix, normalize, normalWorldGeometry, oneMinus, positionWorld, pow, smoothstep, texture, transformNormalToView, uniform, vec2, vec3, vec4, type ShaderNode } from './tsl';
@@ -42,6 +43,8 @@ export interface GroundLook {
   readonly crags?: number;
   /** Stones, clods and straw on its path, 0..1; plain earth when left out. */
   readonly loose?: number;
+  /** Rain that stands on it, most of it on the path, 0..1. */
+  readonly puddles?: number;
   /** Fields of so many metres beyond the borders of the land. */
   readonly fields?: { readonly metres: number; readonly half: readonly [number, number] };
 }
@@ -163,7 +166,9 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const level = bumps(environment, place, 0.05).mul(near);
     const uneven = (strewn === null ? level : level.mul(oneMinus(strewn.leaves)).add(strewn.slope.mul(near))).mul(oneMinus(lying.mul(0.75))).add(drifted.mul(lying).mul(smoothstep(0.6, 0.86, normalWorldGeometry.y)));
     const cut = path === undefined ? uneven : uneven.add(rutted);
-    const slope = plates === null ? cut : cut.add(plates.xy);
+    const rain = (look.puddles ?? 0) > 0 ? rainPuddles(environment, place, path?.w ?? float(0), look.puddles as number, look.water ?? null) : null;
+    const broad = plates === null ? cut : cut.add(plates.xy);
+    const slope = rain === null ? broad : broad.mul(oneMinus(rain.water));
     const bent = normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y)));
     material.normalNode = transformNormalToView(cliff === null ? bent : normalize(mix(bent, cliff.normal, crags)));
     // Crowns hide the sky, not the sun, whose shadows are drawn apart.
@@ -173,12 +178,13 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const dropped = smoothstep(...specks.line, noise(place.mul(vec2(...specks.metre))).add(canopy.mul(specks.canopy))).mul(smoothstep(0.1, 0.5, canopy)).mul(near);
     const bright = environment.snowColor.mul(feet === undefined ? float(1) : oneMinus(feet.x.mul(hollow)));
     const settled = mix(bright, vec3(...specks.color), dropped.mul(specks.share));
-    material.colorNode = vec4(mix(paved, settled, lying).mul(dim), 1);
+    material.colorNode = vec4(mix(rain?.color(paved) ?? paved, settled, lying).mul(dim), 1);
+    material.roughnessNode = rain?.roughness ?? null;
     // Wet banks mirror what shines above them, in glints and more of it from a low eye.
     const { strength, least } = LOOK_VALUES.wetGlow;
     const low = pow(oneMinus(cameraPosition.sub(positionWorld).normalize().dot(normalWorldGeometry).clamp()), 4).add(least);
     const shining = environment.glowAt(positionWorld).mul(oneMinus(shore)).mul(low).mul(smoothstep(0.35, 0.8, fine)).mul(strength);
-    material.emissiveNode = environment.glowOn(mix(paved, settled, lying)).add(shining);
+    material.emissiveNode = rain === null ? environment.glowOn(mix(paved, settled, lying)).add(shining) : environment.glowOn(mix(paved, settled, lying)).add(shining).add(rain.mirror);
     applyShadowLooks(material, environment, false);
   });
   return {

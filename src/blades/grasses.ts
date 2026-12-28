@@ -82,6 +82,9 @@ export const GRASSES: readonly GrassDefinition[] = [
   grass('salt_grass', 'Salt grass', 0, 'slender', ['#5f5a42', '#c2b891', '#a89a74'], {
     shortHeight: 0.18, tallHeight: 0.6, width: 0.034, density: 74, patchMeters: 8, patchwork: 0.35, bend: 1, splay: 0.4, tufts: 0.7, lean: 0.9, gaps: 0.6, seedHeads: 0.08, joints: 6, reach: 0.85, roll: 0.4, gloss: 0.2, variety: 0.5, dryPatches: 0.6
   }),
+  grass('storm_tussock', 'Storm tussock', 0, 'slender', ['#31371c', '#848353', '#8d6c3c'], {
+    shortHeight: 0.07, tallHeight: 0.74, width: 0.034, density: 57, patchMeters: 5, patchwork: 0.9, bend: 0.62, splay: 1, twist: 0.7, tufts: 0.92, lean: 0.55, mounds: 0.8, gaps: 0.45, seedHeads: 0.16, seedHeight: 1.3, joints: 5, reach: 0.75, roll: 0.3, gloss: 0.15, variety: 0.9, dryPatches: 0.75
+  }),
   grass('silver_grass', 'Silver grass', 12, 'strap', ['#14260d', '#3a5722', '#7d5a2a'], {
     shortHeight: 1.25, tallHeight: 1.85, width: 0.11, density: 80, patchMeters: 9, bend: 1.65, splay: 0.35, twist: 0.5, tufts: 0.6, lean: 0.5, mounds: 0.4, gaps: 0,
     seedHeads: 0, seedHeight: 0.9, variety: 0.8, rootLight: 0.12, dryPatches: 0.12, joints: 8, roll: 0.8, gloss: 0.5, plumes: 0.045, plumeLength: 0.52, plumeWidth: 0.64, plumeTone: 0.05

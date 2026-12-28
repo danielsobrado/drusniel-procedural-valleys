@@ -142,7 +142,7 @@
   "pale": {
     "label": "Pale dust",
     "sun": "#efe2cb",
-    "sunPower": 3,
+    "sunPower": 2.2,
     "zenith": "#6d7073",
     "horizon": "#b7aea0",
     "glow": "#e9d9bb",
@@ -272,6 +272,27 @@
     "clouds": 0.8,
     "disc": 0,
     "deck": 1
+  },
+  "gale": {
+    "label": "Torn storm sky",
+    "sun": "#fff0dc",
+    "sunPower": 3,
+    "zenith": "#1c232d",
+    "horizon": "#565e69",
+    "glow": "#f7f1e2",
+    "cloud": "#59646a",
+    "air": "#515963",
+    "fog": 0.35,
+    "bounce": "#45433f",
+    "fillPower": 8.6,
+    "exposure": 1.05,
+    "azimuth": 160,
+    "elevation": 11,
+    "haze": 0.19,
+    "clouds": 0.8,
+    "disc": 0,
+    "torn": 1,
+    "blush": "#a45c58"
   },
   "fair": {
     "label": "Fair weather",

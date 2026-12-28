@@ -1,6 +1,8 @@
 import { resolveTreeShape } from '../trees/generateTree';
 import { findPlant } from '../understory/plants';
 import type { GeneratedValley } from '../valley/generateValley';
+import { shoreRocks } from '../valley/headland';
+import { ValleyTerrain } from '../valley/ValleyTerrain';
 import { PLACEMENT_STRIDE } from '../valley/ValleyRecipe';
 import { layerJob } from './buildValley';
 
@@ -24,7 +26,10 @@ const STEP = 0.45;
 
 /** Trunks and large stones of a valley, for a physics engine or `ColliderMap`. */
 export function valleyColliders({ placements, recipe }: GeneratedValley): Collider[] {
-  return placements.flatMap((entry): Collider[] => {
+  const blocks = shoreRocks(new ValleyTerrain(recipe.land, recipe.seed), recipe.seed)
+    .filter(({ size }) => size[1] * 0.8 > STEP)
+    .map(({ center: [x, y, z], size }): Collider => ({ kind: 'stone', id: 'shore_rock', x, y: y - size[1], z, radius: size[0] * 0.72, height: size[1] * 2 }));
+  return [...blocks, ...placements.flatMap((entry): Collider[] => {
     const { kind, id, items } = entry;
     const body = bodyOf();
     if (body === null) {
@@ -50,7 +55,7 @@ export function valleyColliders({ placements, recipe }: GeneratedValley): Collid
       const { trunkRadius, stems, height } = resolveTreeShape(grown.job.recipe);
       return { kind: 'trunk', radius: trunkRadius * (stems > 1 ? 2.2 : 1.15), height };
     }
-  });
+  })];
 }
 
 /** Finds the colliders near a place, and keeps a walker out of them. */

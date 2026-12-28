@@ -124,6 +124,12 @@ labels:
     peaks: Mountains across the sea (m)
     shore: Place of the shore (m)
     bluff: Height behind the shore (m)
+    headland: Headland height (m)
+    headlandWidth: Headland width (m)
+    headlandFrom: Root of the headland (m)
+    headlandTo: Point of the headland (m)
+    headlandReach: Headland out to sea (m)
+    rocks: Rocks on the shore
     step: Step across the valley (m)
     stepAt: Place of the step (m)
   planting:
@@ -143,6 +149,7 @@ labels:
     pathDepth: Sunk below its banks (m)
     pathRidge: Ridge between its ruts
     pathLoose: Stones and straw on it
+    pathPuddles: Puddles on it
     crust: Cracked crust
     crustPlate: Size of a plate (m)
     fields: Fields on the hills (m, 0 = none)
@@ -198,6 +205,7 @@ labels:
     duckweed: Duckweed
     ice: Dark cracked ice
     swell: Swell of a sea
+    breakers: Breakers
     foam: Crests and surf
     spray: Driven spray and rain
   floor:

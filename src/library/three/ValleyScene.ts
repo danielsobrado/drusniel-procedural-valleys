@@ -17,6 +17,7 @@ import { createSurroundings } from './surroundings';
 import { createRoof } from './cavern';
 import type { Glower } from './GlowMap';
 import { GlowSprites } from './GlowSprites';
+import { hasSeaRocks, SeaRocks } from './SeaRocks';
 import { Spray } from './Spray';
 import { ValleyTerrain } from '../../valley/ValleyTerrain';
 import type { VegetationLayer } from './VegetationLayer';
@@ -61,6 +62,7 @@ export class ValleyScene {
   private readonly hills: Mesh | null = null;
   private readonly range: Mesh | null = null;
   private readonly spray: Spray | null = null;
+  private readonly rocks: SeaRocks | null = null;
   private readonly roof: Mesh | null = null;
   private readonly lights: GlowSprites;
   private readonly tone: readonly [number, number, number];
@@ -83,7 +85,7 @@ export class ValleyScene {
     this.view.turns = this.turns;
     this.ground = mappedGround(ground, valley.contacts, valley);
     this.soil = createGroundMaterial(environment, this.ground, palette ?? grass.palette, reach?.far ?? 64, {
-      picture: kit.textures.ground(), leaves: kit.textures.litter(), water: ground.water, crust: recipe.crust, crags: recipe.land.crags ?? 0, loose: recipe.path?.loose ?? 0, ...(recipe.fields !== undefined && { fields: { metres: recipe.fields, half: [ground.size / 2, ground.length / 2] } })
+      picture: kit.textures.ground(), leaves: kit.textures.litter(), water: ground.water, crust: recipe.crust, crags: recipe.land.crags ?? 0, loose: recipe.path?.loose ?? 0, puddles: recipe.path?.puddles ?? 0, ...(recipe.fields !== undefined && { fields: { metres: recipe.fields, half: [ground.size / 2, ground.length / 2] } })
     });
     this.tone = meanSurface(ground.surface);
     this.land = new GroundTiles(ground, this.soil.material);
@@ -108,8 +110,14 @@ export class ValleyScene {
       this.water = createWater(environment, this.ground, ground.water, ground.length, Math.min(size, meander * 2 + stream * 3 + 24), coast);
       this.object.add(this.water);
       if (coast !== undefined) {
-        this.spray = new Spray(environment, new ValleyTerrain(recipe.land, recipe.seed), recipe.seed);
+        const terrain = new ValleyTerrain(recipe.land, recipe.seed);
+        this.spray = new Spray(environment, terrain, recipe.seed);
         this.object.add(this.spray.object);
+        if (hasSeaRocks(terrain)) {
+          this.rocks = new SeaRocks(environment, terrain, recipe.seed);
+          this.rocks.setDetail(detail);
+          this.object.add(this.rocks.mesh);
+        }
       }
     }
     this.blades = new BladeField(environment, {
@@ -191,6 +199,7 @@ export class ValleyScene {
   /** Change how far details reach, and where and how billboards take over. */
   public setDetail(settings: Partial<DetailSettings>): void {
     Object.assign(this.view, settings);
+    this.rocks?.setDetail(this.view.detail);
     this.turns.forget();
     // The ground is dear to shade and mostly under grass, so it waits until that is drawn.
     [...this.land.object.children, ...(this.hills === null ? [] : [this.hills]), ...(this.range === null ? [] : [this.range]), ...(this.roof === null ? [] : [this.roof])].forEach((mesh) => (mesh.renderOrder = this.view.nearFirst ? 1 : 0));
@@ -215,6 +224,7 @@ export class ValleyScene {
     this.soil.material.dispose();
     (this.roof?.material as MeshStandardNodeMaterial | undefined)?.dispose();
     this.spray?.dispose();
+    this.rocks?.dispose();
     this.lights.dispose();
     (this.water?.material as MeshStandardNodeMaterial | undefined)?.dispose();
     this.ground.dispose();
