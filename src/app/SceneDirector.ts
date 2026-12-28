@@ -27,7 +27,7 @@ export class SceneDirector {
   /** Signs over the plants on stage have changed. */
   public onStand: ((stand: Stand | null) => void) | null = null;
 
-  private readonly builder = createBuilder();
+  private builder = createBuilder();
   private readonly view = new ViewScope();
   private land: ValleyScene | null = null;
   private stand: Stand | null = null;
@@ -167,6 +167,9 @@ export class SceneDirector {
         this.kit.useBillboards(this.stage.drawer, { views: Number(views), texels: texels === 'auto' ? this.quality.billboardTexels : Number(texels) });
         this.pictureKey = pictures;
       }
+    }
+    if (this.builder.stopped) {
+      this.builder = createBuilder();
     }
     const [meshes, stand] = await Promise.all([
       landKey === this.landKey ? null : this.builder.build('valley', { recipe }),

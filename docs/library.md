@@ -316,6 +316,9 @@ const tree = await builder.build('tree', { recipe: { species: 'oak', seed: 3 }, 
 One worker will do as well; several share the plants of a valley. Growing took 2.0 to 2.9 s with one worker and 1.3 to
 2.5 s with four: the land comes first and is not shared.
 
+A worker that fails is stopped, its jobs are rejected, and the others carry on. When none is left, or after `dispose()`,
+`builder.stopped` is true and every build is rejected at once; make a new builder with new workers to go on.
+
 With `cacheBytes` the workers keep results in the browser's IndexedDB, and the same valley is back in about 0.1 s. What was
 used longest ago goes first when the space is full, and a new version of the growing code never reads what an older one
 made. Without storage everything is simply grown again. The default is 0, which keeps nothing.
