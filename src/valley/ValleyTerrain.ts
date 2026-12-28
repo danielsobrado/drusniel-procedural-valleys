@@ -1,6 +1,7 @@
 import { clamp, lerp, smoothstep, TAU } from '../core/math';
 import { fractalNoise, gradientNoise } from '../core/noise';
 import { hashUnit } from '../core/random';
+import { broken } from './crags';
 import { pathShare } from './path';
 import type { ValleyLand, ValleyPath } from './ValleyRecipe';
 
@@ -46,6 +47,17 @@ export class ValleyTerrain {
   }
 
   public height(x: number, z: number): number {
+    return this.weathered(this.smooth(x, z), x, z);
+  }
+
+  /** What frost has made of a height the land has here. */
+  public weathered(height: number, x: number, z: number): number {
+    const { crags = 0 } = this.land;
+    return crags > 0 ? broken(height, x, z, crags) : height;
+  }
+
+  /** Height of the land before frost has broken it. */
+  public smooth(x: number, z: number): number {
     const land = this.bare(x, z) + this.stepped(x, z) + this.blown(x, z) - this.sunken(x, z);
     const { sea = 0, bluff = 0 } = this.land;
     if (sea <= 0) {

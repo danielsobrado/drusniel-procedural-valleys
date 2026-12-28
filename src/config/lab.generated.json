@@ -588,6 +588,12 @@
       "step": 0.01,
       "default": 0
     },
+    "crags": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0
+    },
     "roof": {
       "min": 0,
       "max": 80,
@@ -597,6 +603,12 @@
     "sea": {
       "min": 0,
       "max": 1400,
+      "step": 1,
+      "default": 0
+    },
+    "peaks": {
+      "min": 0,
+      "max": 120,
       "step": 1,
       "default": 0
     },
@@ -893,6 +905,12 @@
     "aurora": {
       "min": 0,
       "max": 2,
+      "step": 0.01,
+      "default": 0
+    },
+    "ribbon": {
+      "min": 0,
+      "max": 1,
       "step": 0.01,
       "default": 0
     },

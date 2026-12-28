@@ -6,13 +6,15 @@ import { ValleyTerrain } from '../../valley/ValleyTerrain';
 const RINGS = 26;
 /** Metres between the points of the innermost ring. */
 const SPACING = 4.5;
+/** The same for sides of broken rock, whose ledges need closer points. */
+const CRAGS = { rings: 58, spacing: 3 } as const;
 /** Metres the innermost ring lies inside the valley's own ground, and below it. */
 const TUCK = 1.2;
 
 /** Points round a rectangle, against the clock as seen from above, with the way out from each. */
-function borderOf(halfX: number, halfZ: number): { x: number; z: number; outX: number; outZ: number }[] {
+function borderOf(halfX: number, halfZ: number, spacing: number): { x: number; z: number; outX: number; outZ: number }[] {
   const round = 4 * (halfX + halfZ);
-  const count = Math.max(48, Math.round(round / SPACING));
+  const count = Math.max(48, Math.round(round / spacing));
   // Its ends open like a fan; the long sides go straight out.
   const spine = Math.min(halfX, halfZ);
   return Array.from({ length: count }, (_, index) => {
@@ -36,18 +38,19 @@ function borderOf(halfX: number, halfZ: number): { x: number; z: number; outX: n
 export function createSurroundings({ land, path, seed }: ValleyRecipe, material: Mesh['material']): Mesh {
   const terrain = new ValleyTerrain(land, seed, path);
   const { size, length = size } = land;
-  const border = borderOf(size / 2 - TUCK, length / 2 - TUCK);
+  const { rings, spacing } = (land.crags ?? 0) > 0 ? CRAGS : { rings: RINGS, spacing: SPACING };
+  const border = borderOf(size / 2 - TUCK, length / 2 - TUCK, spacing);
   const sides = border.length;
   const positions: number[] = [];
   const indices: number[] = [];
-  for (let ring = 0; ring <= RINGS; ring += 1) {
-    const out = HILL_REACH * (ring / RINGS) ** 2.1;
+  for (let ring = 0; ring <= rings; ring += 1) {
+    const out = HILL_REACH * (ring / rings) ** 2.1;
     border.forEach(({ x: fromX, z: fromZ, outX, outZ }, side) => {
       const [x, z] = [fromX + outX * out, fromZ + outZ * out];
       positions.push(x, hillHeight(terrain, x, z) - (ring === 0 ? 0.12 : 0), z);
       const a = ring * sides + side;
       const b = ring * sides + ((side + 1) % sides);
-      if (ring < RINGS) {
+      if (ring < rings) {
         indices.push(a, b, a + sides, b, b + sides, a + sides);
       }
     });

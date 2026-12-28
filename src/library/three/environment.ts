@@ -98,6 +98,8 @@ export class VegetationEnvironment {
   public readonly skyZenith = uniform(new Color('#4f7fb0'));
   /** Northern lights and stars, in the sky and in what mirrors it. */
   public readonly aurora = uniform(0);
+  /** 0 folds them in many curtains, 1 gathers them in one curling ribbon. */
+  public readonly ribbon = uniform(0);
   public readonly stars = uniform(0);
   /** How much of the sun passing clouds take from the land, 0 for none. */
   public readonly cloudShade = uniform(0);

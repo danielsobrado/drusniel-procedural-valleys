@@ -77,10 +77,32 @@ export const LOOK_VALUES = {
    * they fold, the width of a sheet, their drift, and the heights above the horizon where they fade in.
    */
   aurora: { hem: [0.1, 1, 0.42], crown: [0.5, 0.16, 0.95], tall: 0.85, fold: 3, width: 0.042, drift: 0.012, strength: 9.5, low: [0.02, 0.16] },
+  /**
+   * One ribbon of northern light: bearings from -z and heights above the horizon that its hem passes, in degrees, with
+   * its strength and how high it reaches there. Colours of its hem, of its veil and of the glow low in the sky beside it, with
+   * the bearing, height and width of that glow; the height of the bright band and of the veil in radians, how sharp the hem is, rays on a radian, and its drift.
+   */
+  auroraRibbon: {
+    course: [
+      [-170, 34, 0, 1], [-125, 40, 0.3, 1.2], [-85, 41, 0.6, 1.3], [-55, 36, 0.85, 1.3], [-36, 30, 1, 1.2], [-22, 25.5, 1, 1.05], [-9, 21.8, 1, 0.85], [1, 18.8, 1.05, 0.65], [7, 15.6, 1.15, 0.5], [8.6, 12.4, 1.25, 0.42],
+      [5.6, 10, 1.15, 0.4], [1.6, 9.6, 1, 0.42], [-1.6, 10.4, 0.8, 0.45], [-2.8, 8.4, 0.9, 0.5], [-0.8, 6.8, 0.95, 0.5], [-3.2, 5.8, 0.95, 0.55], [-6, 6.6, 0.8, 0.6], [-7.4, 8.6, 0.6, 0.6], [-9.2, 7.6, 0.6, 0.6], [-11.4, 9.4, 0.3, 0.6], [-15, 12, 0, 0.6]
+    ],
+    hem: [0.07, 0.95, 0.16], veil: [0.025, 0.5, 0.2], dusk: [0.2, 0.095, 0.03], duskAt: [9, 0, 17, 3.2],
+    band: 0.05, tall: 0.24, sharp: [-0.007, 0.014], rays: [34, 110], drift: 0.02, strength: 0.72
+  },
+  /**
+   * Broken rock: its layers as turns on a metre along and up a wall, metres of depth and place in the noise; how strongly
+   * they turn the light and the step that measures them, near by and for each metre to them; the facing where snow begins to lie, how softly that ends, and how far hollows keep
+   * it, and where in the noise wind has bared level ground; dark and pale tones, turns on a metre of its bands, and scales in the crust of level snow with the step that measures them.
+   */
+  crags: {
+    layers: [[0.11, 0.07, 0.55, 3.1], [0.27, 0.3, 0.26, 11.7], [0.8, 0.95, 0.13, 23.9], [2.6, 2.9, 0.05, 41.3]], depth: 3.2, step: [0.22, 0.006], line: 0.56, soft: 0.1, lee: 0.45, bare: [0.6, 0.68],
+    tones: [[0.018, 0.018, 0.021], [0.1, 0.088, 0.078]], bands: [0.23, 1.1], crust: [[0.35, 0.8, 0.5], [1.5, 3.1, 0.1], [6.2, 11, 0.016]], crustStep: 0.07
+  },
   /** Cells of sky along a radius that hold a star each at most, its size in one, the share that do, and their light. */
   stars: { cells: 110, radius: 0.1, share: 0.3, strength: 1.5 },
-  /** Colours of clear and of clouded ice and of its cracks, metres across its large and small plates, half the width of a crack, share of clouded ice, where in the noise snow drifts begin and close, and the depth of water that is snowed over at the shore. */
-  ice: { deep: [0.012, 0.03, 0.042], pale: [0.09, 0.17, 0.21], crack: [0.42, 0.55, 0.6], plates: [7.5, 2.3], line: 0.03, veil: 0.7, drifts: [0.6, 0.68], rim: 0.3 },
+  /** Colours of clear and of clouded ice and of its cracks, metres across its large, small and least plates, half the width of a crack, share of clouded ice, where in the noise snow drifts begin and close, the depth of water that is snowed over at the shore, how far frost feathers out before a drift, metres below the surface where walls of cracks are seen with their light, and bubbles on a metre with their size. */
+  ice: { deep: [0.012, 0.03, 0.042], pale: [0.09, 0.17, 0.21], crack: [0.42, 0.55, 0.6], plates: [7.5, 2.3, 0.75], line: 0.022, veil: 0.7, drifts: [0.62, 0.66], rim: 0.3, frost: 0.07, sunk: [[0.07, 0.34], [0.18, 0.2], [0.34, 0.12]], bubbles: [8, 0.26] },
   /** Waves of a sea: metres from crest to crest, metres high, and their turn from the common course; how pointed crests are, how far they turn inshore, and the depth where they are at full height. */
   swell: { waves: [[34, 1.5, 0], [21, 0.75, 0.35], [9.5, 0.26, -0.5], [4.3, 0.1, 0.8]], sharp: 2.3, inshore: 0.7, shoal: 1.9 },
   /** Where crests break, the share of streaks between them, and surf: lines for each metre of depth, their pace, and the depths where they rise and where the last of them washes the sand. */

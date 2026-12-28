@@ -1,4 +1,4 @@
-import { placed, valley, type ValleyDefinition } from '../sketch';
+import { placed, strewn, valley, type ValleyDefinition } from '../sketch';
 
 /** Young firs with heavy, hanging shelves. */
 const FIR = { crownWidth: 0.2, leafDroop: 0.55, leafSize: 0.7, leafDensity: 8.5, branches: 60, twigs: 5, rise: -0.05, snowLoad: 0.9, massing: 0.95, massSize: 0.3, massHeight: 0.3, massShade: 0.4 } as const;
@@ -29,17 +29,19 @@ export const FROSTGARD: readonly ValleyDefinition[] = [
   }, { realm: 'frostgard', weather: { snowClumps: 0.6 }, leaf: { canopy: 0.6 }, blades: { plumes: 0.08, plumeLength: 0.24, plumeWidth: 1.5, plumeDroop: 2.5, bend: 1.4, islands: 0, tufts: 0.6, density: 20, tallHeight: 0.42, width: 0.012, seedHeads: 0.1 }, start: { x: 1.7, z: 52, yaw: -0.03, pitch: 0.16 } }),
   valley('frostgard-fjord', 'Frozen fjord', 'A frozen river runs out to a fjord under northern lights', 'winter', {
     seed: 11,
-    light: ['polar', 168, 36],
-    land: { relief: 62, floorWidth: 26, meander: 5, roughness: 0.5, stream: 15, streamDepth: 0.6, drifts: 0.35, sea: 120, shore: 8 },
-    planting: { treeDensity: 4.6, groves: 0.7, clearing: 24, shrubDensity: 1.6, understoryDensity: 22, grassCover: 0, backdrop: 0.3, stoneDensity: 1.2 },
+    light: ['boreal', 48, 30],
+    land: { relief: 52, floorWidth: 26, meander: 5, roughness: 0.5, stream: 15, streamDepth: 0.6, drifts: 0.35, crags: 1, sea: 150, peaks: 46, shore: 8 },
+    planting: { treeDensity: 7, groves: 1, clearing: 24, shrubDensity: 1.6, understoryDensity: 22, grassCover: 0, backdrop: 0.3, stoneDensity: 1.2 },
     trees: [{ species: 'fir', weight: 5, scale: 0.6, shape: FIR }],
     shrubs: [{ species: 'dwarf_birch', weight: 5, scale: 1.3, shape: DWARF }, { species: 'spruce', weight: 1, scale: 0.2, shape: { twigs: 5, branches: 40, leafSize: 0.8, leafDensity: 4, snowLoad: 0.8 } }],
-    understory: [{ id: 'frostgard_bare_twigs', weight: 2 }, { id: 'frostgard_straw_tussock', weight: 1, habitat: 'water' }],
+    understory: [{ id: 'frostgard_bare_twigs', weight: 2 }, { id: 'frostgard_straw_tussock', weight: 3, habitat: 'water' }, { id: 'frostgard_leaning_straw', weight: 2, habitat: 'water' }],
     placed: [
+      ...placed('plant', ...strewn('frostgard_straw_tussock', 26, [-8, -3.4], [43.5, 50], [0.7, 1.15], 5), ...strewn('frostgard_leaning_straw', 22, [-8, -3.3], [43, 50], [0.8, 1.25], 6), ...strewn('frostgard_fallen_straw', 14, [-7, -3.2], [44, 50], [0.9, 1.4], 7),
+        ...strewn('frostgard_straw_tussock', 16, [6.2, 10], [36, 46], [0.7, 1.2], 8), ...strewn('frostgard_leaning_straw', 14, [6.2, 10], [35, 46], [0.8, 1.3], 9)),
       ...placed('tree', ['fir', -9.5, 41, 0.72, 0.4, 0], ['fir', -12.5, 37, 0.6, 2, 1], ['fir', 13, 34, 0.62, 1.2, 2], ['fir', 16, 30, 0.8, 4, 0], ['fir', -13, 28, 0.66, 5, 2]),
       ...placed('shrub', ['dwarf_birch', 5.9, 47.4, 1.7, 0.4], ['dwarf_birch', 6.2, 45.9, 1.6, 2.2, 1], ['dwarf_birch', -5.2, 45, 1.5, 4], ['dwarf_birch', -6.2, 46.4, 1.3, 1, 1], ['dwarf_birch', 7.4, 43, 1.6, 1, 1])
     ],
     grass: 'straw_reed',
-    soil: ['#4a4a4c', '#33363a', '#2c3136']
-  }, { realm: 'frostgard', weather: { snow: 0.8 }, wind: { strength: 0.15, gusts: 0.2 }, water: { ice: 1, woods: 0.45, mirror: 1.3 }, leaf: { canopy: 0.4 }, start: { x: 1, z: 52, yaw: 0, pitch: 0.12 } })
+    soil: ['#6e5230', '#4a3c2a', '#2f2c2a']
+  }, { realm: 'frostgard', weather: { snow: 0.8 }, wind: { strength: 0.15, gusts: 0.2 }, water: { ice: 1, woods: 0.45, mirror: 1.3 }, leaf: { canopy: 0.4 }, start: { x: -2, z: 52.6, yaw: -0.03, pitch: 0.2 } })
 ];

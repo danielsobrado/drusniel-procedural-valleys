@@ -231,6 +231,27 @@
     "aurora": 1,
     "stars": 1
   },
+  "boreal": {
+    "label": "Blue polar night",
+    "sun": "#f4e8d6",
+    "sunPower": 1.7,
+    "zenith": "#080d3a",
+    "horizon": "#2a5ba8",
+    "glow": "#0a1428",
+    "cloud": "#5a7296",
+    "air": "#24497f",
+    "bounce": "#2a3450",
+    "fillPower": 5,
+    "exposure": 1.1,
+    "azimuth": 48,
+    "elevation": 30,
+    "haze": 0.12,
+    "clouds": 0,
+    "disc": 0,
+    "aurora": 1,
+    "ribbon": 1,
+    "stars": 1
+  },
   "storm": {
     "label": "Storm at sea",
     "sun": "#dbe0da",

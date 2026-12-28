@@ -243,7 +243,7 @@ const COMMON: readonly ControlGroup[] = [
   { id: 'wind', tab: 'season', label: 'Wind', controls: ranges('wind', ['strength', 'gusts', 'speed', 'bearing']) },
   { id: 'sky', tab: 'light', label: 'Time of day', controls: [LIGHT] },
   { id: 'sun', tab: 'light', label: 'Sun', controls: ranges('light', ['azimuth', 'elevation', 'intensity']) },
-  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'cumulus', 'cloudShade', 'spores', 'glints', 'stars', 'aurora', 'haze', 'glow', 'rays', 'shafts', 'blur', 'exposure']) },
+  { id: 'air', tab: 'light', label: 'Sky and air', controls: ranges('light', ['fill', 'clouds', 'cumulus', 'cloudShade', 'spores', 'glints', 'stars', 'aurora', 'ribbon', 'haze', 'glow', 'rays', 'shafts', 'blur', 'exposure']) },
   { id: 'style', tab: 'light', label: 'Picture style', controls: [STYLE, ...ranges('style', ['saturation', 'contrast', 'tint', 'steps', 'lift', 'haze'])] }
 ];
 
@@ -259,7 +259,7 @@ const GROVE: ControlGroup = {
 const PLOT: ControlGroup = { id: 'plot', tab: 'scene', label: 'Ground', controls: ranges('plot', ['relief', 'floorWidth', 'roughness']) };
 
 const VALLEY: readonly ControlGroup[] = [
-  { id: 'land', tab: 'scene', label: 'Land', controls: [seedOf('valley'), range('land', 'length', { fixed: true }), ...ranges('land', ['relief', 'floorWidth', 'meander', 'roughness', 'stream', 'streamDepth', 'drifts', 'roof', 'sea', 'shore', 'bluff', 'step', 'stepAt'])] },
+  { id: 'land', tab: 'scene', label: 'Land', controls: [seedOf('valley'), range('land', 'length', { fixed: true }), ...ranges('land', ['relief', 'floorWidth', 'meander', 'roughness', 'stream', 'streamDepth', 'drifts', 'crags', 'roof', 'sea', 'peaks', 'shore', 'bluff', 'step', 'stepAt'])] },
   { id: 'water', tab: 'scene', label: 'Water', controls: ranges('water', ['margin', 'ripples', 'mirror', 'woods', 'murk', 'duckweed', 'ice', 'swell', 'foam', 'spray'], true) },
   { id: 'planting', tab: 'scene', label: 'Planting', controls: ranges('planting', ['treeDensity', 'groves', 'clearing', 'shrubDensity', 'understoryDensity', 'grassCover', 'gathered', 'swept', 'sweptTo', 'backdrop', 'stoneDensity']) },
   { id: 'surface', tab: 'scene', label: 'Path and crust', controls: ranges('surface', ['pathWidth', 'pathWear', 'pathDepth', 'pathRidge', 'pathLoose', 'crust', 'crustPlate', 'fields']) }

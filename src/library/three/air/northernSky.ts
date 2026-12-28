@@ -1,18 +1,20 @@
 import type { VegetationEnvironment } from '../environment';
 import { LOOK_VALUES } from '../looks/values';
-import { exp, float, floor, Fn, fract, If, length, Loop, mix, pow, sin, smoothstep, step, vec2, vec3, type ShaderNode } from '../tsl';
+import { exp, float, floor, Fn, fract, If, length, Loop, mix, oneMinus, pow, sin, smoothstep, step, vec2, vec3, type ShaderNode } from '../tsl';
 import { smoothNoiseNode } from '../noise';
+import { auroraRibbon, RIBBON_SAMPLES } from './auroraRibbon';
 
 /**
  * Northern lights in a direction: folded curtains that stand on a high plane and are
  * walked upwards in a few steps, green at the hem and violet above. A mirror takes
- * fewer steps and a wider `soften`.
+ * fewer steps and a wider `soften`. `VegetationEnvironment.ribbon` gathers them in one curling band.
  */
-export function northernLights({ aurora, time }: VegetationEnvironment, ray: ShaderNode, steps: number, soften = 1): ShaderNode {
+export function northernLights(environment: VegetationEnvironment, ray: ShaderNode, steps: number, soften = 1): ShaderNode {
+  const { aurora, ribbon, time } = environment;
   const { hem, crown, tall, fold, width, drift, strength, low } = LOOK_VALUES.aurora;
   return Fn(() => {
     const light = vec3(0).toVar();
-    If(aurora.greaterThan(0), () => {
+    If(aurora.greaterThan(0).and(ribbon.lessThan(1)), () => {
       const foot = ray.xz.div(ray.y.max(0.02).add(0.13)).toVar();
       const passed = time.mul(drift).toVar();
       // A sheet is never thinner than the gap between two steps, or its hem would show as stripes.
@@ -31,6 +33,10 @@ export function northernLights({ aurora, time }: VegetationEnvironment, ray: Sha
       });
       light.mulAssign(patch);
       light.mulAssign(aurora.mul(strength / steps).mul(smoothstep(low[0], low[1], ray.y)));
+      light.mulAssign(oneMinus(ribbon));
+    });
+    If(aurora.greaterThan(0).and(ribbon.greaterThan(0)), () => {
+      light.addAssign(auroraRibbon(environment, ray, soften > 1 ? RIBBON_SAMPLES.mirror : RIBBON_SAMPLES.sky, soften).mul(aurora).mul(ribbon));
     });
     return light;
   })();

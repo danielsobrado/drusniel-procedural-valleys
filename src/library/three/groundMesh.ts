@@ -4,6 +4,7 @@ import type { BladePalette } from '../../blades/BladeSettings';
 import type { CrackedCrust } from '../../valley/ValleyRecipe';
 import type { VegetationEnvironment } from './environment';
 import type { GroundNodes } from './ground';
+import { brokenRock } from './looks/crags';
 import { crackedCrust } from './looks/crust';
 import { floorCover, slush, trackColour, trodden } from './looks/floor';
 import { farFields } from './looks/fields';
@@ -37,6 +38,8 @@ export interface GroundLook {
   readonly water?: number | null;
   /** Plates the ground is broken into. */
   readonly crust?: CrackedCrust;
+  /** Broken rock on its steep sides, 0..1; smooth ones when left out. */
+  readonly crags?: number;
   /** Stones, clods and straw on its path, 0..1; plain earth when left out. */
   readonly loose?: number;
   /** Fields of so many metres beyond the borders of the land. */
@@ -131,14 +134,16 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const { loose = 0 } = look;
     const dug = path === undefined ? null : loose > 0 ? smoothstep(0.16, 0.5, path.w.add(fine.sub(0.5).mul(0.34)).add(noise(place.mul(13)).sub(0.5).mul(0.3)).add(coarse.sub(0.5).mul(0.25))).mul(smoothstep(0, 0.1, path.w)) : trodden(environment, path.w, { place, fine, coarse });
     const walked = churned === null || dug === null ? float(0) : mix(dug, oneMinus(churned.x), snowy).toVar();
-    const lying = white.mul(oneMinus(walked)).toVar();
+    const { crags = 0 } = look;
+    const cliff = crags > 0 ? brokenRock(environment, distance) : null;
+    const lying = (cliff === null ? white : mix(white, cliff.snow, crags)).mul(oneMinus(walked)).toVar();
     const bare = dressed(environment, look, { place, soil, fine, coarse, litter: feet === undefined ? float(0) : feet.y.mul(1.5).clamp() });
     const shore = look.water == null ? float(1) : smoothstep(0, environment.water.margin.max(0.01), positionWorld.y.sub(look.water).sub(fine.sub(0.5).mul(0.12)));
     const strewn = look.leaves !== undefined && environment.features.has('floorDressing')
       ? floorCover(environment, look.leaves, { place, distance, near, coarse, canopy, bare: oneMinus(walked).mul(shore) })
       : null;
     const rock = outcrop(environment, { place, fine, coarse });
-    const land = mix(mix(strewn?.over(bare) ?? bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone)))), rock.color, rock.share);
+    const land = mix(mix(strewn?.over(bare) ?? bare, turf, feet === undefined ? grown : grown.mul(oneMinus(feet.y.mul(gone)))), cliff === null ? rock.color : mix(rock.color, cliff.color, crags), rock.share);
     const shaded = (feet === undefined ? land : land.mul(oneMinus(feet.x.mul(darker)))).mul(oneMinus(shade.mul(cover)));
     // Where no shadow map reaches, crowns still keep the sun from what lies below them.
     const dim = oneMinus(canopy.mul(environment.canopy).mul(environment.beyondShadows(positionWorld)).mul(LOOK_VALUES.canopyShade.far));
@@ -159,7 +164,8 @@ export function createGroundMaterial(environment: VegetationEnvironment, ground:
     const uneven = (strewn === null ? level : level.mul(oneMinus(strewn.leaves)).add(strewn.slope.mul(near))).mul(oneMinus(lying.mul(0.75))).add(drifted.mul(lying).mul(smoothstep(0.6, 0.86, normalWorldGeometry.y)));
     const cut = path === undefined ? uneven : uneven.add(rutted);
     const slope = plates === null ? cut : cut.add(plates.xy);
-    material.normalNode = transformNormalToView(normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y))));
+    const bent = normalize(normalWorldGeometry.add(vec3(slope.x, 0, slope.y)));
+    material.normalNode = transformNormalToView(cliff === null ? bent : normalize(mix(bent, cliff.normal, crags)));
     // Crowns hide the sky, not the sun, whose shadows are drawn apart.
     material.aoNode = oneMinus(canopy.mul(environment.canopy).mul(LOOK_VALUES.canopyShade.sky));
     // Needles and twigs that fell on the snow, and the shade in the hollow round a foot.
