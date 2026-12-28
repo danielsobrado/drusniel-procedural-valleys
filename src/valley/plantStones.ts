@@ -27,7 +27,7 @@ export function plantStones(recipe: ValleyRecipe, terrain: ValleyTerrain, book: 
   const put = (id: string, x: number, z: number, scale: number): boolean => {
     const plant = findPlant(id);
     const radius = scale * (id === COBBLES ? 0.7 : 1);
-    if (Math.abs(x) > halfX || Math.abs(z) > halfZ || !taken.isFree(x, z, radius, id === COBBLES ? 0.45 : 0.8) || pathShare(recipe, terrain, x, z, radius) > 0) {
+    if (Math.abs(x) > halfX || Math.abs(z) > halfZ || !taken.isFree(x, z, radius, id === COBBLES ? 0.45 : 0.8) || pathShare(recipe, terrain, x, z, radius) > 0 || terrain.sheer(x, z)) {
       return false;
     }
     taken.add(x, z, radius * 0.8);

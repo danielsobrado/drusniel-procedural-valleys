@@ -81,7 +81,7 @@ describe('northern lights, ice, swell and spray', () => {
 
   it('reach a project from its scene, survive saving and have controls', () => {
     const fjord = projectFrom({ kind: 'scene', id: 'frostgard-fjord' });
-    expect(fjord).toMatchObject({ light: { aurora: 1, stars: 1 }, water: { ice: 1 } });
+    expect(fjord).toMatchObject({ light: { aurora: 1, ribbon: 1, stars: 0.7 }, water: { ice: 1 } });
     const coast = projectFrom({ kind: 'scene', id: 'wyrmreach-storm-coast' });
     expect(coast).toMatchObject({ water: { foam: 1 }, wind: { bearing: 15 }, style: { id: 'storm' } });
     expect(normalizeProject(JSON.parse(JSON.stringify(coast)))).toEqual(coast);
