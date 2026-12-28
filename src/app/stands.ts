@@ -38,14 +38,15 @@ interface Grown {
   readonly tree: GeneratedTree | null;
 }
 
-async function grow({ subject, shape }: ProjectState, kit: VegetationKit, builder: VegetationBuilder, seed = 0): Promise<Grown> {
+/** Grows a plant. Its layer is made by the function this brings, so nothing has to be freed when another fails. */
+async function grow({ subject, shape }: ProjectState, kit: VegetationKit, builder: VegetationBuilder, signal: AbortSignal, seed = 0): Promise<() => Grown> {
   if (subject.kind === 'plant') {
-    const meshes = await builder.build('plant', { id: subject.id, levels: ALL_LEVELS });
-    return { layer: kit.plantLayer(subject.id, meshes, ALL_LEVELS), tree: null };
+    const meshes = await builder.build('plant', { id: subject.id, levels: ALL_LEVELS }, { signal });
+    return () => ({ layer: kit.plantLayer(subject.id, meshes, ALL_LEVELS), tree: null });
   }
   const recipe = { species: subject.id, seed: subject.seed + seed, age: subject.age, shape: { ...shape } };
-  const tree = await builder.build('tree', { recipe, levels: ALL_LEVELS });
-  return { layer: kit.treeLayer(tree, ALL_LEVELS), tree };
+  const tree = await builder.build('tree', { recipe, levels: ALL_LEVELS }, { signal });
+  return () => ({ layer: kit.treeLayer(tree, ALL_LEVELS), tree });
 }
 
 const heightOf = ({ layer, tree }: Grown): number => tree?.shape.height ?? Math.max(0.15, layer.extent.center.y + layer.extent.radius * 0.7);
@@ -126,16 +127,17 @@ function forest(shapes: readonly Grown[], { trial }: ProjectState): Stand {
 }
 
 /** Set out what a project has on stage, or null where only the land shows. */
-export async function createStand(state: ProjectState, kit: VegetationKit, builder: VegetationBuilder): Promise<Stand | null> {
+export async function createStand(state: ProjectState, kit: VegetationKit, builder: VegetationBuilder, signal: AbortSignal): Promise<Stand | null> {
   const { mode, subject, trial } = state;
   if (subject.kind === 'grass' || (mode !== 'plant' && mode !== 'lab')) {
     return null;
   }
   if (mode === 'lab' && trial.layout === 'forest') {
     const seeds = subject.kind === 'tree' ? FOREST_SEEDS : [0];
-    return forest(await Promise.all(seeds.map((seed) => grow(state, kit, builder, seed))), state);
+    const shapes = await Promise.all(seeds.map((seed) => grow(state, kit, builder, signal, seed)));
+    return forest(shapes.map((make) => make()), state);
   }
-  const grown = await grow(state, kit, builder);
+  const grown = (await grow(state, kit, builder, signal))();
   if (mode === 'plant') {
     return { layers: [grown.layer], marks: [], tree: grown.tree, view: null };
   }

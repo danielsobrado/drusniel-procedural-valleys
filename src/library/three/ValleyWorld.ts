@@ -2,6 +2,7 @@ import type { Camera, PerspectiveCamera, Scene, Vector3, WebGPURenderer } from '
 import { PLAIN_FLOOR, PLAIN_WATER } from '../../valley/surfaceSettings';
 import { findValley, type ValleyDefinition, type ValleyLight, type WalkStart } from '../../valley/valleys';
 import { walkStart } from '../../valley/walkStart';
+import type { ValleyMeshes } from '../buildValley';
 import type { VegetationBuilder } from '../VegetationBuilder';
 import { findLight } from './air/lights';
 import { findStyle, type PictureStyle } from './air/pictureStyle';
@@ -47,7 +48,8 @@ export class ValleyWorld {
   private light: WorldLight = { preset: 'morning' };
   private style: PictureStyle = findStyle('realistic');
   private picture: ScenePicture | null = null;
-  private asked = 0;
+  /** Ends the growing of the valley asked for last. */
+  private opening = new AbortController();
   /** The wind before a valley brought its own. */
   private calm: WindSettings | null = null;
 
@@ -71,12 +73,19 @@ export class ValleyWorld {
    * When another is asked for meanwhile, only the last one opens, and this returns null.
    */
   public async open(which: string | ValleyDefinition, light: Partial<WorldLight> = {}): Promise<OpenValley | null> {
-    this.asked += 1;
-    const turn = this.asked;
+    this.opening.abort();
+    this.opening = new AbortController();
+    const { signal } = this.opening;
     const definition = typeof which === 'string' ? findValley(which) : which;
-    const meshes = await this.options.builder.build('valley', { recipe: definition.recipe });
-    if (turn !== this.asked) {
-      return null;
+    let meshes: ValleyMeshes;
+    try {
+      meshes = await this.options.builder.build('valley', { recipe: definition.recipe }, { signal });
+      signal.throwIfAborted();
+    } catch (error) {
+      if (signal.aborted) {
+        return null;
+      }
+      throw error;
     }
     const { environment } = this.kit;
     this.close();
@@ -149,7 +158,7 @@ export class ValleyWorld {
   }
 
   public dispose(): void {
-    this.asked += 1;
+    this.opening.abort();
     this.close();
     this.picture?.dispose();
     this.sky.dispose();

@@ -61,5 +61,5 @@ export { buildValley, type ValleyLayer, type ValleyMeshes } from './buildValley'
 export { ColliderMap, valleyColliders, type Collider } from './colliders';
 export { PLAIN_FLOOR, PLAIN_WATER, type FloorSettings, type WaterSettings } from '../valley/surfaceSettings';
 export { walkStart } from '../valley/walkStart';
-export { VegetationBuilder, type BuilderJobs, type BuilderOptions, type BuilderResults } from './VegetationBuilder';
+export { VegetationBuilder, type BuilderJobs, type BuilderOptions, type BuildOptions, type BuilderResults } from './VegetationBuilder';
 export type { VegetationReply, VegetationRequest, VegetationResults } from './vegetationMessages';

@@ -19,6 +19,11 @@ import { GROVE_SIZE, sceneRecipe } from './sceneRecipes';
 import { createBuilder } from './createBuilder';
 import { createStand, standKey, type Stand } from './stands';
 
+/** What is on stage. Another of these is another scene, not a change to the one that stands. */
+function placeOf({ mode, subject, valley }: ProjectState): string {
+  return mode === 'valley' || mode === 'walk' ? `valley:${valley.id}` : `${mode}:${subject.kind}:${subject.id}`;
+}
+
 /** Builds what a project describes and keeps it in step, doing only the work a change needs. */
 export class SceneDirector {
   /** Something is being grown or its shaders are being made. */
@@ -40,6 +45,8 @@ export class SceneDirector {
   /** Species whose leaves may wear a palette of the project. */
   private recoloured: string | null = null;
   private wanted: ProjectState | null = null;
+  /** What is being built, and the end of it. */
+  private building: { readonly place: string; readonly end: AbortController } | null = null;
   private work: Promise<void> | null = null;
   private quality: QualityLevel = LAB_CONFIG.quality.high;
 
@@ -52,14 +59,17 @@ export class SceneDirector {
     stage.groundAt = (x, z) => this.land?.heightAt(x, z) ?? 0;
   }
 
-  /** Follow a project. While something is being built only the newest wish is kept. */
+  /**
+   * Follow a project. While something is being built only the newest wish is kept. When that is another scene,
+   * the one being built is given up; a change to the same scene lets it finish, so it moves while a slider does.
+   */
   public show(state: ProjectState): Promise<void> {
     this.applyLight(state);
     this.wanted = state;
-    this.work ??= this.run().finally(() => {
-      this.work = null;
-      this.onBusy?.(false);
-    });
+    if (this.building !== null && this.building.place !== placeOf(state)) {
+      this.building.end.abort();
+    }
+    this.work ??= this.run();
     return this.work;
   }
 
@@ -143,16 +153,25 @@ export class SceneDirector {
     while (this.wanted !== null) {
       const state = this.wanted;
       this.wanted = null;
+      const end = new AbortController();
+      this.building = { place: placeOf(state), end };
       try {
-        await this.build(state);
+        await this.build(state, end.signal);
       } catch (error) {
-        this.onError?.(error);
+        if (!end.signal.aborted) {
+          this.onError?.(error);
+        }
       }
     }
+    // At once, or a wish made before this promise is heard of would be lost.
+    this.building = null;
+    this.work = null;
+    this.onBusy?.(false);
   }
 
-  private async build(state: ProjectState): Promise<void> {
+  private async build(state: ProjectState, signal: AbortSignal): Promise<void> {
     await this.applyFeatures(state);
+    signal.throwIfAborted();
     const recipe = sceneRecipe(state);
     const { views, texels } = state.detail;
     const pictureKey = `${views}:${texels}`;
@@ -171,16 +190,38 @@ export class SceneDirector {
     if (this.builder.stopped) {
       this.builder = createBuilder();
     }
-    const [meshes, stand] = await Promise.all([
-      landKey === this.landKey ? null : this.builder.build('valley', { recipe }),
-      nextStand === this.standKey ? null : createStand(state, this.kit, this.builder)
+    const [grown, set] = await Promise.allSettled([
+      landKey === this.landKey ? null : this.builder.build('valley', { recipe }, { signal }),
+      nextStand === this.standKey ? null : createStand(state, this.kit, this.builder, signal)
     ]);
-    if (meshes !== null) {
-      await this.replaceLand(meshes, state);
+    const stand = set.status === 'fulfilled' ? set.value : null;
+    let land: ValleyScene | null = null;
+    try {
+      signal.throwIfAborted();
+      if (grown.status === 'rejected' || set.status === 'rejected') {
+        throw (grown.status === 'rejected' ? grown : (set as PromiseRejectedResult)).reason;
+      }
+      if (grown.value !== null) {
+        land = this.stageLand(grown.value, state);
+        await this.warm(land.object);
+        signal.throwIfAborted();
+      }
+      if (stand !== null) {
+        await this.warm(new Group().add(...stand.layers.map(({ object }) => object)));
+        signal.throwIfAborted();
+      }
+    } catch (error) {
+      land?.dispose();
+      stand?.layers.forEach((layer) => layer.dispose());
+      throw error;
+    }
+    // Nothing waits from here on: land and plants change in the same frame.
+    if (land !== null) {
+      this.replaceLand(land);
       this.landKey = landKey;
     }
     if (nextStand !== this.standKey) {
-      await this.replaceStand(stand);
+      this.replaceStand(stand);
       this.standKey = nextStand;
     }
     this.applyColours(state);
@@ -196,30 +237,40 @@ export class SceneDirector {
     }
   }
 
-  private async replaceStand(stand: Stand | null): Promise<void> {
-    if (stand !== null) {
-      const group = new Group();
-      stand.layers.forEach(({ object }) => group.add(object));
-      await this.stage.compile(this.withHidden(group)).catch(() => undefined);
-      this.yard.add(...stand.layers.map(({ object }) => object));
-    }
+  private replaceStand(stand: Stand | null): void {
     this.stand?.layers.forEach((layer) => layer.dispose());
     this.stand = stand;
+    if (stand !== null) {
+      this.yard.add(...stand.layers.map(({ object }) => object));
+    }
     this.onStand?.(stand);
   }
 
-  private async replaceLand(meshes: ValleyMeshes, state: ProjectState): Promise<void> {
+  /** Land that is ready to be seen, while the one before still is. */
+  private stageLand(meshes: ValleyMeshes, state: ProjectState): ValleyScene {
     const { grassNear, grassFar } = this.quality;
-    const land = new ValleyScene(this.kit, meshes, { reach: { near: grassNear, far: grassFar }, surroundings: true });
-    land.setDetail(this.detailOf(state));
-    const old = this.land;
+    try {
+      const land = new ValleyScene(this.kit, meshes, { reach: { near: grassNear, far: grassFar }, surroundings: true });
+      land.setDetail(this.detailOf(state));
+      this.layGrass(land, state);
+      land.update(this.stage.camera);
+      return land;
+    } finally {
+      this.land?.claim();
+    }
+  }
+
+  private replaceLand(land: ValleyScene): void {
+    this.land?.dispose();
     this.land = land;
     this.grassKey = '';
-    this.applyGrass(state);
-    land.update(this.stage.camera);
-    await this.stage.compile(this.withHidden(land.object)).catch(() => undefined);
+    land.claim();
     this.stage.scene.add(land.object);
-    old?.dispose();
+  }
+
+  /** Make the shaders of what is not on stage yet. Without them it is still drawn, after a pause. */
+  private async warm(object: Object3D): Promise<void> {
+    await this.stage.compile(this.withHidden(object)).catch(() => undefined);
   }
 
   /** Layers hide meshes that draw nothing yet; shaders are made for those too. */
@@ -290,19 +341,23 @@ export class SceneDirector {
     }
   }
 
-  private applyGrass({ grass }: ProjectState): void {
-    const key = JSON.stringify([grass, this.quality]);
+  private applyGrass(state: ProjectState): void {
+    const key = JSON.stringify([state.grass, this.quality]);
     if (this.land === null || key === this.grassKey) {
       return;
     }
     this.grassKey = key;
+    this.layGrass(this.land, state);
+  }
+
+  private layGrass(land: ValleyScene, { grass }: ProjectState): void {
     const { id, ...settings } = grass;
     const { palette, shape } = findGrass(id);
     const { grassNear: near, grassFar: far, grassDensity, grassJoints } = this.quality;
     // Plumes make the picture of a stand, so fewer of them go than of its blades.
     const counts = { density: settings.density * grassDensity, plumes: settings.plumes / Math.sqrt(grassDensity), joints: Math.min(settings.joints, grassJoints) };
-    this.land.blades.configure({ settings: { ...settings, ...counts }, shape, reach: { near, far } });
-    this.land.setGrassPalette(palette);
+    land.blades.configure({ settings: { ...settings, ...counts }, shape, reach: { near, far } });
+    land.setGrassPalette(palette);
   }
 
   private applyView(state: ProjectState): void {

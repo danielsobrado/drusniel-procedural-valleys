@@ -20,12 +20,26 @@ export interface BuilderOptions {
   readonly cacheBytes?: number;
 }
 
+export interface BuildOptions {
+  /** Gives the build up: it is rejected with the signal's reason, and what is not begun yet is left undone. */
+  readonly signal?: AbortSignal;
+}
+
 export interface BuilderJobs extends VegetationJobs {
   readonly valley: { readonly recipe: ValleyRecipe };
 }
 
 export interface BuilderResults extends VegetationResults {
   readonly valley: ValleyMeshes;
+}
+
+/** A worker cannot be stopped within a job, so its result is waited for no longer. */
+function unlessAborted<Result>(result: Promise<Result>, signal: AbortSignal): Promise<Result> {
+  return new Promise((resolve, reject) => {
+    const stop = (): void => reject(signal.reason as Error);
+    signal.addEventListener('abort', stop, { once: true });
+    result.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop));
+  });
 }
 
 /** Grows plants in workers, so the page keeps moving. Several share the plants of a valley. */
@@ -53,17 +67,21 @@ export class VegetationBuilder {
     return this.hands.length === 0;
   }
 
-  public build<Kind extends keyof BuilderJobs>(kind: Kind, job: BuilderJobs[Kind]): Promise<BuilderResults[Kind]> {
-    const result: Promise<BuilderResults[keyof BuilderResults]> = kind === 'valley' ? this.growValley(job as BuilderJobs['valley']) : this.send(kind as JobKind, job as VegetationJobs[JobKind]);
-    return result as Promise<BuilderResults[Kind]>;
+  public build<Kind extends keyof BuilderJobs>(kind: Kind, job: BuilderJobs[Kind], { signal }: BuildOptions = {}): Promise<BuilderResults[Kind]> {
+    if (signal?.aborted === true) {
+      return Promise.reject(signal.reason as Error);
+    }
+    const result: Promise<BuilderResults[keyof BuilderResults]> = kind === 'valley' ? this.growValley(job as BuilderJobs['valley'], signal) : this.send(kind as JobKind, job as VegetationJobs[JobKind]);
+    return (signal === undefined ? result : unlessAborted(result, signal)) as Promise<BuilderResults[Kind]>;
   }
 
   public dispose(): void {
     this.retire(this.hands, new Error('The vegetation builder was disposed.'));
   }
 
-  private async growValley({ recipe }: BuilderJobs['valley']): Promise<ValleyMeshes> {
+  private async growValley({ recipe }: BuilderJobs['valley'], signal?: AbortSignal): Promise<ValleyMeshes> {
     const valley = await this.send('land', { recipe });
+    signal?.throwIfAborted();
     const layers = await Promise.all(
       valley.placements.map(async (placements) => {
         const task = layerJob(placements, recipe);

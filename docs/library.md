@@ -319,6 +319,9 @@ One worker will do as well; several share the plants of a valley. Growing took 2
 A worker that fails is stopped, its jobs are rejected, and the others carry on. When none is left, or after `dispose()`,
 `builder.stopped` is true and every build is rejected at once; make a new builder with new workers to go on.
 
+To give a build up, pass a signal: `builder.build('valley', { recipe }, { signal })` is rejected when it is aborted, and plants
+not begun yet are not grown. `ValleyWorld.open` does so by itself when another valley is asked for.
+
 With `cacheBytes` the workers keep results in the browser's IndexedDB, and the same valley is back in about 0.1 s. What was
 used longest ago goes first when the space is full, and a new version of the growing code never reads what an older one
 made. Without storage everything is simply grown again. The default is 0, which keeps nothing.
