@@ -26,7 +26,9 @@ export function breakersAt({ noise, time, water }: VegetationEnvironment, place:
       const crest = smoothstep(0.55, 0.95, shape).mul(smoothstep(0.3, 0.52, curl.add(breaking.mul(0.22))));
       const fall = smoothstep(face * 0.15, face * 0.7, part).mul(oneMinus(smoothstep(face, face * 1.5, part))).mul(breaking).mul(smoothstep(0.3, 0.5, noise(place.mul(vec2(2.3, 0.35)).add(row)).mul(0.6).add(curl.mul(0.45))));
       const trail = back.mul(smoothstep(face, face * 1.3, part)).mul(smoothstep(0.5, 0.66, noise(place.mul(vec2(0.55, 1.5))).mul(0.55).add(noise(place.mul(vec2(1.9, 4.2)).add(5)).mul(0.45)))).mul(0.55);
-      seen.assign(vec2(shape.mul(high).mul(tall).mul(curl.mul(0.4).add(0.8)), crest.max(fall).max(trail).mul(smoothstep(0.2, 0.55, high)).clamp()).mul(water.breakers));
+      // Foam is a net of bubbles with dark water in its holes.
+      const net = smoothstep(0.3, 0.56, noise(place.mul(vec2(2.6, 4.1)).add(bow)).mul(0.5).add(noise(place.mul(vec2(7.7, 10.3))).mul(0.3)).add(noise(place.mul(19)).mul(0.2))).mul(0.62).add(0.38);
+      seen.assign(vec2(shape.mul(high).mul(tall).mul(curl.mul(0.4).add(0.8)), crest.max(fall).max(trail).mul(smoothstep(0.2, 0.55, high)).mul(net).clamp()).mul(water.breakers));
     });
     return seen;
   })();

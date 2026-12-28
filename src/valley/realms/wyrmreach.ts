@@ -55,7 +55,7 @@ export const WYRMREACH: readonly ValleyDefinition[] = [
   }, { realm: 'wyrmreach', style: 'painted', leaf: { canopy: 0.6 }, start: { x: 0, z: 48, yaw: 0, pitch: 0.12 } }),
   valley('wyrmreach-storm-coast', 'Storm coast', 'Salt grass and leaning scrub on a headland before a storm sea', 'summer', {
     seed: 27,
-    light: ['gale', 160, 11],
+    light: ['gale', 160, 11, 0, 0.6],
     land: { relief: 7, floorWidth: 110, meander: 5, roughness: 0.6, stream: 0, sea: 460, shore: 33, bluff: 3.4, headland: 31, headlandWidth: 58, headlandFrom: -76, headlandTo: -10, headlandReach: 42, rocks: 0.8 },
     planting: { treeDensity: 2, groves: 0.5, clearing: 8, shrubDensity: 2, understoryDensity: 3, grassCover: 1, backdrop: 0, stoneDensity: 1.5, swept: 0.75, sweptTo: 15 },
     trees: [{ species: 'salt_thorn', weight: 3, scale: 0.7 }, { species: 'split_crystal', weight: 0, shape: WRONG }],
@@ -68,5 +68,5 @@ export const WYRMREACH: readonly ValleyDefinition[] = [
     path: { width: 1.5, color: '#5a5145', wear: 0.9, depth: 0.12, ridge: 0.35, puddles: 1 },
     grass: 'storm_tussock',
     soil: ['#4f493c', '#343028', '#45423b']
-  }, { realm: 'wyrmreach', style: 'storm', wind: { bearing: 15, strength: 2.3, gusts: 0.7, speed: 1.5 }, water: { swell: 0.9, breakers: 1, foam: 0.9, spray: 1, ripples: 1.3 }, leaf: { transmission: 0.25, canopy: 0.4 }, start: { x: 0, z: 43, yaw: 0, pitch: 0.03 } })
+  }, { realm: 'wyrmreach', style: 'storm', wind: { bearing: 15, strength: 2.3, gusts: 0.7, speed: 1.5 }, water: { swell: 0.9, breakers: 1, foam: 0.7, spray: 1, ripples: 1.3 }, leaf: { transmission: 0.25, canopy: 0.4 }, start: { x: 0, z: 43, yaw: 0, pitch: 0.03 } })
 ];

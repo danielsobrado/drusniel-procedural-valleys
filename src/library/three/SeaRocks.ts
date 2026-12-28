@@ -57,16 +57,16 @@ function createRockMaterial(environment: VegetationEnvironment, terrain: ValleyT
     const [dark, middle, pale, warm, rose] = tones.map(tone);
     const stone = mix(mix(dark, middle, smoothstep(0.34, 0.62, here)), pale, smoothstep(0.6, 0.82, here.add(broad.sub(0.5).mul(0.3))));
     const veined = mix(mix(stone, warm.mul(here.add(0.45)), smoothstep(0.52, 0.68, band).mul(0.65)), rose.mul(here.add(0.4)), oneMinus(smoothstep(0.32, 0.46, band)).mul(0.6));
-    const cracks = smoothstep(0.3, 0.56, here).mul(0.72).add(0.28);
+    const cracks = smoothstep(0.3, 0.56, here).mul(0.8).add(0.2);
     // What faces up and lies above the spray carries lichen and turf.
     const above = place.y.sub(environment.waterLevel).toVar();
     const patch = noise(place.xz.mul(0.37)).mul(0.6).add(noise(place.xz.mul(1.9).add(4)).mul(0.4));
-    const green = smoothstep(0.62, 0.86, uneven.y.add(patch.sub(0.5).mul(0.9))).mul(smoothstep(turf.from, turf.to, above.add(patch.mul(3)))).toVar();
+    const green = smoothstep(0.5, 0.72, uneven.y.mul(0.45).add(normal.y.mul(0.55)).add(patch.sub(0.5).mul(0.9))).mul(smoothstep(turf.from, turf.to, above.add(patch.mul(3)))).toVar();
     const grown = mix(tone(turf.dark), tone(turf.light), noise(place.xz.mul(3.3)).mul(0.6).add(noise(place.xz.mul(11)).mul(0.4)));
     const splash = oneMinus(smoothstep(wet.low, wet.high, above.add(broad.sub(0.5).mul(wet.uneven)))).toVar();
     const weed = oneMinus(smoothstep(0.1, 0.9, above.add(patch.sub(0.5).mul(1.2))));
     const dressed = mix(mix(veined.mul(cracks), grown, green.mul(0.85)), tone(wet.weed), weed.mul(0.6));
-    material.colorNode = dressed.mul(mix(float(1), float(wet.dark), splash)).mul(seen.mul(0.75).add(0.25));
+    material.colorNode = dressed.mul(mix(float(1), float(wet.dark), splash)).mul(seen.mul(0.85).add(0.15));
     material.aoNode = seen;
     material.roughnessNode = mix(mix(float(0.86), float(0.6), environment.wet), float(wet.rough), splash.mul(smoothstep(0.35, 0.6, here).mul(0.6).add(0.4))).max(green.mul(0.9));
     applyShadowLooks(material, environment, false);

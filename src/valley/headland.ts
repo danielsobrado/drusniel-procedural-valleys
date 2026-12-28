@@ -126,7 +126,7 @@ export function shoreRocks(terrain: ValleyTerrain, seed: number): ShoreRock[] {
       continue;
     }
     const cliff = terrain.headland === null ? 0 : smoothstep(-3.5, -0.5, terrain.headland.height(x, z));
-    const group = smoothstep(0.55, 0.72, gradientNoise(x / BLOCKS.group + 5.1, z / BLOCKS.group - 3.7));
+    const group = smoothstep(0.5, 0.64, gradientNoise(x / BLOCKS.group + 5.1, z / BLOCKS.group - 3.7));
     if (chance > Math.max(cliff * 0.9, group * 0.55) || (cliff < 0.5 && Math.abs(x - terrain.centre(z)) < BLOCKS.path)) {
       continue;
     }

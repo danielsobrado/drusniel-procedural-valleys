@@ -39,7 +39,7 @@ export function tornClouds({ noise }: VegetationEnvironment, { direction, sun, a
       const field = smoothstep(blushFrom[0], blushFrom[1], noise(plane.mul(0.62).add(vec2(5.3, 17))).add(rags.mul(0.3))).mul(smoothstep(0.08, 0.55, open)).mul(oneMinus(lit.mul(0.8)));
       const tinted = mix(body, blush, field.mul(0.8));
       const bright = smoothstep(0.5, 1, open.add(lit.mul(0.12))).mul(lit.mul(0.95).add(0.14));
-      const broken = mix(tinted, glow.mul(light), bright.clamp(0, 0.95)).add(glow.mul(pow(lit, 9)).mul(open).mul(0.22));
+      const broken = mix(tinted, glow.mul(light).mul(veil.mul(0.55).add(0.62)), bright.clamp(0, 0.95)).add(glow.mul(pow(lit, 9)).mul(open).mul(0.22));
       // Showers hang below the deck as slanted veils.
       const round = atan(direction.x, direction.z.negate()).add(up.mul(showers.slant));
       const hang = smoothstep(0.5, 0.7, noise(vec2(round.mul(showers.wide), 3)).mul(0.75).add(noise(vec2(round.mul(showers.fine), up.mul(1.5))).mul(0.25))).mul(smoothstep(showers.high, 0.02, up)).mul(oneMinus(lit.mul(0.75)));
