@@ -236,4 +236,4 @@ The Lab's ranges, presets and texts are in `config/*.yaml`.
 The grass, trees and understory began in [drusniel-world-builder](https://github.com/danielsobrado/drusniel-world-builder).
 The Lab follows [drusniel-procedural-stones](https://github.com/danielsobrado/drusniel-procedural-stones).
 
-MIT, see [LICENSE](LICENSE). Adapted work is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+CC BY-NC-ND 4.0, see [LICENSE](LICENSE). Adapted work is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

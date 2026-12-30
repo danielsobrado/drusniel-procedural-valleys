@@ -2,7 +2,7 @@
   "name": "@drusniel/procedural-valleys",
   "version": "0.6.2-beta.0",
   "description": "Deterministic procedural grass blades, trees, understory plants and planted valleys, with a renderer-neutral core and a Three.js WebGPU adapter.",
-  "license": "MIT",
+  "license": "CC-BY-NC-ND-4.0",
   "type": "module",
   "repository": {
     "type": "git",
