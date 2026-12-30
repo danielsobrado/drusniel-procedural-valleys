@@ -79,7 +79,7 @@ try {
   }
 
   const smokeSource = `
-import { buildValley, findValley, generatePlant, generateTree, VALLEYS } from '@drusniel/procedural-valleys';
+import { buildValley, findValley, generatePlant, generateTree, GROWTH_VERSION, growthKey, VALLEYS } from '@drusniel/procedural-valleys';
 import { ValleyScene, VegetationKit } from '@drusniel/procedural-valleys/three';
 import { PerspectiveCamera } from 'three/webgpu';
 
@@ -88,6 +88,7 @@ if (tree.metrics.length !== 4 || tree.metrics[3].foliage.triangleCount >= tree.m
   throw new Error('Levels of detail do not get lighter.');
 }
 if (generatePlant('fern_lady').indices.length === 0) throw new Error('A plant is empty.');
+if (!growthKey('plant', { id: 'fern_lady' }).startsWith(\`\${GROWTH_VERSION}|\`)) throw new Error('A grown plant has no version.');
 if (VALLEYS.length === 0) throw new Error('The valleys are missing.');
 const kit = new VegetationKit();
 const valley = new ValleyScene(kit, buildValley(findValley('oak-vale').recipe));

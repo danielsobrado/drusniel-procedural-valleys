@@ -43,6 +43,7 @@
     "preview": "vite preview",
     "test": "npm run generate:config && vitest run",
     "thumbnails": "node scripts/render-thumbnails.mjs",
+    "record:budgets": "npm run build:lib && node scripts/record-budgets.mjs",
     "verify": "npm run check:config && npm run test && npm run build:app && npm run build:lib",
     "pack:check": "npm run verify && node scripts/verify-packed-package.mjs",
     "predeploy": "npm run build:app",

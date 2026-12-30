@@ -322,6 +322,9 @@ A worker that fails is stopped, its jobs are rejected, and the others carry on. 
 To give a build up, pass a signal: `builder.build('valley', { recipe }, { signal })` is rejected when it is aborted, and plants
 not begun yet are not grown. `ValleyWorld.open` does so by itself when another valley is asked for.
 
+A host with a cache of its own names what it keeps with `growthKey(kind, job)`, or puts `GROWTH_VERSION` in its key. Both change when the code that
+grows plants and land does.
+
 With `cacheBytes` the workers keep results in the browser's IndexedDB, and the same valley is back in about 0.1 s. What was
 used longest ago goes first when the space is full, and a new version of the growing code never reads what an older one
 made. Without storage everything is simply grown again. The default is 0, which keeps nothing.

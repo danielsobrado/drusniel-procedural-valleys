@@ -2,6 +2,8 @@ import type { JobKind, VegetationJobs, VegetationResults } from './vegetationMes
 
 /** Changes whenever the code that grows plants does, so nothing old is ever read. Set by the build. */
 declare const __GROWTH_VERSION__: string;
+/** The same, for the keys of a cache of the host's own. It does not change with every release. */
+export const GROWTH_VERSION: string = __GROWTH_VERSION__;
 
 const DATABASE = 'procedural-valleys-growth';
 const RESULTS = 'results';
@@ -13,8 +15,8 @@ interface Use {
   readonly used: number;
 }
 
-/** Text that is the same for the same job, whatever the order of its keys. */
-export function growthKey(kind: JobKind, job: unknown, version = __GROWTH_VERSION__): string {
+/** Text that is the same for the same job, whatever the order of its keys, until the code that grows it changes. */
+export function growthKey(kind: JobKind, job: unknown, version = GROWTH_VERSION): string {
   const sorted = (_: string, value: unknown): unknown =>
     typeof value === 'object' && value !== null && !Array.isArray(value)
       ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
@@ -82,7 +84,7 @@ export class GrowthCache {
     all.onsuccess = () => {
       let total = 0;
       for (const { key, bytes } of all.result.sort((a, b) => b.used - a.used)) {
-        const old = !key.startsWith(`${__GROWTH_VERSION__}|`);
+        const old = !key.startsWith(`${GROWTH_VERSION}|`);
         total += old ? 0 : bytes;
         if (old || total > this.mostBytes) {
           results.delete(key);
