@@ -1,0 +1,12 @@
+{
+  "oak-stream": { "shows": "A walk along a stream through oaks", "shot": {"id": "oak-vale", "mode": "walk", "settings": {"light.preset": "morning"}} },
+  "oak-wood": { "shows": "An oak wood in golden light", "shot": {"id": "oak-vale", "mode": "valley", "settings": {"light.preset": "golden", "light.azimuth": 172, "light.elevation": 15}, "camera": {"position": [14, 1.7, 60], "target": [12, 4, 30], "aboveGround": true}} },
+  "birch-bank": { "shows": "Birches beside water", "shot": {"id": "birch-water", "mode": "walk"} },
+  "gorge": { "shows": "A gorge with spruces", "shot": {"id": "spruce-gorge", "mode": "valley", "camera": {"position": [10, 1.7, 40], "target": [0, 5, 0], "aboveGround": true}} },
+  "dell": { "shows": "A dell in blossom", "shot": {"id": "blossom-dell", "mode": "valley", "camera": {"position": [12, 1.7, 50], "target": [0, 4, 10], "aboveGround": true}} },
+  "jungle": { "shows": "A river through jungle", "shot": {"id": "jungle-river", "mode": "walk"} },
+  "plain": { "shows": "An acacia plain", "shot": {"id": "acacia-plain", "mode": "valley", "camera": {"position": [6, 1.7, 40], "target": [0, 3, 0], "aboveGround": true}} },
+  "snow": { "shows": "A snowy pass", "shot": {"id": "snow-pass", "mode": "valley", "camera": {"position": [6, 1.7, 45], "target": [0, 5, 0], "aboveGround": true}} },
+  "fen": { "shows": "A cypress fen", "shot": {"id": "cypress-fen", "mode": "valley", "camera": {"position": [12, 1.7, 40], "target": [0, 4, 0], "aboveGround": true}} },
+  "pass": { "shows": "A great mountain pass", "shot": {"id": "great-pass", "mode": "valley"} }
+}

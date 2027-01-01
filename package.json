@@ -33,6 +33,7 @@
     "./worker": "./package-dist/worker.js"
   },
   "scripts": {
+    "screenshots": "node tools/screenshots.mjs",
     "generate:config": "node scripts/generate-lab-config.mjs",
     "check:config": "node scripts/generate-lab-config.mjs --check",
     "dev": "npm run generate:config && vite",
@@ -59,10 +60,10 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
-    "@types/three": "~0.187.0",
+    "@types/three": "0.188.0",
     "gh-pages": "^6.3.0",
     "playwright": "1.62.0",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "typescript": "7.0.2",
     "vite": "8.2.1",
     "vitest": "4.1.11",
